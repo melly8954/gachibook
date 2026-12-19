@@ -11,7 +11,7 @@
 | [docs/README.md](docs/README.md) | 프로젝트 문서 목록. 필요한 상세 문서만 골라 읽는다 |
 | [docs/git-convention.md](docs/git-convention.md) | 커밋·브랜치 규칙 |
 
-- 프로젝트 이름은 미정이다(`TODO(PROJECT_NAME)`).
+- 프로젝트 이름은 가치북(GachiBook)이다. 같이(함께) + 가치(value) + book(예약)을 겹친 이름이다.
 - 기능 작업은 Spec Kit 흐름(`/speckit-specify` → `/speckit-clarify` → `/speckit-plan` →
   `/speckit-tasks` → `/speckit-implement`)을 따른다.
 

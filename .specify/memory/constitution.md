@@ -1,4 +1,4 @@
-# TODO(PROJECT_NAME) Constitution
+# 가치북 (GachiBook) Constitution
 
 ## Core Principles
 
@@ -72,4 +72,4 @@
 - 준수 확인: 각 plan의 Constitution Check와 `/speckit-analyze`에서 이 문서와의 충돌을
   확인한다.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-19 | **Last Amended**: 2026-12-19
+**Version**: 1.0.1 | **Ratified**: 2026-12-19 | **Last Amended**: 2026-12-20
