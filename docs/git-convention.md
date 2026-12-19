@@ -55,8 +55,12 @@
 
 - develop에서 분기한다.
 - 영문 소문자와 하이픈만 사용한다. 예: `fix/booking-capacity-check`
-- Spec Kit 기능은 spec 폴더 번호와 이름을 그대로 쓴다.
-  예: `specs/001-booking-core` → `feat/001-booking-core`
+- Spec Kit 기능은 문서 작업과 구현 작업을 브랜치로 나눈다.
+  - spec 문서(specify → clarify → plan → tasks): `docs/<spec 번호>-<이름>`
+    예: `specs/001-booking-core` → `docs/001-booking-core`
+  - 구현: `tasks.md`의 단위(사용자 시나리오 단계)마다 `<type>/<spec 번호>-<단위>`
+    예: `feat/001-host-class`, `feat/001-booking`
+  - 구현 브랜치는 해당 spec 문서가 develop에 병합된 뒤에 만든다.
 - type: `feat`, `fix`, `refactor`, `docs`, `chore` (커밋 type과 같은 의미)
 
 ### 3. 검증과 운영 반영
