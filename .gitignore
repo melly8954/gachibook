@@ -1,0 +1,45 @@
+# 비밀 정보
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Claude Code 개인 설정
+.claude/settings.local.json
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# 로그·테스트 결과
+*.log
+logs/
+coverage/
+
+# Spring Boot (Gradle)
+.gradle/
+build/
+out/
+
+# Next.js / Node
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
