@@ -24,7 +24,7 @@
 ### 2. 본문 (필요할 때)
 
 - 요약과 한 줄 띄우고, 무엇을 했는지보다 왜 했는지를 쓴다.
-- Spec Kit 작업이면 마지막 줄에 근거를 남긴다. 예: `Refs: specs/001-booking-core T012`
+- Spec Kit 작업이면 마지막 줄에 근거를 남긴다. 예: `Refs: specs/008-booking T012`
 
 ### 3. 단위
 
@@ -57,9 +57,9 @@
 - 영문 소문자와 하이픈만 사용한다. 예: `fix/booking-capacity-check`
 - Spec Kit 기능은 문서 작업과 구현 작업을 브랜치로 나눈다.
   - spec 문서(specify → clarify → plan → tasks): `docs/<spec 번호>-<이름>`
-    예: `specs/001-booking-core` → `docs/001-booking-core`
+    예: `specs/008-booking` → `docs/008-booking`
   - 구현: `tasks.md`의 단위(사용자 시나리오 단계)마다 `<type>/<spec 번호>-<단위>`
-    예: `feat/001-host-class`, `feat/001-booking`
+    예: `feat/008-customer-booking`, `feat/008-cancel-complete`
   - 구현 브랜치는 해당 spec 문서가 develop에 병합된 뒤에 만든다.
 - type: `feat`, `fix`, `refactor`, `docs`, `chore` (커밋 type과 같은 의미)
 
