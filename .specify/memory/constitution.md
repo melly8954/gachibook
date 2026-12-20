@@ -60,6 +60,12 @@
 
 - 기능은 Spec Kit 흐름(specify → clarify → plan → tasks → implement)을 따른다.
 - 각 기능의 plan은 이 원칙 문서와의 충돌 여부를 확인한다(MUST).
+- 각 기능의 plan은 tasks로 넘어가기 전에, plan을 쓴 맥락을 모르는 검토자에게 독립 검토를 받는다(MUST).
+  검토자는 spec, 이 원칙 문서, 기술 문서, 관련된 다른 기능 spec과 plan 산출물을 대조한다.
+  지적은 근거를 원문에서 확인한 뒤 반영하거나 반영하지 않은 이유를 남기고, 사용자가 정할 것은 사용자에게 묻는다.
+
+  근거: plan을 쓴 사람은 자기가 둔 전제를 다시 의심하기 어렵다. 이 프로젝트에서 처음 쓴 001 plan의 독립 검토가
+  권한 범위, 보안 설정, 다른 spec과의 충돌을 여럿 찾아냈다.
 
 ## Governance
 
@@ -73,4 +79,4 @@
 - 준수 확인: 각 plan의 Constitution Check와 `/speckit-analyze`에서 이 문서와의 충돌을
   확인한다.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-19 | **Last Amended**: 2026-12-20
+**Version**: 1.2.0 | **Ratified**: 2026-12-19 | **Last Amended**: 2026-12-21
