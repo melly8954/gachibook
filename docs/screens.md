@@ -66,7 +66,7 @@
 | ID | 화면 | 유형 | 담당 spec |
 |---|---|---|---|
 | A-01 | 로그인 | 단일 | [002](../specs/002-operator-account/spec.md) 운영자 계정·권한 |
-| A-02 | 대시보드 | 단일 | [002](../specs/002-operator-account/spec.md) 운영자 계정·권한 |
+| A-02 | 대시보드 | 단일 | [011](../specs/011-operations/spec.md) 운영 관리 |
 | A-03 | 내 계정 | 상세 겸 양식 | [002](../specs/002-operator-account/spec.md) 운영자 계정·권한 |
 | A-04 | 입점 신청 목록 | 목록 | [005](../specs/005-host-onboarding/spec.md) 호스트 입점·프로필 |
 | A-05 | 입점 신청 상세 | 읽기 상세 | [005](../specs/005-host-onboarding/spec.md) 호스트 입점·프로필 |
