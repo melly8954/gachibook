@@ -26,8 +26,9 @@ Spring Boot API 서버 하나를 웹과 앱이 함께 쓴다.
 | `server/` | API 서버 | Gradle |
 | `web/` | 웹 | pnpm 워크스페이스 |
 | `mobile/` | 모바일 앱 | pnpm 워크스페이스 |
+| `packages/` | 웹과 앱이 함께 쓰는 패키지: API 타입(`api-types`), 표기 함수(`shared`), 디자인 값(`design-tokens`) | pnpm 워크스페이스 |
 
-- 웹과 앱은 하나의 pnpm 워크스페이스로 묶는다. 둘이 함께 쓰는 코드(예: API 요청·응답 타입)를 패키지로 나눌지는 plan에서 정한다.
+- 웹, 앱, `packages/`는 하나의 pnpm 워크스페이스로 묶는다. 패키지를 나눈 이유와 각 패키지의 내용은 [001 research](../specs/001-common-foundation/research.md) R4에 있다.
 - 문서(`docs/`, `specs/`, `.specify/`)는 지금 위치를 유지한다.
 
 ## 3. 버전
@@ -86,12 +87,21 @@ Spring 스케줄러로 주기적으로 DB를 보고 기한이 지난 건을 처�
 공지 예약 게시(010 FR-003), 약관 시행일(003 FR-002), 운영 기록 1년 보관 뒤 삭제(012 FR-008)이다.
 작업별 주기와 정확한 시각은 각 spec의 plan에서 정한다.
 
+### 4.4 서버 상태 확인
+
+Spring Boot Actuator를 쓰고 `health`(상태 값)만 로그인 없이 공개한다. 상세 정보와 다른 Actuator 경로는 공개하지 않는다.
+운영 배포의 상태 확인에도 이 경로를 쓴다. 근거는 001 research R5에 있다.
+
 ## 5. 웹과 앱
 
 | 항목 | 웹 | 앱 |
 |---|---|---|
-| 프레임워크 | Next.js (App Router) | Expo |
+| 프레임워크 | Next.js (App Router) | Expo (Expo Router) |
 | 언어 | TypeScript | TypeScript |
+| 스타일 | Tailwind CSS | NativeWind |
+| 서버 데이터 불러오기 | TanStack Query | TanStack Query |
+| 양식과 입력 검사 | React Hook Form, Zod | React Hook Form, Zod |
+| API 타입 | 서버의 springdoc-openapi 명세에서 openapi-typescript로 생성 | 웹과 같음 |
 | 검증 환경 | 공식 지원 브라우저는 001 plan에서 정한다 | Android 실기기. 에뮬레이터는 쓰지 않는다(constitution "개발 환경 제약") |
 
 - 웹과 앱은 API 결과를 표시만 하고 업무 규칙을 다시 구현하지 않는다(constitution I).
