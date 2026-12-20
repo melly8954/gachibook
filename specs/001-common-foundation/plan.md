@@ -46,14 +46,14 @@
 
 | 원칙 | 확인 | 결과 |
 |---|---|---|
-| I. 업무 규칙의 단일 원천 | 사진 형식·용량, 동시 수정, 권한 판단을 서버에 둔다. 웹·앱의 사진 검사와 입력 검사는 편의용이며 최종 판단은 서버가 한다 | 통과 |
+| I. 업무 규칙의 단일 원천 | 사진 형식·용량·가로세로, 동시 수정, 권한 판단을 서버에 둔다. 웹·앱의 사진 검사와 입력 검사는 편의용이며 최종 판단은 서버가 한다 | 통과 |
 | II. 서버 측 권한 강제 | 모든 요청을 기본 거부하고 영역 규칙, 요청마다 DB에서 읽은 역할, 소유 확인으로 허용한다. 쿠키 요청에는 CSRF 방어를 둔다. 화면의 메뉴 숨김과 웹의 영역 이동 처리는 편의용으로만 둔다 | 통과 |
 | III. 확정된 범위만 구현 | 계정·로그인(002, 004), 예약 등 다른 spec의 기능은 만들지 않고, 그 spec이 쓸 공통 부품만 만든다 | 통과 |
 | IV. 핵심 규칙 테스트 우선 | 권한 거절(SC-001), 동시 수정 거절(SC-003), 사진 거절(FR-021)은 테스트를 먼저 쓴다. 화면 테스트는 오류 화면·로그인 복귀·이탈 경고 등 핵심 흐름만 | 통과 |
 | V. 외부 연동 분리 | 파일 저장을 인터페이스(`FileStorage`) 뒤에 두고 설정으로 로컬·S3 호환을 고른다 | 통과 |
 | 개발 환경 제약 | 개발 DB만 Docker로 띄우고, 테스트는 내장 PostgreSQL. 앱은 실기기 | 통과 |
 | 기술 문서 준수 | tech-stack의 선택을 따른다. 001에서 새로 고른 라이브러리(스타일, 화면 데이터, 양식, API 타입 생성)와 `packages/` 구성은 tech-stack 2장·5장에 올렸다. 그 밖에는 tech-stack이 plan으로 넘긴 것(배치, 지원 브라우저, 이미지 처리 방식)만 정한다 | 통과 |
-| 개발 절차: 독립 검토 | 2026-12-21 작성 맥락이 없는 하위 에이전트가 검토했다. 지적은 원문으로 확인해 반영했고, 다른 spec·plan으로 넘긴 것은 [research.md](research.md) "다른 plan에 넘기는 것"에 있다 | 통과 |
+| 개발 절차: 독립 검토 | 2026-12-21 두 차례 검토했다. 1차는 작성 맥락이 없는 하위 에이전트, 2차는 `plan-reviewer`(공통 래퍼 집중 검토 포함)다. 지적은 원문으로 확인해 반영했고, 사용자 결정이 필요한 것은 사용자와 정했다. 다른 spec·plan으로 넘긴 것은 [research.md](research.md) "다른 plan에 넘기는 것"에 있다 | 통과 |
 
 Phase 1 설계 뒤 다시 확인: 통과. 설계 문서([data-model.md](data-model.md), [contracts/](contracts/))가 위 표의 판단을 바꾸지 않는다.
 
@@ -83,26 +83,26 @@ server/                          # Spring Boot API (Gradle, Groovy DSL)
     ├── main/java/com/gachibook/
     │   ├── GachibookApplication.java
     │   ├── common/
-    │   │   ├── security/        # 역할, 영역별 경로 규칙, 기본 거부, 현재 사용자
-    │   │   ├── response/        # 공통 래퍼 ApiResult, 오류 코드, 예외 처리
+    │   │   ├── security/        # 역할, 영역별 경로 규칙, 기본 거부, 로그인 주체, 역할·계정 상태를 읽는 인터페이스(002·004·005가 구현)
+    │   │   ├── response/        # 공통 래퍼 ApiResult·ApiError, 오류 코드 enum, 예외 처리기, /error 처리기
     │   │   ├── persistence/     # 공통 열(id, version, 생성·수정 시각)
     │   │   ├── paging/          # 관리 목록(페이지)·손님 목록(이어 불러오기) 응답
     │   │   ├── time/            # KST 시계
     │   │   └── storage/         # FileStorage 인터페이스와 로컬·S3 호환 구현
-    │   └── image/               # 사진 올리기 API, 형식·용량 검사, 메타데이터 제거
+    │   └── image/               # 사진 올리기 API, 형식·용량·가로세로 검사, 메타데이터 제거
     ├── main/resources/
     │   ├── application.yml          # 공통
     │   ├── application-local.yml    # 개발 PC
     │   ├── application-dev.yml      # 스테이징 (틀만)
     │   ├── application-prod.yml     # 운영
     │   └── db/migration/        # Flyway 변경 파일
-    ├── test/java/com/gachibook/
+    ├── test/java/com/gachibook/     # 공통 테스트 기반 클래스(test 프로필), 테스트 전용 인증, OpenAPI 명세 내보내기
     └── test/resources/
         └── application-test.yml     # 테스트 전용: 내장 PostgreSQL, 가짜 외부 연동
 
 web/                             # Next.js (App Router)
 └── src/
-    ├── app/
+    ├── app/                     # 영역마다 루트 레이아웃을 따로 둘지는 R15 시험으로 정한다
     │   ├── (customer)/          # 손님 웹 /
     │   ├── host/                # 호스트 센터 /host
     │   └── admin/               # 관리자 콘솔 /admin
@@ -117,7 +117,7 @@ mobile/                          # Expo (Expo Router)
 
 packages/
 ├── api-types/                   # OpenAPI 명세(openapi.json)와 거기서 만든 API 타입
-├── shared/                      # 일시·금액 표기(FR-005, FR-006), 상태 이름(FR-014), 사진 조건 상수
+├── shared/                      # 응답 해석(ApiResult 풀기, 오류 코드→화면), 일시·금액 표기(FR-005, FR-006), 상태 이름(FR-014), 사진 조건 상수
 └── design-tokens/               # ui-design.md의 색·모서리·간격·글꼴 값 (Tailwind·NativeWind가 각자 읽음)
 
 compose.yaml                     # 개발용 PostgreSQL 컨테이너
