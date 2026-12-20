@@ -14,8 +14,8 @@
 
 | 경로 | 허용 | 조건 |
 |---|---|---|
-| `GET /files/**` | 로그인 없이 | `local` 프로필의 사진 파일([research.md](../research.md) R8) |
-| `/v3/api-docs/**`, Swagger UI | 로그인 없이 | `local` 프로필에서만([research.md](../research.md) R4) |
+| `GET /files/**` | 로그인 없이 | 로컬 디스크 사진 제공 설정이 켜진 `local`·`test` 프로필의 사진 파일([research.md](../research.md) R8) |
+| `/v3/api-docs/**`, Swagger UI | 로그인 없이 | 명세 공개 설정이 켜진 `local`·`test` 프로필에서만([research.md](../research.md) R4) |
 | 서버 상태 확인(health) | 로그인 없이 | 상태 값만 내보낸다 |
 
 - 위 규칙에 없는 요청은 모두 거부한다. 로그인하지 않았으면 401, 로그인했으면 403이다.

@@ -52,7 +52,7 @@
 | IV. 핵심 규칙 테스트 우선 | 권한 거절(SC-001), 동시 수정 거절(SC-003), 사진 거절(FR-021)은 테스트를 먼저 쓴다. 화면 테스트는 오류 화면·로그인 복귀·이탈 경고 등 핵심 흐름만 | 통과 |
 | V. 외부 연동 분리 | 파일 저장을 인터페이스(`FileStorage`) 뒤에 두고 설정으로 로컬·S3 호환을 고른다 | 통과 |
 | 개발 환경 제약 | 개발 DB만 Docker로 띄우고, 테스트는 내장 PostgreSQL. 앱은 실기기 | 통과 |
-| 기술 문서 준수 | tech-stack의 선택을 따른다. 001에서 새로 고른 라이브러리(스타일, 화면 데이터, 양식, API 타입 생성)와 `packages/` 구성은 tech-stack 2장·5장에 올렸다. 그 밖에는 tech-stack이 plan으로 넘긴 것(배치, 지원 브라우저, 이미지 처리 방식)만 정한다 | 통과 |
+| 기술 문서 준수 | tech-stack의 선택을 따른다. 001에서 새로 고른 라이브러리(스타일, 화면 데이터, 양식, API 타입 생성)와 `packages/` 구성은 tech-stack 2장·5장에, 서버 상태 확인(Actuator)은 4.4에 올렸다. 그 밖에는 tech-stack이 plan으로 넘긴 것(배치, 지원 브라우저, 이미지 처리 방식)만 정한다 | 통과 |
 | 개발 절차: 독립 검토 | 2026-12-21 두 차례 검토했다. 1차는 작성 맥락이 없는 하위 에이전트, 2차는 `plan-reviewer`(공통 래퍼 집중 검토 포함)다. 지적은 원문으로 확인해 반영했고, 사용자 결정이 필요한 것은 사용자와 정했다. 다른 spec·plan으로 넘긴 것은 [research.md](research.md) "다른 plan에 넘기는 것"에 있다 | 통과 |
 
 Phase 1 설계 뒤 다시 확인: 통과. 설계 문서([data-model.md](data-model.md), [contracts/](contracts/))가 위 표의 판단을 바꾸지 않는다.
@@ -97,10 +97,12 @@ server/                          # Spring Boot API (Gradle, Groovy DSL)
     │   ├── application-prod.yml     # 운영
     │   └── db/migration/        # Flyway 변경 파일
     ├── test/java/com/gachibook/     # 공통 테스트 기반 클래스(test 프로필), 테스트 전용 인증, OpenAPI 명세 내보내기
+    │   └── spike/               # tasks 첫 단계의 시험(research R15). 결과를 기록한 뒤 지운다
     └── test/resources/
         └── application-test.yml     # 테스트 전용: 내장 PostgreSQL, 가짜 외부 연동
 
 web/                             # Next.js (App Router)
+├── e2e/                         # Playwright 핵심 흐름 테스트(quickstart 4장)
 └── src/
     ├── app/                     # 영역마다 루트 레이아웃을 따로 둘지는 R15 시험으로 정한다
     │   ├── (customer)/          # 손님 웹 /

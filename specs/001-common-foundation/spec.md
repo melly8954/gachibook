@@ -1,6 +1,6 @@
 # Feature Specification: 공통 기반
 
-**Feature Branch**: `docs/split-specs`
+**Feature Branch**: `docs/001-common-foundation`
 
 **Created**: 2026-12-20
 

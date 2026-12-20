@@ -38,7 +38,7 @@ pnpm --filter mobile start
 - 서버는 `localhost:8080`, 웹은 `localhost:3000`이다. 웹의 `/api/**` 요청은 서버로 넘어간다.
 - 앱은 같은 네트워크의 Android 휴대폰에서 연다. 서버 주소는 앱 설정 파일의 PC IP로 바꾼다.
   휴대폰에서 사진을 보려면 서버의 사진 기준 주소 설정도 PC IP로 바꾼다([research.md](research.md) R8).
-- OpenAPI 명세와 Swagger UI는 `local` 프로필에서만 열린다.
+- OpenAPI 명세와 Swagger UI는 `local` 프로필(과 자동 테스트의 `test` 프로필)에서만 열린다.
 
 ## 3. 자동 테스트
 
@@ -67,14 +67,15 @@ spec의 수용 시나리오 1·4처럼 다른 spec이 있어야 하는 흐름은
 |---|---|---|---|
 | 규칙에 없는 API는 막힌다 | FR-002, SC-001 | 서버 테스트: 경로 규칙에 없는 요청을 로그인 없이, 로그인해서 보내기 | 로그인 없이는 401 `UNAUTHENTICATED`, 로그인하면 403 `FORBIDDEN`. 둘 다 `ApiResult` 실패 형식 |
 | 다른 영역의 로그인은 받지 않는다 | FR-003, SC-001, 수용 시나리오 4 | 서버 테스트: 회원으로 `/api/admin/**`, 운영자로 `/api/host/**`. 같은 ID(예: 5번)의 회원 토큰과 운영자 토큰을 바꿔 보내기 | 모두 401 `UNAUTHENTICATED` |
-| 로그인 없이 여는 경로 | R5 | 서버 테스트: `local`과 `test` 프로필에서 `GET /files/…`, `/v3/api-docs`, 상태 확인 부르기 | `/files/**`와 상태 확인은 로그인 없이 열린다. 명세는 `local`에서만 열리고 그 밖에서는 막힌다 |
+| 로그인 없이 여는 경로 | R5 | 서버 테스트: `test` 프로필에서 `GET /files/…`, `/v3/api-docs`, 상태 확인 부르기. 명세 공개 설정을 끈 테스트 설정으로 `/v3/api-docs` 다시 부르기 | 셋 다 로그인 없이 열린다. 명세 설정을 끄면 `/v3/api-docs`는 막힌다. Docker DB를 쓰는 `local` 프로필은 자동 테스트에서 켜지 않는다 |
 | 방문자는 허용한 API만 쓴다 | FR-023 | 서버 테스트: 로그인 없이 허용 목록에 없는 손님 API 부르기 | 401 `UNAUTHENTICATED`. 허용 목록의 실제 API는 007·010·003·004를 만들 때 확인한다 |
 | 역할이 모자라면 막힌다 | FR-003, FR-016, SC-001 | 서버 테스트: 호스트가 아닌 회원과 그만둔 호스트로 `/api/host/**` | 403 `FORBIDDEN` |
 | 역할 변경은 다음 요청부터 적용된다 | 002 FR-006, 005 | 서버 테스트: 같은 토큰으로 요청 → DB에서 역할·호스트 상태 변경 → 같은 토큰으로 다시 요청 | 두 번째 요청은 바뀐 역할로 판단된다 |
 | 쿠키 인증 요청은 CSRF 토큰이 있어야 한다 | tech-stack 4.2 | 서버 테스트: 쿠키로 인증한 `POST`를 CSRF 토큰 없이 보내기 | 403 `CSRF_INVALID` (`FORBIDDEN`이 아님) |
 | 처리하지 못한 예외 | FR-015 | 서버 테스트: 시험용 API에서 예외 발생 | 500 `TEMPORARY_ERROR` (401·403으로 바뀌지 않음), `error.traceId`가 있고 서버 로그에 같은 값이 남는다 |
 | Spring이 내는 4xx는 원래 상태를 지킨다 | FR-015, api-common 2장 | 서버 테스트: 지원하지 않는 메서드, 지원하지 않는 형식, 읽을 수 없는 JSON, 없는 API 경로 | 405 `METHOD_NOT_ALLOWED`, 415 `UNSUPPORTED_MEDIA_TYPE`, 400 `BAD_REQUEST`, 404 `NOT_FOUND`. 모두 `ApiResult` 실패 형식이고 500이 아니다 |
-| 필터 단계의 업로드 크기 초과 | FR-021, api-common 2장 | 서버 테스트: 쿠키 인증 요청에 CSRF 헤더 없이 10MB 넘는 사진 보내기 | 413 `IMAGE_TOO_LARGE` 또는 403 `CSRF_INVALID` 중 하나이고, 둘 다 `ApiResult` 실패 형식이다(500이 아님) |
+| 업로드 크기 초과(CSRF 헤더 있음) | FR-021, api-common 2장 | 서버 테스트: CSRF 헤더를 넣은 쿠키 인증 요청으로 10MB 넘는 사진 보내기 | 413 `IMAGE_TOO_LARGE`, `ApiResult` 실패 형식 |
+| 업로드 크기 초과(필터 단계) | FR-021, api-common 2장 | 서버 테스트: CSRF 헤더 없이 10MB 넘는 사진 보내기 | 필터 순서에 따라 403 `CSRF_INVALID` 또는 413이며, 어느 쪽이든 `ApiResult` 실패 형식이고 500이 아니다 |
 | 내용 없는 성공과 목록 형식 | api-common 2·3장 | 서버 테스트: 시험용 삭제 API, 관리 목록 API(`page=1`, `sort=createdAt,desc`) | 삭제는 200과 `data: null`. 목록은 `items`·`page`(1부터)·`totalPages`이고 `content`·`pageable`이 없다 |
 | 남의 데이터는 없는 것처럼 보인다 | FR-016, 수용 시나리오 2 | 서버 테스트: 다른 회원 소유 데이터 조회 | 404 `NOT_FOUND` |
 | 역할에 없는 메뉴는 권한 없음 | FR-016, 수용 시나리오 3 | 서버 테스트: 콘텐츠 담당으로 백오피스 메뉴 API | 403 `FORBIDDEN` |
