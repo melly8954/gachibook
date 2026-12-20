@@ -51,7 +51,8 @@
 모든 plan이 지켜야 하는 조건이다.
 
 - 개발 PC는 RAM 16GB, 4코어 기준이다. 개발 중에는 필요한 서버만 실행한다.
-- 안드로이드 에뮬레이터와 Docker 없이 개발·테스트가 가능해야 한다(MUST).
+- 안드로이드 에뮬레이터 없이 개발·테스트가 가능해야 한다(MUST).
+- 개발용 DB 같은 보조 서비스는 Docker로 띄울 수 있다. 단, 자동 테스트는 Docker 없이 돌아야 한다(MUST).
 - 실제 기술 선택(언어, 프레임워크, DB 등)은 프로젝트 `docs/`의 기술 문서가 원천이며,
   각 plan은 이를 따른다(MUST).
 
@@ -72,4 +73,4 @@
 - 준수 확인: 각 plan의 Constitution Check와 `/speckit-analyze`에서 이 문서와의 충돌을
   확인한다.
 
-**Version**: 1.0.1 | **Ratified**: 2026-12-19 | **Last Amended**: 2026-12-20
+**Version**: 1.1.0 | **Ratified**: 2026-12-19 | **Last Amended**: 2026-12-20
