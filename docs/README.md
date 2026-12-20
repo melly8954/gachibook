@@ -9,6 +9,7 @@
 | [roadmap.md](roadmap.md) | 1차 이후 차수별 후보 (1차 범위는 기능 spec이 원천) |
 | [glossary.md](glossary.md) | 여러 spec이 함께 쓰는 용어(프로그램, 일정, 회차) |
 | [screens.md](screens.md) | 1차 전체 화면의 ID·유형·담당 spec 목록 (화면별 요구사항은 담당 spec이 원천) |
+| [tech-stack.md](tech-stack.md) | 기술 선택: 전체 구성, 저장소 구조, 버전, DB, 로그인 방식, 예약 작업, 테스트 도구, 외부 연동 (모든 plan이 따름) |
 
 ## 기능 spec (1차)
 
