@@ -14,8 +14,10 @@
 - 프로젝트 이름은 가치북(GachiBook)이다. 같이(함께) + 가치(value) + book(예약)을 겹친 이름이다.
 - 기능 작업은 Spec Kit 흐름(`/speckit-specify` → `/speckit-clarify` → `/speckit-plan` →
   `/speckit-tasks` → `/speckit-implement`)을 따른다.
-  plan과 tasks 사이의 독립 검토는 constitution "개발 절차"가 원천이다. Claude는 이 대화의 맥락을 넘기지 않은
-  새 하위 에이전트에게 읽기 전용으로 맡기고, 결과는 원문과 대조해 확인한 뒤 반영한다.
+  plan과 tasks 사이의 독립 검토는 constitution "개발 절차"가 원천이다. Claude는 이 대화의 맥락을 넘기지 않고
+  `plan-reviewer` 하위 에이전트([.claude/agents/plan-reviewer.md](.claude/agents/plan-reviewer.md))에게 맡긴다.
+  주요 결정과 위험 후보를 적은 메모를 함께 넘길 수 있으며, 넘긴 메모는 결과와 함께 사용자에게 보인다.
+  결과는 원문과 대조해 확인한 뒤 반영한다.
 
 ## 주석 규칙
 
