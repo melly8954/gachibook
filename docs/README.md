@@ -5,7 +5,7 @@
 | 문서 | 범위 |
 |---|---|
 | [git-convention.md](git-convention.md) | 커밋 메시지 형식, 브랜치 역할·이름·병합 방식 |
-| [ui-design.md](ui-design.md) | 화면 디자인: 톤, 색(라이트·다크), 글꼴, 모양, 화면 너비, 화면 뼈대, 토스트 (동작 규칙은 기능 spec이 원천) |
+| [ui-design.md](ui-design.md) | 화면 디자인: 톤, 색(라이트·다크), 글꼴, 모양, 화면 너비, 화면 뼈대, 토스트, 컴포넌트, 문구 말투 (동작 규칙은 기능 spec이 원천) |
 | [roadmap.md](roadmap.md) | 1차 이후 차수별 후보 (1차 범위는 기능 spec이 원천) |
 | [glossary.md](glossary.md) | 여러 spec이 함께 쓰는 용어(프로그램, 일정, 회차) |
 | [screens.md](screens.md) | 1차 전체 화면의 ID·유형·담당 spec 목록 (화면별 요구사항은 담당 spec이 원천) |
