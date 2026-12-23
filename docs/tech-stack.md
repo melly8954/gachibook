@@ -115,6 +115,8 @@ Spring Boot Actuator를 쓰고 `health`(상태 값)만 로그인 없이 공개�
 | 웹 | 부품: Vitest, Testing Library. 핵심 흐름: Playwright |
 | 앱 | Jest, React Native Testing Library. 실제 동작은 Android 실기기로 확인한다 |
 
+- 웹, 앱, 공통 패키지는 ESLint로 코드 실수를 검사한다. React 훅 의존성 누락처럼 경고로 나오는 것도 실패로 처리한다.
+  Next.js와 Expo 규칙이 쓰는 `eslint-plugin-react`가 ESLint 10을 지원할 때까지 9를 쓴다.
 - 자동 테스트는 Docker 없이 돈다(constitution "개발 환경 제약"). 그래서 Docker가 필요한 Testcontainers는 쓰지 않는다.
 - 서버 테스트에 H2 같은 다른 DB를 쓰지 않는 이유: 동시 신청에서 정원 초과 0건(008 SC-002)처럼 잠금 동작을 운영과 같은 DB로 확인해야 한다.
 - 무엇을 테스트로 먼저 쓰는지는 constitution IV를 따른다.

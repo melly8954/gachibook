@@ -11,6 +11,7 @@
 | Node.js | 26 | 웹, 앱, 공통 패키지 |
 | pnpm | 최신 | 웹, 앱, 공통 패키지 |
 | Docker | 아무 버전 | 개발용 PostgreSQL만. 테스트에는 필요 없다 |
+| gitleaks | 최신 | 커밋할 때 비밀 정보 검사. 없으면 커밋이 막힌다 |
 | Android 휴대폰 | | 앱 확인(에뮬레이터는 쓰지 않는다) |
 
 ## 2. 실행
@@ -35,6 +36,7 @@ pnpm install; pnpm --filter web dev
 pnpm --filter mobile start
 ```
 
+- `pnpm install`을 하면 git 훅도 함께 켜진다. 서버만 작업할 때는 직접 켠다([git-checks.md](../../docs/git-checks.md) 1장).
 - 서버는 `localhost:8080`, 웹은 `localhost:3000`이다. 웹의 `/api/**` 요청은 서버로 넘어간다.
 - 앱은 같은 네트워크의 Android 휴대폰에서 연다. 서버 주소는 앱 설정 파일의 PC IP로 바꾼다.
   휴대폰에서 사진을 보려면 서버의 사진 기준 주소 설정도 PC IP로 바꾼다([research.md](research.md) R8).
@@ -56,6 +58,12 @@ pnpm --filter web e2e
 
 - 서버 테스트는 공통 테스트 기반 클래스가 `test` 프로필을 켜고 내장 PostgreSQL로 돌아서 Docker가 꺼져 있어도 된다.
 - 서버 API를 바꾼 뒤에는 `pnpm gen:api`로 `packages/api-types`를 다시 만든다. 서버 테스트로 명세를 내보낸 뒤 타입을 만들므로 Docker DB가 필요 없다([research.md](research.md) R4).
+
+코드 검사(ESLint, 타입)는 다음으로 돌린다.
+
+```powershell
+pnpm lint; pnpm -r typecheck
+```
 
 ## 4. 검증 시나리오
 

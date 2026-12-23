@@ -6,6 +6,7 @@
 ## 1. 처음 한 번: 훅 켜기
 
 저장소를 새로 받으면 gitleaks를 설치하고 훅을 켠다. 켜지 않으면 훅은 경고 없이 동작하지 않는다.
+`pnpm install`을 하면 루트 `package.json`의 `prepare`가 훅을 켜므로, 두 번째 명령은 서버만 작업할 때처럼 `pnpm install`을 하지 않는 경우에만 실행한다.
 
 ```powershell
 winget install Gitleaks.Gitleaks
@@ -24,7 +25,7 @@ git은 원래 `.git/hooks/`의 훅을 실행한다. 이 저장소가 `.githooks/
 | | `.git/hooks/` (기본) | `.githooks/` (이 저장소) |
 |---|---|---|
 | 커밋과 공유 | 안 됨. 받은 폴더에만 남는다 | 됨. 변경 기록도 남는다 |
-| 켜는 방법 | 파일만 있으면 동작한다 | 받은 저장소마다 위 명령을 한 번 실행한다 |
+| 켜는 방법 | 파일만 있으면 동작한다 | 받은 저장소마다 `pnpm install`이나 위 명령을 한 번 실행한다 |
 
 ## 2. 검사 구성
 

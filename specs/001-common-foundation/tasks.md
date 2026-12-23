@@ -41,6 +41,8 @@ description: "001 공통 기반 구현 작업 목록"
 - [X] T010 시험(research R8·R15): 이미지 처리 라이브러리 후보로 JPG·PNG·WEBP 읽기·쓰기, 방향 반영, EXIF 제거가 Windows에서 되는지 `{test}spike/ImageLibrarySpikeTest.java`로 확인한다. 고른 라이브러리와 Linux 동작 근거를 research R8에 적고 `docs/tech-stack.md` 8장 "사진 올리기와 저장" 행에 올린다
 - [X] T011 시험(research R4·R15): springdoc이 제네릭 `ApiResult<T>` 반환형을 응답별 스키마로 펼치는지, openapi-typescript가 만든 타입에서 `data`·`error`를 쓸 수 있는지 시험용 컨트롤러로 확인하고 research R15에 기록한다
 - [X] T012 시험(research R8·R15): Next.js rewrites로 `/api/**`를 Spring에 넘길 때 11MB multipart 본문이 잘리지 않는지, middleware(proxy)를 둔 상태에서도 확인한다. 필요한 Next.js 설정을 `web/next.config.ts`에 두고 research R15에 기록한다
+- [X] T102 루트 `package.json`에 훅을 켜는 `prepare`를 넣고, 웹·앱·공통 패키지에 ESLint를 넣는다: `eslint.config.mjs`, `web/eslint.config.mjs`, `mobile/eslint.config.js`(tech-stack 6장)
+- [ ] T103 PR에서 코드를 검사하는 `.github/workflows/ci.yml`을 만든다. job은 `server`(테스트, 빌드), `web`(lint, 타입 검사, 테스트, 빌드, 공통 패키지 포함), `mobile`(lint, 타입 검사, 테스트, 앱 묶음 생성), `api-types`(`pnpm gen:api` 결과와 커밋된 파일 비교), `e2e`(develop → main PR과 수동 실행)다. develop PR에서는 바뀐 폴더와 관련된 job만 돌린다. 테스트를 일부러 깨뜨리면 해당 job이 실패하는지 확인한다
 
 ---
 
