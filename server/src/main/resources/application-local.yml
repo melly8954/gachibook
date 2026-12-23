@@ -1,0 +1,20 @@
+# 개발 PC. DB 값은 compose.yaml의 개발용 값과 같다
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:${DB_PORT:5432}/gachibook
+    username: gachibook
+    password: ${DB_PASSWORD:gachibook-local}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+gachibook:
+  storage:
+    type: local
+    local-dir: ./build/local-files
+    # Android 실기기로 사진을 볼 때는 PC의 IP로 변경
+    base-url: ${STORAGE_BASE_URL:http://localhost:8080}
+    serve-local-files: true

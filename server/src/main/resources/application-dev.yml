@@ -1,0 +1,6 @@
+# 스테이징. 서버가 생기기 전까지 틀만 둔다 (001 research R16)
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}

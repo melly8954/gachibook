@@ -1,0 +1,49 @@
+# 환경과 무관한 공통 값. 기본 프로필은 두지 않는다 (001 research R16)
+spring:
+  application:
+    name: gachibook
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: Asia/Seoul
+  jackson:
+    time-zone: Asia/Seoul
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+
+server:
+  tomcat:
+    # 이 크기까지는 연결을 끊지 않고 413으로 응답 (001 research R8)
+    max-swallow-size: 50MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  default-produces-media-type: application/json
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+gachibook:
+  storage:
+    # 로컬 디스크 사진을 /files/**로 제공할지 여부
+    serve-local-files: false
+
+logging:
+  pattern:
+    # 실패 응답의 error.traceId로 로그를 찾기 위한 값 (001 api-common 2장)
+    correlation: "[%X{traceId:-}] "
