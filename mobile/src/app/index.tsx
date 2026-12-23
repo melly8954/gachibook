@@ -6,7 +6,7 @@ export default function Index() {
   return (
     <View className="flex-1 items-center justify-center bg-background">
       <Text className="text-title text-primary">가치북</Text>
-      <Text className="text-body text-text">{formatDateTime(20261220)}</Text>
+      <Text className="text-body text-text">{formatDateTime('2026-12-20T14:00:00+09:00')}</Text>
     </View>
   );
 }

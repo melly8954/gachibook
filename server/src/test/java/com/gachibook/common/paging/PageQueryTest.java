@@ -23,7 +23,7 @@ class PageQueryTest {
         Pageable pageable = new PageQuery(null, null, null).toPageable(ALLOWED, DEFAULT_SORT);
 
         assertThat(pageable.getPageNumber()).isZero();
-        assertThat(pageable.getPageSize()).isEqualTo(11);
+        assertThat(pageable.getPageSize()).isEqualTo(10);
         assertThat(pageable.getSort()).isEqualTo(DEFAULT_SORT);
     }
 
