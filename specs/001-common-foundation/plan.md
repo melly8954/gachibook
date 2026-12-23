@@ -38,7 +38,7 @@
 
 **Constraints**: 모든 일시는 KST(spec Assumptions). 개발 PC RAM 16GB, 자동 테스트는 Docker 없이(constitution "개발 환경 제약")
 
-**Scale/Scope**: 1차 화면 56개(docs/screens.md: 손님 16, 호스트 센터 11, 관리자 콘솔 26, 공통 오류 3), 역할 5개, 채널 4개(손님 웹, 앱, 호스트 센터, 관리자 콘솔)
+**Scale/Scope**: 1차 화면 56개(docs/ui/screens.md: 손님 16, 호스트 센터 11, 관리자 콘솔 26, 공통 오류 3), 역할 5개, 채널 4개(손님 웹, 앱, 호스트 센터, 관리자 콘솔)
 
 ## Constitution Check
 

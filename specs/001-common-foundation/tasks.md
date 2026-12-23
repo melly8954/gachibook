@@ -76,7 +76,7 @@ description: "001 공통 기반 구현 작업 목록"
 
 ### 웹·앱 공통 패키지
 
-- [ ] T028 [P] `packages/design-tokens/src/index.ts`에 [docs/ui-design.md](../../docs/ui-design.md) 2~4장의 색(라이트·다크), 글꼴, 모서리, 간격 값을 TypeScript 상수로 둔다. Tailwind·NativeWind 설정 파일이 아니라 값만 둔다(research R4)
+- [ ] T028 [P] `packages/design-tokens/src/index.ts`에 [docs/ui/ui-design.md](../../docs/ui/ui-design.md) 2~4장의 색(라이트·다크), 글꼴, 모서리, 간격 값을 TypeScript 상수로 둔다. Tailwind·NativeWind 설정 파일이 아니라 값만 둔다(research R4)
 - [ ] T029 [P] `web/tailwind.config.ts`와 `mobile/tailwind.config.js`가 각자 `@gachibook/design-tokens`를 읽게 설정한다
 - [ ] T030 `pnpm gen:api`를 만든다: 서버 테스트 `{test}support/OpenApiExportTest.java`가 내장 PostgreSQL로 서버를 띄워 명세를 `packages/api-types/openapi.json`에 저장하고, openapi-typescript가 `packages/api-types/src/schema.ts`를 만든다(research R4). Docker DB 없이 돌아야 한다
 - [ ] T031 응답 해석 함수 `packages/shared/src/api/parseResponse.ts`를 만든다. 성공이면 `data`를 돌려주고, 실패면 `code`·`message`·`fieldErrors`·`details`·`traceId`를 담은 `ApiClientError`를 던진다. 본문이 `ApiResult`가 아니면 상태 코드만으로 판단한다(api-common 2장 "래퍼를 쓰지 않는 응답")

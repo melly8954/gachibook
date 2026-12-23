@@ -2,14 +2,13 @@
 
 프로젝트 기준 문서의 목록과 범위다. 작업에 필요한 문서만 골라 읽는다.
 
-| 문서 | 범위 |
-|---|---|
-| [git-convention.md](git-convention.md) | 커밋 메시지 형식, 브랜치 역할·이름·병합 방식 |
-| [ui-design.md](ui-design.md) | 화면 디자인: 톤, 색(라이트·다크), 글꼴, 모양, 화면 너비, 화면 뼈대, 토스트 (동작 규칙은 기능 spec이 원천) |
-| [roadmap.md](roadmap.md) | 1차 이후 차수별 후보 (1차 범위는 기능 spec이 원천) |
-| [glossary.md](glossary.md) | 여러 spec이 함께 쓰는 용어(프로그램, 일정, 회차) |
-| [screens.md](screens.md) | 1차 전체 화면의 ID·유형·담당 spec 목록 (화면별 요구사항은 담당 spec이 원천) |
-| [tech-stack.md](tech-stack.md) | 기술 선택: 전체 구성, 저장소 구조, 버전, DB, 로그인 방식, 예약 작업, 테스트 도구, 외부 연동 (모든 plan이 따름) |
+| 분류 | 문서 | 범위 |
+|---|---|---|
+| 화면 설계(UI) | [ui/](ui/README.md) | 1차 전체 화면 목록(`screens.md`), 디자인 규칙(`ui-design.md`), 화면 시안(`mockups/`) |
+| 기술 | [tech-stack.md](tech-stack.md) | 기술 선택: 전체 구성, 저장소 구조, 버전, DB, 로그인 방식, 예약 작업, 테스트 도구, 외부 연동 (모든 plan이 따름) |
+| 용어·범위 | [glossary.md](glossary.md) | 여러 spec이 함께 쓰는 용어(프로그램, 일정, 회차) |
+| 용어·범위 | [roadmap.md](roadmap.md) | 1차 이후 차수별 후보 (1차 범위는 기능 spec이 원천) |
+| 협업 | [git-convention.md](git-convention.md) | 커밋 메시지 형식, 브랜치 역할·이름·병합 방식 |
 
 ## 기능 spec (1차)
 

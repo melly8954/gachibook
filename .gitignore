@@ -43,3 +43,7 @@ next-env.d.ts
 dist/
 web-build/
 expo-env.d.ts
+
+# 화면 시안 스크립트 (docs/ui/mockups)
+__pycache__/
+docs/ui/mockups/index.html
