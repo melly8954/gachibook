@@ -18,6 +18,7 @@
   `plan-reviewer` 하위 에이전트([.claude/agents/plan-reviewer.md](.claude/agents/plan-reviewer.md))에게 맡긴다.
   주요 결정과 위험 후보를 적은 메모를 함께 넘길 수 있으며, 넘긴 메모는 결과와 함께 사용자에게 보인다.
   결과는 원문과 대조해 확인한 뒤 반영한다.
+- 화면이 있는 기능의 plan, tasks, 구현은 [docs/ui/README.md](docs/ui/README.md)의 "문서, 시안, 화면 코드의 관계"를 따른다.
 
 ## 주석 규칙
 
