@@ -29,18 +29,18 @@ description: "001 공통 기반 구현 작업 목록"
 
 **구현 브랜치**: `feat/001-scaffold` (Phase 1과 Phase 2를 함께)
 
-- [ ] T001 저장소 루트에 `pnpm-workspace.yaml`(web, mobile, packages/*)과 루트 `package.json`(스크립트 `gen:api`, `test` 자리)을 만든다. Node 26, pnpm 최신 기준
-- [ ] T002 [P] `server/`에 Spring Boot 4.2 Gradle(Groovy DSL) 프로젝트를 만든다: `server/build.gradle`, `server/settings.gradle`, `{main}GachibookApplication.java`. 의존성은 001에 필요한 것만 넣는다: Web, Security, Data JPA, Validation, Actuator, Flyway, PostgreSQL 드라이버, QueryDSL(OpenFeign), springdoc-openapi(tech-stack 3·4장). ShedLock 등은 쓰는 spec에서 넣는다
-- [ ] T003 [P] `web/`에 Next.js 16(App Router, TypeScript) 앱을 만들고 Tailwind CSS, TanStack Query, React Hook Form, Zod, Vitest, Testing Library, Playwright를 넣는다: `web/package.json`, `web/next.config.ts`
-- [ ] T004 [P] `mobile/`에 Expo SDK 58(Expo Router, TypeScript) 앱을 만들고 NativeWind, TanStack Query, React Hook Form, Zod, Jest, React Native Testing Library를 넣는다: `mobile/package.json`, `mobile/app.config.ts`
-- [ ] T005 [P] `packages/api-types`, `packages/shared`, `packages/design-tokens`의 TypeScript 패키지 틀(`package.json`, `tsconfig.json`, `src/index.ts`)을 만든다
-- [ ] T006 [P] 저장소 루트에 개발용 PostgreSQL 18 컨테이너 `compose.yaml`(서비스 이름 `postgres`)과 값이 빈 `.env.example`(DB 비밀번호, 사진 기준 주소 등 키만)을 만든다. `.env`는 커밋하지 않는다(git 규칙)
-- [ ] T007 시험(research R15): zonky 내장 PostgreSQL 18이 Windows에서 Spring Boot 테스트로 뜨는지 `{test}spike/EmbeddedPostgresSpikeTest.java`로 확인하고, 결과를 research R15 아래에 한 줄로 기록한다
+- [X] T001 저장소 루트에 `pnpm-workspace.yaml`(web, mobile, packages/*)과 루트 `package.json`(스크립트 `gen:api`, `test` 자리)을 만든다. Node 26, pnpm 최신 기준
+- [X] T002 [P] `server/`에 Spring Boot 4.2 Gradle(Groovy DSL) 프로젝트를 만든다: `server/build.gradle`, `server/settings.gradle`, `{main}GachibookApplication.java`. 의존성은 001에 필요한 것만 넣는다: Web, Security, Data JPA, Validation, Actuator, Flyway, PostgreSQL 드라이버, QueryDSL(OpenFeign), springdoc-openapi(tech-stack 3·4장). ShedLock 등은 쓰는 spec에서 넣는다
+- [X] T003 [P] `web/`에 Next.js 16(App Router, TypeScript) 앱을 만들고 Tailwind CSS, TanStack Query, React Hook Form, Zod, Vitest, Testing Library, Playwright를 넣는다: `web/package.json`, `web/next.config.ts`
+- [X] T004 [P] `mobile/`에 Expo SDK 58(Expo Router, TypeScript) 앱을 만들고 NativeWind, TanStack Query, React Hook Form, Zod, Jest, React Native Testing Library를 넣는다: `mobile/package.json`, `mobile/app.config.ts`
+- [X] T005 [P] `packages/api-types`, `packages/shared`, `packages/design-tokens`의 TypeScript 패키지 틀(`package.json`, `tsconfig.json`, `src/index.ts`)을 만든다
+- [X] T006 [P] 저장소 루트에 개발용 PostgreSQL 18 컨테이너 `compose.yaml`(서비스 이름 `postgres`)과 값이 빈 `.env.example`(DB 비밀번호, 사진 기준 주소 등 키만)을 만든다. `.env`는 커밋하지 않는다(git 규칙)
+- [X] T007 시험(research R15): zonky 내장 PostgreSQL 18이 Windows에서 Spring Boot 테스트로 뜨는지 `{test}spike/EmbeddedPostgresSpikeTest.java`로 확인하고, 결과를 research R15 아래에 한 줄로 기록한다
 - [ ] T008 시험(research R15): pnpm 워크스페이스에서 Expo가 `packages/shared`를 불러와 Android 실기기에서 뜨는지 확인한다. 필요하면 루트 `.npmrc`의 `node-linker`를 정하고 결과를 research R15에 기록한다
-- [ ] T009 시험(research R15): Next.js에서 `/`, `/host`, `/admin` 영역마다 없는 주소에 영역 레이아웃 안의 E-01을 보이는 구성을 `web/src/app/` 아래에서 확인한다. 영역마다 루트 레이아웃을 따로 둘지 정하고 plan.md 구조와 research R15에 기록한다
-- [ ] T010 시험(research R8·R15): 이미지 처리 라이브러리 후보로 JPG·PNG·WEBP 읽기·쓰기, 방향 반영, EXIF 제거가 Windows에서 되는지 `{test}spike/ImageLibrarySpikeTest.java`로 확인한다. 고른 라이브러리와 Linux 동작 근거를 research R8에 적고 `docs/tech-stack.md` 8장 "사진 올리기와 저장" 행에 올린다
-- [ ] T011 시험(research R4·R15): springdoc이 제네릭 `ApiResult<T>` 반환형을 응답별 스키마로 펼치는지, openapi-typescript가 만든 타입에서 `data`·`error`를 쓸 수 있는지 시험용 컨트롤러로 확인하고 research R15에 기록한다
-- [ ] T012 시험(research R8·R15): Next.js rewrites로 `/api/**`를 Spring에 넘길 때 11MB multipart 본문이 잘리지 않는지, middleware(proxy)를 둔 상태에서도 확인한다. 필요한 Next.js 설정을 `web/next.config.ts`에 두고 research R15에 기록한다
+- [X] T009 시험(research R15): Next.js에서 `/`, `/host`, `/admin` 영역마다 없는 주소에 영역 레이아웃 안의 E-01을 보이는 구성을 `web/src/app/` 아래에서 확인한다. 영역마다 루트 레이아웃을 따로 둘지 정하고 plan.md 구조와 research R15에 기록한다
+- [X] T010 시험(research R8·R15): 이미지 처리 라이브러리 후보로 JPG·PNG·WEBP 읽기·쓰기, 방향 반영, EXIF 제거가 Windows에서 되는지 `{test}spike/ImageLibrarySpikeTest.java`로 확인한다. 고른 라이브러리와 Linux 동작 근거를 research R8에 적고 `docs/tech-stack.md` 8장 "사진 올리기와 저장" 행에 올린다
+- [X] T011 시험(research R4·R15): springdoc이 제네릭 `ApiResult<T>` 반환형을 응답별 스키마로 펼치는지, openapi-typescript가 만든 타입에서 `data`·`error`를 쓸 수 있는지 시험용 컨트롤러로 확인하고 research R15에 기록한다
+- [X] T012 시험(research R8·R15): Next.js rewrites로 `/api/**`를 Spring에 넘길 때 11MB multipart 본문이 잘리지 않는지, middleware(proxy)를 둔 상태에서도 확인한다. 필요한 Next.js 설정을 `web/next.config.ts`에 두고 research R15에 기록한다
 
 ---
 
@@ -52,38 +52,38 @@ description: "001 공통 기반 구현 작업 목록"
 
 ### 서버 설정과 테스트 기반
 
-- [ ] T013 서버 프로필 파일을 만든다(research R16): `server/src/main/resources/application.yml`(시간대 `Asia/Seoul`, Flyway, multipart 파일 10MB·요청 11MB, Tomcat 초과 본문 버리는 한도 50MB, 기본 프로필 없음), `application-local.yml`(Docker DB 접속 기본값, 로컬 디스크 저장, 사진 기준 주소 기본값 `http://localhost:8080`, 명세 공개·로컬 사진 제공 켬), `application-dev.yml`(틀만), `application-prod.yml`(접속 정보는 환경 변수). `application.yml`의 명세 공개(`springdoc.api-docs.enabled`)와 로컬 사진 제공 설정 기본값은 둘 다 끔이다
-- [ ] T014 `server/build.gradle`에 `bootRun`이 `local` 프로필로 뜨고 저장소 루트 `.env`를 읽어 환경 변수로 넘기게 설정한다(research R16)
-- [ ] T015 테스트 전용 설정 `server/src/test/resources/application-test.yml`(zonky 내장 PostgreSQL, 외부 연동은 가짜 구현체)에 명세 공개·로컬 사진 제공 켬을 두고, `test` 프로필을 켜는 공통 테스트 기반 클래스 `{test}support/IntegrationTestBase.java`를 만든다. 모든 서버 통합 테스트는 이 클래스를 거친다(research R16)
-- [ ] T016 [P] KST 시계를 `{main}common/time/ClockConfig.java`에 두고(`Asia/Seoul` 고정 `Clock` 빈), API 일시를 `+09:00`을 붙인 ISO-8601로 직렬화하는 Jackson 설정을 둔다(api-common 6장, research R10)
+- [X] T013 서버 프로필 파일을 만든다(research R16): `server/src/main/resources/application.yml`(시간대 `Asia/Seoul`, Flyway, multipart 파일 10MB·요청 11MB, Tomcat 초과 본문 버리는 한도 50MB, 기본 프로필 없음), `application-local.yml`(Docker DB 접속 기본값, 로컬 디스크 저장, 사진 기준 주소 기본값 `http://localhost:8080`, 명세 공개·로컬 사진 제공 켬), `application-dev.yml`(틀만), `application-prod.yml`(접속 정보는 환경 변수). `application.yml`의 명세 공개(`springdoc.api-docs.enabled`)와 로컬 사진 제공 설정 기본값은 둘 다 끔이다
+- [X] T014 `server/build.gradle`에 `bootRun`이 `local` 프로필로 뜨고 저장소 루트 `.env`를 읽어 환경 변수로 넘기게 설정한다(research R16)
+- [X] T015 테스트 전용 설정 `server/src/test/resources/application-test.yml`(zonky 내장 PostgreSQL, 외부 연동은 가짜 구현체)에 명세 공개·로컬 사진 제공 켬을 두고, `test` 프로필을 켜는 공통 테스트 기반 클래스 `{test}support/IntegrationTestBase.java`를 만든다. 모든 서버 통합 테스트는 이 클래스를 거친다(research R16)
+- [X] T016 [P] KST 시계를 `{main}common/time/ClockConfig.java`에 두고(`Asia/Seoul` 고정 `Clock` 빈), API 일시를 `+09:00`을 붙인 ISO-8601로 직렬화하는 Jackson 설정을 둔다(api-common 6장, research R10)
 
 ### 응답 래퍼와 오류
 
-- [ ] T017 `{main}common/response/ApiResult.java`와 `ApiError.java`를 만든다. `ApiResult<T>`는 `success`, `data`, `error`이고 `ApiError`는 `code`, `message`, `fieldErrors`(`VALIDATION_FAILED`에만 있고 그 밖에는 `null`), `details`("코드별 추가 값. 없으면 `null`"), `traceId`다. `fieldErrors`의 `field`는 "요청 본문의 경로를 점과 대괄호로" 적는다(api-common 2장)
-- [ ] T018 오류 코드 enum `{main}common/response/ErrorCode.java`에 공통 코드와 상태를 둔다: `VALIDATION_FAILED`·`BAD_REQUEST`·`IMAGE_INVALID_TYPE`·`IMAGE_TOO_LARGE_DIMENSION` 400, `IMAGE_TOO_LARGE` 413, `UNAUTHENTICATED` 401, `FORBIDDEN`·`CSRF_INVALID` 403, `NOT_FOUND` 404, `METHOD_NOT_ALLOWED` 405, `UNSUPPORTED_MEDIA_TYPE` 415, `CONFLICT_MODIFIED`·`ALREADY_PROCESSED` 409, `TEMPORARY_ERROR` 500(일시 장애는 503). 이 enum이 코드 정의의 원천임을 주석으로 남긴다(research R6)
-- [ ] T019 요청마다 `traceId`를 만들어 로그 MDC에 넣는 필터를 `{main}common/response/TraceIdFilter.java`에 둔다. 실패 응답의 `error.traceId`와 서버 로그의 값이 같아야 한다
-- [ ] T020 [P] 업무 예외의 공통 형을 `{main}common/response/BusinessException.java`에 둔다(`ErrorCode`, `message`, 선택 `details`). 다른 spec이 422 코드를 더할 때 이 형을 쓴다
-- [ ] T021 공통 예외 처리기 `{main}common/response/GlobalExceptionHandler.java`(`@RestControllerAdvice`)를 만든다. 입력 검사 실패는 400 `VALIDATION_FAILED`와 `fieldErrors`, Spring이 내는 4xx(읽을 수 없는 본문·타입 불일치·잘못된 multipart 400 `BAD_REQUEST`, 없는 경로 404 `NOT_FOUND`, 405, 415)는 원래 상태를 지키고, 처리하지 못한 예외는 500 `TEMPORARY_ERROR`로 낸다. 오류 응답에 사용자가 입력한 값을 다시 싣지 않는다(012 FR-005)
-- [ ] T022 기본 오류 처리기를 대신하는 `{main}common/response/ApiErrorController.java`를 만든다. 필터 단계 예외와 `/error`를 원래 예외 종류로 상태와 `code`를 골라 `ApiResult`로 낸다. 필터 단계의 업로드 크기 초과는 413 `IMAGE_TOO_LARGE`다(api-common 2장 "래퍼를 내는 지점")
-- [ ] T023 springdoc 설정 `{main}common/response/OpenApiConfig.java`에서 실패 응답 스키마(`ApiResult` 실패 모양)를 전역으로 등록하고, 명세·Swagger UI는 설정값(`springdoc.api-docs.enabled`)으로 켜고 끈다. `local`·`test`만 켠다(research R4)
+- [X] T017 `{main}common/response/ApiResult.java`와 `ApiError.java`를 만든다. `ApiResult<T>`는 `success`, `data`, `error`이고 `ApiError`는 `code`, `message`, `fieldErrors`(`VALIDATION_FAILED`에만 있고 그 밖에는 `null`), `details`("코드별 추가 값. 없으면 `null`"), `traceId`다. `fieldErrors`의 `field`는 "요청 본문의 경로를 점과 대괄호로" 적는다(api-common 2장)
+- [X] T018 오류 코드 enum `{main}common/response/ErrorCode.java`에 공통 코드와 상태를 둔다: `VALIDATION_FAILED`·`BAD_REQUEST`·`IMAGE_INVALID_TYPE`·`IMAGE_TOO_LARGE_DIMENSION` 400, `IMAGE_TOO_LARGE` 413, `UNAUTHENTICATED` 401, `FORBIDDEN`·`CSRF_INVALID` 403, `NOT_FOUND` 404, `METHOD_NOT_ALLOWED` 405, `UNSUPPORTED_MEDIA_TYPE` 415, `CONFLICT_MODIFIED`·`ALREADY_PROCESSED` 409, `TEMPORARY_ERROR` 500(일시 장애는 503). 이 enum이 코드 정의의 원천임을 주석으로 남긴다(research R6)
+- [X] T019 요청마다 `traceId`를 만들어 로그 MDC에 넣는 필터를 `{main}common/response/TraceIdFilter.java`에 둔다. 실패 응답의 `error.traceId`와 서버 로그의 값이 같아야 한다
+- [X] T020 [P] 업무 예외의 공통 형을 `{main}common/response/BusinessException.java`에 둔다(`ErrorCode`, `message`, 선택 `details`). 다른 spec이 422 코드를 더할 때 이 형을 쓴다
+- [X] T021 공통 예외 처리기 `{main}common/response/GlobalExceptionHandler.java`(`@RestControllerAdvice`)를 만든다. 입력 검사 실패는 400 `VALIDATION_FAILED`와 `fieldErrors`, Spring이 내는 4xx(읽을 수 없는 본문·타입 불일치·잘못된 multipart 400 `BAD_REQUEST`, 없는 경로 404 `NOT_FOUND`, 405, 415)는 원래 상태를 지키고, 처리하지 못한 예외는 500 `TEMPORARY_ERROR`로 낸다. 오류 응답에 사용자가 입력한 값을 다시 싣지 않는다(012 FR-005)
+- [X] T022 기본 오류 처리기를 대신하는 `{main}common/response/ApiErrorController.java`를 만든다. 필터 단계 예외와 `/error`를 원래 예외 종류로 상태와 `code`를 골라 `ApiResult`로 낸다. 필터 단계의 업로드 크기 초과는 413 `IMAGE_TOO_LARGE`다(api-common 2장 "래퍼를 내는 지점")
+- [X] T023 springdoc 설정 `{main}common/response/OpenApiConfig.java`에서 실패 응답 스키마(`ApiResult` 실패 모양)를 전역으로 등록하고, 명세·Swagger UI는 설정값(`springdoc.api-docs.enabled`)으로 켜고 끈다. `local`·`test`만 켠다(research R4)
 
 ### 공통 엔티티와 목록
 
-- [ ] T024 [P] 공통 상위 엔티티를 `{main}common/persistence/`에 만든다. `MutableEntity`: `id` `bigint`(identity), `version` `bigint` "JPA `@Version`. 0부터 시작해 저장할 때마다 1씩 오른다(FR-022)", `created_at` `timestamptz` "만든 시각. 고치지 않는다", `updated_at` `timestamptz` "마지막으로 바꾼 시각". `RecordEntity`: `id`, `created_at`(data-model 2장)
-- [ ] T025 [P] 공통 목록 객체를 `{main}common/paging/`에 만든다. `PageResponse<T>`(`items`, `page` 1부터, `size`, `totalElements`, `totalPages`)와 `CursorResponse<T>`(`items`, `nextCursor`, `totalElements` "첫 응답에만 값이 있고 다음 응답에서는 `null`"). Spring Data `Page`를 받아 1부터 세는 페이지로 바꾸는 일은 이곳 한 곳에서만 한다(research R9)
-- [ ] T026 [P] 목록 요청 값 테스트 `{test}common/paging/PageQueryTest.java`를 먼저 쓴다: `size=15`, 허용하지 않은 `sort` 항목, `sort` 형식 오류는 400 `VALIDATION_FAILED`, `size` 생략은 10이다(api-common 3장)
-- [ ] T027 [P] 관리 목록 요청 값 `{main}common/paging/PageQuery.java`를 만든다. `size`는 10·20·50(기본 10)만, `sort`는 `<항목>,<asc|desc>` 형식이고 API가 허용한 항목만 받으며, 어기면 400 `VALIDATION_FAILED`다(api-common 3장)
+- [X] T024 [P] 공통 상위 엔티티를 `{main}common/persistence/`에 만든다. `MutableEntity`: `id` `bigint`(identity), `version` `bigint` "JPA `@Version`. 0부터 시작해 저장할 때마다 1씩 오른다(FR-022)", `created_at` `timestamptz` "만든 시각. 고치지 않는다", `updated_at` `timestamptz` "마지막으로 바꾼 시각". `RecordEntity`: `id`, `created_at`(data-model 2장)
+- [X] T025 [P] 공통 목록 객체를 `{main}common/paging/`에 만든다. `PageResponse<T>`(`items`, `page` 1부터, `size`, `totalElements`, `totalPages`)와 `CursorResponse<T>`(`items`, `nextCursor`, `totalElements` "첫 응답에만 값이 있고 다음 응답에서는 `null`"). Spring Data `Page`를 받아 1부터 세는 페이지로 바꾸는 일은 이곳 한 곳에서만 한다(research R9)
+- [X] T026 [P] 목록 요청 값 테스트 `{test}common/paging/PageQueryTest.java`를 먼저 쓴다: `size=15`, 허용하지 않은 `sort` 항목, `sort` 형식 오류는 400 `VALIDATION_FAILED`, `size` 생략은 10이다(api-common 3장)
+- [X] T027 [P] 관리 목록 요청 값 `{main}common/paging/PageQuery.java`를 만든다. `size`는 10·20·50(기본 10)만, `sort`는 `<항목>,<asc|desc>` 형식이고 API가 허용한 항목만 받으며, 어기면 400 `VALIDATION_FAILED`다(api-common 3장)
 
 ### 웹·앱 공통 패키지
 
-- [ ] T028 [P] `packages/design-tokens/src/index.ts`에 [docs/ui/ui-design.md](../../docs/ui/ui-design.md) 2~4장의 색(라이트·다크), 글꼴, 모서리, 간격 값을 TypeScript 상수로 둔다. Tailwind·NativeWind 설정 파일이 아니라 값만 둔다(research R4)
-- [ ] T029 [P] `web/tailwind.config.ts`와 `mobile/tailwind.config.js`가 각자 `@gachibook/design-tokens`를 읽게 설정한다
-- [ ] T030 `pnpm gen:api`를 만든다: 서버 테스트 `{test}support/OpenApiExportTest.java`가 내장 PostgreSQL로 서버를 띄워 명세를 `packages/api-types/openapi.json`에 저장하고, openapi-typescript가 `packages/api-types/src/schema.ts`를 만든다(research R4). Docker DB 없이 돌아야 한다
-- [ ] T031 응답 해석 함수 `packages/shared/src/api/parseResponse.ts`를 만든다. 성공이면 `data`를 돌려주고, 실패면 `code`·`message`·`fieldErrors`·`details`·`traceId`를 담은 `ApiClientError`를 던진다. 본문이 `ApiResult`가 아니면 상태 코드만으로 판단한다(api-common 2장 "래퍼를 쓰지 않는 응답")
-- [ ] T032 오류 종류 판단 `packages/shared/src/api/errorKind.ts`를 만든다: 401→로그인 이동, 403 `FORBIDDEN`→E-02, 403 `CSRF_INVALID`→다시 보내기, 404→E-01, 409 두 코드→동시 수정·이미 처리됨 안내, 413→용량 이유, 5xx·응답 없음→E-03(web-routes 3장)
-- [ ] T033 [P] `packages/shared/src/api/parseResponse.test.ts`에 T031·T032의 단위 테스트를 쓴다: 본문 없는 413·502, HTML 본문 404, `CSRF_INVALID`, `ALREADY_PROCESSED`의 `details.currentStatus`(quickstart 4장 "래퍼가 아닌 응답과 CSRF 실패")
-- [ ] T034 [P] 표기 함수 테스트 `packages/shared/src/format/format.test.ts`: 기기 시간대를 KST가 아닌 값으로 두고도 올해 일시는 "12월 20일 (일) 오후 2:00", 다른 해는 연도가 붙고, 관리 형식은 "2026-12-20 14:00", 금액은 "45,000원"(FR-005, FR-006)
-- [ ] T035 [P] 표기 함수 `packages/shared/src/format/dateTime.ts`(손님·관리 형식, `Asia/Seoul` 고정, "올해" 판단도 KST), `money.ts`(쉼표와 "원")와 상태 이름표 자리 `packages/shared/src/status/labels.ts`를 만든다(FR-005, FR-006, FR-014, research R10)
+- [X] T028 [P] `packages/design-tokens/src/index.ts`에 [docs/ui/ui-design.md](../../docs/ui/ui-design.md) 2~4장의 색(라이트·다크), 글꼴, 모서리, 간격 값을 TypeScript 상수로 둔다. Tailwind·NativeWind 설정 파일이 아니라 값만 둔다(research R4)
+- [X] T029 [P] `web/tailwind.config.ts`와 `mobile/tailwind.config.js`가 각자 `@gachibook/design-tokens`를 읽게 설정한다
+- [X] T030 `pnpm gen:api`를 만든다: 서버 테스트 `{test}support/OpenApiExportTest.java`가 내장 PostgreSQL로 서버를 띄워 명세를 `packages/api-types/openapi.json`에 저장하고, openapi-typescript가 `packages/api-types/src/schema.ts`를 만든다(research R4). Docker DB 없이 돌아야 한다
+- [X] T031 응답 해석 함수 `packages/shared/src/api/parseResponse.ts`를 만든다. 성공이면 `data`를 돌려주고, 실패면 `code`·`message`·`fieldErrors`·`details`·`traceId`를 담은 `ApiClientError`를 던진다. 본문이 `ApiResult`가 아니면 상태 코드만으로 판단한다(api-common 2장 "래퍼를 쓰지 않는 응답")
+- [X] T032 오류 종류 판단 `packages/shared/src/api/errorKind.ts`를 만든다: 401→로그인 이동, 403 `FORBIDDEN`→E-02, 403 `CSRF_INVALID`→다시 보내기, 404→E-01, 409 두 코드→동시 수정·이미 처리됨 안내, 413→용량 이유, 5xx·응답 없음→E-03(web-routes 3장)
+- [X] T033 [P] `packages/shared/src/api/parseResponse.test.ts`에 T031·T032의 단위 테스트를 쓴다: 본문 없는 413·502, HTML 본문 404, `CSRF_INVALID`, `ALREADY_PROCESSED`의 `details.currentStatus`(quickstart 4장 "래퍼가 아닌 응답과 CSRF 실패")
+- [X] T034 [P] 표기 함수 테스트 `packages/shared/src/format/format.test.ts`: 기기 시간대를 KST가 아닌 값으로 두고도 올해 일시는 "12월 20일 (일) 오후 2:00", 다른 해는 연도가 붙고, 관리 형식은 "2026-12-20 14:00", 금액은 "45,000원"(FR-005, FR-006)
+- [X] T035 [P] 표기 함수 `packages/shared/src/format/dateTime.ts`(손님·관리 형식, `Asia/Seoul` 고정, "올해" 판단도 KST), `money.ts`(쉼표와 "원")와 상태 이름표 자리 `packages/shared/src/status/labels.ts`를 만든다(FR-005, FR-006, FR-014, research R10)
 
 **Checkpoint**: 서버가 `local`로 뜨고 `ApiResult`로 답한다. `gradlew test`가 Docker 없이 돈다. `pnpm gen:api`로 타입이 만들어진다.
 

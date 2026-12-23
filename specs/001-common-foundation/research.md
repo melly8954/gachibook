@@ -204,7 +204,11 @@
     - 그다음 촬영 위치(GPS) 같은 EXIF 등 메타데이터를 지운 파일로 저장한다.
     - 저장 형식은 원본 형식을 유지한다. JPG는 JPG, PNG는 PNG, WEBP는 WEBP다. PNG의 투명도도 남는다(2026-12-21 사용자 결정).
     - 가로·세로 크기를 저장한다. 배너 2:1 비율 안내(010 FR-001)처럼 크기가 필요한 규칙은 이 값으로 판단한다.
-  - 이미지 처리 라이브러리: tasks의 첫 단계에서 시험해 고르고, 고른 것을 tech-stack 8장에 올린다(R15).
+  - 이미지 처리 라이브러리: Java 표준 ImageIO에 `com.github.usefulness:webp-imageio`(WEBP 읽기·쓰기)를 더하고, 방향 정보는 `com.drewnoakes:metadata-extractor`로 읽는다.
+    ImageIO로 다시 저장하면 EXIF가 남지 않는다.
+    - Windows에서 세 형식의 읽기·쓰기, 머리글만으로 크기 읽기, 방향 읽기, EXIF 제거, 투명도 유지를 시험으로 확인했다(R15).
+    - Linux 근거: `webp-imageio`는 네이티브 라이브러리를 쓰며, 배포 파일 안에 Linux x86_64·aarch64용이 들어 있다. 나머지는 순수 Java다.
+      Linux에서 직접 돌려 보지는 않았으므로, 사진 처리 테스트(tasks T070)를 Linux CI에서 돌려 확인한다.
     - 고르는 기준: JPG·PNG·WEBP 읽기와 쓰기가 모두 되는지, Windows 개발 PC와 Linux 운영 서버 양쪽에서 도는지
     - Java 표준(ImageIO)에는 WEBP 쓰기가 없으므로 별도 라이브러리가 필요하다. 네이티브 바이너리에 기대는 라이브러리면 두 OS 모두에서 확인한다.
   - 저장과 응답:
@@ -223,7 +227,7 @@
     | Spring multipart 파일 한도 | 10MB | 사진 한도와 같다. 정확히 10MB인 파일은 통과한다 |
     | Spring multipart 요청 한도 | 11MB | 파일 한도에 multipart 머리글을 더한 값. 10MB 파일이 요청 한도에 먼저 걸리지 않게 한다 |
     | Tomcat이 초과 본문을 읽고 버리는 한도 | 50MB | 이 크기까지는 연결을 끊지 않고 413으로 답한다 |
-    | 웹 전달 단계(Next.js)의 요청 본문 한도 | 11MB 이상 | 10MB 사진이 잘리지 않게 한다. 실제 설정 방법은 R15에서 시험한다 |
+    | 웹 전달 단계(Next.js)의 요청 본문 한도 | 11MB 이상 | 10MB 사진이 잘리지 않게 한다. `experimental.proxyClientMaxBodySize`를 51MB로 둔다. Tomcat 한도(50MB)까지는 온전히 넘겨야 서버가 413으로 답한다(R15) |
 
     - 11MB를 넘고 50MB 이하인 요청은 연결이 끊기지 않고 413 `IMAGE_TOO_LARGE`로 답한다. 50MB를 넘는 요청은 연결이 끊길 수 있다.
     - 웹 전달 단계에서 먼저 거절된 응답은 래퍼가 아니다. 화면은 상태 코드(413)만으로 용량 초과를 안내한다(R6).
@@ -328,6 +332,16 @@
     - 사진 10MB 요청이 웹 전달 단계를 통과하는지. Next.js의 middleware(proxy)를 둔 상태에서도 확인한다
     - springdoc이 제네릭 `ApiResult<T>`를 응답별 스키마로 펼치는지와, openapi-typescript가 만든 타입(R4)
     - JPG·PNG·WEBP를 읽고 쓰는 이미지 처리 라이브러리가 Windows와 Linux에서 도는지(R8)
+- **시험 결과** (2026-12-23, Windows 11):
+  - 내장 PostgreSQL: zonky 2.2.3과 PostgreSQL 18.7 바이너리가 Spring Boot 테스트로 뜬다. 인코딩이 Windows 언어 설정을 따르지 않게 UTF8로 고정한다.
+  - pnpm과 Expo: 기본 링크 방식(isolated)으로 `packages/shared`를 불러와 Android용 묶음(`expo export`)이 만들어진다. `.npmrc`의 `node-linker`는 바꾸지 않는다.
+    NativeWind가 숨은 의존성으로 쓰는 `react-native-css-interop`은 `mobile/package.json`에 직접 적어야 한다. Android 실기기에서 뜨는지는 아직 확인하지 않았다.
+  - 영역별 E-01: 영역마다 루트 레이아웃(`<html>` 포함)을 따로 두고, 영역마다 `[...rest]/page.tsx`가 `notFound()`를 부르면 그 영역의 `not-found.tsx`가 영역 레이아웃 안에 404로 보인다.
+    `app/layout.tsx`는 두지 않는다. 이 화면은 첫 HTML이 아니라 브라우저에서 그려진다(JavaScript가 필요하다).
+  - 웹 전달 단계의 본문 한도: 설정이 없으면 middleware(proxy)가 없어도 본문이 10MB에서 잘린다. 한도를 51MB로 두면 middleware가 있든 없든 45MB 안팎까지 그대로 넘어간다.
+  - 명세와 타입: springdoc이 `ApiResult<T>`를 응답별 스키마(`ApiResult…`)로 펼친다. 성공 스키마는 `success: true`·`error: null`로 좁히고, 실패는 `default` 응답(`ApiFailure`)으로 등록해 생성 타입이 `success`로 갈린다.
+    응답 객체의 필드는 필수로 표시하지 않으면 생성 타입에서 생략 가능(`?`)이 된다.
+  - 이미지 처리 라이브러리: R8에 적었다.
 - **Rationale**: constitution "개발 환경 제약", tech-stack 4.1과 6장. 확인하지 못한 조합은 뼈대를 세울 때 먼저 막히는지 봐야 뒤 작업이 흔들리지 않는다.
 
 ## R16. 환경 분리 (constitution V)

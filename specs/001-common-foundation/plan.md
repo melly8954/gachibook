@@ -104,7 +104,7 @@ server/                          # Spring Boot API (Gradle, Groovy DSL)
 web/                             # Next.js (App Router)
 ├── e2e/                         # Playwright 핵심 흐름 테스트(quickstart 4장)
 └── src/
-    ├── app/                     # 영역마다 루트 레이아웃을 따로 둘지는 R15 시험으로 정한다
+    ├── app/                     # 영역마다 루트 레이아웃과 [...rest](E-01)를 따로 둔다. app/layout.tsx는 없다(research R15)
     │   ├── (customer)/          # 손님 웹 /
     │   ├── host/                # 호스트 센터 /host
     │   └── admin/               # 관리자 콘솔 /admin
