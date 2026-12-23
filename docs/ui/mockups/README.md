@@ -6,7 +6,8 @@
 
 ## 보는 곳
 
-- [index.html](index.html): 93장을 파일 하나로 묶은 보기용 페이지. 내려받아 브라우저로 열면 되고 로그인이나 서버가 필요 없다.
+- `index.html`: 93장을 파일 하나로 묶은 보기용 페이지. `python build.py`를 실행하면 이 폴더에 생기며 저장소에는 올리지 않는다.
+  브라우저로 바로 열면 되고 로그인이나 서버가 필요 없다. 다른 사람에게는 이 파일만 보내도 된다.
   왼쪽 목록에서 화면을 고르며, 주소 끝에 `#CW-01`처럼 붙이면 그 화면이 바로 열린다. 글꼴만 인터넷에서 받는다.
 - Design 캔버스(claude.ai): https://claude.ai/artifact/MrmASzVfrFSN289mgirm4S
   - 페이지: 손님 앱·휴대폰 폭 웹, 손님 웹 (넓은 화면), 호스트 센터, 관리자 콘솔, 오류 화면
@@ -24,7 +25,6 @@
 | `screens_a.py` | 관리자 콘솔 (A-01~A-26)과 오류 화면 (E-01~E-03) |
 | `build.py` | 화면 파일과 캔버스 배치(`canvas.json`)를 `out/project/`에 만든다 |
 | `viewer.py` | 화면 전체를 묶어 `index.html`을 만든다 (`build.py`가 부른다) |
-| `index.html` | 묶은 결과. 직접 고치지 않고 `build.py`로 다시 만든다 |
 | `gb.css` | 공통 스타일. 색·글자·모양 값은 ui-design.md 2~4장과 같다 |
 | `web.css` | 손님 넓은 화면 뼈대 (ui-design.md 5~7장) |
 
@@ -45,7 +45,7 @@ cd docs/ui/mockups
 python build.py
 ```
 
-- 화면이나 스타일을 고치면 다시 실행해 `index.html`도 함께 갱신한다.
+- 화면이나 스타일을 고치면 다시 실행해 `index.html`을 갱신한다. `index.html`은 다시 만들 때 덮어쓰므로 직접 고치지 않는다.
 - 캔버스용 파일은 `out/project/`에 생기며 저장소에 올리지 않는다(`.gitignore`).
 - 캔버스에 다시 올릴 때는 두 스타일 파일을 캔버스의 파일로 올리고, 받은 주소를 인자로 넘겨 만든다.
   예: `python build.py /_blob/<gb.css 주소> /_blob/<web.css 주소>`

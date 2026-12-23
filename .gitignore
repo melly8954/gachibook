@@ -44,5 +44,6 @@ dist/
 web-build/
 expo-env.d.ts
 
-# Python (docs/ui/mockups 화면 시안 스크립트)
+# 화면 시안 스크립트 (docs/ui/mockups)
 __pycache__/
+docs/ui/mockups/index.html
