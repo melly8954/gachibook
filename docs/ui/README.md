@@ -15,6 +15,8 @@
 3. `ui-design.md`에서 모양을 확인한다.
 4. 필요하면 시안에서 합친 모습을 본다. 시안이 위 문서와 다르면 문서를 따른다.
 
+시안을 보려면 저장소 루트에서 `python docs/ui/mockups/build.py`를 실행하고, 생긴 `docs/ui/mockups/index.html`을 브라우저로 연다.
+
 ## 어디에 적나
 
 | 정할 내용 | 적는 곳 | 예 |
