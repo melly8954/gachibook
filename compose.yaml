@@ -1,0 +1,16 @@
+# 개발용 DB. 자동 테스트는 내장 PostgreSQL을 쓰므로 필요 없다
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: gachibook
+      POSTGRES_USER: gachibook
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-gachibook-local}
+      TZ: Asia/Seoul
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+volumes:
+  postgres-data:

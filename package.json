@@ -1,0 +1,12 @@
+{
+  "name": "gachibook",
+  "private": true,
+  "packageManager": "pnpm@12.30.1",
+  "devEngines": {
+    "runtime": { "name": "node", "version": "26.15.1", "onFail": "download" }
+  },
+  "scripts": {
+    "gen:api": "node scripts/gen-api.mjs",
+    "test": "pnpm -r test"
+  }
+}

@@ -1,0 +1,12 @@
+package com.gachibook.support;
+
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ActiveProfiles;
+
+/** 서버 통합 테스트의 공통 기반. `test` 프로필과 내장 PostgreSQL을 켠다 */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("test")
+@Import(EmbeddedPostgresConfig.class)
+public abstract class IntegrationTestBase {
+}

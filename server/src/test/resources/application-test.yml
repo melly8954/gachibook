@@ -1,0 +1,8 @@
+# 테스트 전용. DB는 EmbeddedPostgresConfig가 띄운 내장 PostgreSQL을 쓴다 (001 research R16)
+springdoc:
+  api-docs:
+    enabled: true
+
+gachibook:
+  storage:
+    serve-local-files: true

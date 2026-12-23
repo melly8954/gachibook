@@ -1,0 +1,87 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.1'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.gachibook'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    querydslVersion = '7.8'
+    springdocVersion = '3.3.0'
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-flyway'
+    implementation 'org.flywaydb:flyway-database-postgresql'
+    implementation "io.github.openfeign.querydsl:querydsl-jpa:${querydslVersion}"
+    implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdocVersion}"
+    implementation 'com.github.usefulness:webp-imageio:0.11.0'
+    implementation 'com.drewnoakes:metadata-extractor:2.22.0'
+    runtimeOnly 'org.postgresql:postgresql'
+
+    annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${querydslVersion}:jpa"
+    annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+    testImplementation 'io.zonky.test:embedded-postgres:2.2.3'
+    testImplementation platform('io.zonky.test.postgres:embedded-postgres-binaries-bom:18.7.0')
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-parameters'
+}
+
+tasks.named('test') {
+    useJUnitPlatform {
+        excludeTags 'openapi-export'
+    }
+}
+
+// 커밋하는 명세 파일을 바꾸므로 일반 테스트와 분리해 pnpm gen:api로만 실행
+tasks.register('exportOpenApi', Test) {
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'openapi-export'
+    }
+    outputs.upToDateWhen { false }
+}
+
+// Spring은 .env를 읽지 않으므로 개발 실행 때만 환경 변수로 전달 (001 research R16)
+tasks.named('bootRun') {
+    systemProperty 'spring.profiles.active', 'local'
+    def envFile = file('../.env')
+    if (envFile.exists()) {
+        envFile.readLines('UTF-8').each { line ->
+            def trimmed = line.trim()
+            def separator = trimmed.indexOf('=')
+            if (trimmed && !trimmed.startsWith('#') && separator > 0) {
+                def value = trimmed.substring(separator + 1).trim()
+                if (value) {
+                    environment trimmed.substring(0, separator).trim(), value
+                }
+            }
+        }
+    }
+}
