@@ -6,6 +6,7 @@
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
+    "lint": "eslint --max-warnings 0 .",
     "typecheck": "tsc --noEmit",
     "test": "jest --passWithNoTests"
   },
@@ -41,6 +42,8 @@
     "@testing-library/react-native": "14.1.1",
     "@types/jest": "^30",
     "@types/react": "~19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-expo": "~58.0.4",
     "jest": "^30",
     "jest-expo": "~58.0.0",
     "tailwindcss": "^3.4.17",

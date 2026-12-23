@@ -7,6 +7,15 @@
   },
   "scripts": {
     "gen:api": "node scripts/gen-api.mjs",
+    "lint": "eslint --max-warnings 0 packages scripts && pnpm -r lint",
+    "prepare": "git config core.hooksPath .githooks",
     "test": "pnpm -r test"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "globals": "^16.0.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "8.77.0"
   }
 }
