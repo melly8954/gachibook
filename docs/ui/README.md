@@ -22,4 +22,18 @@
 | 여러 화면에 공통인 모양 | `ui-design.md` | 확인 창의 폭 |
 | 여러 화면에 공통인 동작 | [001 공통 기반](../../specs/001-common-foundation/spec.md) | 빈 목록일 때 안내를 보임 |
 | 한 화면의 내용과 동작 | 담당 spec | 홈 추천 프로그램의 개수 |
-| 화면의 추가·삭제, ID | `screens.md`와 담당 spec | 새 화면 추가 |
+
+## 화면이 바뀔 때
+
+문서를 먼저 고치고 시안을 맞춘다.
+
+| 바뀌는 것 | 고치는 문서 |
+|---|---|
+| 화면 추가·삭제 | `screens.md`(목록과 화면 수), 담당 spec |
+| 화면의 내용·동작 | 담당 spec |
+| 화면의 이름·유형·담당 spec | `screens.md`, 담당 spec |
+| 공통 모양 | `ui-design.md` |
+
+- 화면 ID를 정하는 규칙은 `screens.md`를 따른다.
+- 화면을 추가·삭제하거나 이름을 바꾸면 그 화면 ID를 저장소에서 검색해, 언급하는 다른 spec과 plan, tasks도 맞춘다.
+- 시안을 고치는 범위는 [mockups/README.md](mockups/README.md)를 따른다.
