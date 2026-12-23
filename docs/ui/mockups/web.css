@@ -1,0 +1,30 @@
+/* 가치북 손님 웹 넓은 화면 뼈대. docs/ui/ui-design.md 5장(화면 너비), 6장(상단 메뉴) 기준 */
+.web { width: 100%; display: flex; flex-direction: column; position: relative; }
+.wtop { height: 64px; flex: none; border-bottom: 1px solid var(--divider); background: var(--bg); }
+.wtop .in { max-width: 1200px; height: 100%; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 32px; }
+.wtop .logo { font-size: 20px; line-height: 28px; font-weight: 700; color: var(--brand); flex: none; }
+.wnav { display: flex; gap: 24px; align-self: stretch; }
+.wnav a { display: flex; align-items: center; color: var(--muted); font-weight: 700; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.wnav a.on { color: var(--text); border-bottom-color: var(--brand); }
+.wtop .right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.wtop .wsearch { width: 300px; height: 40px; border-radius: 9999px; }
+.wmain { width: 100%; max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 40px; flex: 1; }
+.wfoot { border-top: 1px solid var(--divider); background: var(--soft); }
+.wfoot .in { max-width: 1200px; margin: 0 auto; padding: 24px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 13px; line-height: 18px; color: var(--muted); }
+.wfoot a { color: var(--muted); }
+.g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.wcols { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+.wcols > .a { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 32px; }
+.wcols > .b { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.wbox { border: 1px solid var(--divider); border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; background: var(--card); box-shadow: var(--shadow-card); }
+.narrow { width: 100%; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.mid { width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
+.wtoast { position: absolute; top: 80px; right: 24px; width: 360px; display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--card); border: 1px solid var(--divider); border-radius: 12px; box-shadow: var(--shadow-float); }
+.web .modal-wrap { align-items: center; }
+.modal .acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.wtitle { font-size: 24px; line-height: 32px; font-weight: 700; }
+@media (max-width: 767px) {
+  .g2, .g4 { grid-template-columns: minmax(0, 1fr); }
+  .wnav, .wtop .wsearch { display: none; }
+}
