@@ -1,0 +1,8 @@
+packages:
+  - web
+  - mobile
+  - packages/*
+
+# 설치할 때 실행되는 스크립트는 허용한 것만 실행
+allowBuilds:
+  '@parcel/watcher': false
