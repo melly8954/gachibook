@@ -1,0 +1,71 @@
+{
+  "components" : {
+    "schemas" : {
+      "ApiError" : {
+        "properties" : {
+          "code" : {
+            "enum" : [ "VALIDATION_FAILED", "BAD_REQUEST", "IMAGE_INVALID_TYPE", "IMAGE_TOO_LARGE_DIMENSION", "IMAGE_TOO_LARGE", "UNAUTHENTICATED", "FORBIDDEN", "CSRF_INVALID", "NOT_FOUND", "METHOD_NOT_ALLOWED", "UNSUPPORTED_MEDIA_TYPE", "CONFLICT_MODIFIED", "ALREADY_PROCESSED", "TEMPORARY_ERROR" ],
+            "type" : "string"
+          },
+          "details" : {
+            "additionalProperties" : true,
+            "description" : "코드별 추가 값. 없으면 null",
+            "type" : [ "object", "null" ]
+          },
+          "fieldErrors" : {
+            "description" : "VALIDATION_FAILED에만 있고 그 밖에는 null",
+            "items" : {
+              "$ref" : "#/components/schemas/ApiFieldError"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "message" : {
+            "description" : "사용자에게 그대로 보여 줄 문장",
+            "type" : "string"
+          },
+          "traceId" : {
+            "description" : "서버 로그의 요청 추적 번호",
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "details", "fieldErrors", "message", "traceId" ],
+        "type" : "object"
+      },
+      "ApiFailure" : {
+        "properties" : {
+          "data" : {
+            "type" : "null"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "success" : {
+            "const" : false,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiFieldError" : {
+        "properties" : {
+          "field" : {
+            "description" : "요청 본문의 경로. 예: schedules[0].startAt. 특정 칸의 오류가 아니면 빈 문자열",
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "field", "message" ],
+        "type" : "object"
+      }
+    }
+  },
+  "info" : {
+    "title" : "GachiBook API",
+    "version" : "1"
+  },
+  "openapi" : "3.1.0",
+  "paths" : { }
+}
