@@ -1,0 +1,85 @@
+# git 규칙 검사. 설명: docs/git-checks.md
+# job 이름은 보호 규칙의 필수 검사 이름이다. 바꾸면 보호 규칙도 함께 바꿔야 병합이 막히지 않는다.
+name: git-checks
+
+on:
+  pull_request:
+    branches: [develop, main]
+    # edited: 제목이나 본문만 고쳐도 다시 검사
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: git-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+# 명령 주입 방지를 위해 PR 제목 같은 외부 입력은 env로만 전달
+env:
+  HEAD_REF: ${{ github.head_ref }}
+  HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+  BASE_REF: ${{ github.base_ref }}
+  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+jobs:
+  check-pr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: PR 제목, 본문, 병합 방향 검사
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: bash scripts/check-pr.sh
+
+  check-branch:
+    # 릴리스 PR(develop → main)은 대상이 아니다. 건너뛴 job은 필수 검사에서 통과로 처리된다.
+    if: github.base_ref == 'develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: 브랜치 이름 검사
+        run: bash scripts/check-branch.sh --name "$HEAD_REF"
+
+  check-commit:
+    # 릴리스 PR의 커밋은 develop에 들어올 때 이미 검사됨
+    if: github.base_ref == 'develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 커밋 메시지 검사
+        run: bash scripts/check-commit.sh --range "origin/$BASE_REF..$HEAD_SHA"
+
+  check-secret:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: gitleaks 설치
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          file="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl -sSfL --retry 3 -o "$file" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "$GITLEAKS_SHA256  $file" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$file" -C "$RUNNER_TEMP/bin" gitleaks
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: 비밀 정보 검사
+        run: bash scripts/check-secret.sh --range "origin/$BASE_REF..$HEAD_SHA"
