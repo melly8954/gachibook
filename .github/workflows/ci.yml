@@ -1,0 +1,188 @@
+# 코드 검사. 설명: docs/git-checks.md
+# job 이름은 보호 규칙의 필수 검사 이름이다. 바꾸면 보호 규칙도 함께 바꿔야 병합이 막히지 않는다.
+name: ci
+
+on:
+  pull_request:
+    branches: [develop, main]
+  # e2e만 수동 실행
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      server: ${{ steps.pick.outputs.server }}
+      web: ${{ steps.pick.outputs.web }}
+      mobile: ${{ steps.pick.outputs.mobile }}
+      api_types: ${{ steps.pick.outputs.api_types }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # PR의 병합 결과 커밋과 그 부모(대상 브랜치)
+          fetch-depth: 2
+          persist-credentials: false
+      - name: 실행할 job 고르기
+        id: pick
+        # main PR은 값을 비워 전부 실행
+        if: github.base_ref == 'develop'
+        run: |
+          set -o pipefail
+          # 바로 파이프로 넘기면 git이 실패해도 빈 목록으로 읽혀 전부 false가 되므로 나눠서 실행
+          files=$(git -c core.quotepath=false diff --name-only --no-renames HEAD^1 HEAD)
+          printf '%s\n' "$files" | bash scripts/changed-jobs.sh | tee -a "$GITHUB_OUTPUT"
+
+  # 아래 job은 false일 때만 건너뛴다. 건너뛴 job은 필수 검사에서 통과로 처리되므로,
+  # changes가 실패해 값이 비면 실행하는 쪽을 택한다.
+  server:
+    needs: changes
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.server != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: 테스트와 빌드
+        run: ./gradlew build --console=plain
+      - name: 실패한 테스트 보고서 올리기
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: server-test-report
+          path: server/build/reports/tests
+          if-no-files-found: ignore
+
+  web:
+    needs: changes
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.web != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Node와 pnpm 버전은 루트 package.json을 따르고, 의존성까지 설치한다
+      - uses: pnpm/setup@v3
+        with:
+          cache: true
+          require-lockfile: true
+      - name: lint
+        run: pnpm lint:packages && pnpm --fail-if-no-match --filter web lint
+      - name: 타입 검사
+        run: pnpm --fail-if-no-match --filter web --filter "./packages/*" typecheck
+      - name: 테스트
+        run: pnpm --fail-if-no-match --filter web --filter "./packages/*" test
+      - name: 빌드
+        run: pnpm --fail-if-no-match --filter web build
+
+  mobile:
+    needs: changes
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.mobile != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@v3
+        with:
+          cache: true
+          require-lockfile: true
+      - name: lint
+        run: pnpm --fail-if-no-match --filter mobile lint
+      - name: 타입 검사
+        run: pnpm --fail-if-no-match --filter mobile typecheck
+      - name: 테스트
+        run: pnpm --fail-if-no-match --filter mobile test
+      - name: 앱 번들 확인
+        run: pnpm --fail-if-no-match --filter mobile exec expo export --platform android
+
+  api-types:
+    needs: changes
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.api_types != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: pnpm/setup@v3
+        with:
+          cache: true
+          require-lockfile: true
+      - name: API 타입 다시 생성
+        run: pnpm gen:api
+      - name: 커밋된 파일과 비교
+        run: |
+          if [ -n "$(git status --porcelain -- packages/api-types)" ]; then
+            git --no-pager diff -- packages/api-types
+            echo "::error::서버 API와 packages/api-types가 다름. pnpm gen:api를 실행해 바뀐 파일을 커밋"
+            exit 1
+          fi
+
+  e2e:
+    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: 테스트가 있는지 확인
+        id: find
+        run: |
+          if [ -n "$(find web/e2e -name '*.spec.ts' -print -quit 2>/dev/null)" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::e2e 테스트 없음. 실행하지 않고 통과로 처리"
+          fi
+      - uses: actions/setup-java@v6
+        if: steps.find.outputs.found == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: pnpm/setup@v3
+        if: steps.find.outputs.found == 'true'
+        with:
+          cache: true
+          require-lockfile: true
+      - name: 브라우저 설치
+        if: steps.find.outputs.found == 'true'
+        run: pnpm --fail-if-no-match --filter web exec playwright install --with-deps chromium
+      # 웹과 서버는 playwright.config.ts의 webServer가 띄운다
+      - name: e2e 실행
+        if: steps.find.outputs.found == 'true'
+        run: pnpm --fail-if-no-match --filter web e2e
+      - name: 실패 보고서 올리기
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: |
+            web/playwright-report
+            web/test-results
+          if-no-files-found: ignore

@@ -7,7 +7,8 @@
   },
   "scripts": {
     "gen:api": "node scripts/gen-api.mjs",
-    "lint": "eslint --max-warnings 0 packages scripts && pnpm -r lint",
+    "lint": "pnpm lint:packages && pnpm -r lint",
+    "lint:packages": "eslint --max-warnings 0 packages scripts",
     "prepare": "git config core.hooksPath .githooks",
     "test": "pnpm -r test"
   },

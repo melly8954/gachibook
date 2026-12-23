@@ -1,6 +1,6 @@
 # Git 검사 (훅과 PR 검사)
 
-[git-convention.md](git-convention.md)의 규칙을 자동으로 확인하는 훅과 PR 검사를 설명한다.
+[git-convention.md](git-convention.md)의 규칙을 자동으로 확인하는 훅과 PR 검사, PR에서 도는 코드 검사를 설명한다.
 규칙 자체는 git-convention이, PR 본문 항목은 [PR 템플릿](../.github/pull_request_template.md)이 원천이다.
 
 ## 1. 처음 한 번: 훅 켜기
@@ -71,7 +71,29 @@ e2e는 느려서 develop PR마다 실행하지 않는다. 대신 PR마다 필요
 - 필요하다고 판단해도 실행할지는 작업자가 정한다. 검사는 판단과 이유가 적혀 있는지만 본다.
 - Claude가 PR을 만들면 판단을 본문에 적고, 필요하면 사용자에게 실행을 권한다. 병합하기 전에는 그 뒤의 변경까지 보고 판단을 다시 알린다.
 
-## 5. 걸렸을 때
+## 5. 코드 검사
+
+`.github/workflows/ci.yml`이 develop·main으로 가는 PR에서 lint, 테스트, 빌드를 실행한다.
+
+| job | 확인하는 것 | develop PR에서 실행하는 경우 |
+|---|---|---|
+| `server` | 테스트(내장 PostgreSQL 포함), 빌드 | `server/` 변경 |
+| `web` | 웹과 공통 패키지의 lint, 타입 검사, 테스트, 웹 빌드 | `web/`, `packages/`, 루트 설정 변경 |
+| `mobile` | lint, 타입 검사, 테스트, 앱 번들 생성 | `mobile/`, `packages/`, 루트 설정 변경 |
+| `api-types` | `pnpm gen:api` 결과가 커밋된 파일과 같은지 | `server/`, `packages/api-types/`, 루트 설정 변경 |
+| `e2e` | 웹 전체 e2e | 실행하지 않음 |
+
+- 바뀐 파일로 job을 고르는 기준은 `scripts/changed-jobs.sh`에 있다. 목록에 없는 파일이 바뀌면 전부 실행하므로, 새 폴더를 만들면 여기에 추가한다.
+  표에 없는 예외로, `scripts/`의 `.mjs`와 루트 ESLint 설정은 `web`이 확인하고, `ci.yml`과 이 스크립트를 바꾸면 전부 실행한다.
+- `changes`는 실행할 job을 고르는 준비 job이다.
+- develop → main PR에서는 다섯 job을 모두 실행한다.
+- `e2e`를 직접 실행하려면 GitHub의 Actions → ci → Run workflow에서 브랜치를 고른다. 명령으로는 `gh workflow run ci.yml --ref <브랜치>`다.
+  직접 실행한 결과는 확인용이며, main PR의 필수 검사를 대신하지 않는다.
+- `web/e2e/`에 테스트가 없으면 `e2e`는 "테스트 없음"을 표시하고 통과한다.
+- 병합한 뒤에는 다시 실행하지 않는다. 보호 규칙이 develop 최신화를 요구해 병합 전에 같은 내용을 이미 검사했기 때문이다.
+- 앱 화면의 실제 동작은 확인하지 않는다. Android 실기기로 확인한다(constitution "개발 환경 제약").
+
+## 6. 걸렸을 때
 
 | 상황 | 해결 방법 |
 |---|---|
@@ -81,6 +103,8 @@ e2e는 느려서 develop PR마다 실행하지 않는다. 대신 PR마다 필요
 | 비밀 정보가 아닌데 걸림 | 커밋 전이면 그 줄 끝에 `gitleaks:allow` 주석을 단다. 이미 커밋했다면 PR 검사가 옛 커밋도 보므로 그 커밋 자체를 고친다. 고칠 수 없는 커밋은 검사 결과의 Fingerprint를 `.gitleaksignore`에 적는다 |
 | 브랜치 이름 오류 | `git branch -m <새 이름>`으로 바꾼 뒤 `git push -u origin HEAD`로 올린다. 이미 PR이 있으면 새 브랜치로 다시 만든다 |
 | PR 제목·본문 오류 | GitHub에서 고치면 자동으로 다시 검사한다. 본문에 `<!--`나 줄 첫머리의 `## `를 예시로 쓰면 항목을 잘못 읽을 수 있다 |
+| `api-types` 실패 | `pnpm gen:api`를 실행하고 바뀐 `packages/api-types/` 파일을 커밋한다 |
+| `server` 실패 | 실행 화면 아래의 `server-test-report`를 받아 어느 테스트가 왜 실패했는지 본다 |
 | 병합한 PR 되돌리기 | GitHub의 Revert 버튼은 브랜치 이름과 제목이 규칙에 맞지 않아 막힌다. `fix/<설명>` 브랜치에서 `git revert`한 뒤 PR을 만든다 |
 
 `--no-verify`로 훅을 건너뛸 수 있지만 PR에서 같은 검사를 다시 받는다.
