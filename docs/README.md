@@ -8,7 +8,8 @@
 | 기술 | [tech-stack.md](tech-stack.md) | 기술 선택: 전체 구성, 저장소 구조, 버전, DB, 로그인 방식, 예약 작업, 테스트 도구, 외부 연동 (모든 plan이 따름) |
 | 용어·범위 | [glossary.md](glossary.md) | 여러 spec이 함께 쓰는 용어(프로그램, 일정, 회차) |
 | 용어·범위 | [roadmap.md](roadmap.md) | 1차 이후 차수별 후보 (1차 범위는 기능 spec이 원천) |
-| 협업 | [git-convention.md](git-convention.md) | 커밋 메시지 형식, 브랜치 역할·이름·병합 방식 |
+| 협업 | [git-convention.md](git-convention.md) | 커밋 메시지 형식, 브랜치 역할·이름·병합 방식, PR 제목·본문 규칙 |
+| 협업 | [git-checks.md](git-checks.md) | git 규칙을 확인하는 훅과 PR 검사: 켜는 방법, 검사 항목, e2e 판단 기준, 걸렸을 때 해결 방법 |
 
 ## 기능 spec (1차)
 
