@@ -139,20 +139,20 @@ description: "002 운영자 계정·권한 구현 작업 목록"
 
 ### Tests for 단위 C ⚠️
 
-- [ ] T045 [P] [US1] 웹 단위 테스트 `web/src/lib/admin/session.test.ts`: 단계마다 가는 화면과 `next` 유지, 겹친 401에도 갱신은 한 번, 갱신이 401이면 로그인 화면, 입력 알림은 5분에 한 번이고 알린 뒤 입력이 더 있었으면 5분째에 한 번 더, 30분 뒤 서버가 아직 유효하다고 하면 로그인 화면으로 보내지 않음(contracts/admin-screens.md 2장, research R3)
-- [ ] T046 [US1] 실제 서버로 도는 e2e 환경을 `web/playwright.config.ts`와 `.github/workflows/ci.yml`의 `e2e` job에 더한다: 서버 실행, 빈 DB, 시험용 `JWT_SECRET`·`OTP_ENCRYPTION_KEY`·최초 계정. 응답을 흉내 내는 001의 e2e도 그대로 돌아야 한다. 실제 DB를 띄우는 방법은 Docker 없이 도는 것으로 고른다(constitution "개발 환경 제약")
-- [ ] T047 [US1] Playwright `web/e2e/operator-first-login.spec.ts`: 최고 관리자가 겸직 계정을 만들고, 그 계정이 비밀번호 변경과 OTP 등록을 마친 뒤 `/admin/operators`를 열면 E-02. 로그인이 만료된 뒤 다시 로그인하면 원래 화면으로 돌아온다(수용 시나리오 1·6, 001 FR-009). 만료는 로그인 쿠키를 지워 만들고, OTP 코드는 테스트가 계산한다
+- [x] T045 [P] [US1] 웹 단위 테스트 `web/src/lib/admin/session.test.ts`: 단계마다 가는 화면과 `next` 유지, 겹친 401에도 갱신은 한 번, 갱신이 401이면 로그인 화면, 입력 알림은 5분에 한 번이고 알린 뒤 입력이 더 있었으면 5분째에 한 번 더, 30분 뒤 서버가 아직 유효하다고 하면 로그인 화면으로 보내지 않음(contracts/admin-screens.md 2장, research R3)
+- [x] T046 [US1] 실제 서버로 도는 e2e 환경을 `web/playwright.config.ts`와 `.github/workflows/ci.yml`의 `e2e` job에 더한다: 서버 실행, 빈 DB, 시험용 `JWT_SECRET`·`OTP_ENCRYPTION_KEY`·최초 계정. 응답을 흉내 내는 001의 e2e도 그대로 돌아야 한다. 실제 DB를 띄우는 방법은 Docker 없이 도는 것으로 고른다(constitution "개발 환경 제약")
+- [x] T047 [US1] Playwright `web/e2e/operator-first-login.spec.ts`: 최고 관리자가 겸직 계정을 만들고, 그 계정이 비밀번호 변경과 OTP 등록을 마친 뒤 `/admin/operators`를 열면 E-02. 로그인이 만료된 뒤 다시 로그인하면 원래 화면으로 돌아온다(수용 시나리오 1·6, 001 FR-009). 만료는 로그인 쿠키를 지워 만들고, OTP 코드는 테스트가 계산한다
 
 ### Implementation for 단위 C
 
-- [ ] T048 [US1] `web/package.json`에 `qrcode.react`를 더한다
-- [ ] T049 [US1] 로그인 상태 `web/src/lib/admin/session.ts`를 만들고 001의 `web/src/lib/api/client.ts`에 운영자 토큰 갱신을 잇는다: 단계별 이동, 갱신 한 번 뒤 다시 보내기, 입력 알림, 30분 뒤 확인. 로그인 단계 API의 409는 공통 "이미 처리됨" 안내 대신 단계 이동으로 처리한다(T045)
-- [ ] T050 [US1] 메뉴와 상단 바 `web/src/components/admin/AdminMenu.tsx`, `AdminTopbar.tsx`를 만들어 `web/src/app/admin/(console)/layout.tsx`에 둔다. 001이 `web/src/app/admin/`에 둔 메뉴 뼈대, 첫 화면, E-01 화면을 `(console)/` 아래로 옮기고, `/admin`을 여는 001의 e2e를 로그인 확인에 맞춘다. 서버의 `menuGroups`에 있는 묶음만 보이고 항목이 없는 묶음은 숨긴다. 002는 "운영자 계정"만 더한다. API가 403이면 내 계정을 다시 읽는다. 화면 참고: ui-design 6장, 시안 A-02(FR-003)
-- [ ] T051 [US1] A-01 `web/src/app/admin/login/page.tsx`: 이메일·비밀번호, OTP 코드 입력, OTP 등록(QR 코드, 직접 입력할 키, 첫 코드). 로그인 유지 선택은 없다. 막히면 남은 시간을 보인다. 화면 참고: ui-design 8·9장, 시안 A-01(OTP 등록 단계의 배치는 spec A-01)
-- [ ] T052 [US1] A-03 `web/src/app/admin/(console)/account/page.tsx`: 이름·이메일·역할(가진 역할 모두)·OTP 등록 여부, 비밀번호 변경. 비밀번호를 바꿔야 하는 단계에서는 메뉴 없이 비밀번호 변경과 로그아웃만 보인다. 화면 참고: ui-design 6·8장, 시안 A-03
-- [ ] T053 [P] [US1] A-23 `web/src/app/admin/(console)/operators/page.tsx`: 이름·이메일, 역할, 활성 여부 조건과 spec의 표시 항목. 001의 관리 목록 부품을 쓴다. 화면 참고: ui-design 8장, 시안 A-23
-- [ ] T054 [P] [US1] 임시 비밀번호 창 `web/src/components/admin/TempPasswordDialog.tsx`: 값, 사용 기한, 복사, 다시 볼 수 없다는 안내. 값을 주소, 브라우저 저장소, 서버 데이터 캐시에 두지 않는다. 화면 참고: ui-design 8장 확인 창(contracts/admin-screens.md 4장)
-- [ ] T055 [US1] A-24 `web/src/app/admin/(console)/operators/new/page.tsx`와 `web/src/app/admin/(console)/operators/[id]/page.tsx`: 역할 체크박스(최고 관리자를 고르면 나머지는 고를 수 없음), 이메일은 등록 때만, 초기화와 비활성화는 확인 창(001 FR-010), 본인 계정이면 해당 동작을 쓸 수 없음, 409면 다시 불러오기. 화면 참고: ui-design 8장, 시안 A-24
+- [x] T048 [US1] `web/package.json`에 `qrcode.react`를 더한다
+- [x] T049 [US1] 로그인 상태 `web/src/lib/admin/session.ts`를 만들고 001의 `web/src/lib/api/client.ts`에 운영자 토큰 갱신을 잇는다: 단계별 이동, 갱신 한 번 뒤 다시 보내기, 입력 알림, 30분 뒤 확인. 로그인 단계 API의 409는 공통 "이미 처리됨" 안내 대신 단계 이동으로 처리한다(T045)
+- [x] T050 [US1] 메뉴와 상단 바 `web/src/components/admin/AdminMenu.tsx`, `AdminTopbar.tsx`를 만들어 `web/src/app/admin/(console)/layout.tsx`에 둔다. 001이 `web/src/app/admin/`에 둔 메뉴 뼈대, 첫 화면, E-01 화면을 `(console)/` 아래로 옮기고, `/admin`을 여는 001의 e2e를 로그인 확인에 맞춘다. 서버의 `menuGroups`에 있는 묶음만 보이고 항목이 없는 묶음은 숨긴다. 002는 "운영자 계정"만 더한다. API가 403이면 내 계정을 다시 읽는다. 화면 참고: ui-design 6장, 시안 A-02(FR-003)
+- [x] T051 [US1] A-01 `web/src/app/admin/login/page.tsx`: 이메일·비밀번호, OTP 코드 입력, OTP 등록(QR 코드, 직접 입력할 키, 첫 코드). 로그인 유지 선택은 없다. 막히면 남은 시간을 보인다. 화면 참고: ui-design 8·9장, 시안 A-01(OTP 등록 단계의 배치는 spec A-01)
+- [x] T052 [US1] A-03 `web/src/app/admin/(console)/account/page.tsx`: 이름·이메일·역할(가진 역할 모두)·OTP 등록 여부, 비밀번호 변경. 비밀번호를 바꿔야 하는 단계에서는 메뉴 없이 비밀번호 변경과 로그아웃만 보인다. 화면 참고: ui-design 6·8장, 시안 A-03
+- [x] T053 [P] [US1] A-23 `web/src/app/admin/(console)/operators/page.tsx`: 이름·이메일, 역할, 활성 여부 조건과 spec의 표시 항목. 001의 관리 목록 부품을 쓴다. 화면 참고: ui-design 8장, 시안 A-23
+- [x] T054 [P] [US1] 임시 비밀번호 창 `web/src/components/admin/TempPasswordDialog.tsx`: 값, 사용 기한, 복사, 다시 볼 수 없다는 안내. 값을 주소, 브라우저 저장소, 서버 데이터 캐시에 두지 않는다. 화면 참고: ui-design 8장 확인 창(contracts/admin-screens.md 4장)
+- [x] T055 [US1] A-24 `web/src/app/admin/(console)/operators/new/page.tsx`와 `web/src/app/admin/(console)/operators/[id]/page.tsx`: 역할 체크박스(최고 관리자를 고르면 나머지는 고를 수 없음), 이메일은 등록 때만, 초기화와 비활성화는 확인 창(001 FR-010), 본인 계정이면 해당 동작을 쓸 수 없음, 409면 다시 불러오기. 화면 참고: ui-design 8장, 시안 A-24
 
 **Checkpoint**: T045와 T047이 통과한다. 화면을 문서, 시안과 비교했다([docs/ui/README.md](../../docs/ui/README.md)).
 
@@ -162,10 +162,10 @@ description: "002 운영자 계정·권한 구현 작업 목록"
 
 **Purpose**: 전체를 quickstart로 확인하고 문서를 맞춘다.
 
-- [ ] T056 [quickstart.md](quickstart.md) 1·2장대로 빈 개발 DB에서 처음 로그인까지 해 보고, 다른 점이 있으면 quickstart를 고친다
+- [x] T056 [quickstart.md](quickstart.md) 1·2장대로 빈 개발 DB에서 처음 로그인까지 해 보고, 다른 점이 있으면 quickstart를 고친다
 - [ ] T057 휴대폰의 Google Authenticator와 Microsoft Authenticator로 QR 코드와 직접 입력할 키를 모두 등록해 본다([quickstart.md](quickstart.md) 4장. 사용자가 확인한다)
-- [ ] T058 [quickstart.md](quickstart.md) 5장의 OTP 복구 SQL을 개발 DB에서 실행해, 옛 로그인이 끝나고 다시 등록하게 되는지 확인한다
-- [ ] T059 [quickstart.md](quickstart.md) 3장의 모든 행이 테스트에 있는지 대조하고, 빠진 것이 있으면 더한다
+- [x] T058 [quickstart.md](quickstart.md) 5장의 OTP 복구 SQL을 개발 DB에서 실행해, 옛 로그인이 끝나고 다시 등록하게 되는지 확인한다
+- [x] T059 [quickstart.md](quickstart.md) 3장의 모든 행이 테스트에 있는지 대조하고, 빠진 것이 있으면 더한다
 
 ---
 

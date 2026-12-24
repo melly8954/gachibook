@@ -1,8 +1,15 @@
+import { randomBytes } from 'node:crypto';
+
 import { defineConfig, devices } from '@playwright/test';
+
+import { API_ORIGIN, API_PORT, BOOTSTRAP_ADMIN, STOP_PORT } from './e2e/realServer';
 
 const PORT = 3100;
 
-// 서버 응답은 테스트가 흉내 낸다. 실제 서버를 함께 띄우는 환경은 002 T046이 더한다
+const GRADLE = process.platform === 'win32' ? '.\\gradlew.bat' : './gradlew';
+const randomKey = () => randomBytes(32).toString('base64');
+
+// 대부분의 테스트는 서버 응답을 흉내 낸다. 흉내 내지 않은 요청은 빈 DB로 띄운 실제 서버로 간다 (002 T046)
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -19,12 +26,33 @@ export default defineConfig({
     // 아이폰 손님의 Safari 확인용. 관리자 콘솔은 Chrome과 Edge만 지원하므로 전용 테스트를 뺌 (001 research R1)
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: ['admin-*.spec.ts', 'operator-*.spec.ts'] },
   ],
-  webServer: {
-    command: `pnpm build && node node_modules/next/dist/bin/next start --port ${PORT}`,
-    url: `http://localhost:${PORT}`,
-    env: { E2E_PAGES: '1' },
-    timeout: 180_000,
-    // 옛 서버가 새 빌드 파일을 섞어 읽으면 엉뚱하게 실패하므로, 포트가 쓰이고 있으면 멈춤
-    reuseExistingServer: false,
-  },
+  globalTeardown: './e2e/stopServer.ts',
+  webServer: [
+    {
+      command: `pnpm build && node node_modules/next/dist/bin/next start --port ${PORT}`,
+      url: `http://localhost:${PORT}`,
+      env: { E2E_PAGES: '1', API_ORIGIN },
+      timeout: 180_000,
+      // 옛 서버가 새 빌드 파일을 섞어 읽으면 엉뚱하게 실패하므로, 포트가 쓰이고 있으면 멈춤
+      reuseExistingServer: false,
+    },
+    // 다른 준비가 실패했을 때 DB가 남지 않게 마지막에 띄움
+    {
+      command: `${GRADLE} e2eServer --console=plain`,
+      cwd: '../server',
+      url: `${API_ORIGIN}/actuator/health`,
+      env: {
+        E2E_STOP_PORT: String(STOP_PORT),
+        SERVER_PORT: String(API_PORT),
+        JWT_SECRET: randomKey(),
+        OTP_ENCRYPTION_KEY: randomKey(),
+        BOOTSTRAP_ADMIN_EMAIL: BOOTSTRAP_ADMIN.email,
+        BOOTSTRAP_ADMIN_NAME: BOOTSTRAP_ADMIN.name,
+        BOOTSTRAP_ADMIN_PASSWORD: BOOTSTRAP_ADMIN.password,
+      },
+      // CI에서는 의존성 내려받기와 컴파일까지 포함
+      timeout: 600_000,
+      reuseExistingServer: false,
+    },
+  ],
 });

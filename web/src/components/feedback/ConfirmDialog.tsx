@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useId, useRef } from 'react';
-
 import { Button } from '@/components/ui/Button';
-import { useArea } from '@/lib/area/AreaProvider';
+
+import { Dialog } from './Dialog';
 
 type ConfirmDialogProps = {
   open: boolean;
@@ -30,35 +29,8 @@ export function ConfirmDialog({
   onConfirm,
   onClose,
 }: ConfirmDialogProps) {
-  const { isManage } = useArea();
-  const ref = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (open && !dialog?.open) {
-      dialog?.showModal();
-    } else if (!open && dialog?.open) {
-      dialog.close();
-    }
-  }, [open]);
-
   return (
-    <dialog
-      ref={ref}
-      aria-labelledby={titleId}
-      onCancel={(event) => {
-        // 창을 여닫는 것은 open 값으로만 함
-        event.preventDefault();
-        if (!pending) {
-          onClose();
-        }
-      }}
-      className={`m-auto w-[calc(100%-32px)] max-w-[400px] bg-card p-6 text-text shadow-floating backdrop:bg-black/40 ${isManage ? 'rounded-admin-card' : 'rounded-card'}`}
-    >
-      <h2 id={titleId} className={isManage ? 'text-admin-title' : 'text-title'}>
-        {title}
-      </h2>
+    <Dialog open={open} title={title} onEscape={() => !pending && onClose()}>
       {children && <div className="mt-2 text-text-muted">{children}</div>}
       {/* 열릴 때 초점이 위험 버튼이 아니라 닫기로 가도록 닫기를 먼저 둠 */}
       <div className="mt-5 flex flex-col-reverse gap-2 md:flex-row md:justify-end">
@@ -69,6 +41,6 @@ export function ConfirmDialog({
           {confirmLabel}
         </Button>
       </div>
-    </dialog>
+    </Dialog>
   );
 }

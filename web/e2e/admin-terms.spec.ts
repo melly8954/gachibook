@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Request } from '@playwright/test';
 
-import { fail, mockApi, ok } from './mockApi';
+import { fail, mockApi, mockOperatorLogin, ok } from './mockApi';
 
 const LIST = '/admin/terms';
 const API = '/api/admin/terms';
@@ -59,6 +59,7 @@ const preview = (page: Page) => page.getByRole('region', { name: '미리보기' 
 const row = (page: Page, name: string) => page.getByRole('row').filter({ hasText: name });
 
 test.beforeEach(async ({ page }) => {
+  await mockOperatorLogin(page);
   // KST로는 이미 2027년 1월 1일
   await page.clock.setFixedTime('2026-12-31T16:00:00Z');
 });

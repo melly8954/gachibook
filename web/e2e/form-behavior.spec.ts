@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { fail, mockApi, ok } from './mockApi';
+import { fail, mockApi, mockOperatorLogin, ok } from './mockApi';
 
 const FORM = '/admin/e2e/form';
 const API = '/api/admin/e2e/form';
@@ -15,6 +15,7 @@ async function openForm(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
+  await mockOperatorLogin(page);
   await mockApi(page, '/api/admin/e2e/data', ok('데이터 화면'));
 });
 

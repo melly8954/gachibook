@@ -9,7 +9,8 @@ import { useArea } from '@/lib/area/AreaProvider';
 export type MenuGroup = { label?: string; items: { href: string; label: string }[] };
 
 type ManageFrameProps = {
-  menu: MenuGroup[];
+  /** 없으면 메뉴 자리를 두지 않는다 */
+  menu?: MenuGroup[];
   /** 상단 바 오른쪽 */
   topRight?: React.ReactNode;
   children: React.ReactNode;
@@ -32,7 +33,7 @@ export function ManageFrame({ menu, topRight, children }: ManageFrameProps) {
         {!isLogin && <div className="flex items-center gap-4">{topRight}</div>}
       </header>
       <div className="flex flex-1">
-        {!isLogin && (
+        {!isLogin && menu && (
           <nav aria-label={`${name} 메뉴`} className="w-[220px] shrink-0 border-r border-divider bg-background p-3 pt-4">
             {menu.map((group, index) => (
               <div key={group.label ?? index} className="mb-3">

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { fail, mockApi, ok } from './mockApi';
+import { fail, mockApi, mockOperatorLogin, ok } from './mockApi';
 
 test.describe('손님 목록', () => {
   test.beforeEach(async ({ page }) => {
@@ -40,6 +40,7 @@ test('빈 목록은 이유와 다음에 할 일을 안내한다', async ({ page 
 
 test.describe('관리 목록', () => {
   test.beforeEach(async ({ page }) => {
+    await mockOperatorLogin(page);
     await page.route('**/api/admin/e2e/items*', (route) => {
       const query = new URL(route.request().url()).searchParams;
       const size = Number(query.get('size') ?? 10);
@@ -84,6 +85,7 @@ test.describe('관리 목록', () => {
 });
 
 test('표의 긴 글은 줄이고 초점을 두면 전체를 보이며, 넓은 표는 표만 가로로 스크롤한다', async ({ page }) => {
+  await mockOperatorLogin(page);
   const title = '아주 긴 프로그램 제목 '.repeat(8).trim();
   const row = { id: 1, title, memo: title, name: title, reason: title };
   await mockApi(page, '/api/admin/e2e/items', ok({ items: [row], page: 1, size: 10, totalElements: 1, totalPages: 1 }));

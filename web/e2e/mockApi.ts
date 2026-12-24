@@ -13,6 +13,23 @@ export const fail = (status: number, code: string, extra: Record<string, unknown
   },
 });
 
+/** 최고 관리자로 관리자 콘솔에 로그인한 것처럼 답한다 */
+export async function mockOperatorLogin(page: Page) {
+  await mockApi(page, '/api/admin/auth/session', ok({ stage: 'ACTIVE' }));
+  await mockApi(
+    page,
+    '/api/admin/me',
+    ok({
+      id: 1,
+      name: '박운영',
+      email: 'ops@gachibook.example',
+      roles: ['SUPER_ADMIN'],
+      otpEnrolled: true,
+      menuGroups: ['BACKOFFICE', 'CMS', 'SYSTEM'],
+    }),
+  );
+}
+
 /** 화면이 부르는 API 하나의 응답을 흉내 낸다. 부를 때마다 다음 응답을 주고, 마지막 응답은 되풀이한다 */
 export async function mockApi(page: Page, path: string, ...responses: MockResponse[]) {
   let calls = 0;
