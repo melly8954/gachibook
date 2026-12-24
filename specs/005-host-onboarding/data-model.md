@@ -70,7 +70,7 @@ stateDiagram-v2
 
 | 열 | 타입 | 규칙 |
 |---|---|---|
-| `name_key` | `varchar(30)` | 기본 키. 비교용 값 |
+| `name_key` | `varchar(60)` | 기본 키. 비교용 값. 소문자로 바꾸면 길어지는 글자(`İ`)가 있어 활동명보다 길게 둔다 |
 | `member_id` | `bigint` | 이 이름을 쓰는 회원. 최대 두 행 |
 
 ## 5. 정지 이력 `host_suspension`
