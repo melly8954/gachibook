@@ -83,8 +83,15 @@
   - 010 공지는 같은 함수를 쓰고, 본문 이미지는 010 plan이 더한다.
 - **Rationale**: 허용 규칙이 한 곳에 있어 웹·앱·미리보기가 어긋나지 않는다. HTML을 만들지 않으므로 스크립트가 실행될 길이 없다.
 - **Alternatives considered**: 웹은 `react-markdown`, 앱은 `react-native-marked`를 쓰는 방안. 직접 만드는 코드는 적지만 허용 규칙을 두 곳에서 맞춰야 한다(2026-12-24 사용자 결정으로 고르지 않음).
-- **먼저 시험할 것**: 세 패키지는 ESM 전용이다. Metro의 Android 묶음(`expo export`)과 앱의 Jest에서 불러와지는지 tasks 첫 단계에서 확인한다.
-  `decode-named-character-reference`는 `react-native` 조건에서 DOM을 쓰지 않는 파일을 내보내는 것을 패키지 정보로 확인했다(2026-12-24).
+- **시험 결과**(T001, 2026-12-24): 세 패키지는 ESM 전용이다. 표와 굵게가 있는 본문으로 확인했다.
+  - Metro의 Android 묶음(`expo export`)은 설정을 바꾸지 않아도 만들어진다. `decode-named-character-reference`는 DOM을 쓰지 않는 파일이 들어간다.
+    실기기에서 그려지는 것은 단위 C에서 확인한다.
+  - 앱의 Jest는 그대로는 실패한다(`Must use import to load ES Module`). `mobile/jest.config.js`에서 `jest-expo` 프리셋의 `transformIgnorePatterns`를
+    그대로 두고, 첫 패턴의 변환 대상에 아래 이름을 더하면 통과한다.
+
+    ```text
+    mdast-util-|micromark|unist-util-|decode-named-character-reference|character-entities|ccount|devlop|escape-string-regexp|longest-streak|markdown-table|zwitch
+    ```
 
 ## R6. 카테고리 아이콘 (FR-001)
 
@@ -121,6 +128,7 @@
   - 카테고리 이름: 앞뒤 공백을 지우고, 영문 대소문자를 구분하지 않고 비교한다(비교 방법은 plan의 기본값). DB에 고유 인덱스를 둔다.
   - 가격 구간: PostgreSQL의 배타 제약(`EXCLUDE USING gist`)으로 겹치는 범위를 막는다. 확장 설치는 필요 없다.
   - 서비스가 먼저 확인해 알맞은 오류 코드로 답하고, 동시에 저장되어 DB 제약에 걸린 경우도 같은 코드로 바꾼다.
+    배타 제약은 행을 넣은 뒤에 확인하므로, 겹치는 두 저장이 서로를 기다리면 DB가 한쪽을 교착으로 취소한다. 이 경우도 겹침으로 답한다.
   - 빈틈은 서버가 계산해 관리 목록 응답에 담는다. 0원부터 상한 없음까지에서 어느 구간에도 들지 않는 범위다.
 - **Rationale**: 서비스의 확인만으로는 두 운영자가 동시에 저장할 때 겹칠 수 있다.
 - **Alternatives considered**: 테이블 전체를 잠그는 방안. 제약으로 충분하다.

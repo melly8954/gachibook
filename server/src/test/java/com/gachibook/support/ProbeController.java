@@ -16,9 +16,11 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import java.io.IOException;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.TestComponent;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -128,8 +130,10 @@ public class ProbeController {
 
         @Bean
         @Primary
-        PublicApis probePublicApis() {
-            return new PublicApis(List.of(new PublicApi(HttpMethod.GET, "/api/probe/public")));
+        PublicApis probePublicApis(@Qualifier("publicApis") PublicApis real) {
+            List<PublicApi> apis = new ArrayList<>(real.apis());
+            apis.add(new PublicApi(HttpMethod.GET, "/api/probe/public"));
+            return new PublicApis(apis);
         }
 
         /** 컨트롤러에 닿기 전에 나는 오류를 만든다 */
