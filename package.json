@@ -10,6 +10,7 @@
     "lint": "pnpm lint:packages && pnpm -r lint",
     "lint:packages": "eslint --max-warnings 0 packages scripts",
     "prepare": "git config core.hooksPath .githooks",
+    "progress": "node scripts/progress.mjs",
     "test": "pnpm -r test"
   },
   "devDependencies": {
