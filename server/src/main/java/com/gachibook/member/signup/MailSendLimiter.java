@@ -99,6 +99,17 @@ public class MailSendLimiter {
         save(reservation.purpose, reservation.email, reservation.before, reservation.after.lastSentAt());
     }
 
+    /** 더는 제한에 쓰지 않는 기록 정리. 다른 요청이 쓰는 행은 건너뛴다 (004 research R9) */
+    public void deleteOld() {
+        OffsetDateTime now = now();
+        jdbc.sql("""
+                delete from mail_send_limit where (purpose, email) in (
+                    select purpose, email from mail_send_limit
+                     where window_started_at <= :window and (last_sent_at is null or last_sent_at <= :interval)
+                       for update skip locked)""")
+                .param("window", now.minus(WINDOW)).param("interval", now.minus(INTERVAL)).update();
+    }
+
     // 그 사이에 다른 요청이 새로 보냈으면 그 기록을 덮지 않음
     private void save(MailPurpose purpose, String email, Sent sent, OffsetDateTime expectedLastSentAt) {
         jdbc.sql("""

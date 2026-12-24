@@ -20,6 +20,7 @@ repositories {
 ext {
     querydslVersion = '7.8'
     springdocVersion = '3.3.0'
+    shedlockVersion = '7.13.0'
 }
 
 dependencies {
@@ -37,6 +38,9 @@ dependencies {
     implementation 'org.springframework.security:spring-security-oauth2-jose'
     implementation 'commons-codec:commons-codec'
     implementation 'com.eatthepath:java-otp:1.0.0'
+    // 예약 작업이 서버 여러 대에서 한 번만 돌게 하는 잠금 (004 research R9)
+    implementation "net.javacrumbs.shedlock:shedlock-spring:${shedlockVersion}"
+    implementation "net.javacrumbs.shedlock:shedlock-provider-jdbc-template:${shedlockVersion}"
     // 제약 위반의 이름을 드라이버 예외에서 읽음 (003 research R9)
     implementation 'org.postgresql:postgresql'
 

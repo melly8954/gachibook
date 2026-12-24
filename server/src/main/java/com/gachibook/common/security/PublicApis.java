@@ -21,8 +21,13 @@ public record PublicApis(List<PublicApi> apis) {
             new PublicApi(HttpMethod.POST, "/api/auth/email-codes/verify"),
             new PublicApi(HttpMethod.POST, "/api/auth/signup"),
             new PublicApi(HttpMethod.POST, "/api/auth/login"),
+            new PublicApi(HttpMethod.POST, "/api/auth/withdrawal-cancellation"),
             new PublicApi(HttpMethod.POST, "/api/auth/refresh"),
             new PublicApi(HttpMethod.POST, "/api/auth/logout"),
+            // 001 FR-023의 계정 시작: 004 FR-002
+            new PublicApi(HttpMethod.POST, "/api/auth/password-resets"),
+            new PublicApi(HttpMethod.POST, "/api/auth/password-resets/verify"),
+            new PublicApi(HttpMethod.POST, "/api/auth/password-resets/confirm"),
             // 002 FR-004, FR-005: 운영자 로그인 단계. 로그인 기록의 단계는 각 API가 확인한다 (operator-api 1장)
             new PublicApi(HttpMethod.POST, "/api/admin/auth/login"),
             new PublicApi(HttpMethod.GET, "/api/admin/auth/session"),
