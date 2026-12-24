@@ -130,8 +130,7 @@ mobile/src/app/
 | 프로그램과 일정의 데이터, API, 화면 | 006 |
 | C-03과 지도 부품, 앱의 프로그램 상세 | 007 |
 
-006의 소요 시간 변경 거절(FR-001)과 탈퇴 뒤 처리(FR-010)는 006의 병합 전 초안에만 있다. 그래서 문서도 006, 007, 008 순서로 병합하고, 008을 병합하기 전에
-[contracts/integration.md](contracts/integration.md)를 병합된 두 plan과 다시 대조한다.
+[contracts/integration.md](contracts/integration.md)는 병합된 006, 007의 plan과 대조했다(2026-12-25). 단위별 시작 조건은 [tasks.md](tasks.md)의 "Dependencies"에 있다.
 
 서버의 `core`와 `guest`는 006의 서버 뒤에, C-04의 진입과 C-06의 지도는 007 뒤에 시작한다.
 

@@ -4,8 +4,8 @@
 회원 행 잠금과 탈퇴의 원천은 [004 research](../004-member-account/research.md) R8·R9, 호스트 상태의 원천은 [005 research](../005-host-onboarding/research.md) R5다.
 이 문서는 008 plan으로 넘어온 것과 008에서 새로 필요한 것을 정한다.
 
-프로그램과 일정의 데이터는 006 plan의 초안(2026-12-25, 병합 전)에 맞췄다. 007 plan의 초안도 같은 날 나와 함께 맞췄다. 두 spec에 기대는 것은
-[contracts/integration.md](contracts/integration.md) 1장에 모았고, 008의 tasks를 만들기 전에 병합된 두 plan과 다시 맞춘다.
+프로그램과 일정의 데이터, 손님 화면의 부품은 develop에 병합된 006과 007의 plan에 맞췄다(2026-12-25). 두 spec에 기대는 것은
+[contracts/integration.md](contracts/integration.md) 1장에 모았다.
 
 ## R1. 정원을 지키는 잠금 (FR-002, FR-009, SC-002)
 
@@ -170,8 +170,8 @@
 
 | 항목 | 넘기는 곳 |
 |---|---|
-| 008이 읽을 데이터와 잠글 행([contracts/integration.md](contracts/integration.md) 1장). 006 plan 초안이 이미 담고 있어 병합될 때 달라진 것만 확인한다 | 006 |
-| C-06이 함께 쓸 지도 부품과 일정 고르기([contracts/integration.md](contracts/integration.md) 1장). 007 plan 초안이 이미 담고 있어 병합될 때 달라진 것만 확인한다 | 007 |
+| 008이 읽을 데이터와 잠글 행([contracts/integration.md](contracts/integration.md) 1장). 006 plan에 이미 있다 | 006 |
+| C-06이 함께 쓸 지도 부품과 일정 고르기([contracts/integration.md](contracts/integration.md) 1장). 007 plan에 이미 있다 | 007 |
 | 예약 사건의 알림, 처리 기한 임박 알림, 회차 전날 안내, C-06의 호스트 안내, C-04의 브라우저 알림 권유, 알림 데이터의 탈퇴 삭제 | 009 |
 | 운영자가 비공개한 동안 신청됨의 확정 거절. 해제만 하고 다시 공개하지 않은 동안에도 막아야 한다(011 Edge Cases). 스스로 비공개한 프로그램의 신청됨은 확정할 수 있으므로 둘을 구분할 값이 필요하다 | 011 |
 | 운영자가 비공개한 동안 신청됨의 호스트 취소(FR-010)도 막을지. 011 FR-001은 "거절만"이라고 적었다. 막는 동안 H-07에 고르기 칸이 나오지 않게 행의 `confirmable`에 이 조건을 더한다 | 011 |

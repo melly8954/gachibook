@@ -21,7 +21,7 @@ description: "008 예약 구현 작업 목록"
 - **[US1]~[US3]**: spec의 User Story
 - 서버 Java 패키지는 `server/src/main/java/com/gachibook/`(아래에서 `{main}`), 서버 테스트는 `server/src/test/java/com/gachibook/`(아래에서 `{test}`)로 줄여 쓴다.
 - 마이그레이션 파일의 `V<다음>`은 구현할 때 develop의 다음 번호다.
-- 005~007이 만드는 파일은 그 spec의 plan과 tasks의 이름을 따른다. 006과 007은 이 문서를 쓸 때 tasks가 없어 폴더까지만 적었다. 구현된 이름이 다르면 그 코드를 따른다.
+- 005~007이 만드는 파일의 이름은 [005 tasks](../005-host-onboarding/tasks.md), [006 tasks](../006-program-schedule/tasks.md), [007 tasks](../007-program-search/tasks.md)를 따랐다. 구현된 이름이 다르면 그 코드를 따른다.
 
 ---
 
@@ -45,7 +45,7 @@ description: "008 예약 구현 작업 목록"
 - [ ] T005 엔티티와 저장소 `{main}booking/core/Booking.java`, `BookingStatus.java`, `BookingHistory.java`, `BookingActor.java`, `BookingReason.java`, `BookingRepository.java`, `BookingHistoryRepository.java`. `Booking`은 `MutableEntity`, `BookingHistory`는 `RecordEntity`를 상속한다. 상태는 `Booking`의 메서드로만 바뀐다(T002, T003, T004, research R5)
 - [ ] T006 `{main}booking/core/BookingSeats.java`(일정의 활성 예약 인원 합과 잔여석. 일정 여러 개를 한 번에 읽는 조회 포함)와 `BookingLock.java`(research R2의 순서로 잠그기. 먼저 ID만 읽고, 잠근 뒤 엔티티와 시각을 읽는다)를 만든다(T005)
 - [ ] T007 `{main}booking/core/BookingNumberGenerator.java`와 `{test}booking/core/BookingNumberTest.java`: `B-261225-0042` 모양, 날짜는 신청한 날의 KST. 자정 앞뒤와 시퀀스 9999 다음의 0001을 확인한다(T002, FR-011, research R8)
-- [ ] T008 테스트 기반 `{test}support/BookingApiTestBase.java`: 006의 테스트 기반 위에 자동 확정·호스트 승인, 단회형·과정형 일정과 상태별 예약을 만드는 도우미를 둔다. 테스트마다 예약 테이블을 `program_schedule`과 `member`보다 먼저 비운다(T005)
+- [ ] T008 테스트 기반 `{test}support/BookingApiTestBase.java`: 006의 `ProgramApiTestBase` 위에 자동 확정·호스트 승인, 단회형·과정형 일정과 상태별 예약을 만드는 도우미를 둔다. 테스트마다 예약 테이블을 `program_schedule`과 `member`보다 먼저 비운다(T005)
 
 **Checkpoint**: T003, T004, T007과 기존 서버 테스트가 모두 통과하고 서버가 `local`로 뜬다.
 
@@ -68,7 +68,7 @@ description: "008 예약 구현 작업 목록"
 
 ### Implementation for US1
 
-- [ ] T013 [US1] 신청 조건 `{main}booking/guest/BookingEligibility.java`: research R3의 1~6번을 순서대로 확인하는 코드를 하나만 둔다. 손님에게 보이는지는 006의 조건을 쓴다(T006, T009)
+- [ ] T013 [US1] 신청 조건 `{main}booking/guest/BookingEligibility.java`: research R3의 1~6번을 순서대로 확인하는 코드를 하나만 둔다. 손님에게 보이는지는 006의 `{main}program/GuestVisibility.java`에서 일정 조건을 뺀 부분을 쓴다(T006, T009)
 - [ ] T014 [US1] 신청 `{main}booking/guest/BookingRequestService.java`: R2의 순서로 잠그고, 조건을 확인하고, 예약과 이력 한 줄을 저장한다. 확정 방식에 따라 `CONFIRMED`나 `REQUESTED`와 자동 거절 기한을 적는다. 유일 제약 위반(`ConstraintViolations`)도 `BOOKING_DUPLICATED`로 답한다(T007, T010, T013, FR-004, FR-013)
 - [ ] T015 [US1] 손님 조회 `{main}booking/guest/MyBookingQuery.java`(QueryDSL, 탭별 커서는 research R12)와 `MyBookingDetail.java`. 사유는 마지막 상태 이력에서 읽고 `availableActions`를 계산한다. 비워진 사진, 주소, 준비물은 `null`이다(T011)
 - [ ] T016 [US1] `{main}booking/guest/BookingController.java`에 `GET /api/booking-form`, `POST /api/bookings`, `GET /api/bookings`, `GET /api/bookings/{id}`를 만든다(T012, T014, T015)
@@ -138,18 +138,18 @@ description: "008 예약 구현 작업 목록"
 
 - [ ] T030 [P] [US2] 프로그램·일정 제약 테스트 `{test}booking/link/ProgramBookingRuleTest.java`: quickstart 1장의 "프로그램·일정의 제약"과 "이미 받은 예약은 그대로" 행. 거절 응답은 integration.md 2장의 표와 같다(006 FR-001, FR-006, FR-007, FR-010)
 - [ ] T031 [P] [US1] 겹침 테스트 `{test}booking/link/BookingRaceTest.java`: 신청과 정원 줄이기, 일정 취소, 비공개, 손님·호스트의 탈퇴, 그만두기, 정지를 각각 동시에 한다. 어느 순서로 끝나도 quickstart "정원과 다른 처리가 겹침"의 결과이고 교착(500)이 없다(research R2)
-- [ ] T032 [P] [US1] 잔여석 테스트 `{test}booking/link/RemainingSeatsTest.java`: quickstart "잔여석 표시" 행. 007의 조회식과 카드를 비교하는 테스트를 예약이 있는 자료로도 돌린다(007 FR-001)
+- [ ] T032 [P] [US1] 잔여석 테스트 `{test}booking/link/RemainingSeatsTest.java`: quickstart "잔여석 표시" 행. 007의 `{test}program/search/BookableConsistencyTest.java`에 예약이 있는 자료를 더한다(007 FR-001)
 - [ ] T033 [P] [US3] 탈퇴와 그만두기 테스트 `{test}booking/link/BookingWithdrawalTest.java`: quickstart "탈퇴와 그만두기" 행. 손님은 `ACTIVE_BOOKING`, 호스트는 `HOST_ACTIVE_BOOKING`이다(004 FR-004, 005 FR-008)
 - [ ] T034 [P] [US3] 개인정보 삭제 테스트 `{test}booking/link/BookingPurgeTest.java`: quickstart "개인정보 삭제" 행. 004의 `{test}member/withdrawal/MemberPurgeJobTest.java`의 "모든 테이블" 확인에도 이름을 넣은 사유 글이 있는 예약을 더한다(004 SC-001, research R10)
 
 ### Implementation for 단위 B
 
-- [ ] T035 [US2] 일정 취소에 예약을 잇는다: `{main}booking/core/ScheduleCancellation.java`가 그 일정의 활성 예약을 ID 순서로 잠가 호스트 취소로 바꾸고 이력에 같은 사유를 적는다. 자동 거절 기한이 지난 신청됨도 바꾼다. 006의 `{main}program/schedule/`의 일정 취소가 같은 트랜잭션에서 부른다(T030, research R6)
-- [ ] T036 [US2] 006의 `{main}program/schedule/`에 정원의 하한, 활성 예약이 있을 때 회차 일시 변경 거절, 예약을 받은 일정의 삭제 거절을 더하고, `{main}common/response/ErrorCode.java`에 `SCHEDULE_HAS_BOOKING`(422)을 더한다. 일정 응답에 `hasActiveBooking`, `deletable`, 자리 차지 인원, 잔여석, 처리 대기 수를 더한다(T030, T006)
-- [ ] T037 [US2] 006의 `{main}program/`에 활성 예약이 있을 때 장소(주소 검색을 부르기 전의 확인에도)와 소요 시간 변경 거절, 삭제 거절(`ACTIVE_BOOKING`)을 더한다. 상세 응답에 `hasActiveBooking`, 목록 응답에 처리 대기 신청 수를 더한다(T030, T036)
-- [ ] T038 [US1] 007의 `{main}program/search/`에서 목록의 조회식과 카드·상세를 만드는 코드 두 곳에 활성 예약 인원의 합을 더한다. 프로그램마다 따로 조회하지 않는다. 010이 먼저 만들어졌으면 "곧 열리는 프로그램"도 확인한다(T032)
+- [ ] T035 [US2] 일정 취소에 예약을 잇는다: `{main}booking/core/ScheduleCancellation.java`가 그 일정의 활성 예약을 ID 순서로 잠가 호스트 취소로 바꾸고 이력에 같은 사유를 적는다. 자동 거절 기한이 지난 신청됨도 바꾼다. 006의 `{main}program/schedule/ScheduleService.java`의 일정 취소가 같은 트랜잭션에서 부른다(T030, research R6)
+- [ ] T036 [US2] 006의 `{main}program/schedule/ScheduleService.java`에 정원의 하한, 활성 예약이 있을 때 회차 일시 변경 거절, 예약을 받은 일정의 삭제 거절을 더하고, `{main}common/response/ErrorCode.java`에 `SCHEDULE_HAS_BOOKING`(422)을 더한다. 일정 응답(`ScheduleQuery.java`, `ScheduleDetail.java`)에 `hasActiveBooking`, `deletable`, 자리 차지 인원, 잔여석, 처리 대기 수를 더한다(T030, T006)
+- [ ] T037 [US2] 006의 `{main}program/ProgramService.java`에 활성 예약이 있을 때 장소(주소 검색을 부르기 전의 확인에도)와 소요 시간 변경 거절을, `ProgramDeletion.java`에 삭제 거절(`ACTIVE_BOOKING`)을 더한다. 상세 응답(`ProgramDetail.java`)에 `hasActiveBooking`, 목록 응답(`ProgramSummary.java`)에 처리 대기 신청 수를 더한다(T030, T036)
+- [ ] T038 [US1] 007의 `{main}program/search/ProgramSearchQuery.java`(목록의 조회식)와 `RemainingSeats.java`(카드·상세) 두 곳에 활성 예약 인원의 합을 더한다. 프로그램마다 따로 조회하지 않는다. 010이 먼저 만들어졌으면 "곧 열리는 프로그램"도 확인한다(T032)
 - [ ] T039 [US3] 탈퇴 `{main}member/withdrawal/WithdrawalService.java`와 그만두기 `{main}host/resignation/ResignBlockReason.java`·`HostResignationService.java`에 활성 예약 이유를 더한다. 회원 행을 잠근 뒤 확인한다(T031, T033)
-- [ ] T040 [US3] 개인정보 삭제 `{main}booking/core/BookingMemberCleanup.java`: 회원, 프로그램과 일정, 이력 순서로 잠그고 data-model 4장대로 사유 글을 비운다. 006의 호스트 데이터 삭제에는 예약 기록이 있는 프로그램의 처리(006 research R9의 둘째 줄, 사진 연결 삭제 포함)를 더한다. 모두 `{main}member/withdrawal/MemberPurgeService.java`의 트랜잭션에서 한다(T034)
+- [ ] T040 [US3] 개인정보 삭제 `{main}booking/core/BookingMemberCleanup.java`: 회원, 프로그램과 일정, 이력 순서로 잠그고 data-model 4장대로 사유 글을 비운다. 006의 `{main}program/ProgramHostEvents.java`의 호스트 데이터 삭제에는 예약 기록이 있는 프로그램의 처리(006 research R9의 둘째 줄, 사진 연결 삭제 포함)를 더한다. 모두 `{main}member/withdrawal/MemberPurgeService.java`의 트랜잭션에서 한다(T034)
 - [ ] T041 [US2] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다
 
 **Checkpoint**: T030~T034와 기존 서버 테스트가 모두 통과한다. quickstart 1장의 모든 행이 통과한다.
@@ -174,10 +174,10 @@ description: "008 예약 구현 작업 목록"
 
 - [ ] T045 [US1] 예약 상태 일곱 이름과 프로그램의 "삭제됨"을 `packages/shared/src/status/labels.ts`에 더하고, 색은 `web/src/components/display/bookingStatusTone.ts`에 둔다. 화면 참고: ui-design 2장(001 FR-014)
 - [ ] T046 [P] [US1] 인원 고르기 부품 `web/src/components/form/PeopleStepper.tsx`. C-04와 인원 줄이기가 함께 쓴다. 화면 참고: ui-design 8장 "수 고르기"
-- [ ] T047 [US1] C-04 `web/src/app/(customer)/programs/[programId]/book/page.tsx`, `BookingForm.tsx`, `BookingResult.tsx`: 표시 항목은 spec C-04, 응답별 처리는 contracts/screens.md 2장. 인원은 화면 상태가 기준이고 주소가 따라간다. 취소 규정과 현장 결제 안내는 007이 `packages/shared`에 둔 문구를 쓴다. 브라우저 알림 권유는 009가 더한다. 화면 참고: ui-design 5·6·8·9장, 시안 C-04·C-04r·CW-04·CW-04r(T042, T043, T045, T046, research R13)
-- [ ] T048 [US1] 007의 C-03 `web/src/app/(customer)/programs/[programId]/`에 "예약하기" 버튼을 더한다. 일정을 고르기 전에는 누를 수 없고, 고른 일정으로 C-04를 연다. 화면 참고: ui-design 6·8장, 시안 C-03·CW-03(T047, 007 research R13)
+- [ ] T047 [US1] C-04 `web/src/app/(customer)/programs/[programId]/book/page.tsx`, `BookingForm.tsx`, `BookingResult.tsx`: 표시 항목은 spec C-04, 응답별 처리는 contracts/screens.md 2장. 인원은 화면 상태가 기준이고 주소가 따라간다. 취소 규정과 현장 결제 안내는 007의 `packages/shared/src/copy/bookingPolicy.ts`, 회차 표기는 `packages/shared/src/program/sessions.ts`, 가격은 006의 `packages/shared/src/format/price.ts`를 쓴다. 브라우저 알림 권유는 009가 더한다. 화면 참고: ui-design 5·6·8·9장, 시안 C-04·C-04r·CW-04·CW-04r(T042, T043, T045, T046, research R13)
+- [ ] T048 [US1] 007의 C-03 `web/src/app/(customer)/programs/[programId]/page.tsx`에 "예약하기" 버튼을 더한다. 고른 일정은 `web/src/components/program/ScheduleList.tsx`가 알려 준다. 일정을 고르기 전에는 누를 수 없고, 고른 일정으로 C-04를 연다. 화면 참고: ui-design 6·8장, 시안 C-03·CW-03(T047, 007 research R13)
 - [ ] T049 [US1] C-05 `web/src/app/(customer)/bookings/page.tsx`: 탭 3개를 주소에 담고 `CursorList`로 잇는다. 001이 `web/src/components/layout/customerTabs.ts`에 임시로 둔 경로를 확정한다. 화면 참고: ui-design 6·8장, 시안 C-05·C-05e·CW-05·CW-05e(T045)
-- [ ] T050 [US3] C-06 `web/src/app/(customer)/bookings/[id]/page.tsx`, `BookingDetail.tsx`, `CancelDialog.tsx`, `ReducePeopleDialog.tsx`: 지도는 007의 부품에 `roadAddress`를 넘긴다. 취소 창에서 사유를 고르며 비워도 된다. 인원 줄이기는 바뀔 금액과 다시 늘릴 수 없음을 알리고, `CONFLICT_MODIFIED`면 다시 읽는다. 화면 참고: ui-design 6·8·9장, 시안 C-06·C-06c·CW-06·CW-06c(T044, T046)
+- [ ] T050 [US3] C-06 `web/src/app/(customer)/bookings/[id]/page.tsx`, `BookingDetail.tsx`, `CancelDialog.tsx`, `ReducePeopleDialog.tsx`: 지도는 007의 `web/src/components/program/PlaceMap.tsx`에 `roadAddress`를 넘긴다. 취소 창에서 사유를 고르며 비워도 된다. 인원 줄이기는 바뀔 금액과 다시 늘릴 수 없음을 알리고, `CONFLICT_MODIFIED`면 다시 읽는다. 화면 참고: ui-design 6·8·9장, 시안 C-06·C-06c·CW-06·CW-06c(T044, T046)
 - [ ] T051 [P] [US3] 웹 C-11의 탈퇴 창 `web/src/app/(customer)/me/WithdrawDialog.tsx`에 활성 예약(손님, 호스트) 때문에 탈퇴할 수 없다는 이유와 내 예약·호스트 센터로 가는 수단을 더한다(004 FR-004)
 
 **Checkpoint**: T042~T044가 통과한다. C-04~C-06을 라이트·다크, 휴대폰 폭과 넓은 화면으로 문서, 시안과 비교했다([docs/ui/README.md](../../docs/ui/README.md)).
@@ -204,7 +204,7 @@ description: "008 예약 구현 작업 목록"
 - [ ] T056 [US2] 메뉴의 "예약"과 처리 대기 건수를 호스트 센터 메뉴(`web/src/app/host/(center)/layout.tsx`)와 `web/src/components/host/PendingBookingCount.tsx`에 더한다. 005의 메뉴 옆 숫자를 쓰고, 화면을 옮길 때와 처리한 뒤 다시 읽는다. 화면 참고: ui-design 6장, 시안 H-07(009 FR-003)
 - [ ] T057 [US2] H-07 `web/src/app/host/(center)/bookings/page.tsx`: 조건, 검색, 표시 항목은 spec H-07. 프로그램과 일정은 `filter-options`로 고른다. 화면 참고: ui-design 8장 표, 시안 H-07(차이는 contracts/screens.md 3장)(T052, T055, T056)
 - [ ] T058 [US2] H-08 `web/src/app/host/(center)/bookings/[id]/page.tsx`, `HostBookingDetail.tsx`: 확정, 노쇼 표시와 철회는 확인 창 없이, 거절과 취소는 005의 `ReasonDialog`로 한다. 처리한 뒤 상세와 대기 건수를 다시 읽는다. 화면 참고: ui-design 8·9장, 시안 H-08·H-08m(T053, T056)
-- [ ] T059 [US2] 006의 화면 `web/src/app/host/(center)/programs/`와 `web/src/components/program/`을 고친다: H-03의 처리 대기 신청 수, H-04의 장소와 소요 시간 잠금, H-05의 자리 차지·잔여·처리 대기 수, `deletable`일 때만 삭제, 일정을 누르면 그 일정으로 거른 H-07, H-06의 회차 일시 잠금. 일정 취소 창은 함께 취소될 예약이 있음을 알린다. 화면 참고: 시안 H-03~H-06(contracts/integration.md 2장)(T057)
+- [ ] T059 [US2] 006의 화면 `web/src/app/host/(center)/programs/page.tsx`, `programs/[id]/schedules/page.tsx`와 `web/src/components/program/ProgramForm.tsx`, `ScheduleForm.tsx`를 고친다: H-03의 처리 대기 신청 수, H-04의 장소와 소요 시간 잠금, H-05의 자리 차지·잔여·처리 대기 수, `deletable`일 때만 삭제, 일정을 누르면 그 일정으로 거른 H-07, H-06의 회차 일시 잠금. 일정 취소 창은 함께 취소될 예약이 있음을 알린다. 화면 참고: 시안 H-03~H-06(contracts/integration.md 2장)(T057)
 - [ ] T060 [P] [US2] H-09의 `web/src/app/host/(center)/profile/ResignSection.tsx`에 활성 예약 때문에 그만둘 수 없다는 이유를 더한다(005 FR-008)
 
 **Checkpoint**: T052~T054가 통과한다. H-07과 H-08을 라이트로 문서, 시안과 비교했다.
@@ -226,10 +226,10 @@ description: "008 예약 구현 작업 목록"
 ### Implementation for 단위 E
 
 - [ ] T062 [P] [US1] 인원 고르기 `mobile/src/components/form/PeopleStepper.tsx`와 상태 색 `mobile/src/components/display/bookingStatusTone.ts`. 화면 참고: ui-design 2·8장
-- [ ] T063 [US1] C-04 `mobile/src/app/programs/[programId]/book.tsx`, `mobile/src/components/booking/BookingForm.tsx`, `BookingResult.tsx`: 내용과 응답별 처리는 웹과 같고 하단 탭을 숨긴다. 007의 `mobile/src/app/programs/[programId].tsx`와 경로가 함께 열리게 폴더를 맞춘다. 화면 참고: ui-design 6·8·9장, 시안 C-04·C-04r(T061, T062)
-- [ ] T064 [US1] 앱의 C-03 `mobile/src/app/programs/`에 "예약하기" 버튼을 더한다. 동작은 T048과 같다. 화면 참고: ui-design 6·8장, 시안 C-03(T063)
+- [ ] T063 [US1] C-04 `mobile/src/app/programs/[programId]/book.tsx`, `mobile/src/components/booking/BookingForm.tsx`, `BookingResult.tsx`: 내용과 응답별 처리는 웹과 같고 하단 탭을 숨긴다. 007의 `mobile/src/app/programs/[programId].tsx`와 이 화면이 모두 열리는지 확인한다. 화면 참고: ui-design 6·8·9장, 시안 C-04·C-04r(T061, T062)
+- [ ] T064 [US1] 앱의 C-03 `mobile/src/app/programs/[programId].tsx`에 "예약하기" 버튼을 더한다. 동작은 T048과 같다. 화면 참고: ui-design 6·8장, 시안 C-03(T063)
 - [ ] T065 [US1] C-05 `mobile/src/app/(tabs)/bookings.tsx`: 탭 3개, `CursorList`, 다시 보일 때 새로 읽기(`useRefetchOnFocus`). 화면 참고: ui-design 6·8장, 시안 C-05·C-05e(T062)
-- [ ] T066 [US3] C-06 `mobile/src/app/bookings/[id].tsx`, `mobile/src/components/booking/BookingDetail.tsx`와 취소·인원 줄이기 창: 웹과 같고 지도는 007의 앱 부품을 쓴다. 화면 참고: ui-design 6·8·9장, 시안 C-06·C-06c(T062, T065)
+- [ ] T066 [US3] C-06 `mobile/src/app/bookings/[id].tsx`, `mobile/src/components/booking/BookingDetail.tsx`와 취소·인원 줄이기 창: 웹과 같고 지도는 007의 `mobile/src/components/program/PlaceMap.tsx`를 쓴다. 화면 참고: ui-design 6·8·9장, 시안 C-06·C-06c(T062, T065)
 - [ ] T067 [P] [US3] 앱 C-11 `mobile/src/app/(tabs)/me.tsx`의 탈퇴에 활성 예약 이유를 더한다. 내용은 T051과 같다
 
 **Checkpoint**: T061이 통과한다. Android 실기기에서 C-04~C-06을 라이트·다크로 문서, 시안과 비교했다.
@@ -252,15 +252,16 @@ description: "008 예약 구현 작업 목록"
 
 | 단위 | 브랜치 | 포함 | 시작 조건 |
 |---|---|---|---|
-| A 서버 예약 | `feat/008-server-booking` | Phase 1~5 (T001~T029) | 006의 프로그램·일정 서버, 004 단위 B, 005 단위 B 병합 |
-| B 서버 연결 | `feat/008-server-links` | Phase 6 (T030~T041) | 단위 A, 006의 탈퇴·그만두기 연결, 007의 서버 병합 |
-| C 손님 웹 | `feat/008-web-guest` | Phase 7 (T042~T051) | 단위 B, 004 단위 C, 007의 웹 C-03과 지도 병합 |
-| D 호스트 센터 | `feat/008-web-host` | Phase 8 (T052~T060) | 단위 C, 005 단위 D, 006의 H-03~H-06, 002 단위 C 병합 |
-| E 앱과 마무리 | `feat/008-app` | Phase 9~10 (T061~T070) | 단위 D, 004 단위 D, 007의 앱 C-03 병합 |
+| A 서버 예약 | `feat/008-server-booking` | Phase 1~5 (T001~T029) | 006 단위 B, 005 단위 B 병합 |
+| B 서버 연결 | `feat/008-server-links` | Phase 6 (T030~T041) | 단위 A, 006 단위 C, 007 단위 B 병합 |
+| C 손님 웹 | `feat/008-web-guest` | Phase 7 (T042~T051) | 단위 B, 007 단위 D 병합 |
+| D 호스트 센터 | `feat/008-web-host` | Phase 8 (T052~T060) | 단위 C 병합 |
+| E 앱과 마무리 | `feat/008-app` | Phase 9~10 (T061~T070) | 단위 D, 004 단위 D, 007 단위 E 병합 |
 
 - 단위 나누기는 2026-12-25에 사용자가 확인했다.
 - 단위는 A → B → C → D → E 순서로 진행한다. 구현 브랜치는 이 문서가 develop에 병합된 뒤 만든다.
-- 006과 007의 tasks가 나오면 시작 조건을 그 단위 이름으로 바꾼다.
+- 004 단위 B와 002 단위 C는 병합됐다. 호스트 센터 화면(005 단위 D, 006 단위 D)과 웹 C-11(004 단위 C)은 007 단위 D의 앞선 조건이라 따로 적지 않았다.
+- 단위 A는 006 단위 B까지 끝나면 007을 기다리지 않고 시작할 수 있다.
 - 단위 B가 병합되기 전에는 예약이 있어도 탈퇴, 장소 변경, 일정 취소가 예약을 보지 않는다. 008은 다섯 단위가 끝나기 전에 운영에 배포하지 않는다.
 
 ### Within Each Unit
