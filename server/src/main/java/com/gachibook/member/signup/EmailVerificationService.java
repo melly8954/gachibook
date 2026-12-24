@@ -7,6 +7,7 @@ import com.gachibook.common.mail.MailSender;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
 import com.gachibook.member.account.MemberRepository;
+import com.gachibook.member.withdrawal.MemberPurgeService;
 import com.gachibook.member.signup.MailSendLimiter.Reservation;
 import java.security.SecureRandom;
 import java.time.Clock;
@@ -23,6 +24,7 @@ public class EmailVerificationService {
 
     private final EmailVerificationRepository verifications;
     private final MemberRepository members;
+    private final MemberPurgeService purges;
     private final MailSendLimiter limiter;
     private final MailSender mails;
     private final PasswordEncoder encoder;
@@ -30,9 +32,11 @@ public class EmailVerificationService {
     private final SecureRandom random = new SecureRandom();
 
     public EmailVerificationService(EmailVerificationRepository verifications, MemberRepository members,
-            MailSendLimiter limiter, MailSender mails, PasswordEncoder encoder, Clock clock) {
+            MemberPurgeService purges, MailSendLimiter limiter, MailSender mails, PasswordEncoder encoder,
+            Clock clock) {
         this.verifications = verifications;
         this.members = members;
+        this.purges = purges;
         this.limiter = limiter;
         this.mails = mails;
         this.encoder = encoder;
@@ -80,9 +84,11 @@ public class EmailVerificationService {
             throw new BusinessException(ErrorCode.SIGNUP_CODE_INVALID);
         }
         // 이메일의 주인이 맞는 것을 확인한 뒤에만 알림 (004 research R4)
-        if (members.findByEmail(email).isPresent()) {
-            throw new BusinessException(ErrorCode.SIGNUP_EMAIL_TAKEN);
-        }
+        purges.purgeDue(email);
+        members.findByEmail(email).ifPresent(member -> {
+            throw new BusinessException(
+                    member.isActive() ? ErrorCode.SIGNUP_EMAIL_TAKEN : ErrorCode.SIGNUP_WITHDRAWAL_PENDING);
+        });
         String token = SecretTokens.generate();
         verification.verify(token, now);
         return token;

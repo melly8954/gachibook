@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 가입할 때의 약관 동의 처리. 회원가입(004)이 부른다 */
+/** 약관 동의 처리. 회원가입과 탈퇴한 회원의 삭제(004)가 부른다 */
 @Service
 public class TermsConsentService {
 
@@ -38,6 +38,12 @@ public class TermsConsentService {
         requireCurrent(agreed, privacyConsentId, TermsType.PRIVACY_CONSENT, today);
         consents.saveAll(List.of(new TermsConsent(memberId, termsOfServiceId),
                 new TermsConsent(memberId, privacyConsentId)));
+    }
+
+    /** 회원의 동의 기록 삭제. 개인정보를 지우면 누구의 동의인지 알 수 없어 남기지 않는다 (004 research R9) */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void deleteAll(long memberId) {
+        consents.deleteByMemberId(memberId);
     }
 
     private void requireCurrent(List<TermsVersion> agreed, long id, TermsType type, LocalDate today) {
