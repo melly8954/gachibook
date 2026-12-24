@@ -36,7 +36,7 @@ description: "001 공통 기반 구현 작업 목록"
 - [X] T005 [P] `packages/api-types`, `packages/shared`, `packages/design-tokens`의 TypeScript 패키지 틀(`package.json`, `tsconfig.json`, `src/index.ts`)을 만든다
 - [X] T006 [P] 저장소 루트에 개발용 PostgreSQL 18 컨테이너 `compose.yaml`(서비스 이름 `postgres`)과 값이 빈 `.env.example`(DB 비밀번호, 사진 기준 주소 등 키만)을 만든다. `.env`는 커밋하지 않는다(git 규칙)
 - [X] T007 시험(research R15): zonky 내장 PostgreSQL 18이 Windows에서 Spring Boot 테스트로 뜨는지 `{test}spike/EmbeddedPostgresSpikeTest.java`로 확인하고, 결과를 research R15 아래에 한 줄로 기록한다
-- [ ] T008 시험(research R15): pnpm 워크스페이스에서 Expo가 `packages/shared`를 불러와 Android 실기기에서 뜨는지 확인한다. 필요하면 루트 `.npmrc`의 `node-linker`를 정하고 결과를 research R15에 기록한다
+- [X] T008 시험(research R15): pnpm 워크스페이스에서 Expo가 `packages/shared`를 불러와 Android 실기기에서 뜨는지 확인한다. 필요하면 루트 `.npmrc`의 `node-linker`를 정하고 결과를 research R15에 기록한다
 - [X] T009 시험(research R15): Next.js에서 `/`, `/host`, `/admin` 영역마다 없는 주소에 영역 레이아웃 안의 E-01을 보이는 구성을 `web/src/app/` 아래에서 확인한다. 영역마다 루트 레이아웃을 따로 둘지 정하고 plan.md 구조와 research R15에 기록한다
 - [X] T010 시험(research R8·R15): 이미지 처리 라이브러리 후보로 JPG·PNG·WEBP 읽기·쓰기, 방향 반영, EXIF 제거가 Windows에서 되는지 `{test}spike/ImageLibrarySpikeTest.java`로 확인한다. 고른 라이브러리와 Linux 동작 근거를 research R8에 적고 `docs/tech-stack.md` 8장 "사진 올리기와 저장" 행에 올린다
 - [X] T011 시험(research R4·R15): springdoc이 제네릭 `ApiResult<T>` 반환형을 응답별 스키마로 펼치는지, openapi-typescript가 만든 타입에서 `data`·`error`를 쓸 수 있는지 시험용 컨트롤러로 확인하고 research R15에 기록한다

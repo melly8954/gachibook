@@ -339,7 +339,7 @@
 - **시험 결과** (2026-12-23, Windows 11):
   - 내장 PostgreSQL: zonky 2.2.3과 PostgreSQL 18.7 바이너리가 Spring Boot 테스트로 뜬다. 인코딩이 Windows 언어 설정을 따르지 않게 UTF8로 고정한다.
   - pnpm과 Expo: 기본 링크 방식(isolated)으로 `packages/shared`를 불러와 Android용 묶음(`expo export`)이 만들어진다. `.npmrc`의 `node-linker`는 바꾸지 않는다.
-    NativeWind가 숨은 의존성으로 쓰는 `react-native-css-interop`은 `mobile/package.json`에 직접 적어야 한다. Android 실기기에서 뜨는지는 아직 확인하지 않았다.
+    NativeWind가 숨은 의존성으로 쓰는 `react-native-css-interop`은 `mobile/package.json`에 직접 적어야 한다. Android 실기기의 Expo Go(SDK 58)에서 첫 화면이 뜨고 `packages/shared`의 날짜 표시가 보이는 것을 확인했다(2026-12-25).
   - 영역별 E-01: 영역마다 루트 레이아웃(`<html>` 포함)을 따로 두고, 영역마다 `[...rest]/page.tsx`가 `notFound()`를 부르면 그 영역의 `not-found.tsx`가 영역 레이아웃 안에 404로 보인다.
     `app/layout.tsx`는 두지 않는다. 이 화면은 첫 HTML이 아니라 브라우저에서 그려진다(JavaScript가 필요하다).
   - 웹 전달 단계의 본문 한도: 설정이 없으면 middleware(proxy)가 없어도 본문이 10MB에서 잘린다. 한도를 51MB로 두면 middleware가 있든 없든 45MB 안팎까지 그대로 넘어간다.
