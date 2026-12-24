@@ -9,7 +9,7 @@
 |---|---|
 | [.specify/memory/constitution.md](.specify/memory/constitution.md) | 개발 원칙 (Spec Kit constitution) |
 | [docs/README.md](docs/README.md) | 프로젝트 문서 목록. 필요한 상세 문서만 골라 읽는다 |
-| [docs/git-convention.md](docs/git-convention.md) | 커밋·브랜치·PR 규칙 |
+| [docs/git-convention.md](docs/git-convention.md) | 커밋·브랜치·워크트리·PR 규칙 |
 | [docs/git-checks.md](docs/git-checks.md) | git 규칙과 코드를 확인하는 훅과 PR 검사 |
 
 - 프로젝트 이름은 가치북(GachiBook)이다. 같이(함께) + 가치(value) + book(예약)을 겹친 이름이다.
@@ -22,6 +22,8 @@
   tasks와 구현 사이의 `/speckit-analyze`도 constitution "개발 절차"가 원천이다.
 - 화면이 있는 기능의 plan, tasks, 구현은 [docs/ui/README.md](docs/ui/README.md)의 "문서, 시안, 화면 코드의 관계"를 따른다.
 - Claude는 PR을 만들 때와 병합하기 전에 [docs/git-checks.md](docs/git-checks.md)의 "e2e 판단"을 따른다.
+- Claude는 PR을 병합한 뒤와 브랜치를 정리할 때 [docs/git-convention.md](docs/git-convention.md)의 "6. 워크트리"에 따라
+  지울 때가 된 워크트리가 있는지 확인하고, 있으면 사용자에게 알린다.
 - Claude는 `tasks.md`의 체크 표시를 바꾼 커밋을 만들면 [docs/git-checks.md](docs/git-checks.md)의 "진척도 보기"에 따라 진척도를 알린다.
 
 ## 주석 규칙
