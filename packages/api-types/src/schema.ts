@@ -4,6 +4,54 @@
  */
 
 export interface paths {
+    "/api/admin/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminCategories"];
+        put?: never;
+        post: operations["createCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/categories/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["reorderCategories"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateCategory"];
+        post?: never;
+        delete: operations["deleteCategory"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/images": {
         parameters: {
             query?: never;
@@ -14,6 +62,70 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["uploadAdminImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/price-ranges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminPriceRanges"];
+        put?: never;
+        post: operations["createPriceRange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/price-ranges/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["reorderPriceRanges"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/price-ranges/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updatePriceRange"];
+        post?: never;
+        delete: operations["deletePriceRange"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getCategories"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -36,13 +148,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/price-ranges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPriceRanges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AdminCategory: {
+            hidden: boolean;
+            /** @enum {string} */
+            icon: "AMPHORA" | "CHEF_HAT" | "COOKING_POT" | "CROISSANT" | "CAKE_SLICE" | "PALETTE" | "BRUSH" | "LEAF" | "PENCIL" | "SCISSORS" | "HAMMER" | "GEM" | "SHIRT" | "FLOWER" | "SPROUT" | "FLAME" | "MUSIC" | "DUMBBELL" | "BOOK_OPEN" | "COFFEE" | "WINE" | "CAMERA" | "SPARKLES" | "SHAPES";
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** Format: int64 */
+            version: number;
+        };
+        AdminCategoryList: {
+            items: components["schemas"]["AdminCategory"][];
+        };
+        AdminPriceRange: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            lowerBound: number;
+            /**
+             * Format: int32
+             * @description null이면 상한이 없다
+             */
+            upperBound: number | null;
+            /** Format: int64 */
+            version: number;
+        };
+        AdminPriceRangeList: {
+            gaps: components["schemas"]["PriceRangeGap"][];
+            items: components["schemas"]["AdminPriceRange"][];
+        };
         ApiError: {
             /** @enum {string} */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "TEMPORARY_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TEMPORARY_ERROR";
             /** @description 코드별 추가 값. 없으면 null */
             details: {
                 [key: string]: unknown;
@@ -65,17 +223,132 @@ export interface components {
             field: string;
             message: string;
         };
+        ApiResultAdminCategory: {
+            data: components["schemas"]["AdminCategory"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultAdminCategoryList: {
+            data: components["schemas"]["AdminCategoryList"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultAdminPriceRangeList: {
+            data: components["schemas"]["AdminPriceRangeList"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultPublicCategoryList: {
+            data: components["schemas"]["PublicCategoryList"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultPublicPriceRangeList: {
+            data: components["schemas"]["PublicPriceRangeList"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultUploadedImage: {
             data: components["schemas"]["UploadedImage"];
             error: null;
             /** @constant */
             success: true;
         };
+        ApiResultVoid: {
+            data: null;
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        CategoryCreateForm: {
+            /** @enum {string} */
+            icon: "AMPHORA" | "CHEF_HAT" | "COOKING_POT" | "CROISSANT" | "CAKE_SLICE" | "PALETTE" | "BRUSH" | "LEAF" | "PENCIL" | "SCISSORS" | "HAMMER" | "GEM" | "SHIRT" | "FLOWER" | "SPROUT" | "FLAME" | "MUSIC" | "DUMBBELL" | "BOOK_OPEN" | "COFFEE" | "WINE" | "CAMERA" | "SPARKLES" | "SHAPES";
+            name: string;
+        };
+        CategoryUpdateForm: {
+            hidden: boolean;
+            /** @enum {string} */
+            icon: "AMPHORA" | "CHEF_HAT" | "COOKING_POT" | "CROISSANT" | "CAKE_SLICE" | "PALETTE" | "BRUSH" | "LEAF" | "PENCIL" | "SCISSORS" | "HAMMER" | "GEM" | "SHIRT" | "FLOWER" | "SPROUT" | "FLAME" | "MUSIC" | "DUMBBELL" | "BOOK_OPEN" | "COFFEE" | "WINE" | "CAMERA" | "SPARKLES" | "SHAPES";
+            name: string;
+            /** Format: int64 */
+            version: number;
+        };
         ImageUploadForm: {
             /** Format: binary */
             file: string;
             /** @enum {string} */
             purpose: "PROFILE" | "PROGRAM" | "BANNER" | "NOTICE";
+        };
+        OrderChange: {
+            /** @description 새 순서대로 적은 전체 항목 */
+            items: components["schemas"]["OrderChangeItem"][];
+        };
+        OrderChangeItem: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            version: number;
+        };
+        PriceRangeCreateForm: {
+            /** Format: int32 */
+            lowerBound: number;
+            /**
+             * Format: int32
+             * @description 비우면 상한이 없다
+             */
+            upperBound?: number | null;
+        };
+        PriceRangeGap: {
+            /**
+             * Format: int32
+             * @description 이 값을 포함한다
+             */
+            from: number;
+            /**
+             * Format: int32
+             * @description 이 값은 포함하지 않는다. null이면 끝이 없다
+             */
+            to: number | null;
+        };
+        PriceRangeUpdateForm: {
+            /** Format: int32 */
+            lowerBound: number;
+            /**
+             * Format: int32
+             * @description 비우면 상한이 없다
+             */
+            upperBound?: number | null;
+            /** Format: int64 */
+            version: number;
+        };
+        PublicCategory: {
+            /** @enum {string} */
+            icon: "AMPHORA" | "CHEF_HAT" | "COOKING_POT" | "CROISSANT" | "CAKE_SLICE" | "PALETTE" | "BRUSH" | "LEAF" | "PENCIL" | "SCISSORS" | "HAMMER" | "GEM" | "SHIRT" | "FLOWER" | "SPROUT" | "FLAME" | "MUSIC" | "DUMBBELL" | "BOOK_OPEN" | "COFFEE" | "WINE" | "CAMERA" | "SPARKLES" | "SHAPES";
+            /** Format: int64 */
+            id: number;
+            name: string;
+        };
+        PublicCategoryList: {
+            items: components["schemas"]["PublicCategory"][];
+        };
+        PublicPriceRange: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            lowerBound: number;
+            /**
+             * Format: int32
+             * @description null이면 상한이 없다
+             */
+            upperBound: number | null;
+        };
+        PublicPriceRangeList: {
+            items: components["schemas"]["PublicPriceRange"][];
         };
         UploadedImage: {
             /**
@@ -102,6 +375,169 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getAdminCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminCategoryList"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    createCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryCreateForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminCategory"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    reorderCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminCategoryList"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    updateCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryUpdateForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminCategory"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    deleteCategory: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultVoid"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     uploadAdminImage: {
         parameters: {
             query?: never;
@@ -135,6 +571,198 @@ export interface operations {
             };
         };
     };
+    getAdminPriceRanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminPriceRangeList"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    createPriceRange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PriceRangeCreateForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminPriceRangeList"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    reorderPriceRanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminPriceRangeList"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    updatePriceRange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PriceRangeUpdateForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminPriceRangeList"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    deletePriceRange: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminPriceRangeList"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPublicCategoryList"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     uploadHostImage: {
         parameters: {
             query?: never;
@@ -155,6 +783,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultUploadedImage"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getPriceRanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPublicPriceRangeList"];
                 };
             };
             /** @description 실패 */

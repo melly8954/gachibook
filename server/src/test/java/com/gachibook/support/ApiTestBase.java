@@ -12,6 +12,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.function.UnaryOperator;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -25,7 +26,7 @@ import tools.jackson.databind.json.JsonMapper;
  * <p>명세 내보내기에 시험용 API가 섞이지 않게 IntegrationTestBase와 나눈다.
  */
 @Import({TestAuthentication.class, FakeAccountStatusReader.Config.class, ProbeController.class,
-        ProbeItemController.class, ProbeItemService.class})
+        MutableClock.Config.class, ProbeItemController.class, ProbeItemService.class})
 public abstract class ApiTestBase extends IntegrationTestBase {
 
     private static final HttpClient CLIENT = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
@@ -41,6 +42,14 @@ public abstract class ApiTestBase extends IntegrationTestBase {
 
     @Autowired
     protected FakeAccountStatusReader operators;
+
+    @Autowired
+    protected MutableClock clock;
+
+    @AfterEach
+    void resetClock() {
+        clock.reset();
+    }
 
     @BeforeEach
     void clearAccounts() {

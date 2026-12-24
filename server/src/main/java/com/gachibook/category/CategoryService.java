@@ -1,0 +1,94 @@
+package com.gachibook.category;
+
+import com.gachibook.category.AdminCategoryList.AdminCategory;
+import com.gachibook.common.persistence.ConstraintViolations;
+import com.gachibook.common.persistence.OrderChange;
+import com.gachibook.common.persistence.VersionCheck;
+import com.gachibook.common.response.BusinessException;
+import com.gachibook.common.response.ErrorCode;
+import java.util.List;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+// 012가 같은 트랜잭션에 운영 기록을 더할 수 있게 변경은 공개 메서드에서만 함 (003 research R7)
+@Service
+@Transactional
+public class CategoryService {
+
+    private static final String NAME_UNIQUE = "category_name_unique";
+
+    private final CategoryRepository categories;
+
+    public CategoryService(CategoryRepository categories) {
+        this.categories = categories;
+    }
+
+    /** 손님에게 보이는 카테고리 조회. 숨긴 것은 뺀다 (003 FR-001) */
+    @Transactional(readOnly = true)
+    public PublicCategoryList getVisible() {
+        return PublicCategoryList.from(categories.findAllByHiddenFalseOrderByDisplayOrderAscIdAsc());
+    }
+
+    /** 숨긴 것을 포함한 전체 조회 */
+    @Transactional(readOnly = true)
+    public AdminCategoryList getAll() {
+        return AdminCategoryList.from(categories.findAllByOrderByDisplayOrderAscIdAsc());
+    }
+
+    /** 맨 뒤에 추가 */
+    public AdminCategory create(CategoryCreateForm form) {
+        if (categories.existsByNameIgnoreCase(form.name())) {
+            throw nameDuplicated();
+        }
+        Category category = new Category(form.name(), form.icon(), categories.findLastDisplayOrder() + 1);
+        saveName(category);
+        return AdminCategory.from(category);
+    }
+
+    /** 이름, 아이콘, 숨김 수정 */
+    public AdminCategory update(long id, CategoryUpdateForm form) {
+        Category category = find(id, form.version());
+        if (categories.existsByNameIgnoreCaseAndIdNot(form.name(), id)) {
+            throw nameDuplicated();
+        }
+        category.change(form.name(), form.icon(), form.hidden());
+        saveName(category);
+        return AdminCategory.from(category);
+    }
+
+    /** 전체 순서 바꾸기 */
+    public AdminCategoryList reorder(OrderChange change) {
+        List<Category> arranged = change.arrange(categories.findAllByOrderByDisplayOrderAscIdAsc());
+        for (int i = 0; i < arranged.size(); i++) {
+            arranged.get(i).moveTo(i + 1);
+        }
+        // 응답에 올라간 버전을 담기 위해 먼저 저장
+        categories.flush();
+        return AdminCategoryList.from(arranged);
+    }
+
+    /** 삭제 */
+    public void delete(long id, long version) {
+        categories.delete(find(id, version));
+    }
+
+    private Category find(long id, long version) {
+        Category category = categories.findById(id).orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+        VersionCheck.requireSame(category, version);
+        return category;
+    }
+
+    // 003 FR-001: 앞의 이름 확인과 저장 사이에 같은 이름이 먼저 저장된 경우도 같은 오류로 응답
+    private void saveName(Category category) {
+        try {
+            categories.saveAndFlush(category);
+        } catch (DataIntegrityViolationException e) {
+            throw ConstraintViolations.isViolationOf(e, NAME_UNIQUE) ? nameDuplicated() : e;
+        }
+    }
+
+    private static BusinessException nameDuplicated() {
+        return new BusinessException(ErrorCode.CATEGORY_NAME_DUPLICATED);
+    }
+}
