@@ -53,9 +53,10 @@ pnpm -r test
 ```
 
 ```powershell
-pnpm --filter web e2e
+$env:E2E_CHANNEL = 'msedge'; pnpm --filter web e2e
 ```
 
+- e2e는 웹을 빌드해 3100번 포트에 띄우고, 서버 응답은 테스트가 흉내 낸다. `E2E_CHANNEL`은 PC에 설치된 브라우저로 돌린다는 뜻이다. 빼면 Playwright가 받은 Chromium을 쓴다.
 - 서버 테스트는 공통 테스트 기반 클래스가 `test` 프로필을 켜고 내장 PostgreSQL로 돌아서 Docker가 꺼져 있어도 된다.
 - 서버 API를 바꾼 뒤에는 `pnpm gen:api`로 `packages/api-types`를 다시 만든다. 서버 테스트로 명세를 내보낸 뒤 타입을 만들므로 Docker DB가 필요 없다([research.md](research.md) R4).
 

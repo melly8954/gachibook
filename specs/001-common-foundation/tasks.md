@@ -192,25 +192,25 @@ description: "001 공통 기반 구현 작업 목록"
 
 ### Tests for 단위 D ⚠️
 
-- [ ] T073 [P] [US1] `next` 검사 테스트 `web/src/lib/auth/nextPath.test.ts`: 외부 주소와 다른 영역 경로를 `next`로 넘기면 영역 첫 화면으로 간다(FR-009, web-routes 4장)
-- [ ] T074 [P] [US1] Playwright 오류 화면 테스트 `web/e2e/error-screens.spec.ts`: 영역마다 없는 주소, 403·500 응답을 흉내 낸 화면에서 E-01·E-02·E-03이 영역 레이아웃 안에 보이고 가는 수단이 있다(FR-015)
-- [ ] T075 [P] [US1] Playwright 영역·화면 모드 테스트 `web/e2e/area-and-theme.spec.ts`: 회원 로그인 상태로 `/admin`을 열면 관리자 콘솔 로그인 화면, 다크 모드 쿠키로 로그인 없이 손님 웹을 열면 처음부터 다크, `/admin`은 라이트(FR-003, FR-020, 수용 시나리오 5)
-- [ ] T076 [P] [US1] Playwright 양식 테스트 `web/e2e/form-behavior.spec.ts`: 입력한 양식에서 다른 화면으로 가면 경고와 머무르기·나가기, 409 `CONFLICT_MODIFIED`를 흉내 내면 안내와 입력 유지·다시 불러오기(FR-012, FR-022, 수용 시나리오 6·7)
+- [X] T073 [P] [US1] `next` 검사 테스트 `web/src/lib/auth/nextPath.test.ts`: 외부 주소와 다른 영역 경로를 `next`로 넘기면 영역 첫 화면으로 간다(FR-009, web-routes 4장)
+- [X] T074 [P] [US1] Playwright 오류 화면 테스트 `web/e2e/error-screens.spec.ts`: 영역마다 없는 주소, 403·500 응답을 흉내 낸 화면에서 E-01·E-02·E-03이 영역 레이아웃 안에 보이고 가는 수단이 있다(FR-015)
+- [X] T075 [P] [US1] Playwright 영역·화면 모드 테스트 `web/e2e/area-and-theme.spec.ts`: 회원 로그인 상태로 `/admin`을 열면 관리자 콘솔 로그인 화면, 다크 모드 쿠키로 로그인 없이 손님 웹을 열면 처음부터 다크, `/admin`은 라이트(FR-003, FR-020, 수용 시나리오 5)
+- [X] T076 [P] [US1] Playwright 양식 테스트 `web/e2e/form-behavior.spec.ts`: 입력한 양식에서 다른 화면으로 가면 경고와 머무르기·나가기, 409 `CONFLICT_MODIFIED`를 흉내 내면 안내와 입력 유지·다시 불러오기(FR-012, FR-022, 수용 시나리오 6·7)
 
 ### Implementation for 단위 D
 
-- [ ] T077 [P] [US1] 웹 API 호출 `web/src/lib/api/client.ts`를 만든다. 같은 출처 `/api/**`를 부르고 `packages/shared`의 `parseResponse`를 거치며, 상태를 바꾸는 요청에 CSRF 헤더를 넣고 `CSRF_INVALID`면 토큰을 다시 받아 한 번 더 보낸다. TanStack Query 기본값(화면이 열릴 때마다 서버에서 다시 받기, 창으로 돌아올 때 다시 불러오기 끔)을 `web/src/lib/api/queryClient.ts`에 둔다(SC-002, research R13)
-- [ ] T078 [P] [US1] `web/next.config.ts`에 개발용 `/api/**` rewrites(서버 `localhost:8080`)와 T012에서 정한 본문 한도를 둔다(research R2)
-- [ ] T079 [US1] 영역 레이아웃을 만든다: `web/src/app/(customer)/layout.tsx`(휴대폰 기준, 화면 모드), `web/src/app/host/layout.tsx`, `web/src/app/admin/layout.tsx`(데스크톱 전용, 라이트 고정). 뼈대 모양은 ui-design 6장을 따르고, T009에서 정한 레이아웃 구조를 쓴다. 관리자 콘솔 링크는 손님 웹과 호스트 센터 어디에도 두지 않는다(FR-003, FR-004). 화면 참고: ui-design 5·6장, 시안 C-01·CW-01(손님), H-02(호스트 센터), A-02(관리자 콘솔)
-- [ ] T080 [US1] 오류 화면 부품 `web/src/components/error/NotFound.tsx`(E-01), `Forbidden.tsx`(E-02), `TemporaryError.tsx`(E-03, 다시 시도)과 영역별 `not-found.tsx`·`error.tsx`를 만든다. API 오류는 `errorKind`로 고른다(web-routes 3장). 화면 참고: ui-design 8·9장, 시안 E-01·E-02·E-02a·E-03
-- [ ] T081 [US1] 로그인 복귀 `web/src/lib/auth/nextPath.ts`(같은 사이트·같은 영역만 허용)와 401이면 영역 로그인 입구(`/login`, `/host/login`, `/admin/login`)로 `next`를 담아 보내는 처리를 만든다. 로그인 입구 화면의 내용은 002·004·005가 만든다(web-routes 1·4장)
-- [ ] T082 [US1] 화면 모드: 손님 웹은 쿠키에 라이트·다크·시스템을 저장하고 서버 렌더링 때 읽으며, 시스템 모드는 `<head>` 인라인 스크립트로 `prefers-color-scheme`를 읽는다. 선택 부품 `web/src/components/theme/ThemePicker.tsx`(FR-020, research R11). 화면 참고: 시안 C-11·CW-11의 화면 모드, 다크 모습은 C-01d·CW-01d
-- [ ] T083 [P] [US1] 확인 창 `web/src/components/feedback/ConfirmDialog.tsx`와 짧은 안내 `Toast.tsx`(성공은 짧게, 실패는 닫을 때까지, ui-design 7장)를 만든다(FR-010). 화면 참고: ui-design 7·8장, 시안 C-06c·CW-06c(확인 창), CW-05(짧은 안내)
-- [ ] T084 [P] [US1] 양식 부품 `web/src/components/form/`: 칸을 벗어날 때와 제출할 때 오류 표시, 첫 오류 칸으로 이동, 서버 `fieldErrors`를 칸 또는 양식 위에 표시, 입력 유지(FR-011). 이탈 경고 `web/src/lib/form/useLeaveGuard.ts`(`beforeunload`와 라우터 이동 가로채기, FR-012). 화면 참고: ui-design 8장 입력 칸, 시안 C-07·C-10(오류 표시)
-- [ ] T085 [P] [US1] 동시 수정 안내와 다시 불러오기 `web/src/components/feedback/ConflictNotice.tsx`, 이미 처리됨 안내(현재 상태 표시)를 만든다(FR-022)
-- [ ] T086 [P] [US1] 목록 부품 `web/src/components/list/`: 빈 목록·불러오는 중·실패와 다시 시도(FR-013), 이어 불러오는 손님 목록(FR-007, FR-018), 페이지 번호 관리 목록과 주소 쿼리 연동(FR-007, FR-008, FR-018), 적용 중인 조건·정렬·결과 건수와 개별·전체 해제(FR-019), 스크롤 복원(FR-008). 화면 참고: ui-design 8장, 시안 C-05e·CW-05e(빈 목록), C-02·CW-02(손님 목록), H-07·A-04(관리 목록)
-- [ ] T087 [P] [US1] 대체 이미지와 상태 이름표 `web/src/components/display/`를 만든다(FR-014). 화면 참고: ui-design 2·8장, 시안 C-01·C-05(손님), H-07(호스트 센터)
-- [ ] T088 [US1] 사진 고르기·올리기 부품 `web/src/components/image/ImagePicker.tsx`: 여러 장을 골라도 한 장씩 보내고, 실패한 파일만 형식·용량·크기 이유와 함께 거절한다. 올리기 전에 같은 조건을 미리 확인한다(FR-021, api-common 5장). 호스트 센터·관리자 콘솔에서만 쓴다. 화면 참고: 시안 H-04의 사진 칸
+- [X] T077 [P] [US1] 웹 API 호출 `web/src/lib/api/client.ts`를 만든다. 같은 출처 `/api/**`를 부르고 `packages/shared`의 `parseResponse`를 거치며, 상태를 바꾸는 요청에 CSRF 헤더를 넣고 `CSRF_INVALID`면 토큰을 다시 받아 한 번 더 보낸다. TanStack Query 기본값(화면이 열릴 때마다 서버에서 다시 받기, 창으로 돌아올 때 다시 불러오기 끔)을 `web/src/lib/api/queryClient.ts`에 둔다(SC-002, research R13)
+- [X] T078 [P] [US1] `web/next.config.ts`에 개발용 `/api/**` rewrites(서버 `localhost:8080`)와 T012에서 정한 본문 한도를 둔다(research R2)
+- [X] T079 [US1] 영역 레이아웃을 만든다: `web/src/app/(customer)/layout.tsx`(휴대폰 기준, 화면 모드), `web/src/app/host/layout.tsx`, `web/src/app/admin/layout.tsx`(데스크톱 전용, 라이트 고정). 뼈대 모양은 ui-design 6장을 따르고, T009에서 정한 레이아웃 구조를 쓴다. 관리자 콘솔 링크는 손님 웹과 호스트 센터 어디에도 두지 않는다(FR-003, FR-004). 화면 참고: ui-design 5·6장, 시안 C-01·CW-01(손님), H-02(호스트 센터), A-02(관리자 콘솔)
+- [X] T080 [US1] 오류 화면 부품 `web/src/components/error/NotFound.tsx`(E-01), `Forbidden.tsx`(E-02), `TemporaryError.tsx`(E-03, 다시 시도)과 영역별 `not-found.tsx`·`error.tsx`를 만든다. API 오류는 `errorKind`로 고른다(web-routes 3장). 화면 참고: ui-design 8·9장, 시안 E-01·E-02·E-02a·E-03
+- [X] T081 [US1] 로그인 복귀 `web/src/lib/auth/nextPath.ts`(같은 사이트·같은 영역만 허용)와 401이면 영역 로그인 입구(`/login`, `/host/login`, `/admin/login`)로 `next`를 담아 보내는 처리를 만든다. 로그인 입구 화면의 내용은 002·004·005가 만든다(web-routes 1·4장)
+- [X] T082 [US1] 화면 모드: 손님 웹은 쿠키에 라이트·다크·시스템을 저장하고 서버 렌더링 때 읽으며, 시스템 모드는 `<head>` 인라인 스크립트로 `prefers-color-scheme`를 읽는다. 선택 부품 `web/src/components/theme/ThemePicker.tsx`(FR-020, research R11). 화면 참고: 시안 C-11·CW-11의 화면 모드, 다크 모습은 C-01d·CW-01d
+- [X] T083 [P] [US1] 확인 창 `web/src/components/feedback/ConfirmDialog.tsx`와 짧은 안내 `Toast.tsx`(성공은 짧게, 실패는 닫을 때까지, ui-design 7장)를 만든다(FR-010). 화면 참고: ui-design 7·8장, 시안 C-06c·CW-06c(확인 창), CW-05(짧은 안내)
+- [X] T084 [P] [US1] 양식 부품 `web/src/components/form/`: 칸을 벗어날 때와 제출할 때 오류 표시, 첫 오류 칸으로 이동, 서버 `fieldErrors`를 칸 또는 양식 위에 표시, 입력 유지(FR-011). 이탈 경고 `web/src/lib/form/useLeaveGuard.ts`(`beforeunload`와 라우터 이동 가로채기, FR-012). 화면 참고: ui-design 8장 입력 칸, 시안 C-07·C-10(오류 표시)
+- [X] T085 [P] [US1] 동시 수정 안내와 다시 불러오기 `web/src/components/feedback/ConflictNotice.tsx`, 이미 처리됨 안내(현재 상태 표시)를 만든다(FR-022)
+- [X] T086 [P] [US1] 목록 부품 `web/src/components/list/`: 빈 목록·불러오는 중·실패와 다시 시도(FR-013), 이어 불러오는 손님 목록(FR-007, FR-018), 페이지 번호 관리 목록과 주소 쿼리 연동(FR-007, FR-008, FR-018), 적용 중인 조건·정렬·결과 건수와 개별·전체 해제(FR-019), 스크롤 복원(FR-008). 화면 참고: ui-design 8장, 시안 C-05e·CW-05e(빈 목록), C-02·CW-02(손님 목록), H-07·A-04(관리 목록)
+- [X] T087 [P] [US1] 대체 이미지와 상태 이름표 `web/src/components/display/`를 만든다(FR-014). 화면 참고: ui-design 2·8장, 시안 C-01·C-05(손님), H-07(호스트 센터)
+- [X] T088 [US1] 사진 고르기·올리기 부품 `web/src/components/image/ImagePicker.tsx`: 여러 장을 골라도 한 장씩 보내고, 실패한 파일만 형식·용량·크기 이유와 함께 거절한다. 올리기 전에 같은 조건을 미리 확인한다(FR-021, api-common 5장). 호스트 센터·관리자 콘솔에서만 쓴다. 화면 참고: 시안 H-04의 사진 칸
 
 **Checkpoint**: T073~T076가 통과한다. 표기 함수 테스트는 Phase 2에 있다. 웹의 공통 동작을 다른 spec 화면이 가져다 쓸 수 있다.
 실제 화면을 문서, 시안과 비교했다([docs/ui/README.md](../../docs/ui/README.md)).

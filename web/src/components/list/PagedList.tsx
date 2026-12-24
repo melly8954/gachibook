@@ -1,0 +1,108 @@
+'use client';
+
+import type { UseQueryResult } from '@tanstack/react-query';
+import { useEffect } from 'react';
+
+import { Select } from '@/components/form/Select';
+import { PAGE_SIZES } from '@/lib/list/listParams';
+import type { ListParamsControl } from '@/lib/list/useListParams';
+
+import { AppliedConditions } from './AppliedConditions';
+import { DataTable, type Column } from './DataTable';
+import { FilterPanel, type FilterField } from './FilterPanel';
+import { Pagination } from './Pagination';
+import { QueryView } from './QueryView';
+
+export type PagedResult<T> = { items: T[]; page: number; size: number; totalElements: number; totalPages: number };
+
+type PagedListProps<T> = {
+  caption: string;
+  control: ListParamsControl;
+  filters: FilterField[];
+  query: UseQueryResult<PagedResult<T>>;
+  columns: Column<T>[];
+  rowKey: (row: T) => React.Key;
+  empty: React.ReactNode;
+};
+
+/** 페이지 번호로 나누는 관리 목록. 조건, 정렬, 페이지는 주소에 담긴다 (001 FR-007, FR-008, FR-018, FR-019) */
+export function PagedList<T>({ caption, control, filters, query, columns, rowKey, empty }: PagedListProps<T>) {
+  const { params, spec, setPage, setSize, setSort, setFilters, resetFilters } = control;
+
+  // 마지막 페이지의 항목이 모두 지워졌으면 남은 마지막 페이지로 옮김
+  const lastPage = query.isPlaceholderData ? undefined : query.data?.totalPages;
+  useEffect(() => {
+    if (lastPage && params.page > lastPage) {
+      setPage(lastPage);
+    }
+  });
+
+  const conditions = filters.flatMap(({ name, label, options }) => {
+    const value = params.filters[name];
+    if (!value) {
+      return [];
+    }
+    const valueLabel = options?.find((option) => option.value === value)?.label ?? value;
+    return [{ label: `${label}: ${valueLabel}`, onRemove: () => setFilters({ [name]: '' }) }];
+  });
+
+  return (
+    <>
+      <FilterPanel control={control} fields={filters} />
+      <QueryView query={query}>
+        {(result) => (
+          <>
+            <AppliedConditions
+              conditions={conditions}
+              onReset={resetFilters}
+              totalElements={result.totalElements}
+              sortLabel={spec.sorts.find(({ value }) => value === params.sort)?.label ?? ''}
+            >
+              <span className="w-40">
+                <Select
+                  aria-label="정렬"
+                  value={params.sort}
+                  onChange={(event) => setSort(event.target.value)}
+                >
+                  {spec.sorts.map(({ value, label }) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </Select>
+              </span>
+            </AppliedConditions>
+            <div
+              aria-busy={query.isPlaceholderData}
+              className="overflow-hidden rounded-admin-card border border-divider bg-card aria-busy:opacity-60"
+            >
+              {result.items.length === 0 ? (
+                empty
+              ) : (
+                <DataTable caption={caption} columns={columns} rows={result.items} rowKey={rowKey} />
+              )}
+              {result.totalPages > 0 && (
+                <div className="flex items-center justify-between border-t border-divider px-4 py-3">
+                  <label className="flex items-center gap-2 whitespace-nowrap text-text-muted">
+                    한 번에 보기
+                    <Select
+                      value={params.size}
+                      onChange={(event) => setSize(Number(event.target.value))}
+                        >
+                      {PAGE_SIZES.map((size) => (
+                        <option key={size} value={size}>
+                          {size}개
+                        </option>
+                      ))}
+                    </Select>
+                  </label>
+                  <Pagination page={params.page} totalPages={result.totalPages} onChange={setPage} />
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </QueryView>
+    </>
+  );
+}
