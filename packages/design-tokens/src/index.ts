@@ -1,4 +1,4 @@
-// 값의 원천은 docs/ui/ui-design.md 2~4장이다. 문서를 먼저 고치고 여기를 맞춘다
+// 값의 원천은 docs/ui/ui-design.md 2~4장과 8장이다. 문서를 먼저 고치고 여기를 맞춘다
 
 /** 화면 색. 다크는 손님 웹·앱에만 쓴다 */
 export const colors = {
@@ -20,6 +20,9 @@ export const colors = {
     success: '#1E7A43',
     warning: '#8A5A00',
     info: '#2F5BD3',
+    // 선택한 칩과 메뉴 (ui-design 8장 필터 칩)
+    selected: '#FFE8E3',
+    selectedText: '#A82A14',
   },
   dark: {
     // 다크의 주 색은 배경용과 글자·버튼용을 나누지 않는다
@@ -40,6 +43,8 @@ export const colors = {
     success: '#5FD18C',
     warning: '#FFC94D',
     info: '#8AAEFF',
+    selected: '#3A2420',
+    selectedText: '#FF9A85',
   },
 } as const;
 

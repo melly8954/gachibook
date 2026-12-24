@@ -1,0 +1,148 @@
+import { expect, test, type Page } from '@playwright/test';
+
+import { fail, mockApi, ok } from './mockApi';
+
+const FORM = '/admin/e2e/form';
+const API = '/api/admin/e2e/form';
+const title = (page: Page) => page.getByRole('textbox', { name: '제목' });
+const leaveDialog = (page: Page) => page.getByRole('dialog', { name: '이 화면에서 나가시겠습니까' });
+
+async function openForm(page: Page) {
+  await page.goto('/admin');
+  await page.goto('/admin/e2e/data');
+  await page.goto(FORM);
+  await expect(title(page)).toHaveValue('처음 제목');
+}
+
+test.beforeEach(async ({ page }) => {
+  await mockApi(page, '/api/admin/e2e/data', ok('데이터 화면'));
+});
+
+test.describe('이탈 경고', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockApi(page, API, ok({ title: '처음 제목', memo: '', version: 0 }));
+    await openForm(page);
+  });
+
+  test('고친 것이 없으면 바로 나간다', async ({ page }) => {
+    await page.getByRole('link', { name: '대시보드' }).click();
+    await expect(page).toHaveURL('/admin');
+  });
+
+  test('메뉴를 누르면 묻고, 머무르면 입력이 남고, 나가면 옮긴다', async ({ page }) => {
+    await title(page).fill('고친 제목');
+    await page.getByRole('link', { name: '대시보드' }).click();
+    await leaveDialog(page).getByRole('button', { name: '머무르기' }).click();
+    await expect(page).toHaveURL(FORM);
+    await expect(title(page)).toHaveValue('고친 제목');
+
+    await page.getByRole('link', { name: '대시보드' }).click();
+    await leaveDialog(page).getByRole('button', { name: '나가기' }).click();
+    await expect(page).toHaveURL('/admin');
+  });
+
+  test('뒤로 가기도 묻고, 머문 뒤 다시 눌러도 묻는다', async ({ page }) => {
+    await title(page).fill('고친 제목');
+    await page.goBack();
+    await leaveDialog(page).getByRole('button', { name: '머무르기' }).click();
+    await expect(title(page)).toHaveValue('고친 제목');
+
+    await page.goBack();
+    await leaveDialog(page).getByRole('button', { name: '나가기' }).click();
+    await expect(page).toHaveURL('/admin/e2e/data');
+  });
+
+  test('새로고침하면 브라우저가 묻는다', async ({ page }) => {
+    await title(page).fill('고친 제목');
+    const asked = page.waitForEvent('dialog');
+    void page.reload().catch(() => undefined);
+    const dialog = await asked;
+    expect(dialog.type()).toBe('beforeunload');
+    await dialog.dismiss();
+    await expect(title(page)).toHaveValue('고친 제목');
+  });
+});
+
+test('칸을 벗어나면 오류를 보이고, 제출하면 첫 오류 칸으로 간다', async ({ page }) => {
+  await mockApi(page, API, ok({ title: '처음 제목', memo: '', version: 0 }));
+  await openForm(page);
+
+  await title(page).fill('');
+  await expect(page.getByText('제목을 입력하십시오.')).toBeHidden();
+  await title(page).blur();
+  await expect(page.getByText('제목을 입력하십시오.')).toBeVisible();
+
+  await page.getByRole('button', { name: '저장' }).click();
+  await expect(title(page)).toBeFocused();
+  await expect(page.getByText('메모를 입력하십시오.')).toBeVisible();
+});
+
+test('서버가 거절한 오류를 칸 아래와 양식 위에 보이고 입력은 남긴다', async ({ page }) => {
+  await mockApi(
+    page,
+    API,
+    ok({ title: '처음 제목', memo: '', version: 0 }),
+    fail(400, 'VALIDATION_FAILED', {
+      fieldErrors: [
+        { field: 'memo', message: '메모가 너무 깁니다.' },
+        { field: 'period', message: '기간이 겹칩니다.' },
+      ],
+    }),
+  );
+  await openForm(page);
+  await page.getByRole('textbox', { name: '메모' }).fill('긴 메모');
+  await page.getByRole('button', { name: '저장' }).click();
+
+  await expect(page.getByRole('textbox', { name: '메모' })).toHaveAccessibleDescription(/메모가 너무 깁니다/);
+  await expect(page.getByRole('textbox', { name: '메모' })).toBeFocused();
+  await expect(page.getByRole('alert').filter({ hasText: '기간이 겹칩니다.' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: '메모' })).toHaveValue('긴 메모');
+});
+
+test('다른 사용자가 먼저 고쳤으면 안내하고, 다시 불러오기 전까지 입력을 남긴다', async ({ page }) => {
+  await mockApi(
+    page,
+    API,
+    ok({ title: '처음 제목', memo: '', version: 0 }),
+    fail(409, 'CONFLICT_MODIFIED'),
+    ok({ title: '남이 고친 제목', memo: '남의 메모', version: 1 }),
+  );
+  await openForm(page);
+  await title(page).fill('내 제목');
+  await page.getByRole('textbox', { name: '메모' }).fill('내 메모');
+  await page.getByRole('button', { name: '저장' }).click();
+
+  await expect(page.getByText('다른 사용자가 먼저 수정했습니다.')).toBeVisible();
+  await expect(title(page)).toHaveValue('내 제목');
+  await page.getByRole('button', { name: '최신 내용 불러오기' }).click();
+  await expect(title(page)).toHaveValue('남이 고친 제목');
+  await expect(page.getByText('다른 사용자가 먼저 수정했습니다.')).toBeHidden();
+});
+
+test('저장하면 짧게 알리고, 그 뒤에는 경고 없이 나간다', async ({ page }) => {
+  const saved = { title: '새 제목', memo: '메모', version: 1 };
+  await mockApi(page, API, ok({ title: '처음 제목', memo: '', version: 0 }), ok(saved));
+  await openForm(page);
+  await title(page).fill('새 제목');
+  await page.getByRole('textbox', { name: '메모' }).fill('메모');
+  await page.getByRole('button', { name: '저장' }).click();
+
+  await expect(page.getByRole('status').getByText('저장했습니다.')).toBeVisible();
+  await expect(page.getByRole('status').getByText('저장했습니다.')).toBeHidden({ timeout: 5000 });
+  await page.getByRole('link', { name: '대시보드' }).click();
+  await expect(page).toHaveURL('/admin');
+});
+
+test('저장에 실패하면 닫을 때까지 안내가 남고 입력도 남는다', async ({ page }) => {
+  await mockApi(page, API, ok({ title: '처음 제목', memo: '메모', version: 0 }), fail(500, 'TEMPORARY_ERROR'));
+  await openForm(page);
+  await title(page).fill('새 제목');
+  await page.getByRole('button', { name: '저장' }).click();
+
+  const alert = page.getByRole('alert').filter({ hasText: '서버가 준 안내예요.' });
+  await page.waitForTimeout(3500);
+  await expect(alert).toBeVisible();
+  await alert.getByRole('button', { name: '닫기' }).click();
+  await expect(alert).toBeHidden();
+  await expect(title(page)).toHaveValue('새 제목');
+});

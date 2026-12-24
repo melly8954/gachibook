@@ -1,0 +1,112 @@
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+
+/**
+ * 저장하지 않은 입력이 있을 때 화면을 떠나는 것을 막고 묻는다 (001 FR-012)
+ *
+ * 링크, 뒤로 가기, 새로고침과 창 닫기를 막는다. 코드에서 부르는 `router.push`는 막지 않는다.
+ */
+export function useLeaveGuard(dirty: boolean) {
+  const router = useRouter();
+  const [asking, setAsking] = useState(false);
+  const leave = useRef<() => void>(() => undefined);
+  const state = useRef({ dirty, leaving: false, hasExtraEntry: false });
+
+  useEffect(() => {
+    const current = state.current;
+    current.dirty = dirty;
+    // 뒤로 가기는 막을 수 없으므로, 같은 주소의 기록을 하나 더 쌓아 첫 번째 뒤로 가기가 이 화면에 머물게 함
+    if (dirty && !current.hasExtraEntry) {
+      window.history.pushState(null, '', window.location.href);
+      current.hasExtraEntry = true;
+    }
+  }, [dirty]);
+
+  useEffect(() => {
+    const current = state.current;
+
+    const ask = (go: () => void) => {
+      leave.current = () => {
+        current.leaving = true;
+        go();
+      };
+      setAsking(true);
+    };
+
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (current.dirty && !current.leaving) {
+        event.preventDefault();
+      }
+    };
+
+    const onPopState = () => {
+      if (!current.hasExtraEntry || current.leaving) {
+        return;
+      }
+      current.hasExtraEntry = false;
+      if (current.dirty) {
+        ask(() => window.history.back());
+      } else {
+        // 저장을 마친 뒤에는 쌓아 둔 기록을 건너뜀
+        current.leaving = true;
+        window.history.back();
+      }
+    };
+
+    const onClick = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest('a') : null;
+      const newTab = event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
+      if (!link?.href || newTab || link.hasAttribute('download') || (link.target && link.target !== '_self')) {
+        return;
+      }
+      const url = new URL(link.href);
+      const { origin, pathname, search } = window.location;
+      const samePage = url.origin === origin && url.pathname === pathname && url.search === search;
+      if (samePage || (!current.dirty && !current.hasExtraEntry)) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      const go = () => {
+        if (url.origin !== origin) {
+          window.location.assign(url);
+        } else if (current.hasExtraEntry) {
+          // 쌓아 둔 기록을 새 화면으로 바꿔, 돌아올 때 뒤로 가기를 두 번 누르지 않게 함
+          router.replace(url.pathname + url.search + url.hash);
+        } else {
+          router.push(url.pathname + url.search + url.hash);
+        }
+      };
+      if (current.dirty) {
+        ask(go);
+      } else {
+        go();
+      }
+    };
+
+    window.addEventListener('beforeunload', onBeforeUnload);
+    window.addEventListener('popstate', onPopState);
+    document.addEventListener('click', onClick, { capture: true });
+    return () => {
+      window.removeEventListener('beforeunload', onBeforeUnload);
+      window.removeEventListener('popstate', onPopState);
+      document.removeEventListener('click', onClick, { capture: true });
+    };
+  }, [router]);
+
+  return {
+    asking,
+    stay: () => {
+      setAsking(false);
+      const current = state.current;
+      if (!current.hasExtraEntry) {
+        window.history.pushState(null, '', window.location.href);
+        current.hasExtraEntry = true;
+      }
+    },
+    leave: () => {
+      setAsking(false);
+      leave.current();
+    },
+  };
+}
