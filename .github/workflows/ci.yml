@@ -172,7 +172,7 @@ jobs:
           require-lockfile: true
       - name: 브라우저 설치
         if: steps.find.outputs.found == 'true'
-        run: pnpm --fail-if-no-match --filter web exec playwright install --with-deps chromium
+        run: pnpm --fail-if-no-match --filter web exec playwright install --with-deps chromium webkit
       # 웹과 서버는 playwright.config.ts의 webServer가 띄운다
       - name: e2e 실행
         if: steps.find.outputs.found == 'true'

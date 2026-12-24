@@ -19,10 +19,13 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
-    // PC에 설치된 브라우저로 돌릴 때 사용 (예: msedge)
-    channel: process.env.E2E_CHANNEL,
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    // channel은 PC에 설치된 브라우저로 돌릴 때 사용 (예: msedge)
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], channel: process.env.E2E_CHANNEL } },
+    // 아이폰 손님의 Safari 확인용. 관리자 콘솔은 Chrome과 Edge만 지원하므로 전용 테스트를 뺌 (001 research R1)
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: ['admin-*.spec.ts', 'operator-*.spec.ts'] },
+  ],
   globalTeardown: './e2e/stopServer.ts',
   webServer: [
     {
