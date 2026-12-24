@@ -135,7 +135,7 @@ Spring Boot Actuator를 쓰고 `health`(상태 값)만 로그인 없이 공개�
 | 앱 푸시 | 009 FR-001 | 서버 로그에 남김 | Expo 푸시 서비스 |
 | 브라우저 알림 | 009 FR-008 | 서버 로그에 남김 | 표준 Web Push(VAPID). 업체 없이 브라우저 푸시 서버로 바로 보낸다 |
 | 주소 검색 | 006 | 코드에 넣어 둔 예시 주소에서 찾음 | 행정안전부 도로명주소 API |
-| 지도 | 007 FR-002 | 007 plan에서 정한다 | 007 plan에서 정한다 |
+| 지도 | 007 FR-002 | 지도 없이 주소만 보임 | 카카오맵 JavaScript SDK. 앱은 웹의 지도 화면을 `react-native-webview`로 보인다 |
 
 - 결제는 1차에 없다. 2차 후보는 [roadmap](roadmap.md)에 있다.
 
@@ -150,7 +150,7 @@ spec이 요구하는 것 가운데 기술 선택에 영향을 주는 것을 이 
 | 계정 메일 | 004 | 7장 계정 메일. 유효 시간은 [004 research](../specs/004-member-account/research.md) R4, R5에 있다 | - |
 | 운영자 2단계 로그인 | 002 FR-005 | 4.2 TOTP. 코드 계산은 java-otp를 쓴다 | - |
 | 주소 검색 | 006 | 7장 주소 검색. 근거는 [006 research](../specs/006-program-schedule/research.md) R7에 있다 | - |
-| 지도 | 007 FR-002 | 7장 (인터페이스만) | 업체 |
+| 지도 | 007 FR-002 | 7장 지도. 근거는 [007 research](../specs/007-program-search/research.md) R7에 있다 | - |
 | 링크 미리보기 | 007 FR-003 | 5장 Next.js 메타 태그 | |
 | 마크다운 본문과 미리보기 | 003 FR-002, 010 FR-003 | 5장 마크다운 본문. 근거는 [003 research](../specs/003-reference-data/research.md) R5에 있다 | 공지 본문 이미지(010) |
 | 시간에 맞춰 도는 작업 | 4.3의 근거 | 4.3 Spring 스케줄러, ShedLock | 작업별 주기와 시각 |
