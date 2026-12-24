@@ -1,5 +1,6 @@
 package com.gachibook.common.response;
 
+import jakarta.persistence.OptimisticLockException;
 import jakarta.validation.ConstraintViolationException;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,6 +10,7 @@ import org.slf4j.MDC;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.dao.TransientDataAccessException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -53,6 +55,9 @@ final class ApiErrorResponses {
             case ErrorResponse r -> ofStatus(r.getStatusCode(), r.getHeaders(), e);
             case CannotCreateTransactionException c -> unavailable(e);
             case DataAccessResourceFailureException d -> unavailable(e);
+            // 버전 비교를 통과한 뒤 저장이 겹친 경우 (001 FR-022). 일시 장애의 하위 예외라 먼저 판단해야 함
+            case OptimisticLockingFailureException o -> of(ErrorCode.CONFLICT_MODIFIED);
+            case OptimisticLockException o -> of(ErrorCode.CONFLICT_MODIFIED);
             case TransientDataAccessException t -> unavailable(e);
             default -> isSizeExceeded(e) ? of(ErrorCode.IMAGE_TOO_LARGE) : unexpected(e);
         };

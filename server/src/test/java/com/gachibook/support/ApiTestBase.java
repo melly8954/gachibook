@@ -3,6 +3,8 @@ package com.gachibook.support;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.gachibook.common.security.PrincipalType;
+import com.gachibook.support.probe.ProbeItemController;
+import com.gachibook.support.probe.ProbeItemService;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -20,7 +22,8 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <p>명세 내보내기에 시험용 API가 섞이지 않게 IntegrationTestBase와 나눈다.
  */
-@Import({TestAuthentication.class, FakeAccountStatusReader.Config.class, ProbeController.class})
+@Import({TestAuthentication.class, FakeAccountStatusReader.Config.class, ProbeController.class,
+        ProbeItemController.class, ProbeItemService.class})
 public abstract class ApiTestBase extends IntegrationTestBase {
 
     private static final HttpClient CLIENT = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
@@ -56,6 +59,13 @@ public abstract class ApiTestBase extends IntegrationTestBase {
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
                 .method(method, HttpRequest.BodyPublishers.noBody());
         return CLIENT.send(customizer.apply(request).build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    protected HttpResponse<String> sendJson(String method, String path, UnaryOperator<HttpRequest.Builder> login,
+            String body) throws Exception {
+        return send(method, path, request -> login.apply(request)
+                .header("Content-Type", "application/json")
+                .method(method, HttpRequest.BodyPublishers.ofString(body)));
     }
 
     /** 웹처럼 쿠키로 로그인 */

@@ -1,4 +1,9 @@
 # 테스트 전용. DB는 EmbeddedPostgresConfig가 띄운 내장 PostgreSQL을 쓴다 (001 research R16)
+spring:
+  flyway:
+    # 시험용 테이블은 운영 마이그레이션에 넣지 않음
+    locations: classpath:db/migration,classpath:db/testmigration
+
 springdoc:
   api-docs:
     enabled: true
