@@ -83,7 +83,7 @@ HTTP 상태 코드는 아래 표대로 그대로 쓰고, `success`는 상태 코
 |---|---|---|---|
 | 400 | `VALIDATION_FAILED` | 입력 검사 실패 | 칸별 오류(FR-011) |
 | 400 | `BAD_REQUEST` | 읽을 수 없는 본문, 쿼리 값 타입 불일치, 바르지 않은 multipart | 실패 안내(FR-010) |
-| 400 | `IMAGE_INVALID_TYPE` | 사진 형식이 JPG·PNG·WEBP가 아님 | 그 파일만 거절, 형식 이유 표시(FR-021) |
+| 400 | `IMAGE_INVALID_TYPE` | 사진 형식이 JPG·PNG·WEBP가 아님, 움직이는 WEBP, 내용이 깨진 파일 | 그 파일만 거절, 형식 이유 표시(FR-021) |
 | 400 | `IMAGE_TOO_LARGE_DIMENSION` | 사진의 가로나 세로가 8,000픽셀 초과 | 그 파일만 거절, 크기 이유 표시(FR-021) |
 | 413 | `IMAGE_TOO_LARGE` | 사진이 10MB 초과 | 그 파일만 거절, 용량 이유 표시(FR-021) |
 | 401 | `UNAUTHENTICATED` | 그 영역에 로그인하지 않았거나 로그인 만료 | 그 영역의 로그인 화면으로 보내고 원래 화면으로 복귀(FR-009) |
