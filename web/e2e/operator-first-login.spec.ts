@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
 import { BOOTSTRAP_ADMIN } from './realServer';
 import { Authenticator } from './totp';
@@ -7,6 +7,8 @@ import { Authenticator } from './totp';
 test.describe.configure({ mode: 'serial', retries: 0 });
 
 const PASSWORD = 'Gachi-e2e-2026!';
+// 최초 계정은 한 번만 처음 로그인을 할 수 있어, 그 로그인을 다음 테스트가 이어 씀
+let adminLogin: Awaited<ReturnType<BrowserContext['storageState']>>;
 const BOTH = { name: '김겸직', email: 'both@gachibook.example' };
 
 async function enterPassword(page: Page, email: string, password: string) {
@@ -60,6 +62,8 @@ test('겸직 계정을 만들고, 그 계정이 처음 로그인을 마치면 �
   await expect(page.getByRole('heading', { name: BOTH.name })).toBeVisible();
   await expect(page.getByText(tempPassword)).toHaveCount(0);
 
+  adminLogin = await page.context().storageState();
+
   const context = await browser.newContext();
   const both = await context.newPage();
   await both.goto('/admin/login');
@@ -87,4 +91,77 @@ test('겸직 계정을 만들고, 그 계정이 처음 로그인을 마치면 �
   await expect(both).toHaveURL('/admin/account');
   await expect(both.getByText(BOTH.email)).toBeVisible();
   await context.close();
+});
+
+/** 최고 관리자가 계정을 만들고, 그 계정으로 처음 로그인을 마친 화면을 연다 */
+async function openAs(browser: Browser, admin: Page, name: string, role: string): Promise<Page> {
+  const email = `${encodeURIComponent(name).replaceAll('%', '').toLowerCase()}@gachibook.example`;
+  await admin.goto('/admin/operators/new');
+  await admin.getByRole('checkbox', { name: role }).check();
+  await admin.getByRole('textbox', { name: '이름' }).fill(name);
+  await admin.getByRole('textbox', { name: '이메일' }).fill(email);
+  await admin.getByRole('button', { name: '계정 만들기' }).click();
+  const tempPassword = await admin.getByTestId('temp-password').innerText();
+
+  const page = await (await browser.newContext()).newPage();
+  await page.goto('/admin/login');
+  await enterPassword(page, email, tempPassword);
+  await finishFirstLogin(page, tempPassword);
+  await expect(page).toHaveURL('/admin');
+  return page;
+}
+
+// 003 T061: 카테고리, 약관, 가격 구간은 콘텐츠 담당의 화면 (002 FR-001)
+test('콘텐츠 담당은 CMS 화면을 쓰고, 운영 담당은 볼 수 없다', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const admin = await (await browser.newContext({ storageState: adminLogin })).newPage();
+  const content = await openAs(browser, admin, '김콘텐', '콘텐츠 담당');
+  const menu = content.getByRole('navigation', { name: /메뉴/ });
+  await expect(menu.getByRole('link')).toHaveText(['대시보드', '카테고리', '약관', '가격 구간']);
+
+  await menu.getByRole('link', { name: '카테고리' }).click();
+  await expect(content.getByTestId('row-name')).toHaveText(['공예', '요리', '베이킹', '드로잉·미술']);
+  await content.getByRole('button', { name: '카테고리 추가' }).click();
+  await content.getByRole('textbox', { name: '이름' }).fill('원예');
+  await content.getByRole('radio').first().check({ force: true });
+  await content.getByRole('button', { name: '저장' }).click();
+  await expect(content.getByTestId('row-name').last()).toHaveText('원예');
+
+  await menu.getByRole('link', { name: '가격 구간' }).click();
+  await expect(content.getByTestId('row-name')).toHaveCount(5);
+
+  await menu.getByRole('link', { name: '약관' }).click();
+  await content.getByRole('link', { name: 'v1' }).click();
+  await expect(content.getByRole('heading', { name: '이용약관 v1' })).toBeVisible();
+  const detailPath = new URL(content.url()).pathname;
+  await content.getByRole('link', { name: '목록' }).click();
+  await content.getByRole('link', { name: '새 버전 등록' }).click();
+  await content.getByRole('textbox', { name: '본문' }).fill('# 새 이용약관');
+  const date = content.getByLabel('시행일');
+  await date.fill((await date.getAttribute('min')) ?? '');
+  await content.getByRole('button', { name: '등록' }).click();
+  await expect(content.getByRole('row').filter({ hasText: 'v2' })).toContainText('시행 예정');
+
+  await content.getByRole('link', { name: 'v2' }).click();
+  await content.getByRole('link', { name: '수정' }).click();
+  await content.getByRole('textbox', { name: '본문' }).fill('# 고친 이용약관');
+  await content.getByRole('button', { name: '저장' }).click();
+  await expect(content.getByRole('heading', { name: '이용약관 v2', exact: true })).toBeVisible();
+
+  // 로그인하지 않은 손님에게 바로 보임 (003 SC-001)
+  const customer = await (await browser.newContext()).newPage();
+  await customer.goto('/terms/service?version=upcoming');
+  await expect(customer.getByRole('heading', { name: '고친 이용약관' })).toBeVisible();
+
+  await content.getByRole('button', { name: '삭제' }).click();
+  await content.getByRole('dialog').getByRole('button', { name: '삭제' }).click();
+  await expect(content.getByRole('link', { name: 'v1' })).toBeVisible();
+  await expect(content.getByRole('link', { name: 'v2' })).toHaveCount(0);
+
+  const operations = await openAs(browser, admin, '이백오', '운영 담당');
+  await expect(operations.getByRole('navigation', { name: /메뉴/ }).getByRole('link')).toHaveText(['대시보드']);
+  for (const path of ['/admin/categories', '/admin/price-ranges', '/admin/terms', '/admin/terms/new', detailPath]) {
+    await operations.goto(path);
+    await expect(operations.getByRole('heading', { name: '권한이 없는 메뉴입니다' }), path).toBeVisible();
+  }
 });
