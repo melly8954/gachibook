@@ -1,11 +1,12 @@
 'use client';
 
-import { ApiClientError, type TermsType } from '@gachibook/shared';
+import { ApiClientError, errorKind, type TermsType } from '@gachibook/shared';
 import { useQuery } from '@tanstack/react-query';
 import { TriangleAlert } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { Forbidden } from '@/components/error/Forbidden';
 import { useToast } from '@/components/feedback/Toast';
 import { PageHeader } from '@/components/layout/PageHeader';
 import type { PagedResult } from '@/components/list/PagedList';
@@ -22,6 +23,7 @@ export function TermsCreate({ initialType }: { initialType: TermsType }) {
   const router = useRouter();
   const toast = useToast();
   const [rejected, setRejected] = useState<Rejected | null>(null);
+  const { error: latestError } = useLatestVersions(initialType);
 
   const create = async (values: TermsValues) => {
     try {
@@ -38,6 +40,10 @@ export function TermsCreate({ initialType }: { initialType: TermsType }) {
     router.replace(termsListPath(values.type));
   };
 
+  // 양식은 서버 데이터 없이도 그려지므로, 권한이 없으면 긴 본문을 쓰기 전에 알림 (002 FR-003)
+  if (latestError && errorKind(latestError) === 'forbidden') {
+    return <Forbidden />;
+  }
   return (
     <>
       <PageHeader title="약관 새 버전 등록" crumb="CMS › 약관" />
@@ -56,12 +62,7 @@ export function TermsCreate({ initialType }: { initialType: TermsType }) {
 
 // 003 FR-002: 종류마다 시행 예정 버전은 하나. 긴 본문을 다 쓴 뒤에 거절되지 않게 종류를 고를 때 미리 알림
 function UpcomingNotice({ type, rejectedId }: { type: TermsType; rejectedId?: number }) {
-  // 시행 예정 버전은 늘 번호가 가장 큼
-  const search = new URLSearchParams({ type, page: '1', size: '10', sort: 'versionNo,desc' }).toString();
-  const { data } = useQuery({
-    queryKey: [TERMS_API, type, search],
-    queryFn: () => apiFetch<PagedResult<AdminTermsSummary>>(`${TERMS_API}?${search}`),
-  });
+  const { data } = useLatestVersions(type);
   const upcomingId = rejectedId ?? data?.items.find(({ status }) => status === 'UPCOMING')?.id;
   if (upcomingId === undefined) {
     return null;
@@ -76,6 +77,15 @@ function UpcomingNotice({ type, rejectedId }: { type: TermsType; rejectedId?: nu
       <ButtonLink href={`/admin/terms/${upcomingId}/edit`}>시행 예정 버전 수정</ButtonLink>
     </div>
   );
+}
+
+// 시행 예정 버전은 늘 번호가 가장 커서 첫 페이지에 있음
+function useLatestVersions(type: TermsType) {
+  const search = new URLSearchParams({ type, page: '1', size: '10', sort: 'versionNo,desc' }).toString();
+  return useQuery({
+    queryKey: [TERMS_API, type, search],
+    queryFn: () => apiFetch<PagedResult<AdminTermsSummary>>(`${TERMS_API}?${search}`),
+  });
 }
 
 function upcomingIdOf(error: unknown): number | null {
