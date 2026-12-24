@@ -198,9 +198,9 @@ description: "003 기준 데이터 구현 작업 목록"
 
 **Purpose**: 전체를 quickstart로 확인하고 문서를 맞춘다.
 
-- [ ] T060 관리자 콘솔 왼쪽 메뉴에 카테고리, 약관, 가격 구간을 더한다. 세 항목은 CMS 묶음에 넣는다(ui-design 6장, 002 FR-003). 파일은 002 T050의 `web/src/components/admin/AdminMenu.tsx`이므로 002의 화면 단위가 develop에 있어야 한다
-- [ ] T061 002가 develop에 있으면 콘텐츠 담당과 운영 담당으로 실제 로그인해 다섯 관리 화면의 허용과 거절을 확인하고, 결과를 PR에 적는다([quickstart.md](quickstart.md) 1장)
-- [ ] T062 [quickstart.md](quickstart.md) 2·3장의 모든 행을 실행해 결과를 확인한다. 4장의 행은 그 spec으로 넘긴다고 PR에 적는다. 실제 이름이 다르면 quickstart를 고친다
+- [X] T060 관리자 콘솔 왼쪽 메뉴에 카테고리, 약관, 가격 구간을 더한다. 세 항목은 CMS 묶음에 넣는다(ui-design 6장, 002 FR-003). 파일은 002 T050의 `web/src/components/admin/AdminMenu.tsx`이므로 002의 화면 단위가 develop에 있어야 한다
+- [X] T061 002가 develop에 있으면 콘텐츠 담당과 운영 담당으로 실제 로그인해 다섯 관리 화면의 허용과 거절을 확인하고, 결과를 PR에 적는다([quickstart.md](quickstart.md) 1장)
+- [X] T062 [quickstart.md](quickstart.md) 2·3장의 모든 행을 실행해 결과를 확인한다. 4장의 행은 그 spec으로 넘긴다고 PR에 적는다. 실제 이름이 다르면 quickstart를 고친다
 
 ---
 
