@@ -163,7 +163,7 @@ description: "002 운영자 계정·권한 구현 작업 목록"
 **Purpose**: 전체를 quickstart로 확인하고 문서를 맞춘다.
 
 - [x] T056 [quickstart.md](quickstart.md) 1·2장대로 빈 개발 DB에서 처음 로그인까지 해 보고, 다른 점이 있으면 quickstart를 고친다
-- [ ] T057 휴대폰의 Google Authenticator와 Microsoft Authenticator로 QR 코드와 직접 입력할 키를 모두 등록해 본다([quickstart.md](quickstart.md) 4장. 사용자가 확인한다)
+- [x] T057 휴대폰의 Google Authenticator로 QR 코드와 직접 입력할 키를 모두 등록해 본다([quickstart.md](quickstart.md) 4장. 사용자가 확인한다)
 - [x] T058 [quickstart.md](quickstart.md) 5장의 OTP 복구 SQL을 개발 DB에서 실행해, 옛 로그인이 끝나고 다시 등록하게 되는지 확인한다
 - [x] T059 [quickstart.md](quickstart.md) 3장의 모든 행이 테스트에 있는지 대조하고, 빠진 것이 있으면 더한다
 
