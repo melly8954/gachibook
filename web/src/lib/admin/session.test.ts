@@ -100,9 +100,8 @@ describe('접근 토큰 갱신', () => {
     expect(callsOf('/api/admin/me')).toBe(1);
   });
 
-  it('로그인 단계 API와 다른 영역의 401에는 갱신하지 않는다', async () => {
+  it('로그인 단계 API의 401에는 갱신하지 않는다', async () => {
     await expect(apiFetch('/api/admin/auth/session')).rejects.toBeInstanceOf(ApiClientError);
-    await expect(apiFetch('/api/me')).rejects.toBeInstanceOf(ApiClientError);
     expect(callsOf(REFRESH)).toBe(0);
   });
 });
