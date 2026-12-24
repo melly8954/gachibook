@@ -160,7 +160,16 @@ test('콘텐츠 담당은 CMS 화면을 쓰고, 운영 담당은 볼 수 없다'
 
   const operations = await openAs(browser, admin, '이백오', '운영 담당');
   await expect(operations.getByRole('navigation', { name: /메뉴/ }).getByRole('link')).toHaveText(['대시보드']);
-  for (const path of ['/admin/categories', '/admin/price-ranges', '/admin/terms', '/admin/terms/new', detailPath]) {
+  const forbidden = [
+    '/admin/categories',
+    '/admin/price-ranges',
+    '/admin/terms',
+    '/admin/terms/new',
+    detailPath,
+    '/admin/operators',
+    '/admin/operators/new',
+  ];
+  for (const path of forbidden) {
     await operations.goto(path);
     await expect(operations.getByRole('heading', { name: '권한이 없는 메뉴입니다' }), path).toBeVisible();
   }
