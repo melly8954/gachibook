@@ -4,3 +4,9 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+
+gachibook:
+  mail:
+    type: resend
+  # 메일에 넣는 링크의 웹 주소
+  web-base-url: ${WEB_BASE_URL}
