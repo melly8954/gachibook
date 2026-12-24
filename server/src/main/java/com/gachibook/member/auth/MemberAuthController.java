@@ -4,6 +4,7 @@ import com.gachibook.common.response.ApiResult;
 import com.gachibook.member.account.MemberEmail;
 import com.gachibook.member.auth.LoginResponses.LoginResponse;
 import com.gachibook.member.auth.MemberSessionService.Login;
+import com.gachibook.member.withdrawal.WithdrawalService;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -48,11 +49,14 @@ public class MemberAuthController {
     }
 
     private final MemberLoginService service;
+    private final WithdrawalService withdrawals;
     private final MemberSessionService sessions;
     private final LoginResponses responses;
 
-    public MemberAuthController(MemberLoginService service, MemberSessionService sessions, LoginResponses responses) {
+    public MemberAuthController(MemberLoginService service, WithdrawalService withdrawals,
+            MemberSessionService sessions, LoginResponses responses) {
         this.service = service;
+        this.withdrawals = withdrawals;
         this.sessions = sessions;
         this.responses = responses;
     }
@@ -63,6 +67,15 @@ public class MemberAuthController {
             HttpServletRequest request) {
         SessionKind kind = LoginResponses.kindOf(request, Boolean.TRUE.equals(form.remember()));
         Login login = service.login(form.email(), form.password(), kind, LoginResponses.previousToken(request));
+        return responses.loggedIn(request, HttpStatus.OK, login);
+    }
+
+    /** 탈퇴를 철회하고 로그인. 탈퇴 유예가 아닌 계정이면 로그인과 같다 */
+    @PostMapping("/withdrawal-cancellation")
+    ResponseEntity<ApiResult<LoginResponse>> cancelMemberWithdrawal(@Valid @RequestBody MemberLoginForm form,
+            HttpServletRequest request) {
+        SessionKind kind = LoginResponses.kindOf(request, Boolean.TRUE.equals(form.remember()));
+        Login login = withdrawals.cancel(form.email(), form.password(), kind, LoginResponses.previousToken(request));
         return responses.loggedIn(request, HttpStatus.OK, login);
     }
 
@@ -78,7 +91,7 @@ public class MemberAuthController {
     ResponseEntity<ApiResult<Void>> logoutMember(@RequestBody(required = false) RefreshTokenForm form,
             HttpServletRequest request) {
         sessions.end(refreshToken(request, form));
-        return responses.loggedOut(request);
+        return responses.loggedOut(request, ApiResult.ok());
     }
 
     private static String refreshToken(HttpServletRequest request, RefreshTokenForm form) {

@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.sql.DataSource;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
@@ -30,6 +31,11 @@ public abstract class MemberApiTestBase extends HttpTestBase {
     protected static final String EMAIL = "gachi@example.com";
     protected static final String PASSWORD = "Member-pass-1";
 
+    protected static final String NEW_PASSWORD = "Changed-pass-2";
+
+    // 토큰은 서버로 보내지 않는 # 뒤에 있음
+    private static final Pattern RESET_LINK =
+            Pattern.compile("http://web\\.test/password-reset/confirm#token=([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])");
     private static final Pattern CODE = Pattern.compile("(?<![0-9])[0-9]{6}(?![0-9])");
 
     @Autowired
@@ -59,8 +65,14 @@ public abstract class MemberApiTestBase extends HttpTestBase {
         // V5의 약관 v1이 시행된 뒤의 시각
         time.setTo(Instant.parse("2027-01-05T03:00:00Z"));
         jdbc.sql("""
-                truncate member, member_session, email_verification, mail_send_limit, terms_consent,
-                         login_failure""").update();
+                truncate member, member_session, password_reset, email_verification, mail_send_limit,
+                         terms_consent, login_failure""").update();
+        mails.clear();
+    }
+
+    // 실패한 테스트가 멈춰 둔 메일이 서버를 붙잡지 않게 함
+    @AfterEach
+    void releaseMails() {
         mails.clear();
     }
 
@@ -116,6 +128,8 @@ public abstract class MemberApiTestBase extends HttpTestBase {
 
         HttpResponse<String> post(String path, String body) throws Exception;
 
+        HttpResponse<String> put(String path, String body) throws Exception;
+
         HttpResponse<String> refresh() throws Exception;
 
         HttpResponse<String> logout() throws Exception;
@@ -150,6 +164,50 @@ public abstract class MemberApiTestBase extends HttpTestBase {
     protected String verifiedToken(Client client, String email) throws Exception {
         expectOk(requestCode(client, email));
         return expectOk(verifyCode(client, email, codeFromMail(email))).get("verificationToken").asString();
+    }
+
+    protected HttpResponse<String> requestReset(Client client, String email) throws Exception {
+        return client.post(AUTH + "password-resets", body(Map.of("email", email)));
+    }
+
+    protected HttpResponse<String> confirmReset(Client client, String token, String newPassword) throws Exception {
+        return client.post(AUTH + "password-resets/confirm", body(Map.of("token", token, "newPassword", newPassword)));
+    }
+
+    /** 재설정 메일을 받아 링크의 토큰을 돌려줌 */
+    protected String resetToken(String email) throws Exception {
+        expectOk(requestReset(new App(), email));
+        return resetTokenFromMail(email);
+    }
+
+    protected String resetTokenFromMail(String email) {
+        Mail mail = mails.take();
+        assertThat(mail.to()).isEqualTo(email);
+        Matcher link = RESET_LINK.matcher(mail.text());
+        assertThat(link.find()).as(mail.text()).isTrue();
+        return link.group(1);
+    }
+
+    protected HttpResponse<String> changePassword(Client client, String current, String next) throws Exception {
+        return client.put(ME + "/password", body(Map.of("currentPassword", current, "newPassword", next)));
+    }
+
+    protected HttpResponse<String> withdraw(Client client) throws Exception {
+        return client.post(ME + "/withdrawal", "{}");
+    }
+
+    protected HttpResponse<String> cancelWithdrawal(Client client, String email, String password) throws Exception {
+        return client.post(AUTH + "withdrawal-cancellation",
+                body(Map.of("email", email, "password", password, "remember", false)));
+    }
+
+    /** 가입한 뒤 로그인하고 탈퇴까지 마친 회원 */
+    protected Member withdrawnMember(String email) throws Exception {
+        Member member = newMember(email);
+        App app = new App();
+        expectOk(login(app, email, PASSWORD));
+        expectOk(withdraw(app));
+        return member;
     }
 
     protected void expectLoggedOut(Client client) throws Exception {
@@ -205,7 +263,16 @@ public abstract class MemberApiTestBase extends HttpTestBase {
 
         @Override
         public HttpResponse<String> post(String path, String body) throws Exception {
-            HttpResponse<String> response = sendJson("POST", path, this::headers, body);
+            return sendTokens("POST", path, body);
+        }
+
+        @Override
+        public HttpResponse<String> put(String path, String body) throws Exception {
+            return sendTokens("PUT", path, body);
+        }
+
+        private HttpResponse<String> sendTokens(String method, String path, String body) throws Exception {
+            HttpResponse<String> response = sendJson(method, path, this::headers, body);
             if (response.statusCode() < 300) {
                 JsonNode tokens = mapper.readTree(response.body()).path("data").path("tokens");
                 if (tokens.isObject()) {

@@ -20,6 +20,20 @@ repositories {
 ext {
     querydslVersion = '7.8'
     springdocVersion = '3.3.0'
+    shedlockVersion = '7.13.0'
+}
+
+sourceSets {
+    // 웹 e2e가 쓰는 서버의 시작점. 시험용 API가 섞이지 않게 test와 나눔 (002 T046)
+    e2e {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+configurations {
+    e2eImplementation.extendsFrom implementation
+    e2eRuntimeOnly.extendsFrom runtimeOnly
 }
 
 dependencies {
@@ -37,6 +51,9 @@ dependencies {
     implementation 'org.springframework.security:spring-security-oauth2-jose'
     implementation 'commons-codec:commons-codec'
     implementation 'com.eatthepath:java-otp:1.0.0'
+    // 예약 작업이 서버 여러 대에서 한 번만 돌게 하는 잠금 (004 research R9)
+    implementation "net.javacrumbs.shedlock:shedlock-spring:${shedlockVersion}"
+    implementation "net.javacrumbs.shedlock:shedlock-provider-jdbc-template:${shedlockVersion}"
     // 제약 위반의 이름을 드라이버 예외에서 읽음 (003 research R9)
     implementation 'org.postgresql:postgresql'
 
@@ -48,6 +65,8 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
     testImplementation 'io.zonky.test:embedded-postgres:2.2.3'
     testImplementation platform('io.zonky.test.postgres:embedded-postgres-binaries-bom:18.7.0')
+    e2eImplementation 'io.zonky.test:embedded-postgres:2.2.3'
+    e2eImplementation platform('io.zonky.test.postgres:embedded-postgres-binaries-bom:18.7.0')
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
@@ -88,4 +107,16 @@ tasks.named('bootRun') {
             }
         }
     }
+}
+
+// 빈 내장 DB로 서버를 띄움. web/playwright.config.ts가 포트와 비밀 값을 환경 변수로 넘겨 실행
+tasks.register('e2eServer', JavaExec) {
+    classpath = sourceSets.e2e.runtimeClasspath
+    mainClass = 'com.gachibook.e2e.E2eServer'
+    systemProperty 'spring.profiles.active', 'local'
+    environment 'STORAGE_LOCAL_DIR', layout.buildDirectory.dir('e2e-files').get().asFile.path
+}
+
+tasks.named('check') {
+    dependsOn 'e2eClasses'
 }

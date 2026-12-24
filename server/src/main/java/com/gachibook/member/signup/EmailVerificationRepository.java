@@ -26,4 +26,13 @@ public interface EmailVerificationRepository extends JpaRepository<EmailVerifica
                set code_hash = excluded.code_hash, code_expires_at = excluded.code_expires_at, failure_count = 0,
                    verified_token_hash = null, verified_expires_at = null""")
     void replaceCode(String email, String codeHash, Instant expiresAt);
+
+    /** 기한이 지난 코드와 확인 토큰 정리. 다른 요청이 쓰는 행은 건너뛴다 (004 research R9) */
+    @Transactional
+    @Modifying
+    @Query(nativeQuery = true, value = """
+            delete from email_verification where email in (
+                select email from email_verification where coalesce(verified_expires_at, code_expires_at) <= :now
+                   for update skip locked)""")
+    void deleteExpired(Instant now);
 }

@@ -1,0 +1,175 @@
+package com.gachibook.member.withdrawal;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.gachibook.support.MemberApiTestBase;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+class MemberPurgeJobTest extends MemberApiTestBase {
+
+    @Autowired
+    MemberPurgeJob job;
+
+    @AfterEach
+    void removeTrigger() {
+        jdbc.sql("drop trigger if exists fail_purge on member").update();
+        jdbc.sql("drop function if exists fail_purge").update();
+    }
+
+    // SC-001
+    @Test
+    void 칠_일이_지나면_개인정보가_어디에도_남지_않는다() throws Exception {
+        Web web = new Web();
+        Map<String, Object> form = signupForm(EMAIL, verifiedToken(web, EMAIL));
+        form.put("name", "남궁지움");
+        form.put("phone", "010-9876-5432");
+        expectCreated(signUp(web, form));
+        long id = expectOk(web.me()).get("id").asLong();
+        resetToken(EMAIL);
+        expectOk(withdraw(web));
+        expectError(login(web, EMAIL, "Wrong-pass-1"), 422, "LOGIN_FAILED");
+
+        time.advance(Duration.ofDays(7).minusSeconds(1));
+        job.run();
+        assertThat(found()).isNotEmpty();
+        assertThat(count("terms_consent")).isEqualTo(2);
+
+        time.advance(Duration.ofSeconds(1));
+        job.run();
+        assertThat(found()).isEmpty();
+        assertThat(jdbc.sql("select id from member where status = 'DELETED' and deleted_at is not null")
+                .query(Long.class).list()).containsExactly(id);
+        for (String table : List.of("member_session", "password_reset", "terms_consent", "login_failure")) {
+            assertThat(count(table)).as(table).isZero();
+        }
+    }
+
+    // 다른 spec이 더하는 테이블도 걸리게 DB의 목록에서 읽음
+    private List<String> found() {
+        List<String> places = new ArrayList<>();
+        List<Map<String, Object>> columns = jdbc.sql("""
+                select c.table_name, c.column_name from information_schema.columns c
+                  join information_schema.tables t using (table_schema, table_name)
+                 where c.table_schema = 'public' and t.table_type = 'BASE TABLE'
+                   and c.data_type in ('character varying', 'text', 'character', 'json', 'jsonb', 'ARRAY')""")
+                .query().listOfRows();
+        assertThat(columns).hasSizeGreaterThan(10);
+        for (Map<String, Object> column : columns) {
+            String sql = "select count(*) from \"%s\" where \"%s\"::text ~ :values".formatted(
+                    column.get("table_name"), column.get("column_name"));
+            if (jdbc.sql(sql).param("values", "gachi@example\\.com|남궁지움|01098765432|010-9876-5432")
+                    .query(Integer.class).single() > 0) {
+                places.add(column.toString());
+            }
+        }
+        return places;
+    }
+
+    @Test
+    void 한_명이_실패해도_나머지는_지우고_다음_번에_다시_한다() throws Exception {
+        long failing = withdrawnMember("a@example.com").getId();
+        long other = withdrawnMember("b@example.com").getId();
+        time.advance(Duration.ofDays(7));
+        jdbc.sql("""
+                create function fail_purge() returns trigger language plpgsql as $$
+                begin raise exception '시험용 실패 %', old.email; end $$""").update();
+        jdbc.sql("""
+                create trigger fail_purge before update on member for each row
+                when (new.status = 'DELETED' and old.id = """ + failing + ") execute function fail_purge()").update();
+
+        job.run();
+        assertThat(status(failing)).isEqualTo("WITHDRAWING");
+        assertThat(status(other)).isEqualTo("DELETED");
+
+        jdbc.sql("drop trigger fail_purge on member").update();
+        job.run();
+        assertThat(status(failing)).isEqualTo("DELETED");
+    }
+
+    @Test
+    void 기한이_지난_기록을_지우고_남은_것은_둔다() throws Exception {
+        newMember(EMAIL);
+        Web web = new Web();
+        Web remembered = new Web();
+        App app = new App();
+        expectOk(login(web, EMAIL, PASSWORD));
+        expectOk(login(remembered, EMAIL, PASSWORD, true));
+        expectOk(login(app, EMAIL, PASSWORD));
+        expectOk(requestCode(web, "code@example.com"));
+        mails.take();
+        verifiedToken(web, "verified@example.com");
+        resetToken(EMAIL);
+        expectError(login(web, "none@example.com", "Wrong-pass-1"), 422, "LOGIN_FAILED");
+
+        job.run();
+        expectCounts(3, 2, 1, 3, 1);
+
+        time.advance(Duration.ofMinutes(10));
+        job.run();
+        // 확인하지 않은 코드만 끝남
+        expectCounts(3, 1, 1, 3, 1);
+
+        time.advance(Duration.ofMinutes(20));
+        job.run();
+        expectCounts(3, 0, 0, 3, 1);
+
+        time.advance(Duration.ofMinutes(30));
+        job.run();
+        expectCounts(3, 0, 0, 0, 1);
+
+        time.advance(Duration.ofHours(23));
+        job.run();
+        expectCounts(2, 0, 0, 0, 0);
+
+        time.advance(Duration.ofDays(13));
+        job.run();
+        expectCounts(1, 0, 0, 0, 0);
+        expectOk(app.refresh());
+    }
+
+    private void expectCounts(int sessions, int verifications, int resets, int mailLimits, int failures) {
+        assertThat(List.of(count("member_session"), count("email_verification"), count("password_reset"),
+                count("mail_send_limit"), count("login_failure")))
+                .containsExactly(sessions, verifications, resets, mailLimits, failures);
+    }
+
+    @Test
+    void 세대_번호가_다른_로그인_기록도_지운다() throws Exception {
+        newMember(EMAIL);
+        expectOk(login(new App(), EMAIL, PASSWORD));
+        jdbc.sql("update member set session_epoch = session_epoch + 1").update();
+        App current = new App();
+        expectOk(login(current, EMAIL, PASSWORD));
+
+        job.run();
+
+        assertThat(count("member_session")).isEqualTo(1);
+        expectOk(current.me());
+    }
+
+    @Test
+    void 다른_요청이_잠근_기록은_기다리지_않고_건너뛴다() throws Exception {
+        expectOk(requestCode(new Web(), EMAIL));
+        time.advance(Duration.ofHours(1));
+        try (var connection = dataSource.getConnection(); var statement = connection.createStatement()) {
+            connection.setAutoCommit(false);
+            statement.execute("select * from email_verification for update");
+            job.run();
+            assertThat(count("email_verification")).isEqualTo(1);
+            connection.rollback();
+        }
+
+        job.run();
+        assertThat(count("email_verification")).isZero();
+    }
+
+    private String status(long id) {
+        return jdbc.sql("select status from member where id = ?").param(id).query(String.class).single();
+    }
+}

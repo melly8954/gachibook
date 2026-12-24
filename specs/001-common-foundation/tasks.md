@@ -36,7 +36,7 @@ description: "001 공통 기반 구현 작업 목록"
 - [X] T005 [P] `packages/api-types`, `packages/shared`, `packages/design-tokens`의 TypeScript 패키지 틀(`package.json`, `tsconfig.json`, `src/index.ts`)을 만든다
 - [X] T006 [P] 저장소 루트에 개발용 PostgreSQL 18 컨테이너 `compose.yaml`(서비스 이름 `postgres`)과 값이 빈 `.env.example`(DB 비밀번호, 사진 기준 주소 등 키만)을 만든다. `.env`는 커밋하지 않는다(git 규칙)
 - [X] T007 시험(research R15): zonky 내장 PostgreSQL 18이 Windows에서 Spring Boot 테스트로 뜨는지 `{test}spike/EmbeddedPostgresSpikeTest.java`로 확인하고, 결과를 research R15 아래에 한 줄로 기록한다
-- [ ] T008 시험(research R15): pnpm 워크스페이스에서 Expo가 `packages/shared`를 불러와 Android 실기기에서 뜨는지 확인한다. 필요하면 루트 `.npmrc`의 `node-linker`를 정하고 결과를 research R15에 기록한다
+- [X] T008 시험(research R15): pnpm 워크스페이스에서 Expo가 `packages/shared`를 불러와 Android 실기기에서 뜨는지 확인한다. 필요하면 루트 `.npmrc`의 `node-linker`를 정하고 결과를 research R15에 기록한다
 - [X] T009 시험(research R15): Next.js에서 `/`, `/host`, `/admin` 영역마다 없는 주소에 영역 레이아웃 안의 E-01을 보이는 구성을 `web/src/app/` 아래에서 확인한다. 영역마다 루트 레이아웃을 따로 둘지 정하고 plan.md 구조와 research R15에 기록한다
 - [X] T010 시험(research R8·R15): 이미지 처리 라이브러리 후보로 JPG·PNG·WEBP 읽기·쓰기, 방향 반영, EXIF 제거가 Windows에서 되는지 `{test}spike/ImageLibrarySpikeTest.java`로 확인한다. 고른 라이브러리와 Linux 동작 근거를 research R8에 적고 `docs/tech-stack.md` 8장 "사진 올리기와 저장" 행에 올린다
 - [X] T011 시험(research R4·R15): springdoc이 제네릭 `ApiResult<T>` 반환형을 응답별 스키마로 펼치는지, openapi-typescript가 만든 타입에서 `data`·`error`를 쓸 수 있는지 시험용 컨트롤러로 확인하고 research R15에 기록한다
@@ -227,17 +227,17 @@ description: "001 공통 기반 구현 작업 목록"
 
 ### Tests for 단위 E ⚠️
 
-- [ ] T089 [P] [US1] 앱 오류 화면 테스트 `mobile/src/components/error/ErrorScreens.test.tsx`: 404·403·500·네트워크 끊김에서 E-01·E-02·E-03이 보이고 E-03에 다시 시도가 있다(FR-015)
+- [X] T089 [P] [US1] 앱 오류 화면 테스트 `mobile/src/components/error/ErrorScreens.test.tsx`: 404·403·500·네트워크 끊김에서 E-01·E-02·E-03이 보이고 E-03에 다시 시도가 있다(FR-015)
 
 ### Implementation for 단위 E
 
-- [ ] T090 [P] [US1] 앱 API 호출 `mobile/src/lib/api/client.ts`: 서버 주소(`EXPO_PUBLIC_API_URL`)의 `/api/**`를 `Authorization` 헤더로 부르고 `parseResponse`를 거친다. TanStack Query 기본값(화면이 열릴 때마다 다시 받기, 창 복귀 시 다시 불러오기 끔)은 웹과 같다(SC-002, research R13). 토큰 보관(expo-secure-store)은 004가 만든다(research R16, tech-stack 4.2)
-- [ ] T091 [P] [US1] `mobile/app.config.ts`에 앱 링크 방식 `gachibook://`, `EXPO_PUBLIC_API_URL`, 웹 기본 주소 설정을 둔다(research R14)
-- [ ] T092 [US1] 하단 탭 4개(홈, 검색, 내 예약, 내 정보)의 뼈대를 `mobile/src/app/(tabs)/_layout.tsx`에 만든다. 화면 경로는 같은 손님 화면의 웹 경로와 같게 둔다(ui-design 6장, research R14). 화면 참고: ui-design 5·6장, 시안 C-01
-- [ ] T093 [US1] 앱 오류 화면 `mobile/src/components/error/`(E-01, E-02, E-03)과 네트워크 끊김을 E-03으로 보이는 처리를 만든다(FR-015). 화면 참고: ui-design 8·9장, 시안 E-01·E-02·E-03
-- [ ] T094 [US1] 앱 로그인 복귀: 로그인이 필요하면 로그인 화면에 원래 화면 경로를 넘기는 처리를 `mobile/src/lib/auth/nextPath.ts`에 만든다(web-routes 4장)
-- [ ] T095 [P] [US1] 앱 화면 모드: AsyncStorage에 라이트·다크·시스템을 저장하고 NativeWind 모드로 적용한다. 선택 부품 `mobile/src/components/theme/ThemePicker.tsx`(FR-020, research R11). 화면 참고: 시안 C-11의 화면 모드, 다크 모습은 C-01d
-- [ ] T096 [P] [US1] 앱 공통 부품 `mobile/src/components/`: 확인 창·짧은 안내(FR-010), 양식 오류 표시와 이탈 경고(`beforeRemove`, FR-011, FR-012), 동시 수정 안내(FR-022), 빈 목록·불러오는 중·실패(FR-013), 이어 불러오는 목록과 적용 중인 조건 표시(FR-007, FR-018, FR-019), 대체 이미지·상태 이름표(FR-014). 화면 참고: ui-design 7·8장, 시안 C-06c(확인 창), C-07·C-10(오류 표시), C-05e(빈 목록), C-02(손님 목록)
+- [X] T090 [P] [US1] 앱 API 호출 `mobile/src/lib/api/client.ts`: 서버 주소(`EXPO_PUBLIC_API_URL`)의 `/api/**`를 `Authorization` 헤더로 부르고 `parseResponse`를 거친다. TanStack Query 기본값(화면이 열릴 때마다 다시 받기, 창 복귀 시 다시 불러오기 끔)은 웹과 같다(SC-002, research R13). 토큰 보관(expo-secure-store)은 004가 만든다(research R16, tech-stack 4.2)
+- [X] T091 [P] [US1] `mobile/app.config.ts`에 앱 링크 방식 `gachibook://`, `EXPO_PUBLIC_API_URL`, 웹 기본 주소 설정을 둔다(research R14)
+- [X] T092 [US1] 하단 탭 4개(홈, 검색, 내 예약, 내 정보)의 뼈대를 `mobile/src/app/(tabs)/_layout.tsx`에 만든다. 화면 경로는 같은 손님 화면의 웹 경로와 같게 둔다(ui-design 6장, research R14). 화면 참고: ui-design 5·6장, 시안 C-01
+- [X] T093 [US1] 앱 오류 화면 `mobile/src/components/error/`(E-01, E-02, E-03)과 네트워크 끊김을 E-03으로 보이는 처리를 만든다(FR-015). 화면 참고: ui-design 8·9장, 시안 E-01·E-02·E-03
+- [X] T094 [US1] 앱 로그인 복귀: 로그인이 필요하면 로그인 화면에 원래 화면 경로를 넘기는 처리를 `mobile/src/lib/auth/nextPath.ts`에 만든다(web-routes 4장)
+- [X] T095 [P] [US1] 앱 화면 모드: AsyncStorage에 라이트·다크·시스템을 저장하고 NativeWind 모드로 적용한다. 선택 부품 `mobile/src/components/theme/ThemePicker.tsx`(FR-020, research R11). 화면 참고: 시안 C-11의 화면 모드, 다크 모습은 C-01d
+- [X] T096 [P] [US1] 앱 공통 부품 `mobile/src/components/`: 확인 창·짧은 안내(FR-010), 양식 오류 표시와 이탈 경고(`beforeRemove`, FR-011, FR-012), 동시 수정 안내(FR-022), 빈 목록·불러오는 중·실패(FR-013), 이어 불러오는 목록과 적용 중인 조건 표시(FR-007, FR-018, FR-019), 대체 이미지·상태 이름표(FR-014). 화면 참고: ui-design 7·8장, 시안 C-06c(확인 창), C-07·C-10(오류 표시), C-05e(빈 목록), C-02(손님 목록)
 
 **Checkpoint**: Android 실기기에서 단위 E의 Independent Test가 확인된다. 실제 화면을 문서, 시안과 비교했다.
 
@@ -247,11 +247,11 @@ description: "001 공통 기반 구현 작업 목록"
 
 **Purpose**: 전체를 quickstart로 확인하고 문서를 맞춘다.
 
-- [ ] T097 [P] 사진 기준 주소를 PC IP로 바꿔 Android 실기기에서 `/files/**` 사진이 보이는지 확인하고, 방법을 [quickstart.md](quickstart.md) 2장에 맞춘다(research R8)
-- [ ] T098 [P] 웹 9.9MB JPG를 웹 주소(`localhost:3000/api/...`)로 올려 201을 확인한다(quickstart 4장 "10MB에 가까운 사진이 웹 전달 단계를 통과한다")
-- [ ] T099 실제로 만든 명령·스크립트 이름이 [quickstart.md](quickstart.md)와 다르면 quickstart를 고친다
-- [ ] T100 Playwright를 Chromium과 WebKit으로 돌리고, 손님 웹을 삼성 인터넷과 iOS Safari 실기기에서 한 번 열어 본다(research R1)
-- [ ] T101 [quickstart.md](quickstart.md) 4장의 모든 행을 실행해 결과를 확인한다. 다른 spec이 있어야 하는 행(실제 로그인, 허용 목록의 실제 API)은 그 spec으로 넘긴다고 PR에 적는다
+- [X] T097 [P] 사진 기준 주소를 PC IP로 바꿔 Android 실기기에서 `/files/**` 사진이 보이는지 확인하고, 방법을 [quickstart.md](quickstart.md) 2장에 맞춘다(research R8)
+- [X] T098 [P] 웹 9.9MB JPG를 웹 주소(`localhost:3000/api/...`)로 올려 201을 확인한다(quickstart 4장 "10MB에 가까운 사진이 웹 전달 단계를 통과한다")
+- [X] T099 실제로 만든 명령·스크립트 이름이 [quickstart.md](quickstart.md)와 다르면 quickstart를 고친다
+- [X] T100 Playwright를 Chromium과 WebKit으로 돌리고, 손님 웹을 삼성 인터넷과 iOS Safari 실기기에서 한 번 열어 본다(research R1). 삼성 인터넷은 확인했다. iOS Safari는 아이폰이 없어 실기기로 확인하지 못했고, WebKit 테스트로 대신한다
+- [X] T101 [quickstart.md](quickstart.md) 4장의 모든 행을 실행해 결과를 확인한다. 다른 spec이 있어야 하는 행(실제 로그인, 허용 목록의 실제 API)은 그 spec으로 넘긴다고 PR에 적는다
 
 ---
 

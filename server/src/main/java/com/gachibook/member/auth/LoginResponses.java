@@ -88,15 +88,15 @@ public class LoginResponses {
                 .body(ApiResult.ok(new LoginResponse(null)));
     }
 
-    /** 로그아웃의 응답 */
-    ResponseEntity<ApiResult<Void>> loggedOut(HttpServletRequest request) {
+    /** 로그아웃과 탈퇴의 응답. 웹은 쿠키를 지운다 */
+    public <T> ResponseEntity<ApiResult<T>> loggedOut(HttpServletRequest request, ApiResult<T> body) {
         if (AppClient.isApp(request)) {
-            return ResponseEntity.ok(ApiResult.ok());
+            return ResponseEntity.ok(body);
         }
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie(ACCESS, "", ACCESS_PATH, Duration.ZERO),
                         cookie(REFRESH, "", REFRESH_PATH, Duration.ZERO))
-                .body(ApiResult.ok());
+                .body(body);
     }
 
     private String cookie(String name, String value, String path, Duration maxAge) {

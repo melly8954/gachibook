@@ -1,0 +1,22 @@
+import type { MenuGroup } from '@/components/layout/ManageFrame';
+import type { MyAccount } from '@/lib/admin/session';
+
+type GroupKey = MyAccount['menuGroups'][number];
+
+// 묶음의 순서는 ui-design 6장을 따름. 항목은 그 화면을 만드는 spec이 더함
+const GROUPS: (MenuGroup & { key: GroupKey })[] = [
+  { key: 'BACKOFFICE', label: '백오피스', items: [] },
+  { key: 'CMS', label: 'CMS', items: [] },
+  { key: 'SYSTEM', label: '시스템', items: [{ href: '/admin/operators', label: '운영자 계정' }] },
+];
+
+/**
+ * 관리자 콘솔의 왼쪽 메뉴
+ *
+ * 메뉴를 숨기는 것은 편의용이고 권한은 서버가 API마다 확인한다.
+ */
+export function adminMenu(menuGroups: GroupKey[]): MenuGroup[] {
+  // 002 FR-003: 역할에 허용된 메뉴만 보이고, 항목이 없는 묶음은 숨김
+  const allowed = GROUPS.filter(({ key, items }) => menuGroups.includes(key) && items.length > 0);
+  return [{ items: [{ href: '/admin', label: '대시보드' }] }, ...allowed];
+}

@@ -5,14 +5,22 @@ import { ApiClientError } from '@gachibook/shared';
  * 업무 규칙으로 거절된 오류를 입력 오류로 바꾼다 (001 FR-011)
  *
  * `field`가 양식에 있는 칸이면 그 칸 아래에, 없는 이름이면 양식 위에 보인다. 다른 오류는 그대로 돌려준다.
+ *
+ * @param toMessage 서버의 안내 문구 대신 보일 문구를 만든다
  */
-export function asFieldError(error: unknown, code: ErrorCode, field: string): unknown {
-  if (!(error instanceof ApiClientError) || error.code !== code) {
+export function asFieldError(
+  error: unknown,
+  codes: ErrorCode | ErrorCode[],
+  field: string,
+  toMessage = (error: ApiClientError) => error.message,
+): unknown {
+  if (!(error instanceof ApiClientError) || error.code === null || ![codes].flat().includes(error.code)) {
     return error;
   }
-  const { message, details, traceId } = error;
+  const { details, traceId } = error;
+  const message = toMessage(error);
   return new ApiClientError(error.status, {
-    code,
+    code: error.code,
     message,
     details,
     traceId: traceId ?? '',
