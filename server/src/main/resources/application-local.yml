@@ -12,6 +12,9 @@ springdoc:
     enabled: true
 
 gachibook:
+  login:
+    # 개발 PC는 HTTP로 접속
+    cookie-secure: false
   storage:
     type: local
     # 빌드 정리에 지워지지 않고 워크트리끼리 같은 사진을 보도록 프로젝트 밖에 둠

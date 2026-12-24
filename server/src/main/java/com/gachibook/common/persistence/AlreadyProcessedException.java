@@ -8,7 +8,6 @@ import java.util.Map;
 public class AlreadyProcessedException extends BusinessException {
 
     public AlreadyProcessedException(Enum<?> currentStatus) {
-        super(ErrorCode.ALREADY_PROCESSED, ErrorCode.ALREADY_PROCESSED.defaultMessage(),
-                Map.of("currentStatus", currentStatus.name()));
+        super(ErrorCode.ALREADY_PROCESSED, null, Map.of("currentStatus", currentStatus.name()));
     }
 }

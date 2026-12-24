@@ -14,7 +14,16 @@ public record PublicApis(List<PublicApi> apis) {
     static final PublicApis ALL = new PublicApis(List.of(
             // 001 FR-023의 조회: 카테고리(003 FR-001), 가격 구간(003 FR-003)
             new PublicApi(HttpMethod.GET, "/api/categories"),
-            new PublicApi(HttpMethod.GET, "/api/price-ranges")));
+            new PublicApi(HttpMethod.GET, "/api/price-ranges"),
+            // 002 FR-004, FR-005: 운영자 로그인 단계. 로그인 기록의 단계는 각 API가 확인한다 (operator-api 1장)
+            new PublicApi(HttpMethod.POST, "/api/admin/auth/login"),
+            new PublicApi(HttpMethod.GET, "/api/admin/auth/session"),
+            new PublicApi(HttpMethod.POST, "/api/admin/auth/otp"),
+            new PublicApi(HttpMethod.POST, "/api/admin/auth/password"),
+            new PublicApi(HttpMethod.POST, "/api/admin/auth/otp-enrollment"),
+            new PublicApi(HttpMethod.POST, "/api/admin/auth/otp-enrollment/confirm"),
+            new PublicApi(HttpMethod.POST, "/api/admin/auth/refresh"),
+            new PublicApi(HttpMethod.POST, "/api/admin/auth/logout")));
 
     public PublicApis {
         apis = List.copyOf(apis);
