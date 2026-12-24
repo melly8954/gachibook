@@ -1,6 +1,7 @@
 package com.gachibook.common.security;
 
 import java.util.List;
+import org.springframework.http.HttpMethod;
 
 /**
  * 로그인 없이 여는 API의 전체 목록
@@ -10,7 +11,10 @@ import java.util.List;
  */
 public record PublicApis(List<PublicApi> apis) {
 
-    static final PublicApis ALL = new PublicApis(List.of());
+    static final PublicApis ALL = new PublicApis(List.of(
+            // 001 FR-023의 조회: 카테고리(003 FR-001), 가격 구간(003 FR-003)
+            new PublicApi(HttpMethod.GET, "/api/categories"),
+            new PublicApi(HttpMethod.GET, "/api/price-ranges")));
 
     public PublicApis {
         apis = List.copyOf(apis);

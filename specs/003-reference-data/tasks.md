@@ -31,7 +31,7 @@ description: "003 기준 데이터 구현 작업 목록"
 
 **구현 브랜치**: `feat/003-category-price-api` (Phase 1~3을 함께)
 
-- [ ] T001 시험(research R5): `mdast-util-from-markdown`, `micromark-extension-gfm-table`, `mdast-util-gfm-table`을 `packages/shared`에 임시로 넣고, 표와 굵게가 있는 본문이 `mobile/`의 Android 묶음(`expo export`)과 앱 Jest에서 해석되는지 확인한다. Jest 설정이 필요하면 `mobile/jest.config.js`에 넣을 값을 찾는다. 결과를 `specs/003-reference-data/research.md` R5에 적고 임시 코드는 지운다
+- [X] T001 시험(research R5): `mdast-util-from-markdown`, `micromark-extension-gfm-table`, `mdast-util-gfm-table`을 `packages/shared`에 임시로 넣고, 표와 굵게가 있는 본문이 `mobile/`의 Android 묶음(`expo export`)과 앱 Jest에서 해석되는지 확인한다. Jest 설정이 필요하면 `mobile/jest.config.js`에 넣을 값을 찾는다. 결과를 `specs/003-reference-data/research.md` R5에 적고 임시 코드는 지운다
 
 ---
 
@@ -39,9 +39,9 @@ description: "003 기준 데이터 구현 작업 목록"
 
 **Purpose**: 단위 A와 B의 테스트와 오류 처리가 함께 기대는 부품을 만든다.
 
-- [ ] T002 [P] 테스트에서 시각을 바꾸는 시계 `{test}support/MutableClock.java`를 만든다. 001의 `Clock` 빈(`{main}common/time/ClockConfig.java`)을 대신하고 시간대는 `Asia/Seoul`이다. 테스트가 끝나면 원래 시각으로 돌린다
-- [ ] T003 [P] DB 제약 위반에서 제약 이름을 꺼내는 도구 `{main}common/persistence/ConstraintViolations.java`를 만든다. 서비스가 이 이름을 보고 기능별 오류로 바꾼다. 모르는 제약이면 원래 예외를 그대로 던진다(research R9)
-- [ ] T004 [P] 두 요청을 정해진 순서로 겹쳐 실행하는 도구 `{test}support/ConcurrentRequests.java`를 만든다. 우연에 기대지 않고 겹침을 재현하는 데 쓴다(quickstart 2장)
+- [X] T002 [P] 테스트에서 시각을 바꾸는 시계 `{test}support/MutableClock.java`를 만든다. 001의 `Clock` 빈(`{main}common/time/ClockConfig.java`)을 대신하고 시간대는 `Asia/Seoul`이다. 테스트가 끝나면 원래 시각으로 돌린다
+- [X] T003 [P] DB 제약 위반에서 제약 이름을 꺼내는 도구 `{main}common/persistence/ConstraintViolations.java`를 만든다. 서비스가 이 이름을 보고 기능별 오류로 바꾼다. 모르는 제약이면 원래 예외를 그대로 던진다(research R9)
+- [X] T004 [P] 두 요청을 정해진 순서로 겹쳐 실행하는 도구 `{test}support/ConcurrentRequests.java`를 만든다. 우연에 기대지 않고 겹침을 재현하는 데 쓴다(quickstart 2장)
 
 **Checkpoint**: 기존 서버 테스트가 모두 통과한다.
 
@@ -59,27 +59,27 @@ description: "003 기준 데이터 구현 작업 목록"
 
 각 테스트는 시작할 때 자기 테이블을 처음 데이터로 되돌린다. 테스트가 실제 HTTP로 요청하므로 트랜잭션 롤백으로는 되돌릴 수 없다.
 
-- [ ] T005 [P] [US1] 카테고리 관리 테스트 `{test}category/AdminCategoryApiTest.java`: 운영 담당은 403 `FORBIDDEN`, 콘텐츠 담당과 최고 관리자는 성공, 로그인 없이는 401. 추가하면 맨 뒤에 붙는다. 숨긴 카테고리와 같은 이름, 공백·대소문자만 다른 이름은 422 `CATEGORY_NAME_DUPLICATED`. 빈 이름과 21자 이름은 400 `VALIDATION_FAILED`, 없는 아이콘은 400 `BAD_REQUEST`. 옛 `version`으로 수정·삭제하면 409 `CONFLICT_MODIFIED`
-- [ ] T006 [P] [US1] 카테고리 순서 테스트 `{test}category/CategoryOrderTest.java`: 전체 목록을 새 순서로 보내면 바뀐다. 그사이 항목이 추가·삭제·수정됐거나 일부만 보내거나 같은 항목을 두 번 보내면 409 `CONFLICT_MODIFIED`이고 순서는 그대로다(research R8)
-- [ ] T007 [P] [US1] 카테고리 동시 추가 테스트 `{test}category/CategoryConcurrencyTest.java`: 같은 이름을 동시에 추가하면 하나만 저장되고 다른 하나는 500이 아니라 422 `CATEGORY_NAME_DUPLICATED`다
-- [ ] T008 [P] [US1] 가격 구간 관리 테스트 `{test}pricerange/AdminPriceRangeApiTest.java`: 역할은 T005와 같다. 겹치는 구간은 422 `PRICE_RANGE_OVERLAPPED`, 맞닿은 구간은 성공. 음수 하한, 하한 이하의 상한은 400 `VALIDATION_FAILED`(상한 오류의 `field`는 `upperBound`). 동시에 겹치는 구간을 추가하면 하나만 저장되고 다른 하나는 422. 순서 바꾸기의 충돌은 T006과 같다
-- [ ] T009 [P] [US1] 빈틈 테스트 `{test}pricerange/PriceRangeGapsTest.java`: 빈틈 없음은 빈 배열, 가운데가 빔, 0원부터 시작하지 않음, 마지막 상한이 있음(`to`가 `null`), 구간이 하나도 없음(0부터 끝없이). 표시 순서가 하한 순서와 달라도 결과가 같다(research R9)
-- [ ] T010 [P] [US1] 손님 조회 테스트 `{test}category/PublicCategoryApiTest.java`, `{test}pricerange/PublicPriceRangeApiTest.java`: 로그인 없이 200. 바꾼 순서가 다음 조회에 바로 보이고 숨긴 카테고리는 없다. 응답의 `Cache-Control`에 `no-store`가 있다(SC-001, research R12)
-- [ ] T011 [P] [US1] 처음 데이터 테스트 `{test}category/ReferenceDataSeedTest.java`: 빈 스키마에 Flyway를 새로 돌려 카테고리 4개(공예, 요리, 베이킹, 드로잉·미술)와 가격 구간 5개가 research R3의 값과 순서로 들어가는지 본다. 다른 테스트가 바꾼 데이터에 영향받지 않게 스키마를 따로 쓴다
+- [X] T005 [P] [US1] 카테고리 관리 테스트 `{test}category/AdminCategoryApiTest.java`: 운영 담당은 403 `FORBIDDEN`, 콘텐츠 담당과 최고 관리자는 성공, 로그인 없이는 401. 추가하면 맨 뒤에 붙는다. 숨긴 카테고리와 같은 이름, 공백·대소문자만 다른 이름은 422 `CATEGORY_NAME_DUPLICATED`. 빈 이름과 21자 이름은 400 `VALIDATION_FAILED`, 없는 아이콘은 400 `BAD_REQUEST`. 옛 `version`으로 수정·삭제하면 409 `CONFLICT_MODIFIED`
+- [X] T006 [P] [US1] 카테고리 순서 테스트 `{test}category/CategoryOrderTest.java`: 전체 목록을 새 순서로 보내면 바뀐다. 그사이 항목이 추가·삭제·수정됐거나 일부만 보내거나 같은 항목을 두 번 보내면 409 `CONFLICT_MODIFIED`이고 순서는 그대로다(research R8)
+- [X] T007 [P] [US1] 카테고리 동시 추가 테스트 `{test}category/CategoryConcurrencyTest.java`: 같은 이름을 동시에 추가하면 하나만 저장되고 다른 하나는 500이 아니라 422 `CATEGORY_NAME_DUPLICATED`다
+- [X] T008 [P] [US1] 가격 구간 관리 테스트 `{test}pricerange/AdminPriceRangeApiTest.java`: 역할은 T005와 같다. 겹치는 구간은 422 `PRICE_RANGE_OVERLAPPED`, 맞닿은 구간은 성공. 음수 하한, 하한 이하의 상한은 400 `VALIDATION_FAILED`(상한 오류의 `field`는 `upperBound`). 동시에 겹치는 구간을 추가하면 하나만 저장되고 다른 하나는 422. 순서 바꾸기의 충돌은 T006과 같다
+- [X] T009 [P] [US1] 빈틈 테스트 `{test}pricerange/PriceRangeGapsTest.java`: 빈틈 없음은 빈 배열, 가운데가 빔, 0원부터 시작하지 않음, 마지막 상한이 있음(`to`가 `null`), 구간이 하나도 없음(0부터 끝없이). 표시 순서가 하한 순서와 달라도 결과가 같다(research R9)
+- [X] T010 [P] [US1] 손님 조회 테스트 `{test}category/PublicCategoryApiTest.java`, `{test}pricerange/PublicPriceRangeApiTest.java`: 로그인 없이 200. 바꾼 순서가 다음 조회에 바로 보이고 숨긴 카테고리는 없다. 응답의 `Cache-Control`에 `no-store`가 있다(SC-001, research R12)
+- [X] T011 [P] [US1] 처음 데이터 테스트 `{test}category/ReferenceDataSeedTest.java`: 빈 스키마에 Flyway를 새로 돌려 카테고리 4개(공예, 요리, 베이킹, 드로잉·미술)와 가격 구간 5개가 research R3의 값과 순서로 들어가는지 본다. 다른 테스트가 바꾼 데이터에 영향받지 않게 스키마를 따로 쓴다
 
 ### Implementation for 단위 A
 
-- [ ] T012 [P] [US1] 카테고리 마이그레이션 `server/src/main/resources/db/migration/V<다음>__category.sql`: 공통 열과 `name` `varchar(20)`, `icon` `varchar(30)`, `display_order` `integer`, `hidden` `boolean` "기본 `false`". `lower(name)`에 고유 인덱스. 처음 카테고리 4개와 아이콘(data-model 2장 끝)을 넣는다
-- [ ] T013 [P] [US1] 가격 구간 마이그레이션 `server/src/main/resources/db/migration/V<다음>__price_range.sql`: 공통 열과 `lower_bound` `integer` "0 이상", `upper_bound` `integer` "비울 수 있음, 하한보다 크다", `display_order` `integer`. `int4range(lower_bound, upper_bound)`의 배타 제약. 처음 구간 5개를 넣는다(research R3)
-- [ ] T014 [P] [US1] 아이콘 enum `{main}category/CategoryIcon.java`: data-model 2장의 24개 값
-- [ ] T015 [US1] 카테고리 엔티티와 저장소 `{main}category/Category.java`(`MutableEntity` 상속), `CategoryRepository.java`(표시 순서, 같으면 `id` 순)
-- [ ] T016 [US1] 카테고리 서비스 `{main}category/CategoryService.java`: 추가·수정·순서·삭제·조회. 이름은 "앞뒤 공백을 지운 뒤 1~20자". 변경은 공개 메서드 하나가 트랜잭션 하나다(research R7). `VersionCheck`로 요청의 `version`을 비교하고, 고유 인덱스 위반은 `CATEGORY_NAME_DUPLICATED`로 바꾼다. 사용 중 삭제 거절은 006이 더하므로 만들지 않는다
-- [ ] T017 [US1] 가격 구간 엔티티와 저장소 `{main}pricerange/PriceRange.java`, `PriceRangeRepository.java`
-- [ ] T018 [US1] 가격 구간 서비스와 빈틈 계산 `{main}pricerange/PriceRangeService.java`, `PriceRangeGaps.java`: 배타 제약 위반은 `PRICE_RANGE_OVERLAPPED`로 바꾼다. 변경 응답도 전체 목록과 `gaps`를 돌려준다(contracts/api.md 2장)
-- [ ] T019 [US1] `{main}common/response/ErrorCode.java`에 `CATEGORY_NAME_DUPLICATED`, `PRICE_RANGE_OVERLAPPED`(모두 422)를 더한다. 문구는 관리자 콘솔 말투(합니다체, ui-design 9장)로 쓴다
-- [ ] T020 [US1] 관리자 API `{main}category/AdminCategoryController.java`, `{main}pricerange/AdminPriceRangeController.java`: contracts/api.md 2장의 10개. 역할은 최고 관리자와 콘텐츠 담당이다. 002 T015의 `@CmsOnly`가 develop에 있으면 그것을 쓰고, 없으면 `@PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT')")`를 단다
-- [ ] T021 [US1] 손님 API `{main}category/CategoryController.java`, `{main}pricerange/PriceRangeController.java`를 만들고 `{main}common/security/PublicApis.java`에 `GET /api/categories`, `GET /api/price-ranges`를 근거 번호(001 FR-023)와 함께 더한다
-- [ ] T022 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다
+- [X] T012 [P] [US1] 카테고리 마이그레이션 `server/src/main/resources/db/migration/V<다음>__category.sql`: 공통 열과 `name` `varchar(20)`, `icon` `varchar(30)`, `display_order` `integer`, `hidden` `boolean` "기본 `false`". `lower(name)`에 고유 인덱스. 처음 카테고리 4개와 아이콘(data-model 2장 끝)을 넣는다
+- [X] T013 [P] [US1] 가격 구간 마이그레이션 `server/src/main/resources/db/migration/V<다음>__price_range.sql`: 공통 열과 `lower_bound` `integer` "0 이상", `upper_bound` `integer` "비울 수 있음, 하한보다 크다", `display_order` `integer`. `int4range(lower_bound, upper_bound)`의 배타 제약. 처음 구간 5개를 넣는다(research R3)
+- [X] T014 [P] [US1] 아이콘 enum `{main}category/CategoryIcon.java`: data-model 2장의 24개 값
+- [X] T015 [US1] 카테고리 엔티티와 저장소 `{main}category/Category.java`(`MutableEntity` 상속), `CategoryRepository.java`(표시 순서, 같으면 `id` 순)
+- [X] T016 [US1] 카테고리 서비스 `{main}category/CategoryService.java`: 추가·수정·순서·삭제·조회. 이름은 "앞뒤 공백을 지운 뒤 1~20자". 변경은 공개 메서드 하나가 트랜잭션 하나다(research R7). `VersionCheck`로 요청의 `version`을 비교하고, 고유 인덱스 위반은 `CATEGORY_NAME_DUPLICATED`로 바꾼다. 사용 중 삭제 거절은 006이 더하므로 만들지 않는다
+- [X] T017 [US1] 가격 구간 엔티티와 저장소 `{main}pricerange/PriceRange.java`, `PriceRangeRepository.java`
+- [X] T018 [US1] 가격 구간 서비스와 빈틈 계산 `{main}pricerange/PriceRangeService.java`, `PriceRangeGaps.java`: 배타 제약 위반은 `PRICE_RANGE_OVERLAPPED`로 바꾼다. 변경 응답도 전체 목록과 `gaps`를 돌려준다(contracts/api.md 2장)
+- [X] T019 [US1] `{main}common/response/ErrorCode.java`에 `CATEGORY_NAME_DUPLICATED`, `PRICE_RANGE_OVERLAPPED`(모두 422)를 더한다. 문구는 관리자 콘솔 말투(합니다체, ui-design 9장)로 쓴다
+- [X] T020 [US1] 관리자 API `{main}category/AdminCategoryController.java`, `{main}pricerange/AdminPriceRangeController.java`: contracts/api.md 2장의 10개. 역할은 최고 관리자와 콘텐츠 담당이다. 002 T015의 `@CmsOnly`가 develop에 있으면 그것을 쓰고, 없으면 `@PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT')")`를 단다
+- [X] T021 [US1] 손님 API `{main}category/CategoryController.java`, `{main}pricerange/PriceRangeController.java`를 만들고 `{main}common/security/PublicApis.java`에 `GET /api/categories`, `GET /api/price-ranges`를 근거 번호(001 FR-023)와 함께 더한다
+- [X] T022 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다
 
 **Checkpoint**: T005~T011이 통과한다. 006, 007, 010이 카테고리와 가격 구간을 쓸 수 있다.
 

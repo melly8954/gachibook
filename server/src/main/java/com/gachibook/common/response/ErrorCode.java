@@ -22,6 +22,8 @@ public enum ErrorCode {
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "지원하지 않는 형식이에요."),
     CONFLICT_MODIFIED(HttpStatus.CONFLICT, "다른 사용자가 먼저 수정했어요. 다시 불러온 뒤 수정해 주세요."),
     ALREADY_PROCESSED(HttpStatus.CONFLICT, "이미 처리된 건이에요."),
+    CATEGORY_NAME_DUPLICATED(HttpStatus.UNPROCESSABLE_CONTENT, "같은 이름의 카테고리가 있습니다. 다른 이름을 입력해 주세요."),
+    PRICE_RANGE_OVERLAPPED(HttpStatus.UNPROCESSABLE_CONTENT, "다른 가격 구간과 겹칩니다. 하한과 상한을 확인해 주세요."),
     /** 일시 장애로 판단되면 상태만 503으로 바꿔 쓴다 */
     TEMPORARY_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 생겼어요. 잠시 뒤 다시 시도해 주세요.");
 
