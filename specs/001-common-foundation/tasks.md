@@ -227,17 +227,17 @@ description: "001 공통 기반 구현 작업 목록"
 
 ### Tests for 단위 E ⚠️
 
-- [ ] T089 [P] [US1] 앱 오류 화면 테스트 `mobile/src/components/error/ErrorScreens.test.tsx`: 404·403·500·네트워크 끊김에서 E-01·E-02·E-03이 보이고 E-03에 다시 시도가 있다(FR-015)
+- [X] T089 [P] [US1] 앱 오류 화면 테스트 `mobile/src/components/error/ErrorScreens.test.tsx`: 404·403·500·네트워크 끊김에서 E-01·E-02·E-03이 보이고 E-03에 다시 시도가 있다(FR-015)
 
 ### Implementation for 단위 E
 
-- [ ] T090 [P] [US1] 앱 API 호출 `mobile/src/lib/api/client.ts`: 서버 주소(`EXPO_PUBLIC_API_URL`)의 `/api/**`를 `Authorization` 헤더로 부르고 `parseResponse`를 거친다. TanStack Query 기본값(화면이 열릴 때마다 다시 받기, 창 복귀 시 다시 불러오기 끔)은 웹과 같다(SC-002, research R13). 토큰 보관(expo-secure-store)은 004가 만든다(research R16, tech-stack 4.2)
-- [ ] T091 [P] [US1] `mobile/app.config.ts`에 앱 링크 방식 `gachibook://`, `EXPO_PUBLIC_API_URL`, 웹 기본 주소 설정을 둔다(research R14)
-- [ ] T092 [US1] 하단 탭 4개(홈, 검색, 내 예약, 내 정보)의 뼈대를 `mobile/src/app/(tabs)/_layout.tsx`에 만든다. 화면 경로는 같은 손님 화면의 웹 경로와 같게 둔다(ui-design 6장, research R14). 화면 참고: ui-design 5·6장, 시안 C-01
-- [ ] T093 [US1] 앱 오류 화면 `mobile/src/components/error/`(E-01, E-02, E-03)과 네트워크 끊김을 E-03으로 보이는 처리를 만든다(FR-015). 화면 참고: ui-design 8·9장, 시안 E-01·E-02·E-03
-- [ ] T094 [US1] 앱 로그인 복귀: 로그인이 필요하면 로그인 화면에 원래 화면 경로를 넘기는 처리를 `mobile/src/lib/auth/nextPath.ts`에 만든다(web-routes 4장)
-- [ ] T095 [P] [US1] 앱 화면 모드: AsyncStorage에 라이트·다크·시스템을 저장하고 NativeWind 모드로 적용한다. 선택 부품 `mobile/src/components/theme/ThemePicker.tsx`(FR-020, research R11). 화면 참고: 시안 C-11의 화면 모드, 다크 모습은 C-01d
-- [ ] T096 [P] [US1] 앱 공통 부품 `mobile/src/components/`: 확인 창·짧은 안내(FR-010), 양식 오류 표시와 이탈 경고(`beforeRemove`, FR-011, FR-012), 동시 수정 안내(FR-022), 빈 목록·불러오는 중·실패(FR-013), 이어 불러오는 목록과 적용 중인 조건 표시(FR-007, FR-018, FR-019), 대체 이미지·상태 이름표(FR-014). 화면 참고: ui-design 7·8장, 시안 C-06c(확인 창), C-07·C-10(오류 표시), C-05e(빈 목록), C-02(손님 목록)
+- [X] T090 [P] [US1] 앱 API 호출 `mobile/src/lib/api/client.ts`: 서버 주소(`EXPO_PUBLIC_API_URL`)의 `/api/**`를 `Authorization` 헤더로 부르고 `parseResponse`를 거친다. TanStack Query 기본값(화면이 열릴 때마다 다시 받기, 창 복귀 시 다시 불러오기 끔)은 웹과 같다(SC-002, research R13). 토큰 보관(expo-secure-store)은 004가 만든다(research R16, tech-stack 4.2)
+- [X] T091 [P] [US1] `mobile/app.config.ts`에 앱 링크 방식 `gachibook://`, `EXPO_PUBLIC_API_URL`, 웹 기본 주소 설정을 둔다(research R14)
+- [X] T092 [US1] 하단 탭 4개(홈, 검색, 내 예약, 내 정보)의 뼈대를 `mobile/src/app/(tabs)/_layout.tsx`에 만든다. 화면 경로는 같은 손님 화면의 웹 경로와 같게 둔다(ui-design 6장, research R14). 화면 참고: ui-design 5·6장, 시안 C-01
+- [X] T093 [US1] 앱 오류 화면 `mobile/src/components/error/`(E-01, E-02, E-03)과 네트워크 끊김을 E-03으로 보이는 처리를 만든다(FR-015). 화면 참고: ui-design 8·9장, 시안 E-01·E-02·E-03
+- [X] T094 [US1] 앱 로그인 복귀: 로그인이 필요하면 로그인 화면에 원래 화면 경로를 넘기는 처리를 `mobile/src/lib/auth/nextPath.ts`에 만든다(web-routes 4장)
+- [X] T095 [P] [US1] 앱 화면 모드: AsyncStorage에 라이트·다크·시스템을 저장하고 NativeWind 모드로 적용한다. 선택 부품 `mobile/src/components/theme/ThemePicker.tsx`(FR-020, research R11). 화면 참고: 시안 C-11의 화면 모드, 다크 모습은 C-01d
+- [X] T096 [P] [US1] 앱 공통 부품 `mobile/src/components/`: 확인 창·짧은 안내(FR-010), 양식 오류 표시와 이탈 경고(`beforeRemove`, FR-011, FR-012), 동시 수정 안내(FR-022), 빈 목록·불러오는 중·실패(FR-013), 이어 불러오는 목록과 적용 중인 조건 표시(FR-007, FR-018, FR-019), 대체 이미지·상태 이름표(FR-014). 화면 참고: ui-design 7·8장, 시안 C-06c(확인 창), C-07·C-10(오류 표시), C-05e(빈 목록), C-02(손님 목록)
 
 **Checkpoint**: Android 실기기에서 단위 E의 Independent Test가 확인된다. 실제 화면을 문서, 시안과 비교했다.
 

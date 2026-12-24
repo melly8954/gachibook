@@ -99,7 +99,7 @@ Spring Boot Actuator를 쓰고 `health`(상태 값)만 로그인 없이 공개�
 | 프레임워크 | Next.js (App Router) | Expo (Expo Router) |
 | 언어 | TypeScript | TypeScript |
 | 스타일 | Tailwind CSS | NativeWind |
-| 글꼴 파일 | `pretendard` npm 패키지 | 001 단위 E에서 정한다 |
+| 글꼴 파일 | `pretendard` npm 패키지 | `pretendard` npm 패키지의 보통·굵게 파일을 `expo-font`로 읽는다 |
 | 서버 데이터 불러오기 | TanStack Query | TanStack Query |
 | 양식과 입력 검사 | React Hook Form, Zod | React Hook Form, Zod |
 | 아이콘 | Lucide (`lucide-react`) | Lucide (`lucide-react-native`) |
