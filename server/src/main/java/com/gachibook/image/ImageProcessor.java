@@ -51,7 +51,7 @@ final class ImageProcessor {
         try {
             return reader.read(0);
         } catch (IOException | RuntimeException e) {
-            // 머리글은 맞지만 내용이 깨졌거나 라이브러리가 풀지 못하는 파일 (움직이는 WEBP, CMYK 색상 JPG 등)
+            // 머리글은 맞지만 내용이 깨졌거나 라이브러리가 풀지 못하는 파일 (움직이는 WEBP 등)
             throw new BusinessException(ErrorCode.IMAGE_INVALID_TYPE);
         } finally {
             reader.dispose();

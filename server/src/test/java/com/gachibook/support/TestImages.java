@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.List;
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
@@ -21,6 +22,15 @@ public final class TestImages {
 
     /** 네 귀퉁이의 색. 왼쪽 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래 순서 */
     public static final List<Color> CORNERS = List.of(Color.RED, Color.GREEN, Color.BLUE, Color.WHITE);
+
+    // ImageIO로는 만들 수 없는 형식이라 미리 만든 16x8 파일을 씀
+    private static final String CMYK_JPEG = """
+            /9j/7gAOQWRvYmUAZAAAAAAA/9sAQwAQCwwODAoQDg0OEhEQExgoGhgWFhgxIyUdKDozPTw5Mzg3QEhcTkBEV0U3OFBtUVdf
+            YmdoZz5NcXlwZHhcZWdj/8AAFAgACAAQBEMRAE0RAFkRAEsRAP/EABYAAQEBAAAAAAAAAAAAAAAAAAAGB//EABQQAQAAAAAA
+            AAAAAAAAAAAAAAD/2gAOBEMATQBZAEsAAD8A0BNJpoAA/9k=""";
+    private static final String ANIMATED_WEBP = """
+            UklGRoQAAABXRUJQVlA4WAoAAAACAAAADwAABwAAQU5JTQYAAAAAAAAAAABBTk1GKAAAAAAAAAAAAA8AAAcAAGQAAAJWUDhM
+            DwAAAC8PwAEABxD9j/4HIqL/AQBBTk1GKAAAAAAAAAAAAA8AAAcAAGQAAABWUDhMDwAAAC8PwAEABxDR//4HIqL/AQA=""";
 
     private TestImages() {
     }
@@ -49,6 +59,16 @@ public final class TestImages {
                 .put(exif)
                 .put(jpeg, 2, jpeg.length - 2)
                 .array();
+    }
+
+    /** 인쇄용 색상(CMYK)으로 저장한 빨간색 JPG */
+    public static byte[] cmykJpeg() {
+        return Base64.getMimeDecoder().decode(CMYK_JPEG);
+    }
+
+    /** 두 장면이 번갈아 나오는 WEBP */
+    public static byte[] animatedWebp() {
+        return Base64.getMimeDecoder().decode(ANIMATED_WEBP);
     }
 
     public static BufferedImage decode(byte[] file) throws IOException {

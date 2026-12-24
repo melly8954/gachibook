@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.gachibook.support.ApiTestBase;
 import com.gachibook.support.FakeAccountStatusReader.HostStatus;
 import com.gachibook.support.TestImages;
+import java.awt.Color;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -88,6 +89,19 @@ class ImageUploadValidationTest extends ApiTestBase {
     @ValueSource(strings = {"jpeg", "png", "webp"})
     void 앞부분만_맞고_내용이_깨진_파일은_거절한다(String format) throws Exception {
         rejected(Arrays.copyOf(TestImages.encode(format, 40, 20), 24), 400, "IMAGE_INVALID_TYPE");
+    }
+
+    @Test
+    void 움직이는_WEBP는_거절한다() throws Exception {
+        rejected(TestImages.animatedWebp(), 400, "IMAGE_INVALID_TYPE");
+    }
+
+    @Test
+    void 인쇄용_색상의_JPG는_같은_색으로_남는다() throws Exception {
+        JsonNode data = expectCreated(upload(TestImages.cmykJpeg()));
+
+        assertThat(TestImages.readCorners(TestImages.decode(getFile(data.get("url").asString()).body())))
+                .containsOnly(Color.RED);
     }
 
     @Test
