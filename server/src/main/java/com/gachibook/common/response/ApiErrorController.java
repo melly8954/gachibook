@@ -23,10 +23,11 @@ public class ApiErrorController implements ErrorController {
             cause = cause.getCause();
         }
         if (cause != null) {
-            return ApiErrorResponses.of(cause);
+            return ApiErrorResponses.forRequest(request).of(cause);
         }
         Integer status = (Integer) request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
         // 오류 없이 /error를 직접 연 요청은 없는 경로로 처리
-        return ApiErrorResponses.ofStatus(HttpStatusCode.valueOf(status == null ? 404 : status), HttpHeaders.EMPTY, null);
+        return ApiErrorResponses.forRequest(request)
+                .ofStatus(HttpStatusCode.valueOf(status == null ? 404 : status), HttpHeaders.EMPTY, null);
     }
 }

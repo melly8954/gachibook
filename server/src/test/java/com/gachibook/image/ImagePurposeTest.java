@@ -22,7 +22,7 @@ class ImagePurposeTest extends ApiTestBase {
     @BeforeEach
     void accounts() {
         members.putMember(5, HostStatus.ACTIVE);
-        operators.put(1, Role.OPERATIONS);
+        operators.put(1, Role.CONTENT);
     }
 
     @ParameterizedTest
