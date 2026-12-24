@@ -156,16 +156,16 @@ description: "003 기준 데이터 구현 작업 목록"
 
 ### Tests for 단위 D ⚠️
 
-- [ ] T048 [P] [US1] 가격 구간 문구 테스트 `packages/shared/src/format/priceRange.test.ts`: research R10 표의 모든 행과 처음 구간 5개(무료, 3만 원 미만, 3만~5만 원, 5만~10만 원, 10만 원 이상)
-- [ ] T049 [P] [US1] Playwright 목록 안 편집 테스트 `web/e2e/admin-inline-edit.spec.ts`: A-14에서 이름을 고쳐 저장하고, 겹침(422)은 이름 칸 아래에, 409는 안내와 함께 입력이 남은 채 보인다. 순서는 키보드로도 바뀌고, 한 행을 고치는 동안에는 바꿀 수 없다. 항목이 11개여도 페이지 번호 없이 모두 보인다. API 응답은 흉내 낸다
+- [X] T048 [P] [US1] 가격 구간 문구 테스트 `packages/shared/src/format/priceRange.test.ts`: research R10 표의 모든 행과 처음 구간 5개(무료, 3만 원 미만, 3만~5만 원, 5만~10만 원, 10만 원 이상)
+- [X] T049 [P] [US1] Playwright 목록 안 편집 테스트 `web/e2e/admin-inline-edit.spec.ts`: A-14에서 이름을 고쳐 저장하고, 겹침(422)은 이름 칸 아래에, 409는 안내와 함께 입력이 남은 채 보인다. 순서는 키보드로도 바뀌고, 한 행을 고치는 동안에는 바꿀 수 없다. 항목이 11개여도 페이지 번호 없이 모두 보인다. API 응답은 흉내 낸다
 
 ### Implementation for 단위 D
 
-- [ ] T050 [P] [US1] 가격 구간 문구 `packages/shared/src/format/priceRange.ts`를 만들고 `packages/shared/src/index.ts`에 내보낸다(research R10)
-- [ ] T051 [P] [US1] 카테고리 아이콘 부품 `web/src/components/category/CategoryIcon.tsx`: `lucide-react`를 `web/package.json`에 넣고, API 타입의 아이콘 값마다 하나씩 연결한다. 빠진 값이 있으면 타입 검사가 실패해야 한다(research R6)
-- [ ] T052 [US1] 순서 바꾸기 부품 `web/src/components/list/ReorderableTable.tsx`: 끌기와 키보드로 바꾸고, 행을 고치는 중이면 막는다. 라이브러리 없이 만들며, 필요해지면 tech-stack 5장을 먼저 고친다(research R8). 화면 참고: 시안 A-14·A-25, 행 편집 모양이 `ui-design.md`에 정해졌으면 그것을 따른다
-- [ ] T053 [US1] 카테고리 관리 `web/src/app/admin/categories/page.tsx`(A-14): 이름, 아이콘 고르기, "숨김" 전환, 순서, 추가, 삭제. 확인 창은 두지 않는다(FR-001). 쓰는 프로그램 수와 숨김 경고는 006이 더한다. 고치는 중에 나가면 이탈 경고를 보인다. 화면 참고: ui-design 2장 카테고리 색·8장 표, 시안 A-14(차이는 contracts/screens.md 2장)
-- [ ] T054 [US1] 가격 구간 관리 `web/src/app/admin/price-ranges/page.tsx`(A-25): 하한, 상한(비우면 상한 없음), 순서, 표시 문구, 추가, 삭제. 빈틈이 있으면 표 위에 범위를 알린다. 화면 참고: ui-design 8장 표, 시안 A-25(차이는 contracts/screens.md 2장)
+- [X] T050 [P] [US1] 가격 구간 문구 `packages/shared/src/format/priceRange.ts`를 만들고 `packages/shared/src/index.ts`에 내보낸다(research R10)
+- [X] T051 [P] [US1] 카테고리 아이콘 부품 `web/src/components/category/CategoryIcon.tsx`: `lucide-react`를 `web/package.json`에 넣고, API 타입의 아이콘 값마다 하나씩 연결한다. 빠진 값이 있으면 타입 검사가 실패해야 한다(research R6)
+- [X] T052 [US1] 순서 바꾸기 부품 `web/src/components/list/ReorderableTable.tsx`: 끌기와 키보드로 바꾸고, 행을 고치는 중이면 막는다. 라이브러리 없이 만들며, 필요해지면 tech-stack 5장을 먼저 고친다(research R8). 화면 참고: 시안 A-14·A-25, 행 편집 모양이 `ui-design.md`에 정해졌으면 그것을 따른다
+- [X] T053 [US1] 카테고리 관리 `web/src/app/admin/categories/page.tsx`(A-14): 이름, 아이콘 고르기, "숨김" 전환, 순서, 추가, 삭제. 확인 창은 두지 않는다(FR-001). 쓰는 프로그램 수와 숨김 경고는 006이 더한다. 고치는 중에 나가면 이탈 경고를 보인다. 화면 참고: ui-design 2장 카테고리 색·8장 표, 시안 A-14(차이는 contracts/screens.md 2장)
+- [X] T054 [US1] 가격 구간 관리 `web/src/app/admin/price-ranges/page.tsx`(A-25): 하한, 상한(비우면 상한 없음), 순서, 표시 문구, 추가, 삭제. 빈틈이 있으면 표 위에 범위를 알린다. 화면 참고: ui-design 8장 표, 시안 A-25(차이는 contracts/screens.md 2장)
 
 **Checkpoint**: T048~T049가 통과한다. 실제 화면을 문서, 시안과 비교했다.
 
