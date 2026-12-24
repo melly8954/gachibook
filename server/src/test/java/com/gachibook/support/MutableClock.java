@@ -6,6 +6,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.concurrent.atomic.AtomicReference;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
@@ -16,6 +17,7 @@ public class MutableClock extends Clock {
     private final ZoneId zone;
     // 서버의 요청 스레드가 읽는 값
     private volatile Instant fixed;
+    private final AtomicReference<Runnable> afterNextRead = new AtomicReference<>();
 
     public MutableClock() {
         this(ClockConfig.KST);
@@ -30,6 +32,15 @@ public class MutableClock extends Clock {
         fixed = kst.atZone(ClockConfig.KST).toInstant();
     }
 
+    /**
+     * 서버가 시각을 다음에 한 번 읽은 직후에 할 일. 판단과 저장 사이에 끼어드는 상황을 재현한다
+     *
+     * <p>서버는 할 일을 하기 전의 시각을 받는다.
+     */
+    public void afterNextRead(Runnable action) {
+        afterNextRead.set(action);
+    }
+
     public void setTo(Instant instant) {
         fixed = instant;
     }
@@ -41,12 +52,18 @@ public class MutableClock extends Clock {
 
     public void reset() {
         fixed = null;
+        afterNextRead.set(null);
     }
 
     @Override
     public Instant instant() {
         Instant now = fixed;
-        return now == null ? Instant.now() : now;
+        Instant read = now == null ? Instant.now() : now;
+        Runnable action = afterNextRead.getAndSet(null);
+        if (action != null) {
+            action.run();
+        }
+        return read;
     }
 
     @Override

@@ -30,6 +30,7 @@ public class OpenApiConfig {
             openApi.setServers(null);
             ModelConverters.getInstance(true).readAll(ApiError.class).forEach(openApi.getComponents()::addSchemas);
             openApi.getComponents().getSchemas().forEach((name, schema) -> {
+                allowNullReferences(schema);
                 if (name.startsWith(ApiResult.class.getSimpleName())) {
                     narrowToSuccess(name, schema);
                 }
@@ -42,6 +43,22 @@ public class OpenApiConfig {
                     .flatMap(path -> path.readOperations().stream())
                     .forEach(operation -> operation.getResponses().addApiResponse("default", failureResponse()));
         };
+    }
+
+    // 다른 스키마를 가리키는 칸($ref)은 types에 적은 "null"이 생성 타입에 나오지 않으므로 "그 스키마 또는 null"로 풀어 씀
+    private static void allowNullReferences(Schema<?> schema) {
+        if (schema.getProperties() == null) {
+            return;
+        }
+        schema.getProperties().replaceAll((name, property) -> {
+            if (property.get$ref() == null || property.getTypes() == null || !property.getTypes().contains("null")) {
+                return property;
+            }
+            Schema<Object> nullable = new Schema<>();
+            nullable.setDescription(property.getDescription());
+            nullable.setAnyOf(List.of(new Schema<>().$ref(property.get$ref()), ofType("null")));
+            return nullable;
+        });
     }
 
     // 실패는 default 응답이 따로 나타내므로 성공 스키마에서는 error가 늘 null. 생성 타입이 success로 갈리게 한다

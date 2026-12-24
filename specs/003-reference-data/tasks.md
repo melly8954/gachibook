@@ -95,23 +95,23 @@ description: "003 기준 데이터 구현 작업 목록"
 
 ### Tests for 단위 B ⚠️
 
-- [ ] T023 [P] [US1] 약관 관리 테스트 `{test}terms/AdminTermsApiTest.java`: 역할은 T005와 같다. 시행일이 오늘 + 6일이면 등록과 수정 모두 400 `VALIDATION_FAILED`(`field`는 `effectiveDate`), + 7일이면 성공. 빈 본문과 50,001자는 400. 현재·이전 버전의 수정과 삭제는 422 `TERMS_ALREADY_EFFECTIVE`. 시행 예정이 있을 때 등록하면 422 `TERMS_UPCOMING_EXISTS`와 `details.upcomingId`. 옛 `version`은 409. 목록에는 `body`가 없고 `versionNo` 말고 다른 정렬은 400이다
-- [ ] T024 [P] [US1] 현재 버전 테스트 `{test}terms/TermsStatusTest.java`: 시행일 전날 23:59:59에는 이전 버전이, 시행일 00:00:00에는 새 버전이 현재다. 상태 세 가지가 data-model 3장과 같다. 다른 종류의 버전은 영향을 주지 않는다(수용 시나리오 3)
-- [ ] T025 [P] [US1] 약관 동시 처리 테스트 `{test}terms/TermsConcurrencyTest.java`: 두 등록이 모두 가장 큰 번호의 행을 읽은 뒤 저장하게 순서를 고정하면 하나만 저장되고 다른 하나는 422 `TERMS_UPCOMING_EXISTS`다. 한쪽이 먼저 커밋한 뒤 다른 쪽이 저장하는 순서도 확인한다(research R2). 자정에 걸려 7일 제약에 걸린 등록은 500이 아니라 400이다
-- [ ] T026 [P] [US1] 가입 동의 테스트 `{test}terms/TermsConsentServiceTest.java`: 두 문서의 현재 버전이면 두 건이 기록된다. 이전 버전, 시행 예정 버전, 다른 종류, 없는 ID가 하나라도 있으면 422 `TERMS_OUTDATED`이고 한 건도 남지 않는다. 트랜잭션 없이 부르면 실패한다. 부르는 쪽이 롤백하면 동의 기록도 남지 않는다(SC-002, 수용 시나리오 4)
-- [ ] T027 [P] [US1] 손님 약관 조회 테스트 `{test}terms/PublicTermsApiTest.java`: 로그인 없이 세 종류의 현재 버전과 시행 예정 버전(없으면 `null`)을 준다. 이전 버전은 없다. 없는 종류는 404 `NOT_FOUND`. 빈 스키마에 Flyway를 새로 돌리면 세 종류의 v1이 있고 시행일은 2026-12-24다
+- [X] T023 [P] [US1] 약관 관리 테스트 `{test}terms/AdminTermsApiTest.java`: 역할은 T005와 같다. 시행일이 오늘 + 6일이면 등록과 수정 모두 400 `VALIDATION_FAILED`(`field`는 `effectiveDate`), + 7일이면 성공. 빈 본문과 50,001자는 400. 현재·이전 버전의 수정과 삭제는 422 `TERMS_ALREADY_EFFECTIVE`. 시행 예정이 있을 때 등록하면 422 `TERMS_UPCOMING_EXISTS`와 `details.upcomingId`. 옛 `version`은 409. 목록에는 `body`가 없고 `versionNo` 말고 다른 정렬은 400이다
+- [X] T024 [P] [US1] 현재 버전 테스트 `{test}terms/TermsStatusTest.java`: 시행일 전날 23:59:59에는 이전 버전이, 시행일 00:00:00에는 새 버전이 현재다. 상태 세 가지가 data-model 3장과 같다. 다른 종류의 버전은 영향을 주지 않는다(수용 시나리오 3)
+- [X] T025 [P] [US1] 약관 동시 처리 테스트 `{test}terms/TermsConcurrencyTest.java`: 두 등록이 모두 가장 큰 번호의 행을 읽은 뒤 저장하게 순서를 고정하면 하나만 저장되고 다른 하나는 422 `TERMS_UPCOMING_EXISTS`다. 한쪽이 먼저 커밋한 뒤 다른 쪽이 저장하는 순서도 확인한다(research R2). 자정에 걸려 7일 제약에 걸린 등록은 500이 아니라 400이다
+- [X] T026 [P] [US1] 가입 동의 테스트 `{test}terms/TermsConsentServiceTest.java`: 두 문서의 현재 버전이면 두 건이 기록된다. 이전 버전, 시행 예정 버전, 다른 종류, 없는 ID가 하나라도 있으면 422 `TERMS_OUTDATED`이고 한 건도 남지 않는다. 트랜잭션 없이 부르면 실패한다. 부르는 쪽이 롤백하면 동의 기록도 남지 않는다(SC-002, 수용 시나리오 4)
+- [X] T027 [P] [US1] 손님 약관 조회 테스트 `{test}terms/PublicTermsApiTest.java`: 로그인 없이 세 종류의 현재 버전과 시행 예정 버전(없으면 `null`)을 준다. 이전 버전은 없다. 없는 종류는 404 `NOT_FOUND`. 빈 스키마에 Flyway를 새로 돌리면 세 종류의 v1이 있고 시행일은 2026-12-24다
 
 ### Implementation for 단위 B
 
-- [ ] T028 [US1] 약관 마이그레이션 `server/src/main/resources/db/migration/V<다음>__terms.sql`: `terms_version`(`type` `varchar(20)`, `version_no` `integer`, `body` `text`, `effective_date` `date`, `(type, version_no)` 고유, "`effective_date`는 게시한 날(KST) + 7일 이후" 제약)과 `terms_consent`(`member_id` `bigint`, `terms_version_id` 외래 키, `(member_id, terms_version_id)` 고유)를 만든다. `member_id`의 외래 키는 004가 더한다. 세 종류의 v1 초안을 만든 시각 2026-12-17, 시행일 2026-12-24로 넣고 본문 첫머리에 초안이라고 밝힌다(research R3)
-- [ ] T029 [P] [US1] 종류와 상태 enum `{main}terms/TermsType.java`(`TERMS_OF_SERVICE`, `PRIVACY_CONSENT`, `PRIVACY_POLICY`), `{main}terms/TermsStatus.java`(`UPCOMING`, `CURRENT`, `PREVIOUS`)
-- [ ] T030 [US1] 엔티티와 저장소 `{main}terms/TermsVersion.java`, `TermsConsent.java`(`RecordEntity` 상속), `TermsVersionRepository.java`, `TermsConsentRepository.java`: 가장 큰 번호의 행 하나를 읽는 조회, 수정용 잠금 조회, 동의용 공유 잠금 조회를 둔다
-- [ ] T031 [US1] 약관 서비스 `{main}terms/TermsService.java`: 상태는 저장하지 않고 공통 시계의 오늘(KST)로 정한다(research R1). 등록은 가장 큰 번호의 행을 한 번만 읽어 시행 예정 여부와 다음 번호를 정한다. 수정·삭제는 행을 잠근 뒤 오늘을 구해 판단한다. `body`는 "비어 있을 수 없고 50,000자 이하". 고유 제약과 7일 제약의 위반은 research R2대로 바꾼다
-- [ ] T032 [US1] 가입 동의 서비스 `{main}terms/TermsConsentService.java`: 두 행을 공유 잠금으로 읽은 뒤 오늘을 구해 현재 버전인지 판단하고 두 건을 기록한다. 부르는 쪽의 트랜잭션이 반드시 있어야 한다(contracts/api.md 4장, research R4)
-- [ ] T033 [US1] `{main}common/response/ErrorCode.java`에 `TERMS_UPCOMING_EXISTS`, `TERMS_ALREADY_EFFECTIVE`(관리자 말투)와 `TERMS_OUTDATED`(손님 말투, 해요체)를 더한다. 모두 422다
-- [ ] T034 [US1] 관리자 API `{main}terms/AdminTermsController.java`: contracts/api.md 2장의 5개. 목록은 `PageQuery`와 `PageResponse`를 쓰고 기본 정렬은 `versionNo,desc`다. 역할 표시는 T020과 같다
-- [ ] T035 [US1] 손님 API `{main}terms/TermsController.java`를 만들고 `{main}common/security/PublicApis.java`에 `GET /api/terms/{type}`을 더한다. 없는 종류는 공통 처리의 400이 아니라 404로 답한다
-- [ ] T036 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다
+- [X] T028 [US1] 약관 마이그레이션 `server/src/main/resources/db/migration/V<다음>__terms.sql`: `terms_version`(`type` `varchar(20)`, `version_no` `integer`, `body` `text`, `effective_date` `date`, `(type, version_no)` 고유, "`effective_date`는 게시한 날(KST) + 7일 이후" 제약)과 `terms_consent`(`member_id` `bigint`, `terms_version_id` 외래 키, `(member_id, terms_version_id)` 고유)를 만든다. `member_id`의 외래 키는 004가 더한다. 세 종류의 v1 초안을 만든 시각 2026-12-17, 시행일 2026-12-24로 넣고 본문 첫머리에 초안이라고 밝힌다(research R3)
+- [X] T029 [P] [US1] 종류와 상태 enum `{main}terms/TermsType.java`(`TERMS_OF_SERVICE`, `PRIVACY_CONSENT`, `PRIVACY_POLICY`), `{main}terms/TermsStatus.java`(`UPCOMING`, `CURRENT`, `PREVIOUS`)
+- [X] T030 [US1] 엔티티와 저장소 `{main}terms/TermsVersion.java`, `TermsConsent.java`(`RecordEntity` 상속), `TermsVersionRepository.java`, `TermsConsentRepository.java`: 가장 큰 번호의 행 하나를 읽는 조회, 수정용 잠금 조회, 동의용 공유 잠금 조회를 둔다
+- [X] T031 [US1] 약관 서비스 `{main}terms/TermsService.java`: 상태는 저장하지 않고 공통 시계의 오늘(KST)로 정한다(research R1). 등록은 가장 큰 번호의 행을 한 번만 읽어 시행 예정 여부와 다음 번호를 정한다. 수정·삭제는 행을 잠근 뒤 오늘을 구해 판단한다. `body`는 "비어 있을 수 없고 50,000자 이하". 고유 제약과 7일 제약의 위반은 research R2대로 바꾼다
+- [X] T032 [US1] 가입 동의 서비스 `{main}terms/TermsConsentService.java`: 두 행을 공유 잠금으로 읽은 뒤 오늘을 구해 현재 버전인지 판단하고 두 건을 기록한다. 부르는 쪽의 트랜잭션이 반드시 있어야 한다(contracts/api.md 4장, research R4)
+- [X] T033 [US1] `{main}common/response/ErrorCode.java`에 `TERMS_UPCOMING_EXISTS`, `TERMS_ALREADY_EFFECTIVE`(관리자 말투)와 `TERMS_OUTDATED`(손님 말투, 해요체)를 더한다. 모두 422다
+- [X] T034 [US1] 관리자 API `{main}terms/AdminTermsController.java`: contracts/api.md 2장의 5개. 목록은 `PageQuery`와 `PageResponse`를 쓰고 기본 정렬은 `versionNo,desc`다. 역할 표시는 T020과 같다
+- [X] T035 [US1] 손님 API `{main}terms/TermsController.java`를 만들고 `{main}common/security/PublicApis.java`에 `GET /api/terms/{type}`을 더한다. 없는 종류는 공통 처리의 400이 아니라 404로 답한다
+- [X] T036 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다
 
 **Checkpoint**: T023~T027이 통과한다. SC-002의 서버 쪽 판단이 끝났고, 004가 가입 동의를 붙일 수 있다.
 
