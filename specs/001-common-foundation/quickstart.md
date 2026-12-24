@@ -40,6 +40,7 @@ pnpm --filter mobile start
 - 서버는 `localhost:8080`, 웹은 `localhost:3000`이다. 웹의 `/api/**` 요청은 서버로 넘어간다.
 - 앱은 같은 네트워크의 Android 휴대폰에서 연다. 서버 주소는 앱 설정 파일의 PC IP로 바꾼다.
   휴대폰에서 사진을 보려면 서버의 사진 기준 주소 설정도 PC IP로 바꾼다([research.md](research.md) R8).
+- 앱의 공통 부품은 Expo Go에서 `exp://<PC IP>:8081/--/dev`를 열어 확인한다. 개발 서버로 열었을 때만 보이는 화면이다.
 - OpenAPI 명세와 Swagger UI는 `local` 프로필(과 자동 테스트의 `test` 프로필)에서만 열린다.
 
 ## 3. 자동 테스트

@@ -299,16 +299,20 @@
   - 로그인 복귀:
     - 로그인이 필요하면 그 영역의 로그인 화면으로 보내면서 원래 경로를 `next` 쿼리에 담는다.
     - `next`는 같은 사이트 안이면서 같은 영역의 경로만 받아들여, 외부 주소로 넘어가지 않게 한다.
+    - 앱은 원래 화면을 남겨 두고 그 위에 로그인 화면을 연다. 입력하던 내용이 남고, 탭 화면에서 뒤로 가도 앱이 끝나지 않는다.
+      로그인하지 않고 돌아오면 그 화면에 로그인 안내와 버튼을 보인다.
     - 손님이 예약 신청 중 고른 일정·인원은 그 화면 주소의 쿼리에 담아, 돌아왔을 때 되살린다.
   - 저장하지 않은 양식을 떠날 때의 경고:
     - 웹: 브라우저를 닫을 때 `beforeunload`, 화면 안에서 이동할 때 라우터 이동 가로채기.
-    - 앱: Expo Router(React Navigation)의 `beforeRemove`.
+    - 앱: Expo Router의 `usePreventRemove`(`beforeRemove`를 감싼 것). 코드에서 부르는 이동도 막으므로, 저장한 뒤의 이동은 양식 부품의 `onSaved`에서 한다.
 - **Rationale**: 고른 값을 주소에 두면 회원가입처럼 여러 화면을 거쳐도 잃지 않는다. `next`를 검사하지 않으면 다른 사이트로 보내는 데 악용될 수 있다.
 
 ## R13. 화면 데이터 불러오기 (FR-013, SC-002)
 
 - **Decision**:
   - 화면은 서버 데이터를 TanStack Query로 불러온다. 화면이 열릴 때마다 서버에서 다시 받는다.
+  - 앱은 떠난 화면을 남겨 두므로, 다른 화면에서 돌아올 때 다시 받는다.
+  - 앱의 조회 요청은 30초 안에 응답이 없으면 일시 오류로 본다. 앱의 `fetch`에는 기본 제한 시간이 없다. 저장과 처리는 서버에서 끝났는지 알 수 없게 되므로 끊지 않는다.
   - 창으로 돌아올 때 자동으로 다시 불러오는 동작은 기본으로 끈다. 필요한 화면만 켠다.
   - 쓸 라이브러리는 tech-stack 5장에 있다.
 - **Rationale**:
@@ -339,7 +343,7 @@
 - **시험 결과** (2026-12-23, Windows 11):
   - 내장 PostgreSQL: zonky 2.2.3과 PostgreSQL 18.7 바이너리가 Spring Boot 테스트로 뜬다. 인코딩이 Windows 언어 설정을 따르지 않게 UTF8로 고정한다.
   - pnpm과 Expo: 기본 링크 방식(isolated)으로 `packages/shared`를 불러와 Android용 묶음(`expo export`)이 만들어진다. `.npmrc`의 `node-linker`는 바꾸지 않는다.
-    NativeWind가 숨은 의존성으로 쓰는 `react-native-css-interop`은 `mobile/package.json`에 직접 적어야 한다. Android 실기기에서 뜨는지는 아직 확인하지 않았다.
+    NativeWind가 숨은 의존성으로 쓰는 `react-native-css-interop`은 `mobile/package.json`에 직접 적어야 한다. Android 실기기의 Expo Go(SDK 58)에서 첫 화면이 뜨고 `packages/shared`의 날짜 표시가 보이는 것을 확인했다(2026-12-25).
   - 영역별 E-01: 영역마다 루트 레이아웃(`<html>` 포함)을 따로 두고, 영역마다 `[...rest]/page.tsx`가 `notFound()`를 부르면 그 영역의 `not-found.tsx`가 영역 레이아웃 안에 404로 보인다.
     `app/layout.tsx`는 두지 않는다. 이 화면은 첫 HTML이 아니라 브라우저에서 그려진다(JavaScript가 필요하다).
   - 웹 전달 단계의 본문 한도: 설정이 없으면 middleware(proxy)가 없어도 본문이 10MB에서 잘린다. 한도를 51MB로 두면 middleware가 있든 없든 45MB 안팎까지 그대로 넘어간다.
