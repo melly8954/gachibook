@@ -62,7 +62,7 @@ $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create
 
 ## 4. 손으로 확인할 것
 
-- 실제 인증 앱(Google Authenticator, Microsoft Authenticator)으로 QR 코드와 직접 입력할 키가 모두 등록된다.
+- 실제 인증 앱(Google Authenticator)으로 QR 코드와 직접 입력할 키가 모두 등록된다.
 - A-01, A-03, A-23, A-24를 문서, 시안과 비교한다([docs/ui/README.md](../../docs/ui/README.md)).
 
 ## 5. 유일한 최고 관리자가 OTP 앱을 잃어버렸을 때
