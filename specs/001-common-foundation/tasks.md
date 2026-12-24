@@ -138,16 +138,16 @@ description: "001 공통 기반 구현 작업 목록"
 
 ### Tests for 단위 B ⚠️
 
-- [ ] T055 [P] [US1] 동시 수정 테스트 `{test}common/persistence/OptimisticLockTest.java`: 시험용 수정 데이터를 같은 `version`으로 두 번 수정하면 두 번째는 409 `CONFLICT_MODIFIED`이고 첫 번째 변경이 남는다. 저장 순간 겹친 JPA 잠금 예외도 같은 응답이다(SC-003, 수용 시나리오 7)
-- [ ] T056 [P] [US1] 이미 처리됨 테스트 `{test}common/persistence/AlreadyProcessedTest.java`: 같은 처리 요청을 두 번 보내면 두 번째는 409 `ALREADY_PROCESSED`이고 `error.details.currentStatus`에 현재 상태 문자열이 있다(FR-022)
-- [ ] T057 [P] [US1] 목록 형식 테스트 `{test}common/paging/PagingResponseTest.java`: 관리 목록은 `page=1` 요청에 `items`·`page`(1부터)·`totalPages`이고 `content`·`pageable`이 없다. 손님 목록은 첫 응답에만 `totalElements` 값이 있고 다음 응답은 `null`. 시험용 삭제 API는 200과 `data: null`
+- [X] T055 [P] [US1] 동시 수정 테스트 `{test}common/persistence/OptimisticLockTest.java`: 시험용 수정 데이터를 같은 `version`으로 두 번 수정하면 두 번째는 409 `CONFLICT_MODIFIED`이고 첫 번째 변경이 남는다. 저장 순간 겹친 JPA 잠금 예외도 같은 응답이다(SC-003, 수용 시나리오 7)
+- [X] T056 [P] [US1] 이미 처리됨 테스트 `{test}common/persistence/AlreadyProcessedTest.java`: 같은 처리 요청을 두 번 보내면 두 번째는 409 `ALREADY_PROCESSED`이고 `error.details.currentStatus`에 현재 상태 문자열이 있다(FR-022)
+- [X] T057 [P] [US1] 목록 형식 테스트 `{test}common/paging/PagingResponseTest.java`: 관리 목록은 `page=1` 요청에 `items`·`page`(1부터)·`totalPages`이고 `content`·`pageable`이 없다. 손님 목록은 첫 응답에만 `totalElements` 값이 있고 다음 응답은 `null`. 시험용 삭제 API는 200과 `data: null`
 
 ### Implementation for 단위 B
 
-- [ ] T058 [US1] 요청 `version` 비교 도구 `{main}common/persistence/VersionCheck.java`를 만든다. 요청의 `version`과 DB 값을 먼저 비교해 다르면 409 `CONFLICT_MODIFIED`를 던진다. `@Version`만으로는 "처음 본 버전"을 알 수 없기 때문이라는 이유를 주석으로 남긴다(research R7)
-- [ ] T059 [US1] `GlobalExceptionHandler`에 JPA 낙관적 잠금 예외를 409 `CONFLICT_MODIFIED`로 바꾸는 처리를 더한다
-- [ ] T060 [US1] 이미 처리됨 예외 `{main}common/persistence/AlreadyProcessedException.java`를 만든다. 409 `ALREADY_PROCESSED`로 내고 `details.currentStatus`에 현재 상태를 담는다(api-common 4장)
-- [ ] T061 [US1] 시험용 수정·처리·목록·삭제 엔티티와 컨트롤러를 테스트 코드 `{test}support/probe/`에 두고, 테스트 전용 Flyway 위치(`server/src/test/resources/db/testmigration/`)에 그 테이블을 만든다. 운영 마이그레이션에는 넣지 않는다
+- [X] T058 [US1] 요청 `version` 비교 도구 `{main}common/persistence/VersionCheck.java`를 만든다. 요청의 `version`과 DB 값을 먼저 비교해 다르면 409 `CONFLICT_MODIFIED`를 던진다. `@Version`만으로는 "처음 본 버전"을 알 수 없기 때문이라는 이유를 주석으로 남긴다(research R7)
+- [X] T059 [US1] `GlobalExceptionHandler`가 쓰는 `ApiErrorResponses`에 JPA 낙관적 잠금 예외를 409 `CONFLICT_MODIFIED`로 바꾸는 처리를 더한다
+- [X] T060 [US1] 이미 처리됨 예외 `{main}common/persistence/AlreadyProcessedException.java`를 만든다. 409 `ALREADY_PROCESSED`로 내고 `details.currentStatus`에 현재 상태를 담는다(api-common 4장)
+- [X] T061 [US1] 시험용 수정·처리·목록·삭제 엔티티와 컨트롤러를 테스트 코드 `{test}support/probe/`에 두고, 테스트 전용 Flyway 위치(`server/src/test/resources/db/testmigration/`)에 그 테이블을 만든다. 운영 마이그레이션에는 넣지 않는다
 
 **Checkpoint**: T055~T057가 통과한다. SC-003의 서버 쪽 판단이 끝났다.
 

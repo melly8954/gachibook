@@ -32,25 +32,11 @@ class ErrorResponseTest extends ApiTestBase {
     }
 
     @Test
-    void 내용_없는_성공은_200과_null이다() throws Exception {
-        assertThat(expectOk(call("DELETE", "/api/probe")).isNull()).isTrue();
-    }
-
-    @Test
-    void 관리_목록은_공통_목록_모양이다() throws Exception {
-        JsonNode data = expectOk(call("GET", "/api/probe/list?page=2&size=10&sort=createdAt,desc"));
-
-        assertThat(data.propertyNames()).containsExactlyInAnyOrder("items", "page", "size", "totalElements", "totalPages");
-        assertThat(data.get("page").asInt()).isEqualTo(2);
-        assertThat(data.get("totalPages").asInt()).isEqualTo(2);
-    }
-
-    @Test
     void 목록_요청_값이_틀리면_칸별_오류를_준다() throws Exception {
-        JsonNode error = expectError(call("GET", "/api/probe/list?size=15"), 400, "VALIDATION_FAILED");
+        JsonNode error = expectError(call("GET", "/api/probe/items?size=15"), 400, "VALIDATION_FAILED");
         assertThat(error.at("/fieldErrors/0/field").asString()).isEqualTo("size");
 
-        expectError(call("GET", "/api/probe/list?size=abc"), 400, "BAD_REQUEST");
+        expectError(call("GET", "/api/probe/items?size=abc"), 400, "BAD_REQUEST");
     }
 
     @Test
@@ -72,14 +58,6 @@ class ErrorResponseTest extends ApiTestBase {
         expectError(call("GET", "/api/none"), 404, "NOT_FOUND");
         expectError(call("GET", "/api/probe/status"), 422, "BAD_REQUEST");
         expectError(call("POST", "/api/probe/upload", "multipart/form-data", "a"), 400, "BAD_REQUEST");
-    }
-
-    @Test
-    void 업무_예외는_코드와_details를_준다() throws Exception {
-        JsonNode error = expectError(call("GET", "/api/probe/processed"), 409, "ALREADY_PROCESSED");
-
-        assertThat(error.at("/details/currentStatus").asString()).isEqualTo("APPROVED");
-        assertThat(error.get("fieldErrors").isNull()).isTrue();
     }
 
     @Test

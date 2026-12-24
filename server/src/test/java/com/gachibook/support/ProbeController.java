@@ -1,7 +1,5 @@
 package com.gachibook.support;
 
-import com.gachibook.common.paging.PageQuery;
-import com.gachibook.common.paging.PageResponse;
 import com.gachibook.common.response.ApiResult;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
@@ -20,14 +18,11 @@ import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.Callable;
 import org.springframework.boot.test.context.TestComponent;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -112,12 +107,6 @@ public class ProbeController {
         return ApiResult.ok();
     }
 
-    @GetMapping("/api/probe/list")
-    ApiResult<PageResponse<String>> list(PageQuery query) {
-        var pageable = query.toPageable(Set.of("createdAt"), Sort.by("createdAt"));
-        return ApiResult.ok(PageResponse.from(new PageImpl<>(List.of("a"), pageable, 11)));
-    }
-
     @PostMapping("/api/probe/upload")
     ApiResult<Long> upload(@RequestParam MultipartFile file) {
         return ApiResult.ok(file.getSize());
@@ -126,12 +115,6 @@ public class ProbeController {
     @GetMapping("/api/probe/status")
     ApiResult<Void> status() {
         throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT);
-    }
-
-    @GetMapping("/api/probe/processed")
-    ApiResult<Void> processed() {
-        throw new BusinessException(ErrorCode.ALREADY_PROCESSED, ErrorCode.ALREADY_PROCESSED.defaultMessage(),
-                Map.of("currentStatus", "APPROVED"));
     }
 
     @GetMapping("/api/probe/boom")
