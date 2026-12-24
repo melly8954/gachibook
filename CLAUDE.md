@@ -21,6 +21,7 @@
   결과는 원문과 대조해 확인한 뒤 반영한다.
 - 화면이 있는 기능의 plan, tasks, 구현은 [docs/ui/README.md](docs/ui/README.md)의 "문서, 시안, 화면 코드의 관계"를 따른다.
 - Claude는 PR을 만들 때와 병합하기 전에 [docs/git-checks.md](docs/git-checks.md)의 "e2e 판단"을 따른다.
+- Claude는 `tasks.md`의 체크 표시를 바꾼 커밋을 만들면 [docs/git-checks.md](docs/git-checks.md)의 "진척도 보기"에 따라 진척도를 알린다.
 
 ## 주석 규칙
 

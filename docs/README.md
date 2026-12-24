@@ -9,9 +9,11 @@
 | 용어·범위 | [glossary.md](glossary.md) | 여러 spec이 함께 쓰는 용어(프로그램, 일정, 회차) |
 | 용어·범위 | [roadmap.md](roadmap.md) | 1차 이후 차수별 후보 (1차 범위는 기능 spec이 원천) |
 | 협업 | [git-convention.md](git-convention.md) | 커밋 메시지 형식, 브랜치 역할·이름·병합 방식, PR 제목·본문 규칙 |
-| 협업 | [git-checks.md](git-checks.md) | git 규칙과 코드를 확인하는 훅과 PR 검사: 켜는 방법, 검사 항목, e2e 판단 기준, 코드 검사 job, 걸렸을 때 해결 방법 |
+| 협업 | [git-checks.md](git-checks.md) | git 규칙과 코드를 확인하는 훅과 PR 검사: 켜는 방법, 검사 항목, e2e 판단 기준, 코드 검사 job, 걸렸을 때 해결 방법, 진척도 보기 |
 
 ## 기능 spec (1차)
+
+구현 진척도는 `pnpm progress`로 본다. 자세한 내용은 [git-checks.md](git-checks.md) 7장에 있다.
 
 번호는 spec을 구분하는 이름이며, 만드는 순서는 plan에서 정한다. 다른 spec이 있어야 적용되는 규칙은 각 spec의
 Assumptions "다른 spec과의 관계"에 적었다.
