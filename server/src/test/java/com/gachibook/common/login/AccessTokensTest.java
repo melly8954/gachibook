@@ -8,8 +8,10 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import com.gachibook.support.MutableClock;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Base64;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
@@ -21,6 +23,12 @@ class AccessTokensTest {
 
     private final MutableClock clock = new MutableClock();
     private final AccessTokens tokens = new AccessTokens(properties("a".repeat(32)), clock);
+
+    // 만료 직전과 직후를 볼 때 실제로 흐른 시간이 섞이지 않게 고정
+    @BeforeEach
+    void fixClock() {
+        clock.setTo(Instant.parse("2026-12-24T03:00:00Z"));
+    }
 
     @Test
     void 담은_값을_그대로_읽는다() {
