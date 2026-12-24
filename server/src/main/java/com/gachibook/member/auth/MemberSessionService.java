@@ -79,6 +79,32 @@ public class MemberSessionService {
         return valid;
     }
 
+    /**
+     * 비밀번호를 바꾼 로그인만 남기고 그 회원의 나머지 로그인 끝내기
+     *
+     * @param member 비밀번호를 바꿔 세대 번호가 1 오른 회원
+     */
+    public void keepOnly(UUID sessionId, Member member) {
+        int current = member.getSessionEpoch();
+        // 확인한 뒤 다른 기기가 먼저 끝낸 로그인을 되살리지 않음
+        if (sessions.moveToEpoch(sessionId, member.getId(), current - 1, current) == 0) {
+            throw new BusinessException(ErrorCode.UNAUTHENTICATED);
+        }
+        sessions.deleteOthers(member.getId(), sessionId);
+    }
+
+    /** 회원의 모든 로그인 끝내기. 세대 번호도 함께 올려야 겹친 로그인이 살아남지 않는다 (004 research R3) */
+    public void endAll(long memberId) {
+        sessions.deleteByMemberId(memberId);
+    }
+
+    /** 이미 쓸 수 없는 로그인 기록 정리 */
+    public void deleteEnded() {
+        Instant now = clock.instant();
+        sessions.deleteEnded(now.minus(SessionKind.WEB.idleTimeout()),
+                now.minus(SessionKind.WEB_REMEMBER.idleTimeout()));
+    }
+
     /** 로그아웃. 로그인하지 않았어도 오류가 아니다 */
     public void end(String refreshToken) {
         if (refreshToken != null) {
