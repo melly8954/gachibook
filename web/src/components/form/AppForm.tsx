@@ -7,11 +7,10 @@ import { useState } from 'react';
 import { FormProvider, get, useForm, type DefaultValues, type FieldValues, type Path } from 'react-hook-form';
 import type { ZodType } from 'zod';
 
-import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { ConflictNotice, isConflict } from '@/components/feedback/ConflictNotice';
 import { useActionError } from '@/lib/api/useActionError';
-import { useArea } from '@/lib/area/AreaProvider';
-import { useLeaveGuard } from '@/lib/form/useLeaveGuard';
+
+import { LeaveWarning } from './LeaveScope';
 
 type AppFormProps<T extends FieldValues> = {
   schema: ZodType<T, T>;
@@ -36,7 +35,6 @@ export function AppForm<T extends FieldValues>({
   className = 'flex flex-col gap-5',
   children,
 }: AppFormProps<T>) {
-  const { copy } = useArea();
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [conflict, setConflict] = useState<ApiClientError | null>(null);
   const [reloading, setReloading] = useState(false);
@@ -47,7 +45,6 @@ export function AppForm<T extends FieldValues>({
     // 칸을 벗어날 때 처음 검사하고, 그 뒤로는 고치는 대로 다시 검사
     mode: 'onTouched',
   });
-  const guard = useLeaveGuard(form.formState.isDirty);
 
   const submit = async (values: T, element: HTMLFormElement) => {
     setFormErrors([]);
@@ -124,16 +121,7 @@ export function AppForm<T extends FieldValues>({
         )}
         {children}
       </form>
-      <ConfirmDialog
-        open={guard.asking}
-        title={copy.leaveTitle}
-        confirmLabel="나가기"
-        closeLabel="머무르기"
-        onConfirm={guard.leave}
-        onClose={guard.stay}
-      >
-        {copy.leaveBody}
-      </ConfirmDialog>
+      <LeaveWarning dirty={form.formState.isDirty} />
     </FormProvider>
   );
 }
