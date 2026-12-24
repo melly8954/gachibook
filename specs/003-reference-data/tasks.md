@@ -127,18 +127,18 @@ description: "003 기준 데이터 구현 작업 목록"
 
 ### Tests for 단위 C ⚠️
 
-- [ ] T037 [P] [US1] 마크다운 해석 테스트 `packages/shared/src/richText/parseRichText.test.ts`: research R5 표의 모든 행. 제목, 번호·글머리 목록, 표, 굵게, 줄바꿈, `http`·`https`·`mailto` 링크는 남는다. `javascript:` 링크는 글자만, HTML 블록은 안의 글자까지, 문단 안 태그는 태그만, 문단 안 `<script>`는 안의 글자까지 사라진다. 이미지는 없어지고, 기울임·인용·코드는 글자만 남는다
-- [ ] T038 [P] [US1] 날짜 표기 테스트 `packages/shared/src/format/date.test.ts`: 손님 "2027년 1월 15일", 관리 "2027-01-15". 시각이 붙지 않고, 기기 시간대를 KST가 아닌 값으로 두어도 같다(research R11)
-- [ ] T039 [P] [US1] Playwright 약관 보기 테스트 `web/e2e/terms-view.spec.ts`: 종류를 바꾸면 본문과 시행일이 바뀐다. `?version=upcoming`은 시행 예정 버전을, 없으면 현재 버전을 보인다. `/terms`는 이용약관, 없는 종류는 E-01이다. API 응답은 흉내 낸다
+- [X] T037 [P] [US1] 마크다운 해석 테스트 `packages/shared/src/richText/parseRichText.test.ts`: research R5 표의 모든 행. 제목, 번호·글머리 목록, 표, 굵게, 줄바꿈, `http`·`https`·`mailto` 링크는 남는다. `javascript:` 링크는 글자만, HTML 블록은 안의 글자까지, 문단 안 태그는 태그만, 문단 안 `<script>`는 안의 글자까지 사라진다. 이미지는 없어지고, 기울임·인용·코드는 글자만 남는다
+- [X] T038 [P] [US1] 날짜 표기 테스트 `packages/shared/src/format/date.test.ts`: 손님 "2027년 1월 15일", 관리 "2027-01-15". 시각이 붙지 않고, 기기 시간대를 KST가 아닌 값으로 두어도 같다(research R11)
+- [X] T039 [P] [US1] Playwright 약관 보기 테스트 `web/e2e/terms-view.spec.ts`: 종류를 바꾸면 본문과 시행일이 바뀐다. `?version=upcoming`은 시행 예정 버전을, 없으면 현재 버전을 보인다. `/terms`는 이용약관, 없는 종류는 E-01이다. API 응답은 흉내 낸다
 - [ ] T040 [P] [US1] 앱 약관 화면 테스트 `mobile/src/components/richText/RichText.test.tsx`: 제목, 목록, 표, 링크가 그려진다
 
 ### Implementation for 단위 C
 
-- [ ] T041 [US1] 마크다운 해석 `packages/shared/src/richText/parseRichText.ts`와 결과 타입 `packages/shared/src/richText/types.ts`: 세 패키지를 `packages/shared/package.json`에 넣고, 허용 서식만 담은 자체 타입으로 바꿔 돌려준다. 웹과 앱이 mdast를 직접 다루지 않게 한다. `packages/shared/src/index.ts`에 내보낸다
-- [ ] T042 [P] [US1] 날짜 표기 `packages/shared/src/format/date.ts`를 만들고 `packages/shared/src/index.ts`에 내보낸다
-- [ ] T043 [P] [US1] 약관 종류·상태의 이름과 경로 대응 `packages/shared/src/terms/terms.ts`: `service`, `privacy-consent`, `privacy-policy`와 API `type`, 상태 이름 "시행 예정", "현재", "이전"(data-model 3장, contracts/screens.md 1장)
-- [ ] T044 [US1] 웹 본문 부품 `web/src/components/richText/RichText.tsx`: React 요소로만 그리고 `dangerouslySetInnerHTML`을 쓰지 않는다. 넓은 표는 표만 가로로 스크롤한다. 화면 참고: ui-design 3장, 마크다운 본문 모양이 `ui-design.md`에 정해졌으면 그것을 따른다
-- [ ] T045 [US1] 웹 약관 보기 `web/src/app/(customer)/terms/page.tsx`, `web/src/app/(customer)/terms/[type]/page.tsx`(C-15): 종류 선택, 현재·시행 예정 전환, 버전과 시행일. 화면 참고: ui-design 5·8·9장, 시안 C-15·CW-15
+- [X] T041 [US1] 마크다운 해석 `packages/shared/src/richText/parseRichText.ts`와 결과 타입 `packages/shared/src/richText/types.ts`: 세 패키지를 `packages/shared/package.json`에 넣고, 허용 서식만 담은 자체 타입으로 바꿔 돌려준다. 웹과 앱이 mdast를 직접 다루지 않게 한다. `packages/shared/src/index.ts`에 내보낸다
+- [X] T042 [P] [US1] 날짜 표기 `packages/shared/src/format/date.ts`를 만들고 `packages/shared/src/index.ts`에 내보낸다
+- [X] T043 [P] [US1] 약관 종류·상태의 이름과 경로 대응 `packages/shared/src/terms/terms.ts`: `service`, `privacy-consent`, `privacy-policy`와 API `type`, 상태 이름 "시행 예정", "현재", "이전"(data-model 3장, contracts/screens.md 1장)
+- [X] T044 [US1] 웹 본문 부품 `web/src/components/richText/RichText.tsx`: React 요소로만 그리고 `dangerouslySetInnerHTML`을 쓰지 않는다. 넓은 표는 표만 가로로 스크롤한다. 화면 참고: ui-design 3장, 마크다운 본문 모양이 `ui-design.md`에 정해졌으면 그것을 따른다
+- [X] T045 [US1] 웹 약관 보기 `web/src/app/(customer)/terms/page.tsx`, `web/src/app/(customer)/terms/[type]/page.tsx`(C-15): 종류 선택, 현재·시행 예정 전환, 버전과 시행일. 화면 참고: ui-design 5·8·9장, 시안 C-15·CW-15
 - [ ] T046 [US1] 앱 본문 부품 `mobile/src/components/richText/RichText.tsx`: T001에서 정한 Jest 설정을 `mobile/jest.config.js`에 넣는다. 넓은 표는 표만 가로로 스크롤한다
 - [ ] T047 [US1] 앱 약관 보기 `mobile/src/app/terms/index.tsx`, `mobile/src/app/terms/[type].tsx`(C-15): 내용은 웹과 같다. 라이트·다크를 모두 지원한다. 화면 참고: ui-design 2·6장, 시안 C-15
 
