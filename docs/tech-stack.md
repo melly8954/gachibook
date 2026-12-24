@@ -84,7 +84,7 @@ JWT 토큰으로 로그인 상태를 유지한다. 권한 검사는 Spring Secur
 
 Spring 스케줄러로 주기적으로 DB를 보고 기한이 지난 건을 처리한다. 서버를 여러 대 띄워도 같은 작업이 한 번만 돌도록 ShedLock으로 DB에 잠금을 건다.
 대상은 자동 거절(008 FR-005), 회차 전날 안내(009), 알림 90일 보관(009 FR-004), 탈퇴 7일 뒤 개인정보 삭제(004 FR-004),
-공지 예약 게시(010 FR-003), 약관 시행일(003 FR-002), 운영 기록 1년 보관 뒤 삭제(012 FR-008)이다.
+공지 예약 게시(010 FR-003), 운영 기록 1년 보관 뒤 삭제(012 FR-008)이다.
 작업별 주기와 정확한 시각은 각 spec의 plan에서 정한다.
 
 ### 4.4 서버 상태 확인
@@ -101,6 +101,8 @@ Spring Boot Actuator를 쓰고 `health`(상태 값)만 로그인 없이 공개�
 | 스타일 | Tailwind CSS | NativeWind |
 | 서버 데이터 불러오기 | TanStack Query | TanStack Query |
 | 양식과 입력 검사 | React Hook Form, Zod | React Hook Form, Zod |
+| 아이콘 | Lucide (`lucide-react`) | Lucide (`lucide-react-native`) |
+| 마크다운 본문 | `packages/shared`에서 mdast(`mdast-util-from-markdown`과 표 확장)로 해석해 허용 서식만 남기고, 웹 부품으로 그린다 | 같은 해석 결과를 앱 부품으로 그린다 |
 | API 타입 | 서버의 springdoc-openapi 명세에서 openapi-typescript로 생성 | 웹과 같음 |
 | 검증 환경 | 공식 지원 브라우저는 001 plan에서 정한다 | Android 실기기. 에뮬레이터는 쓰지 않는다(constitution "개발 환경 제약") |
 
@@ -148,7 +150,7 @@ spec이 요구하는 것 가운데 기술 선택에 영향을 주는 것을 이 
 | 운영자 2단계 로그인 | 002 FR-005 | 4.2 TOTP. 코드 계산은 java-otp를 쓴다 | - |
 | 주소 검색, 지도 | 006, 007 FR-002 | 7장 (인터페이스만) | 업체 |
 | 링크 미리보기 | 007 FR-003 | 5장 Next.js 메타 태그 | |
-| 마크다운 본문과 미리보기 | 003 FR-002, 010 FR-003 | 웹(Next.js)에서 표시 | 쓸 라이브러리와 허용 서식만 표시하는 방법 |
+| 마크다운 본문과 미리보기 | 003 FR-002, 010 FR-003 | 5장 마크다운 본문. 근거는 [003 research](../specs/003-reference-data/research.md) R5에 있다 | 공지 본문 이미지(010) |
 | 시간에 맞춰 도는 작업 | 4.3의 근거 | 4.3 Spring 스케줄러, ShedLock | 작업별 주기와 시각 |
 | 동시 신청에서 정원 초과 0건 | 008 SC-002 | PostgreSQL의 잠금, 6장 내장 PostgreSQL 테스트 | 잠금 방식 |
 | 동시 수정 거절 | 001 FR-022 | JPA의 버전 열(`@Version`) | |
