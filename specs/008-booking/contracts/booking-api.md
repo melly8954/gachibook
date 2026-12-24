@@ -36,7 +36,7 @@
 - `reason`: 거절됨, 손님 취소, 호스트 취소이고 사유가 있을 때 `{ "code", "text" }`, 아니면 `null`
 - `rejectDueAt`: 신청됨일 때만. `guestCancelDueAt`: 신청됨과 확정됨일 때만
 - `program`: `id`, `title`, `coverImageUrl`, `deleted`, `materials`(준비물의 현재 값)
-- `sessionStartAts`, `roadAddress`, `detailAddress`. 지도에 필요한 값은 007이 정하는 모양을 따른다
+- `sessionStartAts`, `roadAddress`, `detailAddress`. 지도는 `roadAddress`로 그린다(007 research R7)
 - 호스트가 탈퇴해 개인정보가 지워졌으면 `coverImageUrl`, `materials`, 주소가 `null`이고 `deleted`는 참이다
 - `host`: 확정됨일 때만 `{ "activityName", "phone" }`, 아니면 `null`
 - `availableActions`: `CANCEL`, `REDUCE_PEOPLE` 가운데 지금 할 수 있는 것. 인원이 1명이면 `REDUCE_PEOPLE`이 없다
@@ -49,6 +49,7 @@
 |---|---|---|
 | `GET /api/host/bookings` | 아래 조건 | 200, 관리 목록 |
 | `GET /api/host/bookings/pending-count` | | 200, `count`(신청됨 건수) |
+| `GET /api/host/bookings/filter-options` | `programId`(생략 가능) | 200, 조건에서 고를 프로그램과 일정 |
 | `GET /api/host/bookings/{id}` | | 200, 호스트 예약 상세 |
 | `POST /api/host/bookings/confirmations` | `bookingIds`(1~50개. 겹친 ID는 하나로 본다) | 200, `confirmedCount`, `skippedCount` |
 | `POST /api/host/bookings/{id}/confirmation` | | 200, 호스트 예약 상세 |
@@ -61,8 +62,10 @@
 - 목록 조건: `programId`, `scheduleId`, `status`(생략하면 전체), `dateBasis`(`FIRST_SESSION`, `REQUESTED`)와 `from`·`to`, `q`(예약 번호, 예약자 이름, 연락처).
   `from`·`to`는 `2026-12-20` 형식의 KST 날짜이고 양 끝을 포함한다. 기간이 있는데 `dateBasis`가 없으면 `VALIDATION_FAILED`다.
 - 정렬: `firstSessionStartAt`, `requestedAt`. 생략하면 `status=REQUESTED`일 때 `firstSessionStartAt,asc`, 그 밖에는 `requestedAt,desc`다. 값이 같으면 `id` 순이다.
-- 행: `id`, `bookingNumber`, `programTitle`, `firstSessionStartAt`, `sessionCount`, `guestName`, `guestPhone`, `people`, `status`, `requestedAt`, `rejectDueAt`, `rejectDueSoon`.
-  - `rejectDueSoon`은 신청됨이고 자동 거절까지 24시간 이내이면 참이다.
+- 행: `id`, `bookingNumber`, `programTitle`, `firstSessionStartAt`, `sessionCount`, `guestName`, `guestPhone`, `people`, `status`, `requestedAt`, `rejectDueAt`, `rejectDueSoon`, `confirmable`.
+  - `rejectDueSoon`은 신청됨이고 자동 거절까지 24시간 이내이면 참이다. 기한이 이미 지났으면 거짓이다.
+  - `confirmable`은 지금 확정할 수 있으면 참이다. 신청됨이고 자동 거절 기한 전이어야 한다.
+- 고를 프로그램과 일정: `programs`는 `id`, `title`, `deleted`이고 제목 순이다. `schedules`는 `programId`를 보냈을 때만 `id`, `firstSessionStartAt`, `sessionCount`, `cancelled`이고 첫 회차 최신순이다. 예약을 받은 적이 있는 자기 것만 준다. 남의 `programId`면 `schedules`가 비어 있다.
 - 호스트 예약 상세: 손님의 예약 상세에서 `host`, `guestCancelDueAt`, `program.materials`, 주소를 빼고 아래를 더한다.
   - `guestName`, `guestPhone`, `initialPeople`, `lastChangedAt`
   - `hostCancelDueAt`(활성), `noShowDueAt`(완료), `noShowWithdrawDueAt`(노쇼). 해당하지 않으면 `null`

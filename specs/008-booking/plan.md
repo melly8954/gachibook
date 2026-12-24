@@ -37,7 +37,7 @@
 
 **Constraints**: 자동 테스트는 Docker 없이 돈다. 예약자의 이름, 연락처, 사유 글은 로그에 남기지 않는다
 
-**Scale/Scope**: 화면 5개(C-04~C-06은 웹과 앱, H-07과 H-08은 웹), 새 API 15개, 예약 작업 1개, 006·007 화면과 API의 보완(탈퇴한 호스트의 프로그램 처리 포함)
+**Scale/Scope**: 화면 5개(C-04~C-06은 웹과 앱, H-07과 H-08은 웹), 새 API 16개, 예약 작업 1개, 006·007 화면과 API의 보완(탈퇴한 호스트의 프로그램 처리 포함)
 
 ## Constitution Check
 
@@ -52,7 +52,7 @@
 | V. 외부 연동 분리 | 새 외부 연동이 없다. 지도는 007의 부품을 쓴다. 알림을 위한 내부 인터페이스를 미리 만들지 않는다 | 통과 |
 | 개발 환경 제약 | 새 서비스가 없다. 앱은 실기기로 확인한다 | 통과 |
 | 기술 문서 준수 | 잠금은 PostgreSQL, 작업은 Spring 스케줄러와 ShedLock, 목록 조회는 QueryDSL을 쓴다(tech-stack 4장, 8장) | 통과 |
-| 개발 절차: 독립 검토 | 2026-12-25 `plan-reviewer`가 검토했다(높음 1, 중간 5, 낮음 11). 원문으로 확인해 모두 반영하거나 넘길 곳에 적었고, 결정이 필요한 것은 사용자와 정했다(아래 "사용자와 정한 것") | 통과 |
+| 개발 절차: 독립 검토 | 2026-12-25 `plan-reviewer`가 검토했다(높음 1, 중간 5, 낮음 11). 원문으로 확인해 모두 반영하거나 넘길 곳에 적었고, 결정이 필요한 것은 사용자와 정했다(아래 "사용자와 정한 것"). 고친 뒤 새 검토자가 한 번 더 검토했다(높음 0, 중간 5, 낮음 9). 이 지적도 모두 반영했다. 두 번 모두 주요 결정이나 고친 곳을 적은 메모를 함께 넘겼다 | 통과 |
 
 Phase 1 설계 뒤 다시 확인: 통과. 설계 문서가 위 판단을 바꾸지 않는다.
 
@@ -63,6 +63,8 @@ Phase 1 설계 뒤 다시 확인: 통과. 설계 문서가 위 판단을 바꾸�
 | 신청하는 사이 바뀐 가격 | 거절하고 새 금액을 보인 뒤 다시 신청하게 한다 | spec C-04 |
 | 첫 회차가 시작된 일정 | 회차 일시를 바꿀 수 없다 | 006 spec FR-007 |
 | C-04의 이탈 경고 | 보인다 | spec Clarifications |
+| 기한이 지난 신청이 남은 일정의 취소 | 그 신청도 호스트 취소로 바꾼다 | spec Assumptions |
+| 호스트가 탈퇴할 때 손님이 쓴 사유 글 | 함께 지운다 | spec Clarifications, data-model 4장 |
 | 자동 거절과 완료의 반영 | 10분마다 확인한다. 그만큼 늦게 반영되는 것을 받아들인다 | spec Assumptions |
 
 그 밖의 값(사유의 글자 수, 한 번에 확정하는 50건, 예약 번호의 모양)은 plan의 기본값이다.
@@ -96,20 +98,22 @@ server/src/main/java/com/gachibook/
 │   └── job/                 # 자동 거절과 완료
 ├── member/                  # 고침: 탈퇴 거절, 개인정보 삭제
 ├── host/resignation/        # 고침: 그만두기 거절
-├── program/                 # 고침: 006의 일정·프로그램 제약, 예약 수, 개인정보 삭제
-└── (007의 패키지)            # 고침: 잔여석
+└── program/                 # 고침: 006의 일정·프로그램 제약, 예약 수, 개인정보 삭제
+    └── search/              # 고침: 007의 잔여석
 
 server/src/main/resources/db/migration/   # 테이블 두 개, 시퀀스
 
 packages/shared/src/         # 상태 이름, 예상 금액 계산
 
 web/src/
+├── app/(customer)/programs/[programId]/        # 고침: C-03의 "예약하기" 버튼
 ├── app/(customer)/programs/[programId]/book/   # C-04
 ├── app/(customer)/bookings/                    # C-05, C-06
 ├── app/host/(center)/bookings/                 # H-07, H-08
 └── components/                                 # 인원 고르기, 표의 여러 건 고르기
 
 mobile/src/app/
+├── programs/[programId]                        # 고침: C-03의 "예약하기" 버튼
 ├── programs/[programId]/book                   # C-04
 ├── (tabs)/bookings                             # C-05
 └── bookings/[id]                               # C-06
@@ -123,8 +127,11 @@ mobile/src/app/
 |---|---|
 | 회원 로그인, 탈퇴와 개인정보 삭제, 스케줄러와 ShedLock | 004 |
 | 호스트 상태, 그만두기, 호스트 센터 뼈대와 메뉴 숫자 | 005 |
-| 프로그램과 일정의 데이터, API, 화면. 006 plan이 병합되면 [contracts/integration.md](contracts/integration.md) 1장과 다시 대조한다 | 006 |
+| 프로그램과 일정의 데이터, API, 화면 | 006 |
 | C-03과 지도 부품, 앱의 프로그램 상세 | 007 |
+
+006의 소요 시간 변경 거절(FR-001)과 탈퇴 뒤 처리(FR-010)는 006의 병합 전 초안에만 있다. 그래서 문서도 006, 007, 008 순서로 병합하고, 008을 병합하기 전에
+[contracts/integration.md](contracts/integration.md)를 병합된 두 plan과 다시 대조한다.
 
 서버의 `core`와 `guest`는 006의 서버 뒤에, C-04의 진입과 C-06의 지도는 007 뒤에 시작한다.
 
