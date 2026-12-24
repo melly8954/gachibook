@@ -18,6 +18,7 @@ export type PagedResult<T> = { items: T[]; page: number; size: number; totalElem
 type PagedListProps<T> = {
   caption: string;
   control: ListParamsControl;
+  /** 비어 있으면 검색 조건 칸을 두지 않는다 */
   filters: FilterField[];
   query: UseQueryResult<PagedResult<T>>;
   columns: Column<T>[];
@@ -48,7 +49,7 @@ export function PagedList<T>({ caption, control, filters, query, columns, rowKey
 
   return (
     <>
-      <FilterPanel control={control} fields={filters} />
+      {filters.length > 0 && <FilterPanel control={control} fields={filters} />}
       <QueryView query={query}>
         {(result) => (
           <>
