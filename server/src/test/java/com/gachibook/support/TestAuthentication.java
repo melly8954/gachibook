@@ -5,15 +5,15 @@ import com.gachibook.common.security.PrincipalType;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Optional;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
 import org.springframework.web.util.WebUtils;
 
-/** 테스트 전용 로그인. 토큰은 "MEMBER-5"처럼 주체 종류와 ID다. 실제 회원 토큰은 004가 만든다 */
-@TestConfiguration(proxyBeanMethods = false)
-public class TestAuthentication {
+/** 테스트 전용 로그인. 토큰은 "MEMBER-5"처럼 주체 종류와 ID다. ApiTestBase가 실제 구현 대신 끼운다 */
+public final class TestAuthentication {
 
     private static final String BEARER = "Bearer ";
+
+    private TestAuthentication() {
+    }
 
     public static String token(PrincipalType type, long id) {
         return type + "-" + id;
@@ -23,12 +23,10 @@ public class TestAuthentication {
         return "TEST_" + type;
     }
 
-    @Bean
-    PrincipalResolver testMemberResolver() {
+    static PrincipalResolver memberResolver() {
         return new TestResolver(PrincipalType.MEMBER);
     }
 
-    // 운영자용은 실제 구현이 있어 ApiTestBase가 바꿔 끼움
     static PrincipalResolver operatorResolver() {
         return new TestResolver(PrincipalType.OPERATOR);
     }

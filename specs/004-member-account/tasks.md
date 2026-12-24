@@ -30,7 +30,7 @@ description: "004 회원 계정 구현 작업 목록"
 
 **구현 브랜치**: `feat/004-server-login` (Phase 1~3을 함께. 002 단위 A와 003 단위 B가 develop에 병합된 뒤 시작한다)
 
-- [ ] T001 메일 설정을 더한다: `server/src/main/resources/application-local.yml`에 `gachibook.mail.type: log`, `application-dev.yml`과 `application-prod.yml`에 `resend`. 공통 `application.yml`에는 `gachibook.mail.type`의 기본값을 두지 않는다. `RESEND_API_KEY`, `MAIL_FROM`, `WEB_BASE_URL`(`local`만 기본값 `http://localhost:3000`)을 환경 변수로 받고 `.env.example`에 이름과 설명을 더한다. `server/src/test/resources/application-test.yml`에는 시험용 웹 주소만 둔다(quickstart 1장, research R6)
+- [X] T001 메일 설정을 더한다: `server/src/main/resources/application-local.yml`에 `gachibook.mail.type: log`, `application-dev.yml`과 `application-prod.yml`에 `resend`. 공통 `application.yml`에는 `gachibook.mail.type`의 기본값을 두지 않는다. `RESEND_API_KEY`, `MAIL_FROM`, `WEB_BASE_URL`(`local`만 기본값 `http://localhost:3000`)을 환경 변수로 받고 `.env.example`에 이름과 설명을 더한다. `server/src/test/resources/application-test.yml`에는 시험용 웹 주소만 둔다(quickstart 1장, research R6)
 
 ---
 
@@ -40,17 +40,17 @@ description: "004 회원 계정 구현 작업 목록"
 
 ### 메일
 
-- [ ] T002 [P] 메일 테스트 `{test}common/mail/ResendMailSenderTest.java`를 먼저 쓴다: 가짜 HTTP 서버로 `POST /emails`의 주소, 인증 헤더, 본문을 확인한다. 4xx·5xx와 응답 10초 초과는 실패다. 실패 로그에 받는 사람과 본문이 없다. `gachibook.mail.type`이 없으면 `MailSender` 빈이 없어 서버가 뜨지 않는다. 테스트는 가짜(T004)가 그 빈을 대신한다(quickstart 2장 "Resend")
-- [ ] T003 `{main}common/mail/`에 `MailSender.java`, `LogMailSender.java`, `ResendMailSender.java`, `MailProperties.java`를 만든다. Resend는 Spring `RestClient`로 부르고 연결 3초, 응답 10초에 끊는다. `resend`일 때 키나 보내는 주소가 비어 있으면 서버가 뜨지 않게 한다(T002, research R6)
-- [ ] T004 가짜 메일 `{test}support/FakeMailSender.java`를 만들어 `{test}support/IntegrationTestBase.java`에 넣는다. 보낸 메일을 모으고, 실패를 흉내 내고, 뒤에서 보내는 메일이 도착할 때까지 기다릴 수 있다. 001~003의 서버 테스트가 그대로 통과한다(plan "이미 있는 코드와 맞추기")
+- [X] T002 [P] 메일 테스트 `{test}common/mail/ResendMailSenderTest.java`를 먼저 쓴다: 가짜 HTTP 서버로 `POST /emails`의 주소, 인증 헤더, 본문을 확인한다. 4xx·5xx와 응답 10초 초과는 실패다. 실패 로그에 받는 사람과 본문이 없다. `gachibook.mail.type`이 없으면 `MailSender` 빈이 없어 서버가 뜨지 않는다. 테스트는 가짜(T004)가 그 빈을 대신한다(quickstart 2장 "Resend")
+- [X] T003 `{main}common/mail/`에 `MailSender.java`, `LogMailSender.java`, `ResendMailSender.java`, `MailProperties.java`를 만든다. Resend는 Spring `RestClient`로 부르고 연결 3초, 응답 10초에 끊는다. `resend`일 때 키나 보내는 주소가 비어 있으면 서버가 뜨지 않게 한다(T002, research R6)
+- [X] T004 가짜 메일 `{test}support/FakeMailSender.java`를 만들어 `{test}support/IntegrationTestBase.java`에 넣는다. 보낸 메일을 모으고, 실패를 흉내 내고, 뒤에서 보내는 메일이 도착할 때까지 기다릴 수 있다. 001~003의 서버 테스트가 그대로 통과한다(plan "이미 있는 코드와 맞추기")
 
 ### 데이터와 테스트 기반
 
-- [ ] T005 마이그레이션 `server/src/main/resources/db/migration/V<다음>__member.sql`: data-model 1~3장과 5장의 `member`, `member_session`, `email_verification`, `mail_send_limit`을 만들고 `terms_consent.member_id`에 외래 키를 더한다. 열은 문서 그대로다: `email` `varchar(254)` "겹칠 수 없다(유일 제약)", `password_hash` `varchar(100)`, `name` `varchar(50) COLLATE "C"`, `phone` `varchar(11)`, `status` `varchar(12)`(`ACTIVE`, `WITHDRAWING`, `DELETED`), `session_epoch` `integer`, `kind` `varchar(12)`(`WEB`, `WEB_REMEMBER`, `APP`), `refresh_token_hash` "겹치지 않는다", `purpose` `varchar(20)`(`SIGNUP`, `PASSWORD_RESET`). 상태마다 비어 있어야 하는 열의 표를 CHECK로 옮긴다
-- [ ] T006 회원 엔티티와 저장소 `{main}member/account/Member.java`(`MutableEntity` 상속, `@DynamicUpdate`), `MemberStatus.java`, `MemberRepository.java`(이메일로 찾기, 잠그고 찾기). 이메일은 앞뒤 공백을 빼고 소문자로 바꾸는 `{main}member/account/Emails.java` 하나를 거친다(T005, data-model 1장)
-- [ ] T007 [P] 이름과 연락처 테스트 `{test}member/account/PhoneNumberTest.java`를 먼저 쓰고 `{main}member/account/PhoneNumber.java`, `MemberName.java`를 만든다: 하이픈과 공백을 뺀다. `010`은 뒤 8자리만, `011`·`016`~`019`는 뒤 7~8자리를 받는다. 이름은 앞뒤 공백을 빼고 1~50자다(research R10)
-- [ ] T008 004의 테스트 기반 `{test}support/MemberApiTestBase.java`를 만든다. 실제 로그인 구현과 실제 `PublicApis`, 바꿀 수 있는 시계(`MutableClock`), 가짜 메일을 쓰고, 웹(쿠키와 CSRF 헤더)과 앱(`X-Client-Type: APP`, `Authorization`)으로 요청을 이어 보내는 도우미를 둔다. 회원을 바로 만드는 도우미도 둔다. 002의 `OperatorApiTestBase`와 겹치는 HTTP 도우미는 함께 쓰게 뺀다. 실제 HTTP로 요청해 롤백할 수 없으므로 테스트마다 회원 관련 테이블과 가짜 메일을 비운다(T004, T006)
-- [ ] T009 003의 동의 테스트 `{test}terms/TermsConsentServiceTest.java`가 회원을 먼저 만들게 고친다. 외래 키가 생겨 회원 없이는 저장할 수 없다(T006)
+- [X] T005 마이그레이션 `server/src/main/resources/db/migration/V<다음>__member.sql`: data-model 1~3장과 5장의 `member`, `member_session`, `email_verification`, `mail_send_limit`을 만들고 `terms_consent.member_id`에 외래 키를 더한다. 열은 문서 그대로다: `email` `varchar(254)` "겹칠 수 없다(유일 제약)", `password_hash` `varchar(100)`, `name` `varchar(50) COLLATE "C"`, `phone` `varchar(11)`, `status` `varchar(12)`(`ACTIVE`, `WITHDRAWING`, `DELETED`), `session_epoch` `integer`, `kind` `varchar(12)`(`WEB`, `WEB_REMEMBER`, `APP`), `refresh_token_hash` "겹치지 않는다", `purpose` `varchar(20)`(`SIGNUP`, `PASSWORD_RESET`). 상태마다 비어 있어야 하는 열의 표를 CHECK로 옮긴다
+- [X] T006 회원 엔티티와 저장소 `{main}member/account/Member.java`(`MutableEntity` 상속, `@DynamicUpdate`), `MemberStatus.java`, `MemberRepository.java`(이메일로 찾기, 잠그고 찾기). 이메일은 앞뒤 공백을 빼고 소문자로 바꾸는 002의 `{main}common/login/LoginEmail.java` 하나를 거친다(T005, data-model 1장)
+- [X] T007 [P] 이름과 연락처 테스트 `{test}member/account/PhoneNumberTest.java`를 먼저 쓰고 `{main}member/account/PhoneNumber.java`, `MemberName.java`를 만든다: 하이픈과 공백을 뺀다. `010`은 뒤 8자리만, `011`·`016`~`019`는 뒤 7~8자리를 받는다. 이름은 앞뒤 공백을 빼고 1~50자다(research R10)
+- [X] T008 004의 테스트 기반 `{test}support/MemberApiTestBase.java`를 만든다. 실제 로그인 구현과 실제 `PublicApis`, 바꿀 수 있는 시계(`MutableClock`), 가짜 메일을 쓰고, 웹(쿠키와 CSRF 헤더)과 앱(`X-Client-Type: APP`, `Authorization`)으로 요청을 이어 보내는 도우미를 둔다. 회원을 바로 만드는 도우미도 둔다. 쿠키를 이어 보내는 도우미는 `{test}support/CookieBrowser.java`로 빼서 002의 `OperatorApiTestBase`와 함께 쓴다. 실제 HTTP로 요청해 롤백할 수 없으므로 테스트마다 회원 관련 테이블과 가짜 메일을 비운다(T004, T006)
+- [X] T009 003의 동의 테스트 `{test}terms/TermsConsentServiceTest.java`가 회원을 먼저 만들게 고친다. 외래 키가 생겨 회원 없이는 저장할 수 없다(T006)
 
 **Checkpoint**: T002, T007와 001~003의 서버 테스트가 모두 통과하고 서버가 `local`로 뜬다.
 
@@ -66,30 +66,30 @@ description: "004 회원 계정 구현 작업 목록"
 
 ### Tests for 단위 A (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T010 [P] [US1] 가입 테스트 `{test}member/signup/SignupApiTest.java`: 웹과 앱으로 가입하면 201이고 바로 `GET /api/me`가 200이며 동의 두 건이 남는다. `ageConfirmed` 거짓, 약관 ID 없음, 비밀번호 규칙 위반, 잘못된 연락처, 51자 이름은 400 `VALIDATION_FAILED`(`field` 확인), 다른 회원과 같은 연락처는 성공. 확인 토큰이 없거나 다른 이메일의 것이거나 30분이 지나면 422 `SIGNUP_VERIFICATION_EXPIRED`. 이전 약관 ID면 422 `TERMS_OUTDATED`이고 회원이 없으며, 같은 확인 토큰에 새 ID로 다시 하면 성공(FR-001, 003 수용 시나리오 4)
-- [ ] T011 [P] [US1] 인증 코드 테스트 `{test}member/signup/EmailCodeApiTest.java`: 5번 틀린 뒤 맞는 코드, 10분 뒤, 새로 받은 뒤 옛 코드는 422 `SIGNUP_CODE_INVALID`. 틀린 코드 20개를 동시에 보내도 확인은 5번. 이미 가입한 이메일은 코드 요청의 상태·본문이 없는 이메일과 같고, 코드가 맞은 뒤에만 422 `SIGNUP_EMAIL_TAKEN`(research R4)
-- [ ] T012 [P] [US1] 발송 제한 테스트 `{test}member/signup/MailSendLimitTest.java`: 60초 안에 다시, 1시간에 6번째는 429 `MAIL_SEND_LIMITED`와 `retryAfterSeconds`. 용도가 다르면 따로 센다. 동시에 두 번 요청하면 한 통만 간다. 메일이 실패하면 503 `TEMPORARY_ERROR`이고 바로 다시 받을 수 있다(research R6)
-- [ ] T013 [P] [US1] 동시 가입 테스트 `{test}member/signup/SignupConcurrencyTest.java`: 같은 확인 토큰으로 동시에 두 번 보내면 하나만 성공하고 다른 하나는 422 `SIGNUP_VERIFICATION_EXPIRED`다. 이메일 유일 제약에 걸리면 500이 아니라 422 `SIGNUP_EMAIL_TAKEN`이다
-- [ ] T014 [P] [US1] 채널과 쿠키 테스트 `{test}member/auth/LoginChannelTest.java`: 웹은 쿠키만 받고 본문의 `tokens`는 `null`, 앱은 본문만 받고 쿠키가 없다. 두 쿠키의 이름, 경로, HttpOnly, SameSite, Secure, 유효 시간이 research R1과 같다. `Authorization` 헤더가 있으면 쿠키를 보지 않는다. 웹의 `remember`에 따라 쿠키의 만료 시각이 다르고, 앱의 `remember`는 무시한다(research R1, R2)
-- [ ] T015 [P] [US1] CSRF 테스트 `{test}member/auth/MemberCsrfTest.java`: `/api/auth/**`의 모든 상태 변경 요청을 CSRF 헤더 없이 보내면 로그인하지 않았어도 403 `CSRF_INVALID`. API 목록은 `PublicApis`에서 읽어, 뒤에 더하는 API도 걸리게 한다. `X-Client-Type: APP`에 회원 쿠키만 붙인 갱신은 401이다(tech-stack 4.2, research R2)
-- [ ] T016 [P] [US1] 로그인 유지 테스트 `{test}member/auth/MemberSessionLifetimeTest.java`: `WEB`은 25시간 뒤 401, `WEB_REMEMBER`는 13일마다 쓰면 유지되고 15일 쉬면 401, `APP`은 1년 뒤에도 갱신된다. 접근 토큰은 10분 뒤 401이고 갱신하면 다시 된다. `WEB_REMEMBER`를 갱신하면 쿠키도 다시 14일이다. 로그아웃하면 그 기기만 끝나고, 같은 브라우저에서 다시 로그인하면 이전 기록이 지워진다(C-07, research R1)
-- [ ] T017 [P] [US1] 로그인 실패 테스트 `{test}member/auth/MemberLoginFailureTest.java`: 없는 이메일과 틀린 비밀번호의 상태·코드·본문이 같다. 5번 틀리면 맞는 비밀번호도 429 `LOGIN_BLOCKED`와 `retryAfterSeconds`, 10분 뒤에는 된다. 막혀 있어도 이미 로그인한 기기는 된다. 같은 이메일의 운영자 횟수와 섞이지 않는다(C-07, research R7)
+- [X] T010 [P] [US1] 가입 테스트 `{test}member/signup/SignupApiTest.java`: 웹과 앱으로 가입하면 201이고 바로 `GET /api/me`가 200이며 동의 두 건이 남는다. `ageConfirmed` 거짓, 약관 ID 없음, 비밀번호 규칙 위반, 잘못된 연락처, 51자 이름은 400 `VALIDATION_FAILED`(`field` 확인), 다른 회원과 같은 연락처는 성공. 확인 토큰이 없거나 다른 이메일의 것이거나 30분이 지나면 422 `SIGNUP_VERIFICATION_EXPIRED`. 이전 약관 ID면 422 `TERMS_OUTDATED`이고 회원이 없으며, 같은 확인 토큰에 새 ID로 다시 하면 성공(FR-001, 003 수용 시나리오 4)
+- [X] T011 [P] [US1] 인증 코드 테스트 `{test}member/signup/EmailCodeApiTest.java`: 5번 틀린 뒤 맞는 코드, 10분 뒤, 새로 받은 뒤 옛 코드는 422 `SIGNUP_CODE_INVALID`. 틀린 코드 20개를 동시에 보내도 확인은 5번. 이미 가입한 이메일은 코드 요청의 상태·본문이 없는 이메일과 같고, 코드가 맞은 뒤에만 422 `SIGNUP_EMAIL_TAKEN`(research R4)
+- [X] T012 [P] [US1] 발송 제한 테스트 `{test}member/signup/MailSendLimitTest.java`: 60초 안에 다시, 1시간에 6번째는 429 `MAIL_SEND_LIMITED`와 `retryAfterSeconds`. 용도가 다르면 따로 센다. 동시에 두 번 요청하면 한 통만 간다. 메일이 실패하면 503 `TEMPORARY_ERROR`이고 바로 다시 받을 수 있다(research R6)
+- [X] T013 [P] [US1] 동시 가입 테스트 `{test}member/signup/SignupConcurrencyTest.java`: 같은 확인 토큰으로 동시에 두 번 보내면 하나만 성공하고 다른 하나는 422 `SIGNUP_VERIFICATION_EXPIRED`다. 이메일 유일 제약에 걸리면 500이 아니라 422 `SIGNUP_EMAIL_TAKEN`이다
+- [X] T014 [P] [US1] 채널과 쿠키 테스트 `{test}member/auth/LoginChannelTest.java`: 웹은 쿠키만 받고 본문의 `tokens`는 `null`, 앱은 본문만 받고 쿠키가 없다. 두 쿠키의 이름, 경로, HttpOnly, SameSite, Secure, 유효 시간이 research R1과 같다. `Authorization` 헤더가 있으면 쿠키를 보지 않는다. 웹의 `remember`에 따라 쿠키의 만료 시각이 다르고, 앱의 `remember`는 무시한다(research R1, R2)
+- [X] T015 [P] [US1] CSRF 테스트 `{test}member/auth/MemberCsrfTest.java`: `/api/auth/**`의 모든 상태 변경 요청을 CSRF 헤더 없이 보내면 로그인하지 않았어도 403 `CSRF_INVALID`. API 목록은 `PublicApis`에서 읽어, 뒤에 더하는 API도 걸리게 한다. `X-Client-Type: APP`에 회원 쿠키만 붙인 갱신은 401이다(tech-stack 4.2, research R2)
+- [X] T016 [P] [US1] 로그인 유지 테스트 `{test}member/auth/MemberSessionLifetimeTest.java`: `WEB`은 25시간 뒤 401, `WEB_REMEMBER`는 13일마다 쓰면 유지되고 15일 쉬면 401, `APP`은 1년 뒤에도 갱신된다. 접근 토큰은 10분 뒤 401이고 갱신하면 다시 된다. `WEB_REMEMBER`를 갱신하면 쿠키도 다시 14일이다. 로그아웃하면 그 기기만 끝나고, 같은 브라우저에서 다시 로그인하면 이전 기록이 지워진다(C-07, research R1)
+- [X] T017 [P] [US1] 로그인 실패 테스트 `{test}member/auth/MemberLoginFailureTest.java`: 없는 이메일과 틀린 비밀번호의 상태·코드·본문이 같다. 5번 틀리면 맞는 비밀번호도 429 `LOGIN_BLOCKED`와 `retryAfterSeconds`, 10분 뒤에는 된다. 막혀 있어도 이미 로그인한 기기는 된다. 같은 이메일의 운영자 횟수와 섞이지 않는다(C-07, research R7)
 
 ### Implementation for 단위 A
 
-- [ ] T018 [US1] `{main}common/response/ErrorCode.java`에 `MAIL_SEND_LIMITED`(429), `SIGNUP_CODE_INVALID`, `SIGNUP_EMAIL_TAKEN`, `SIGNUP_VERIFICATION_EXPIRED`(모두 422)를 손님 말투(해요체, ui-design 9장)로 더한다. 002의 규칙대로 관리자용 문구 칸도 채운다(contracts/member-api.md 4장)
-- [ ] T019 [US1] 로그인 기록 `{main}member/auth/MemberSession.java`, `MemberSessionRepository.java`, `SessionKind.java`, `MemberSessionService.java`: 만들기, 유효 조건(data-model 2장), 갱신 토큰 확인, 로그아웃. `last_used_at`은 "1시간이 지났을 때만 새로 적는다". 갱신 토큰은 임의 값 256비트이고 SHA-256 값만 저장한다(research R1)
-- [ ] T020 [US1] `{main}member/auth/MemberPrincipalResolver.java`(`Authorization` 헤더가 있으면 그것만, 없으면 `gb_member_access` 쿠키. 로그인 기록 ID를 요청 속성에 남김)와 `{main}member/account/MemberAccountStatusReader.java`(`ACTIVE`만 `CUSTOMER`)를 만든다(T019, 001 research R5)
-- [ ] T021 [US1] 001 테스트를 실제 빈에 맞춘다: `{test}support/ApiTestBase.java`가 회원용 `PrincipalResolver`와 `AccountStatusReader`를 `@TestBean`으로 바꿔 끼우고, `TestAuthentication.java`와 `FakeAccountStatusReader.java`에서 회원용 빈 등록을 뺀다. 001~003의 서버 테스트를 모두 다시 돌린다(T020, plan "이미 있는 코드와 맞추기")
-- [ ] T022 [US1] 채널별 응답 `{main}member/auth/LoginResponses.java`: `X-Client-Type: APP`이면 본문, 없으면 쿠키로 토큰을 준다. 쿠키를 만들고 지우는 일을 여기에 모은다(T014, research R1, R2)
-- [ ] T023 [US1] `{main}member/auth/MemberLoginService.java`: 연속 실패 확인 → 비밀번호 확인 → 로그인 기록 만들기. 없는 이메일도 비밀번호 계산을 한 번 한다. 기록에는 비밀번호를 확인할 때 읽은 `session_epoch`를 적는다. 성공하면 실패 기록을 지운다. 잠그는 순서는 `login_failure` → `member`다(research R3, R7, R9)
-- [ ] T024 [US1] `{main}member/signup/MailSendLimiter.java`: `(purpose, email)` 행을 잠그고 "60초 안에는 다시 보내지 않는다", 1시간에 "최대 5"를 지킨다. 발송이 실패하면 횟수와 마지막 시각을 보내기 전으로 되돌린다. 단위 B의 재설정도 함께 쓴다(T012, research R6)
-- [ ] T025 [US1] `{main}member/signup/EmailVerificationService.java`와 엔티티·저장소, 메일 문구 `{main}member/signup/SignupMail.java`: 코드 만들기(`SecureRandom` 6자리, bcrypt, 10분), 메일은 트랜잭션 밖에서 보내기, 확인(5번, 틀려도 횟수 저장), 확인 토큰(256비트, SHA-256, 30분). 이미 있는 회원은 코드가 맞은 뒤에만 알린다(T011, research R4)
-- [ ] T026 [US1] `{main}member/signup/SignupService.java`: 트랜잭션 하나로 인증 행 잠금과 확인 → 회원 저장 → 003의 `TermsConsentService` → 로그인 기록 → 인증 행 지우기. 이메일 유일 제약 위반은 `ConstraintViolations`로 찾아 `SIGNUP_EMAIL_TAKEN`으로 바꾼다. 비밀번호는 002의 `PasswordPolicy`로 확인한다(T010, T013, research R4)
-- [ ] T027 [US1] `{main}member/auth/MemberAuthController.java`와 `{main}member/signup/SignupController.java`에 contracts/member-api.md 2장의 `email-codes`, `email-codes/verify`, `signup`, `login`, `refresh`, `logout` 6개를 만든다. 요청 본문이 로그에 남지 않게 한다(012 FR-005)
-- [ ] T028 [US1] `{main}member/account/MyInfoController.java`에 `GET /api/me`를 만든다. 응답은 contracts/member-api.md 3장의 다섯 칸이다
-- [ ] T029 [US1] `{main}common/security/PublicApis.java`에 위 6개를 근거 주석(001 FR-023)과 함께 하나씩 올리고, `SecurityConfig.java`의 CSRF 검사에 `/api/auth/**`의 상태 변경 요청을 더한다. `X-Client-Type: APP`이 있으면 검사에서 뺀다(T015, research R2)
-- [ ] T030 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다
+- [X] T018 [US1] `{main}common/response/ErrorCode.java`에 `MAIL_SEND_LIMITED`(429), `SIGNUP_CODE_INVALID`, `SIGNUP_EMAIL_TAKEN`, `SIGNUP_VERIFICATION_EXPIRED`(모두 422)를 손님 말투(해요체, ui-design 9장)로 더한다. 002의 규칙대로 관리자용 문구 칸도 채운다(contracts/member-api.md 4장)
+- [X] T019 [US1] 로그인 기록 `{main}member/auth/MemberSession.java`, `MemberSessionRepository.java`, `SessionKind.java`, `MemberSessionService.java`: 만들기, 유효 조건(data-model 2장), 갱신 토큰 확인, 로그아웃. `last_used_at`은 "1시간이 지났을 때만 새로 적는다". 갱신 토큰은 임의 값 256비트이고 SHA-256 값만 저장한다(research R1)
+- [X] T020 [US1] `{main}member/auth/MemberPrincipalResolver.java`(`Authorization` 헤더가 있으면 그것만, 없으면 `gb_member_access` 쿠키. 로그인 기록 ID를 요청 속성에 남김)와 `{main}member/account/MemberAccountStatusReader.java`(`ACTIVE`만 `CUSTOMER`)를 만든다(T019, 001 research R5)
+- [X] T021 [US1] 001 테스트를 실제 빈에 맞춘다: `{test}support/ApiTestBase.java`가 회원용 `PrincipalResolver`와 `AccountStatusReader`를 `@TestBean`으로 바꿔 끼우고, `TestAuthentication.java`와 `FakeAccountStatusReader.java`에서 회원용 빈 등록을 뺀다. 001~003의 서버 테스트를 모두 다시 돌린다(T020, plan "이미 있는 코드와 맞추기")
+- [X] T022 [US1] 채널별 응답 `{main}member/auth/LoginResponses.java`: `X-Client-Type: APP`이면 본문, 없으면 쿠키로 토큰을 준다. 쿠키를 만들고 지우는 일을 여기에 모은다(T014, research R1, R2)
+- [X] T023 [US1] `{main}member/auth/MemberLoginService.java`: 연속 실패 확인 → 비밀번호 확인 → 로그인 기록 만들기. 없는 이메일도 비밀번호 계산을 한 번 한다. 기록에는 비밀번호를 확인할 때 읽은 `session_epoch`를 적는다. 성공하면 실패 기록을 지운다. 잠그는 순서는 `login_failure` → `member`다(research R3, R7, R9)
+- [X] T024 [US1] `{main}member/signup/MailSendLimiter.java`: `(purpose, email)` 행을 잠그고 "60초 안에는 다시 보내지 않는다", 1시간에 "최대 5"를 지킨다. 발송이 실패하면 횟수와 마지막 시각을 보내기 전으로 되돌린다. 단위 B의 재설정도 함께 쓴다(T012, research R6)
+- [X] T025 [US1] `{main}member/signup/EmailVerificationService.java`와 엔티티·저장소, 메일 문구 `{main}member/signup/SignupMail.java`: 코드 만들기(`SecureRandom` 6자리, bcrypt, 10분), 메일은 트랜잭션 밖에서 보내기, 확인(5번, 틀려도 횟수 저장), 확인 토큰(256비트, SHA-256, 30분). 이미 있는 회원은 코드가 맞은 뒤에만 알린다(T011, research R4)
+- [X] T026 [US1] `{main}member/signup/SignupService.java`: 트랜잭션 하나로 인증 행 잠금과 확인 → 회원 저장 → 003의 `TermsConsentService` → 로그인 기록 → 인증 행 지우기. 이메일 유일 제약 위반은 `ConstraintViolations`로 찾아 `SIGNUP_EMAIL_TAKEN`으로 바꾼다. 비밀번호는 002의 `PasswordPolicy`로 확인한다(T010, T013, research R4)
+- [X] T027 [US1] `{main}member/auth/MemberAuthController.java`와 `{main}member/signup/SignupController.java`에 contracts/member-api.md 2장의 `email-codes`, `email-codes/verify`, `signup`, `login`, `refresh`, `logout` 6개를 만든다. 요청 본문이 로그에 남지 않게 한다(012 FR-005)
+- [X] T028 [US1] `{main}member/account/MyInfoController.java`에 `GET /api/me`를 만든다. 응답은 contracts/member-api.md 3장의 다섯 칸이다
+- [X] T029 [US1] `{main}common/security/PublicApis.java`에 위 6개를 근거 주석(001 FR-023)과 함께 하나씩 올리고, `SecurityConfig.java`의 CSRF 검사에 `/api/auth/**`의 상태 변경 요청을 더한다. `X-Client-Type: APP`이 있으면 검사에서 뺀다(T015, research R2)
+- [X] T030 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다
 
 **Checkpoint**: T010~T017과 기존 서버 테스트가 모두 통과한다. 005, 008, 009가 실제 회원 로그인 위에서 진행할 수 있다.
 

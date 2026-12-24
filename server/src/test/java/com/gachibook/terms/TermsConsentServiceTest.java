@@ -8,6 +8,7 @@ import com.gachibook.common.response.ErrorCode;
 import com.gachibook.support.ConcurrentRequests;
 import com.gachibook.support.ConcurrentRequests.Sql;
 import java.time.Instant;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.IllegalTransactionStateException;
@@ -22,6 +23,17 @@ class TermsConsentServiceTest extends TermsTestBase {
 
     @Autowired
     TransactionTemplate signUp;
+
+    // 동의 기록은 있는 회원만 가리킬 수 있음
+    @BeforeEach
+    void member() {
+        jdbc.execute("delete from member");
+        jdbc.update("""
+                insert into member (id, email, password_hash, name, phone, status, session_epoch, version, created_at,
+                                    updated_at)
+                overriding system value
+                values (?, 'gachi@example.com', 'hash', '김가치', '01012345678', 'ACTIVE', 0, 0, now(), now())""", MEMBER);
+    }
 
     @Test
     void 두_문서의_현재_버전이면_두_건을_기록한다() {

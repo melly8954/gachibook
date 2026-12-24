@@ -18,11 +18,9 @@ import org.springframework.test.context.bean.override.convention.TestBean;
  *
  * <p>명세 내보내기에 시험용 API가 섞이지 않게 HttpTestBase와 나눈다.
  */
-@Import({TestAuthentication.class, FakeAccountStatusReader.Config.class, ProbeController.class,
-        MutableClock.Config.class, ProbeItemController.class, ProbeItemService.class})
+@Import({ProbeController.class, MutableClock.Config.class, ProbeItemController.class, ProbeItemService.class})
 public abstract class ApiTestBase extends HttpTestBase {
 
-    @Autowired
     protected FakeAccountStatusReader members;
 
     protected FakeAccountStatusReader operators;
@@ -30,12 +28,26 @@ public abstract class ApiTestBase extends HttpTestBase {
     @Autowired
     protected MutableClock clock;
 
-    // 이름을 적지 않으면 종류가 같은 회원용 가짜가 바뀔 수 있음
+    // 종류가 같은 빈이 회원용과 운영자용 둘이라 이름으로 고름
+    @TestBean(name = "memberPrincipalResolver")
+    PrincipalResolver memberResolver;
+
+    @TestBean(name = "memberAccountStatusReader")
+    AccountStatusReader memberReader;
+
     @TestBean(name = "operatorPrincipalResolver")
     PrincipalResolver operatorResolver;
 
     @TestBean(name = "operatorAccountStatusReader")
     AccountStatusReader operatorReader;
+
+    static PrincipalResolver memberResolver() {
+        return TestAuthentication.memberResolver();
+    }
+
+    static AccountStatusReader memberReader() {
+        return FakeAccountStatusReader.forMembers();
+    }
 
     static PrincipalResolver operatorResolver() {
         return TestAuthentication.operatorResolver();
@@ -52,6 +64,7 @@ public abstract class ApiTestBase extends HttpTestBase {
 
     @BeforeEach
     void clearAccounts() {
+        members = (FakeAccountStatusReader) memberReader;
         operators = (FakeAccountStatusReader) operatorReader;
         members.clear();
         operators.clear();

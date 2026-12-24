@@ -65,6 +65,10 @@ gachibook:
     email: ${BOOTSTRAP_ADMIN_EMAIL:}
     name: ${BOOTSTRAP_ADMIN_NAME:}
     password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+  mail:
+    # 보내는 방법(type)은 환경마다 정한다. 기본값을 두면 운영에서 인증 코드가 로그에 남을 수 있다 (004 research R6)
+    resend-api-key: ${RESEND_API_KEY:}
+    from: ${MAIL_FROM:}
   storage:
     # 로컬 디스크 사진을 /files/**로 제공할지 여부
     serve-local-files: false

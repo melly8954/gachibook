@@ -88,7 +88,7 @@ stateDiagram-v2
 | `email` | `varchar(254)` | 입력한 이메일. 없는 계정일 수도 있다 |
 | `window_started_at` | `timestamptz` | 1시간을 세기 시작한 시각 |
 | `sent_count` | `integer` | 그 1시간 동안 보낸 횟수. 최대 5 |
-| `last_sent_at` | `timestamptz` | 마지막으로 보낸 시각. 60초 안에는 다시 보내지 않는다 |
+| `last_sent_at` | `timestamptz` | 마지막으로 보낸 시각. 60초 안에는 다시 보내지 않는다. 보낸 적이 없으면 비어 있다 |
 
 기본 키는 `(purpose, email)`이고, 확인할 때 행을 잠근다.
 
