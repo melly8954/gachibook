@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { fail, mockApi, ok } from './mockApi';
+import { fail, mockApi, mockOperatorLogin, ok } from './mockApi';
 
 const CATEGORIES = '/admin/categories';
 const API = '/api/admin/categories';
@@ -41,6 +41,8 @@ async function mockOrder(page: Page, items: Category[]) {
   );
   return sent;
 }
+
+test.beforeEach(({ page }) => mockOperatorLogin(page));
 
 test.describe('카테고리 관리', () => {
   test('항목이 많아도 페이지 번호 없이 모두 보인다', async ({ page }) => {

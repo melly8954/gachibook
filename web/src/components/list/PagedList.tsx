@@ -59,19 +59,22 @@ export function PagedList<T>({ caption, control, filters, query, columns, rowKey
               totalElements={result.totalElements}
               sortLabel={spec.sorts.find(({ value }) => value === params.sort)?.label ?? ''}
             >
-              <span className="w-40">
-                <Select
-                  aria-label="정렬"
-                  value={params.sort}
-                  onChange={(event) => setSort(event.target.value)}
-                >
-                  {spec.sorts.map(({ value, label }) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </Select>
-              </span>
+              {/* 정렬이 하나뿐이면 고를 것이 없음 */}
+              {spec.sorts.length > 1 && (
+                <span className="w-40">
+                  <Select
+                    aria-label="정렬"
+                    value={params.sort}
+                    onChange={(event) => setSort(event.target.value)}
+                  >
+                    {spec.sorts.map(({ value, label }) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </Select>
+                </span>
+              )}
             </AppliedConditions>
             <div
               aria-busy={query.isPlaceholderData}

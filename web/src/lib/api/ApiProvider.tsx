@@ -1,7 +1,7 @@
 'use client';
 
 import { errorKind } from '@gachibook/shared';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useState } from 'react';
 
@@ -9,6 +9,9 @@ import { AREAS, areaOf } from '@/lib/area/area';
 import { loginUrl } from '@/lib/auth/nextPath';
 
 import { createQueryClient } from './queryClient';
+
+/** 지금 로그인한 사람의 정보. 권한 없음(403)을 받으면 다시 읽는다 (002 admin-screens 3장) */
+export const LOGIN_QUERY_KEY = ['login'];
 
 const LoginRedirectContext = createContext<(error: unknown) => boolean>(() => false);
 
@@ -27,7 +30,14 @@ export function ApiProvider({ children }: { children: React.ReactNode }) {
     },
     [router],
   );
-  const [queryClient] = useState(() => createQueryClient(redirectIfLoggedOut));
+  const [queryClient] = useState(() => {
+    const client: QueryClient = createQueryClient((error) => {
+      if (!redirectIfLoggedOut(error) && errorKind(error) === 'forbidden') {
+        void client.invalidateQueries({ queryKey: LOGIN_QUERY_KEY });
+      }
+    });
+    return client;
+  });
 
   return (
     <LoginRedirectContext value={redirectIfLoggedOut}>

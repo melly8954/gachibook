@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test';
 
-import { fail, mockApi, ok } from './mockApi';
+import { fail, mockApi, mockOperatorLogin, ok } from './mockApi';
 
 const AREAS = [
   { name: '손님 웹', base: '', api: '/api', home: '/', homeLabel: '홈으로', forbidden: '볼 수 없는 화면이에요', frame: '가치북' },
   { name: '호스트 센터', base: '/host', api: '/api/host', home: '/host', homeLabel: '첫 화면으로', forbidden: '볼 수 없는 화면이에요', frame: '가치북 호스트 센터' },
   { name: '관리자 콘솔', base: '/admin', api: '/api/admin', home: '/admin', homeLabel: '대시보드로', forbidden: '권한이 없는 메뉴입니다', frame: '가치북 관리자 콘솔' },
 ];
+
+test.beforeEach(({ page }) => mockOperatorLogin(page));
 
 for (const area of AREAS) {
   test.describe(area.name, () => {

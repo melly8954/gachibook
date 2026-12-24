@@ -50,3 +50,7 @@ it('로그인 주소에 원래 경로를 담는다', () => {
   );
   expect(loginUrl('/host/programs')).toBe('/host/login?next=%2Fhost%2Fprograms');
 });
+
+it('로그인 단계 중인 화면에서 다시 로그인해도 처음 가려던 화면을 유지한다', () => {
+  expect(loginUrl('/admin/account?next=%2Fadmin%2Foperators')).toBe('/admin/login?next=%2Fadmin%2Foperators');
+});

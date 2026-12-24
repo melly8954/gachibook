@@ -12,7 +12,7 @@ const setTheme = (page: Page, value: string) =>
 test.describe('로그인 입구', () => {
   // 회원 로그인으로 관리자 API를 부르면 서버가 401로 답한다 (001 api-common 1장)
   for (const [area, api, login, heading] of [
-    ['/admin', '/api/admin', '/admin/login', '관리자 콘솔 로그인'],
+    ['/admin', '/api/admin', '/admin/login', '로그인'],
     ['/host', '/api/host', '/host/login', '호스트 센터 로그인'],
     ['', '/api', '/login', '로그인'],
   ]) {
