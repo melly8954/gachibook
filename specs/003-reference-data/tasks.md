@@ -181,14 +181,14 @@ description: "003 기준 데이터 구현 작업 목록"
 
 ### Tests for 단위 E ⚠️
 
-- [ ] T055 [P] [US1] Playwright 약관 관리 테스트 `web/e2e/admin-terms.spec.ts`: 본문을 쓰면 미리보기가 바뀌고, 등록하면 목록에 "시행 예정"으로 보인다. 시행 예정이 이미 있으면 그 버전의 수정으로 안내한다. 삭제는 확인 창을 거친다. 시행된 버전의 수정 주소는 상세로 간다. API 응답은 흉내 낸다
+- [X] T055 [P] [US1] Playwright 약관 관리 테스트 `web/e2e/admin-terms.spec.ts`: 본문을 쓰면 미리보기가 바뀌고, 등록하면 목록에 "시행 예정"으로 보인다. 시행 예정이 이미 있으면 그 버전의 수정으로 안내한다. 삭제는 확인 창을 거친다. 시행된 버전의 수정 주소는 상세로 간다. API 응답은 흉내 낸다
 
 ### Implementation for 단위 E
 
-- [ ] T056 [P] [US1] 약관 버전 목록 `web/src/app/admin/terms/page.tsx`(A-20): 종류 탭과 페이지를 주소에 담고(001 FR-008), 버전, 시행일, 상태를 보인다. 화면 참고: ui-design 8장 표·탭, 시안 A-20(차이는 contracts/screens.md 2장)
-- [ ] T057 [US1] 약관 양식 부품 `web/src/components/terms/TermsForm.tsx`: 본문 옆에 `RichText` 미리보기를 두고, 시행일은 오늘(KST) + 7일부터 고르게 한다. 최종 판단은 서버가 한다. 이탈 경고와 동시 수정 안내를 붙인다. 화면 참고: ui-design 8장 입력 칸, 시안 A-22
-- [ ] T058 [US1] 새 버전 등록과 수정 `web/src/app/admin/terms/new/page.tsx`, `web/src/app/admin/terms/[id]/edit/page.tsx`(A-22): `TERMS_UPCOMING_EXISTS`는 `details.upcomingId`의 수정 화면으로 안내한다
-- [ ] T059 [US1] 약관 버전 상세 `web/src/app/admin/terms/[id]/page.tsx`(A-21): 본문, 버전, 시행일. 시행 예정이면 수정과 삭제(확인 창, 001 FR-010)를 둔다. `TERMS_ALREADY_EFFECTIVE`면 안내하고 다시 불러온다. 화면 참고: ui-design 8장 확인 창, 시안 A-21
+- [X] T056 [P] [US1] 약관 버전 목록 `web/src/app/admin/terms/page.tsx`(A-20): 종류 탭과 페이지를 주소에 담고(001 FR-008), 버전, 시행일, 상태를 보인다. 화면 참고: ui-design 8장 표·탭, 시안 A-20(차이는 contracts/screens.md 2장)
+- [X] T057 [US1] 약관 양식 부품 `web/src/components/terms/TermsForm.tsx`: 본문 옆에 `RichText` 미리보기를 두고, 시행일은 오늘(KST) + 7일부터 고르게 한다. 최종 판단은 서버가 한다. 이탈 경고와 동시 수정 안내를 붙인다. 화면 참고: ui-design 8장 입력 칸, 시안 A-22
+- [X] T058 [US1] 새 버전 등록과 수정 `web/src/app/admin/terms/new/page.tsx`, `web/src/app/admin/terms/[id]/edit/page.tsx`(A-22): `TERMS_UPCOMING_EXISTS`는 `details.upcomingId`의 수정 화면으로 안내한다
+- [X] T059 [US1] 약관 버전 상세 `web/src/app/admin/terms/[id]/page.tsx`(A-21): 본문, 버전, 시행일. 시행 예정이면 수정과 삭제(확인 창, 001 FR-010)를 둔다. `TERMS_ALREADY_EFFECTIVE`면 안내하고 다시 불러온다. 화면 참고: ui-design 8장 확인 창, 시안 A-21
 
 **Checkpoint**: T055가 통과한다. 실제 화면을 문서, 시안과 비교했다.
 

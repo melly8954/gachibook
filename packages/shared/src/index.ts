@@ -1,7 +1,7 @@
 export { errorKind, type ErrorKind } from './api/errorKind';
 export { ApiClientError, parseResponse } from './api/parseResponse';
 export { POLITE_COPY } from './copy/politeCopy';
-export { formatAdminDate, formatDate } from './format/date';
+export { formatAdminDate, formatDate, kstDateAfter } from './format/date';
 export { formatAdminDateTime, formatDateTime } from './format/dateTime';
 export { formatMoney } from './format/money';
 export { formatPriceRange } from './format/priceRange';
