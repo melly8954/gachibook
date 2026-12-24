@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 
 import { defineConfig, devices } from '@playwright/test';
 
-import { API_ORIGIN, API_PORT, BOOTSTRAP_ADMIN, STOP_PORT } from './e2e/realServer';
+import { API_ORIGIN, API_PORT, BOOTSTRAP_ADMIN, SERVER_LOG, STOP_PORT } from './e2e/realServer';
 
 const PORT = 3100;
 
@@ -44,6 +44,10 @@ export default defineConfig({
       env: {
         E2E_STOP_PORT: String(STOP_PORT),
         SERVER_PORT: String(API_PORT),
+        // 메일을 보내지 않고 로그 파일에 남겨, 테스트가 인증 코드와 링크를 읽음 (004 T053)
+        GACHIBOOK_MAIL_TYPE: 'log',
+        LOGGING_FILE_NAME: SERVER_LOG,
+        WEB_BASE_URL: `http://localhost:${PORT}`,
         JWT_SECRET: randomKey(),
         OTP_ENCRYPTION_KEY: randomKey(),
         BOOTSTRAP_ADMIN_EMAIL: BOOTSTRAP_ADMIN.email,

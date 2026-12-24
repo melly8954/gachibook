@@ -14,6 +14,8 @@ type ConfirmDialogProps = {
   closeLabel?: string;
   /** 처리 중. 창을 닫거나 다시 누를 수 없다 */
   pending?: boolean;
+  /** 결과를 아직 알리지 못해 처리할 수 없음 */
+  confirmDisabled?: boolean;
   onConfirm: () => void;
   onClose: () => void;
 };
@@ -26,6 +28,7 @@ export function ConfirmDialog({
   confirmLabel,
   closeLabel = '닫기',
   pending = false,
+  confirmDisabled = false,
   onConfirm,
   onClose,
 }: ConfirmDialogProps) {
@@ -37,7 +40,7 @@ export function ConfirmDialog({
         <Button onClick={onClose} disabled={pending}>
           {closeLabel}
         </Button>
-        <Button variant="danger" onClick={onConfirm} loading={pending}>
+        <Button variant="danger" onClick={onConfirm} disabled={confirmDisabled} loading={pending}>
           {confirmLabel}
         </Button>
       </div>

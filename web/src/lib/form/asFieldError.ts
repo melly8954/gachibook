@@ -1,6 +1,15 @@
 import type { ErrorCode } from '@gachibook/api-types';
 import { ApiClientError } from '@gachibook/shared';
 
+/** 양식의 칸 이름이 아닌 값. 오류를 양식 위에 보이게 한다 */
+export const FORM_TOP = 'form';
+
+/** 제한에 걸린 오류에 담긴, 다시 할 수 있을 때까지 남은 초. 없으면 null */
+export const retryAfterSeconds = (error: unknown): number | null =>
+  (error instanceof ApiClientError &&
+    (error.details as { retryAfterSeconds?: number } | null)?.retryAfterSeconds) ||
+  null;
+
 /**
  * 업무 규칙으로 거절된 오류를 입력 오류로 바꾼다 (001 FR-011)
  *
