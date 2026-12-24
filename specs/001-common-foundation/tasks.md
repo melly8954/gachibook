@@ -163,20 +163,20 @@ description: "001 공통 기반 구현 작업 목록"
 
 ### Tests for 단위 C ⚠️
 
-- [ ] T062 [P] [US1] 사진 조건 테스트 `{test}image/ImageUploadValidationTest.java`: GIF와 확장자만 바꾼 파일은 400 `IMAGE_INVALID_TYPE`, 10MB를 넘는 JPG는 413 `IMAGE_TOO_LARGE`(연결 끊김 없음), 가로 8,001픽셀 PNG는 400 `IMAGE_TOO_LARGE_DIMENSION`, 정확히 10MB인 JPG와 정상 PNG·WEBP는 201과 가로·세로이고 저장 형식이 올린 형식과 같다
-- [ ] T063 [P] [US1] 메타데이터 테스트 `{test}image/ImageMetadataTest.java`: GPS와 방향 정보가 있는 JPG를 올리면 저장된 파일에 EXIF가 없고, 방향을 반영한 가로·세로가 응답된다
-- [ ] T064 [P] [US1] 사진 권한 테스트 `{test}image/ImageUploadAccessTest.java`: 호스트가 아닌 회원으로 `POST /api/host/images`는 403 `FORBIDDEN`, 운영자는 `POST /api/admin/images`만 쓴다. CSRF 헤더를 넣은 쿠키 인증 요청으로 10MB 넘는 사진을 보내면 413 `IMAGE_TOO_LARGE`다. CSRF 헤더 없이 보내면 필터 순서에 따라 403 `CSRF_INVALID` 또는 413이 나올 수 있으므로, 어느 쪽이든 `ApiResult` 실패 형식이고 500이 아닌 것만 확인한다
+- [X] T062 [P] [US1] 사진 조건 테스트 `{test}image/ImageUploadValidationTest.java`: GIF와 확장자만 바꾼 파일은 400 `IMAGE_INVALID_TYPE`, 10MB를 넘는 JPG는 413 `IMAGE_TOO_LARGE`(연결 끊김 없음), 가로 8,001픽셀 PNG는 400 `IMAGE_TOO_LARGE_DIMENSION`, 정확히 10MB인 JPG와 정상 PNG·WEBP는 201과 가로·세로이고 저장 형식이 올린 형식과 같다
+- [X] T063 [P] [US1] 메타데이터 테스트 `{test}image/ImageMetadataTest.java`: GPS와 방향 정보가 있는 JPG를 올리면 저장된 파일에 EXIF가 없고, 방향을 반영한 가로·세로가 응답된다
+- [X] T064 [P] [US1] 사진 권한 테스트 `{test}image/ImageUploadAccessTest.java`: 호스트가 아닌 회원으로 `POST /api/host/images`는 403 `FORBIDDEN`, 운영자는 `POST /api/admin/images`만 쓴다. CSRF 헤더를 넣은 쿠키 인증 요청으로 10MB 넘는 사진을 보내면 413 `IMAGE_TOO_LARGE`다. CSRF 헤더 없이 보내면 필터 순서에 따라 403 `CSRF_INVALID` 또는 413이 나올 수 있으므로, 어느 쪽이든 `ApiResult` 실패 형식이고 500이 아닌 것만 확인한다
 
 ### Implementation for 단위 C
 
-- [ ] T065 [P] [US1] 파일 저장 인터페이스 `{main}common/storage/FileStorage.java`(저장, 표시 주소 만들기)와 로컬 디스크 구현 `LocalFileStorage.java`를 만든다. 표시 주소의 기준 주소는 프로필 설정값이다(research R8). S3 호환 구현은 운영 배포를 정할 때 만든다는 TODO를 `TODO: S3 호환 저장소 구현 (tech-stack 7장)` 형식으로 남긴다
-- [ ] T066 [P] [US1] 로컬 사진 제공 설정이 켜졌을 때(`local`·`test`) 로컬 디스크 사진을 `GET /files/**`로 내보내는 설정을 `{main}common/storage/LocalFileServingConfig.java`에 둔다. 래퍼를 쓰지 않는다
-- [ ] T067 [P] [US1] `stored_image` 테이블의 Flyway 마이그레이션 `server/src/main/resources/db/migration/V1__stored_image.sql`을 만든다. 열: `id` `bigint` 기본 키, `storage_key` `varchar(255)` "겹치지 않는다", `content_type` `varchar(20)` "`image/jpeg`, `image/png`, `image/webp` 중 하나", `size_bytes` `bigint` "1 이상 10,485,760(10MB) 이하", `width`·`height` `integer` "1 이상 8,000 이하", `uploader_type` `varchar(10)` "`MEMBER`(호스트) 또는 `OPERATOR`", `uploader_id` `bigint`, `created_at` `timestamptz`(data-model 3장)
-- [ ] T068 [P] [US1] 엔티티 `{main}image/StoredImage.java`(`RecordEntity` 상속)와 저장소 `StoredImageRepository.java`를 만든다
-- [ ] T069 [US1] 사진 검사 `{main}image/ImageValidator.java`: 매직 바이트로 JPG·PNG·WEBP 확인, 10MB 이하 확인, 사진을 풀기 전에 머리글만 읽어 가로·세로 각 8,000픽셀 이하 확인. 상한의 근거(서버 메모리 보호, 001 FR-021)를 주석으로 남긴다
-- [ ] T070 [US1] 사진 처리 `{main}image/ImageProcessor.java`: 방향 정보를 픽셀에 반영하고 EXIF 등 메타데이터를 지운 뒤 원본 형식 그대로 다시 저장하고, 반영 후 가로·세로를 돌려준다. T010에서 고른 라이브러리를 쓴다(research R8)
-- [ ] T071 [US1] 사진 올리기 서비스 `{main}image/ImageUploadService.java`와 컨트롤러 `{main}image/HostImageController.java`(`POST /api/host/images`), `AdminImageController.java`(`POST /api/admin/images`)를 만든다. 요청은 `multipart/form-data`의 `file` 하나, 성공은 201과 `data`의 `imageId`·`url`(절대 주소)·`width`·`height`(api-common 5장)
-- [ ] T072 [US1] `GlobalExceptionHandler`와 `ApiErrorController`에서 multipart 크기 초과를 413 `IMAGE_TOO_LARGE`로 바꾼다(컨트롤러 단계와 필터 단계 모두)
+- [X] T065 [P] [US1] 파일 저장 인터페이스 `{main}common/storage/FileStorage.java`(저장, 표시 주소 만들기)와 로컬 디스크 구현 `LocalFileStorage.java`를 만든다. 표시 주소의 기준 주소는 프로필 설정값이다(research R8). S3 호환 구현은 운영 배포를 정할 때 만든다는 TODO를 `TODO: S3 호환 저장소 구현 (tech-stack 7장)` 형식으로 남긴다
+- [X] T066 [P] [US1] 로컬 사진 제공 설정이 켜졌을 때(`local`·`test`) 로컬 디스크 사진을 `GET /files/**`로 내보내는 설정을 `{main}common/storage/LocalFileServingConfig.java`에 둔다. 래퍼를 쓰지 않는다
+- [X] T067 [P] [US1] `stored_image` 테이블의 Flyway 마이그레이션 `server/src/main/resources/db/migration/V1__stored_image.sql`을 만든다. 열: `id` `bigint` 기본 키, `storage_key` `varchar(255)` "겹치지 않는다", `purpose` `varchar(10)` "`PROFILE`, `PROGRAM`, `BANNER`, `NOTICE` 중 하나", `content_type` `varchar(20)` "`image/jpeg`, `image/png`, `image/webp` 중 하나", `size_bytes` `bigint` "1 이상. 저장한 파일의 크기라 원본 상한(10MB)은 걸지 않는다", `width`·`height` `integer` "1 이상 8,000 이하", `uploader_type` `varchar(10)` "`MEMBER`(호스트) 또는 `OPERATOR`", `uploader_id` `bigint`, `created_at` `timestamptz`(data-model 3장)
+- [X] T068 [P] [US1] 엔티티 `{main}image/StoredImage.java`(`RecordEntity` 상속)와 저장소 `StoredImageRepository.java`를 만든다
+- [X] T069 [US1] 사진 검사 `{main}image/ImageValidator.java`: 매직 바이트로 JPG·PNG·WEBP 확인, 10MB 이하 확인, 사진을 풀기 전에 머리글만 읽어 가로·세로 각 8,000픽셀 이하 확인. 상한의 근거(서버 메모리 보호, 001 FR-021)를 주석으로 남긴다
+- [X] T070 [US1] 사진 처리 `{main}image/ImageProcessor.java`: 방향 정보를 픽셀에 반영하고 EXIF 등 메타데이터를 지운 뒤 원본 형식 그대로 다시 저장하고, 반영 후 가로·세로를 돌려준다. T010에서 고른 라이브러리를 쓴다(research R8)
+- [X] T071 [US1] 사진 올리기 서비스 `{main}image/ImageUploadService.java`와 컨트롤러 `{main}image/HostImageController.java`(`POST /api/host/images`), `AdminImageController.java`(`POST /api/admin/images`)를 만든다. 요청은 `multipart/form-data`의 `file`과 용도 `purpose`, 성공은 201과 `data`의 `imageId`·`url`(절대 주소)·`width`·`height`(api-common 5장)
+- [X] T072 [US1] `GlobalExceptionHandler`와 `ApiErrorController`가 함께 쓰는 `ApiErrorResponses`에서 multipart 크기 초과를 413 `IMAGE_TOO_LARGE`로 바꾼다(컨트롤러 단계와 필터 단계 모두)
 
 **Checkpoint**: T062~T064이 통과한다.
 

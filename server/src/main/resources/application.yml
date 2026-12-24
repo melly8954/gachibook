@@ -12,10 +12,6 @@ spring:
     time-zone: Asia/Seoul
   flyway:
     enabled: true
-  servlet:
-    multipart:
-      max-file-size: 10MB
-      max-request-size: 11MB
 
 server:
   # 접속 주소를 X-Forwarded-For에서 읽음 (001 research R2)
@@ -48,6 +44,10 @@ springdoc:
     enabled: false
 
 gachibook:
+  image:
+    # 올리는 사진 한 장의 최대 용량 (001 FR-021). 요청 전체의 한도도 이 값으로 계산한다.
+    # 아래 두 값보다 작아야 한다: server.tomcat.max-swallow-size, web/next.config의 proxyClientMaxBodySize
+    max-file-size: 10MB
   security:
     csrf:
       # 002·004 plan에서 확정. 지금은 Spring Security의 기본 이름
