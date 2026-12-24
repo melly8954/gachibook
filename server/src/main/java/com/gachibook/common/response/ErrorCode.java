@@ -9,30 +9,75 @@ import org.springframework.http.HttpStatus;
  */
 public enum ErrorCode {
 
-    VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "입력한 내용을 확인해 주세요."),
-    BAD_REQUEST(HttpStatus.BAD_REQUEST, "요청을 처리할 수 없어요. 입력한 내용을 확인해 주세요."),
-    IMAGE_INVALID_TYPE(HttpStatus.BAD_REQUEST, "JPG, PNG, WEBP 사진만 올릴 수 있어요."),
-    IMAGE_TOO_LARGE_DIMENSION(HttpStatus.BAD_REQUEST, "사진의 가로와 세로는 각각 8,000픽셀 이하여야 해요."),
-    IMAGE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "사진 용량이 너무 커요. 더 작은 사진을 올려 주세요."),
-    UNAUTHENTICATED(HttpStatus.UNAUTHORIZED, "로그인이 필요해요."),
-    FORBIDDEN(HttpStatus.FORBIDDEN, "이 기능을 쓸 권한이 없어요."),
-    CSRF_INVALID(HttpStatus.FORBIDDEN, "요청을 확인하지 못했어요. 다시 시도해 주세요."),
-    NOT_FOUND(HttpStatus.NOT_FOUND, "찾을 수 없어요."),
-    METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 요청이에요."),
-    UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "지원하지 않는 형식이에요."),
-    CONFLICT_MODIFIED(HttpStatus.CONFLICT, "다른 사용자가 먼저 수정했어요. 다시 불러온 뒤 수정해 주세요."),
-    ALREADY_PROCESSED(HttpStatus.CONFLICT, "이미 처리된 건이에요."),
-    CATEGORY_NAME_DUPLICATED(HttpStatus.UNPROCESSABLE_CONTENT, "같은 이름의 카테고리가 있습니다. 다른 이름을 입력해 주세요."),
-    PRICE_RANGE_OVERLAPPED(HttpStatus.UNPROCESSABLE_CONTENT, "다른 가격 구간과 겹칩니다. 하한과 상한을 확인해 주세요."),
+    VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "입력한 내용을 확인해 주세요.",
+            "입력한 내용을 확인해 주십시오."),
+    BAD_REQUEST(HttpStatus.BAD_REQUEST, "요청을 처리할 수 없어요. 입력한 내용을 확인해 주세요.",
+            "요청을 처리할 수 없습니다. 입력한 내용을 확인해 주십시오."),
+    IMAGE_INVALID_TYPE(HttpStatus.BAD_REQUEST, "JPG, PNG, WEBP 사진만 올릴 수 있어요.",
+            "JPG, PNG, WEBP 사진만 올릴 수 있습니다."),
+    IMAGE_TOO_LARGE_DIMENSION(HttpStatus.BAD_REQUEST, "사진의 가로와 세로는 각각 8,000픽셀 이하여야 해요.",
+            "사진의 가로와 세로는 각각 8,000픽셀 이하여야 합니다."),
+    IMAGE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "사진 용량이 너무 커요. 더 작은 사진을 올려 주세요.",
+            "사진 용량이 너무 큽니다. 더 작은 사진을 올려 주십시오."),
+    UNAUTHENTICATED(HttpStatus.UNAUTHORIZED, "로그인이 필요해요.",
+            "로그인이 필요합니다."),
+    FORBIDDEN(HttpStatus.FORBIDDEN, "이 기능을 쓸 권한이 없어요.",
+            "이 기능을 쓸 권한이 없습니다."),
+    CSRF_INVALID(HttpStatus.FORBIDDEN, "요청을 확인하지 못했어요. 다시 시도해 주세요.",
+            "요청을 확인하지 못했습니다. 다시 시도해 주십시오."),
+    NOT_FOUND(HttpStatus.NOT_FOUND, "찾을 수 없어요.",
+            "찾을 수 없습니다."),
+    METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 요청이에요.",
+            "지원하지 않는 요청입니다."),
+    UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "지원하지 않는 형식이에요.",
+            "지원하지 않는 형식입니다."),
+    CONFLICT_MODIFIED(HttpStatus.CONFLICT, "다른 사용자가 먼저 수정했어요. 다시 불러온 뒤 수정해 주세요.",
+            "다른 사용자가 먼저 수정했습니다. 다시 불러온 뒤 수정해 주십시오."),
+    ALREADY_PROCESSED(HttpStatus.CONFLICT, "이미 처리된 건이에요.",
+            "이미 처리된 건입니다."),
+    CATEGORY_NAME_DUPLICATED(HttpStatus.UNPROCESSABLE_CONTENT, "같은 이름의 카테고리가 있어요. 다른 이름을 입력해 주세요.",
+            "같은 이름의 카테고리가 있습니다. 다른 이름을 입력해 주십시오."),
+    PRICE_RANGE_OVERLAPPED(HttpStatus.UNPROCESSABLE_CONTENT, "다른 가격 구간과 겹쳐요. 하한과 상한을 확인해 주세요.",
+            "다른 가격 구간과 겹칩니다. 하한과 상한을 확인해 주십시오."),
+    TERMS_UPCOMING_EXISTS(HttpStatus.UNPROCESSABLE_CONTENT, "시행 예정 버전이 이미 있어요. 그 버전을 고쳐 주세요.",
+            "시행 예정 버전이 이미 있습니다. 그 버전을 고쳐 주십시오."),
+    TERMS_ALREADY_EFFECTIVE(HttpStatus.UNPROCESSABLE_CONTENT, "이미 시행된 버전은 고치거나 지울 수 없어요. 새 버전을 등록해 주세요.",
+            "이미 시행된 버전은 고치거나 지울 수 없습니다. 새 버전을 등록해 주십시오."),
+    TERMS_OUTDATED(HttpStatus.UNPROCESSABLE_CONTENT, "약관이 바뀌었어요. 새 약관을 확인하고 다시 동의해 주세요.",
+            "약관이 바뀌었습니다. 새 약관을 확인하고 다시 동의해 주십시오."),
+    LOGIN_FAILED(HttpStatus.UNPROCESSABLE_CONTENT, "이메일이나 비밀번호가 맞지 않아요. 다시 입력해 주세요.",
+            "이메일이나 비밀번호가 맞지 않습니다. 다시 입력해 주십시오."),
+    LOGIN_BLOCKED(HttpStatus.TOO_MANY_REQUESTS, "여러 번 틀려 잠시 로그인할 수 없어요. 나중에 다시 시도해 주세요.",
+            "여러 번 틀려 잠시 로그인할 수 없습니다. 나중에 다시 시도해 주십시오."),
+    MAIL_SEND_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "메일을 너무 자주 요청했어요. 잠시 뒤 다시 시도해 주세요.",
+            "메일을 너무 자주 요청했습니다. 잠시 뒤 다시 시도해 주십시오."),
+    SIGNUP_CODE_INVALID(HttpStatus.UNPROCESSABLE_CONTENT, "인증 코드가 맞지 않거나 더 쓸 수 없어요. 코드를 확인하거나 새로 받아 주세요.",
+            "인증 코드가 맞지 않거나 더 쓸 수 없습니다. 코드를 확인하거나 새로 받아 주십시오."),
+    SIGNUP_EMAIL_TAKEN(HttpStatus.UNPROCESSABLE_CONTENT, "이미 가입한 이메일이에요. 로그인해 주세요.",
+            "이미 가입한 이메일입니다. 로그인해 주십시오."),
+    SIGNUP_VERIFICATION_EXPIRED(HttpStatus.UNPROCESSABLE_CONTENT, "이메일 인증 시간이 지났어요. 다시 인증해 주세요.",
+            "이메일 인증 시간이 지났습니다. 다시 인증해 주십시오."),
+    OPERATOR_INACTIVE(HttpStatus.UNPROCESSABLE_CONTENT, "비활성화된 계정이에요. 최고 관리자에게 문의해 주세요.",
+            "비활성화된 계정입니다. 최고 관리자에게 문의해 주십시오."),
+    OPERATOR_TEMP_PASSWORD_EXPIRED(HttpStatus.UNPROCESSABLE_CONTENT,
+            "임시 비밀번호의 사용 기한이 지났어요. 최고 관리자에게 다시 초기화를 요청해 주세요.",
+            "임시 비밀번호의 사용 기한이 지났습니다. 최고 관리자에게 다시 초기화를 요청해 주십시오."),
+    OPERATOR_OTP_INVALID(HttpStatus.UNPROCESSABLE_CONTENT, "인증 코드가 맞지 않아요. 인증 앱의 새 코드를 입력해 주세요.",
+            "인증 코드가 맞지 않습니다. 인증 앱의 새 코드를 입력해 주십시오."),
+    OPERATOR_SELF_CHANGE_DENIED(HttpStatus.UNPROCESSABLE_CONTENT, "자기 계정에는 할 수 없는 작업이에요.",
+            "자기 계정에는 할 수 없는 작업입니다."),
     /** 일시 장애로 판단되면 상태만 503으로 바꿔 쓴다 */
-    TEMPORARY_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 생겼어요. 잠시 뒤 다시 시도해 주세요.");
+    TEMPORARY_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 생겼어요. 잠시 뒤 다시 시도해 주세요.",
+            "일시적인 오류가 발생했습니다. 잠시 뒤 다시 시도해 주십시오.");
 
     private final HttpStatus status;
     private final String defaultMessage;
+    private final String adminMessage;
 
-    ErrorCode(HttpStatus status, String defaultMessage) {
+    ErrorCode(HttpStatus status, String defaultMessage, String adminMessage) {
         this.status = status;
         this.defaultMessage = defaultMessage;
+        this.adminMessage = adminMessage;
     }
 
     public HttpStatus status() {
@@ -41,5 +86,10 @@ public enum ErrorCode {
 
     public String defaultMessage() {
         return defaultMessage;
+    }
+
+    /** 관리자 콘솔에 보일 문구. 관리자 콘솔은 합니다체를 쓴다 (002 research R11) */
+    public String adminMessage() {
+        return adminMessage;
     }
 }

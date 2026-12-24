@@ -11,6 +11,12 @@ springdoc:
     enabled: true
 
 gachibook:
+  login:
+    # 시험용 값. 운영 값과 무관
+    jwt-secret: dGVzdC1vbmx5LWp3dC1zZWNyZXQtMzItYnl0ZXMtISE= # gitleaks:allow
+    otp-encryption-key: dGVzdC1vbmx5LW90cC1zZWNyZXQtMzItYnl0ZXMtISE= # gitleaks:allow
+    cookie-secure: false
+  web-base-url: http://web.test
   storage:
     type: local
     local-dir: ./build/test-files

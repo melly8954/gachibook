@@ -95,23 +95,23 @@ description: "003 기준 데이터 구현 작업 목록"
 
 ### Tests for 단위 B ⚠️
 
-- [ ] T023 [P] [US1] 약관 관리 테스트 `{test}terms/AdminTermsApiTest.java`: 역할은 T005와 같다. 시행일이 오늘 + 6일이면 등록과 수정 모두 400 `VALIDATION_FAILED`(`field`는 `effectiveDate`), + 7일이면 성공. 빈 본문과 50,001자는 400. 현재·이전 버전의 수정과 삭제는 422 `TERMS_ALREADY_EFFECTIVE`. 시행 예정이 있을 때 등록하면 422 `TERMS_UPCOMING_EXISTS`와 `details.upcomingId`. 옛 `version`은 409. 목록에는 `body`가 없고 `versionNo` 말고 다른 정렬은 400이다
-- [ ] T024 [P] [US1] 현재 버전 테스트 `{test}terms/TermsStatusTest.java`: 시행일 전날 23:59:59에는 이전 버전이, 시행일 00:00:00에는 새 버전이 현재다. 상태 세 가지가 data-model 3장과 같다. 다른 종류의 버전은 영향을 주지 않는다(수용 시나리오 3)
-- [ ] T025 [P] [US1] 약관 동시 처리 테스트 `{test}terms/TermsConcurrencyTest.java`: 두 등록이 모두 가장 큰 번호의 행을 읽은 뒤 저장하게 순서를 고정하면 하나만 저장되고 다른 하나는 422 `TERMS_UPCOMING_EXISTS`다. 한쪽이 먼저 커밋한 뒤 다른 쪽이 저장하는 순서도 확인한다(research R2). 자정에 걸려 7일 제약에 걸린 등록은 500이 아니라 400이다
-- [ ] T026 [P] [US1] 가입 동의 테스트 `{test}terms/TermsConsentServiceTest.java`: 두 문서의 현재 버전이면 두 건이 기록된다. 이전 버전, 시행 예정 버전, 다른 종류, 없는 ID가 하나라도 있으면 422 `TERMS_OUTDATED`이고 한 건도 남지 않는다. 트랜잭션 없이 부르면 실패한다. 부르는 쪽이 롤백하면 동의 기록도 남지 않는다(SC-002, 수용 시나리오 4)
-- [ ] T027 [P] [US1] 손님 약관 조회 테스트 `{test}terms/PublicTermsApiTest.java`: 로그인 없이 세 종류의 현재 버전과 시행 예정 버전(없으면 `null`)을 준다. 이전 버전은 없다. 없는 종류는 404 `NOT_FOUND`. 빈 스키마에 Flyway를 새로 돌리면 세 종류의 v1이 있고 시행일은 2026-12-24다
+- [X] T023 [P] [US1] 약관 관리 테스트 `{test}terms/AdminTermsApiTest.java`: 역할은 T005와 같다. 시행일이 오늘 + 6일이면 등록과 수정 모두 400 `VALIDATION_FAILED`(`field`는 `effectiveDate`), + 7일이면 성공. 빈 본문과 50,001자는 400. 현재·이전 버전의 수정과 삭제는 422 `TERMS_ALREADY_EFFECTIVE`. 시행 예정이 있을 때 등록하면 422 `TERMS_UPCOMING_EXISTS`와 `details.upcomingId`. 옛 `version`은 409. 목록에는 `body`가 없고 `versionNo` 말고 다른 정렬은 400이다
+- [X] T024 [P] [US1] 현재 버전 테스트 `{test}terms/TermsStatusTest.java`: 시행일 전날 23:59:59에는 이전 버전이, 시행일 00:00:00에는 새 버전이 현재다. 상태 세 가지가 data-model 3장과 같다. 다른 종류의 버전은 영향을 주지 않는다(수용 시나리오 3)
+- [X] T025 [P] [US1] 약관 동시 처리 테스트 `{test}terms/TermsConcurrencyTest.java`: 두 등록이 모두 가장 큰 번호의 행을 읽은 뒤 저장하게 순서를 고정하면 하나만 저장되고 다른 하나는 422 `TERMS_UPCOMING_EXISTS`다. 한쪽이 먼저 커밋한 뒤 다른 쪽이 저장하는 순서도 확인한다(research R2). 자정에 걸려 7일 제약에 걸린 등록은 500이 아니라 400이다
+- [X] T026 [P] [US1] 가입 동의 테스트 `{test}terms/TermsConsentServiceTest.java`: 두 문서의 현재 버전이면 두 건이 기록된다. 이전 버전, 시행 예정 버전, 다른 종류, 없는 ID가 하나라도 있으면 422 `TERMS_OUTDATED`이고 한 건도 남지 않는다. 트랜잭션 없이 부르면 실패한다. 부르는 쪽이 롤백하면 동의 기록도 남지 않는다(SC-002, 수용 시나리오 4)
+- [X] T027 [P] [US1] 손님 약관 조회 테스트 `{test}terms/PublicTermsApiTest.java`: 로그인 없이 세 종류의 현재 버전과 시행 예정 버전(없으면 `null`)을 준다. 이전 버전은 없다. 없는 종류는 404 `NOT_FOUND`. 빈 스키마에 Flyway를 새로 돌리면 세 종류의 v1이 있고 시행일은 2026-12-24다
 
 ### Implementation for 단위 B
 
-- [ ] T028 [US1] 약관 마이그레이션 `server/src/main/resources/db/migration/V<다음>__terms.sql`: `terms_version`(`type` `varchar(20)`, `version_no` `integer`, `body` `text`, `effective_date` `date`, `(type, version_no)` 고유, "`effective_date`는 게시한 날(KST) + 7일 이후" 제약)과 `terms_consent`(`member_id` `bigint`, `terms_version_id` 외래 키, `(member_id, terms_version_id)` 고유)를 만든다. `member_id`의 외래 키는 004가 더한다. 세 종류의 v1 초안을 만든 시각 2026-12-17, 시행일 2026-12-24로 넣고 본문 첫머리에 초안이라고 밝힌다(research R3)
-- [ ] T029 [P] [US1] 종류와 상태 enum `{main}terms/TermsType.java`(`TERMS_OF_SERVICE`, `PRIVACY_CONSENT`, `PRIVACY_POLICY`), `{main}terms/TermsStatus.java`(`UPCOMING`, `CURRENT`, `PREVIOUS`)
-- [ ] T030 [US1] 엔티티와 저장소 `{main}terms/TermsVersion.java`, `TermsConsent.java`(`RecordEntity` 상속), `TermsVersionRepository.java`, `TermsConsentRepository.java`: 가장 큰 번호의 행 하나를 읽는 조회, 수정용 잠금 조회, 동의용 공유 잠금 조회를 둔다
-- [ ] T031 [US1] 약관 서비스 `{main}terms/TermsService.java`: 상태는 저장하지 않고 공통 시계의 오늘(KST)로 정한다(research R1). 등록은 가장 큰 번호의 행을 한 번만 읽어 시행 예정 여부와 다음 번호를 정한다. 수정·삭제는 행을 잠근 뒤 오늘을 구해 판단한다. `body`는 "비어 있을 수 없고 50,000자 이하". 고유 제약과 7일 제약의 위반은 research R2대로 바꾼다
-- [ ] T032 [US1] 가입 동의 서비스 `{main}terms/TermsConsentService.java`: 두 행을 공유 잠금으로 읽은 뒤 오늘을 구해 현재 버전인지 판단하고 두 건을 기록한다. 부르는 쪽의 트랜잭션이 반드시 있어야 한다(contracts/api.md 4장, research R4)
-- [ ] T033 [US1] `{main}common/response/ErrorCode.java`에 `TERMS_UPCOMING_EXISTS`, `TERMS_ALREADY_EFFECTIVE`(관리자 말투)와 `TERMS_OUTDATED`(손님 말투, 해요체)를 더한다. 모두 422다
-- [ ] T034 [US1] 관리자 API `{main}terms/AdminTermsController.java`: contracts/api.md 2장의 5개. 목록은 `PageQuery`와 `PageResponse`를 쓰고 기본 정렬은 `versionNo,desc`다. 역할 표시는 T020과 같다
-- [ ] T035 [US1] 손님 API `{main}terms/TermsController.java`를 만들고 `{main}common/security/PublicApis.java`에 `GET /api/terms/{type}`을 더한다. 없는 종류는 공통 처리의 400이 아니라 404로 답한다
-- [ ] T036 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다
+- [X] T028 [US1] 약관 마이그레이션 `server/src/main/resources/db/migration/V<다음>__terms.sql`: `terms_version`(`type` `varchar(20)`, `version_no` `integer`, `body` `text`, `effective_date` `date`, `(type, version_no)` 고유, "`effective_date`는 게시한 날(KST) + 7일 이후" 제약)과 `terms_consent`(`member_id` `bigint`, `terms_version_id` 외래 키, `(member_id, terms_version_id)` 고유)를 만든다. `member_id`의 외래 키는 004가 더한다. 세 종류의 v1 초안을 만든 시각 2026-12-17, 시행일 2026-12-24로 넣고 본문 첫머리에 초안이라고 밝힌다(research R3)
+- [X] T029 [P] [US1] 종류와 상태 enum `{main}terms/TermsType.java`(`TERMS_OF_SERVICE`, `PRIVACY_CONSENT`, `PRIVACY_POLICY`), `{main}terms/TermsStatus.java`(`UPCOMING`, `CURRENT`, `PREVIOUS`)
+- [X] T030 [US1] 엔티티와 저장소 `{main}terms/TermsVersion.java`, `TermsConsent.java`(`RecordEntity` 상속), `TermsVersionRepository.java`, `TermsConsentRepository.java`: 가장 큰 번호의 행 하나를 읽는 조회, 수정용 잠금 조회, 동의용 공유 잠금 조회를 둔다
+- [X] T031 [US1] 약관 서비스 `{main}terms/TermsService.java`: 상태는 저장하지 않고 공통 시계의 오늘(KST)로 정한다(research R1). 등록은 가장 큰 번호의 행을 한 번만 읽어 시행 예정 여부와 다음 번호를 정한다. 수정·삭제는 행을 잠근 뒤 오늘을 구해 판단한다. `body`는 "비어 있을 수 없고 50,000자 이하". 고유 제약과 7일 제약의 위반은 research R2대로 바꾼다
+- [X] T032 [US1] 가입 동의 서비스 `{main}terms/TermsConsentService.java`: 두 행을 공유 잠금으로 읽은 뒤 오늘을 구해 현재 버전인지 판단하고 두 건을 기록한다. 부르는 쪽의 트랜잭션이 반드시 있어야 한다(contracts/api.md 4장, research R4)
+- [X] T033 [US1] `{main}common/response/ErrorCode.java`에 `TERMS_UPCOMING_EXISTS`, `TERMS_ALREADY_EFFECTIVE`(관리자 말투)와 `TERMS_OUTDATED`(손님 말투, 해요체)를 더한다. 모두 422다
+- [X] T034 [US1] 관리자 API `{main}terms/AdminTermsController.java`: contracts/api.md 2장의 5개. 목록은 `PageQuery`와 `PageResponse`를 쓰고 기본 정렬은 `versionNo,desc`다. 역할 표시는 T020과 같다
+- [X] T035 [US1] 손님 API `{main}terms/TermsController.java`를 만들고 `{main}common/security/PublicApis.java`에 `GET /api/terms/{type}`을 더한다. 없는 종류는 공통 처리의 400이 아니라 404로 답한다
+- [X] T036 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다
 
 **Checkpoint**: T023~T027이 통과한다. SC-002의 서버 쪽 판단이 끝났고, 004가 가입 동의를 붙일 수 있다.
 
@@ -127,18 +127,18 @@ description: "003 기준 데이터 구현 작업 목록"
 
 ### Tests for 단위 C ⚠️
 
-- [ ] T037 [P] [US1] 마크다운 해석 테스트 `packages/shared/src/richText/parseRichText.test.ts`: research R5 표의 모든 행. 제목, 번호·글머리 목록, 표, 굵게, 줄바꿈, `http`·`https`·`mailto` 링크는 남는다. `javascript:` 링크는 글자만, HTML 블록은 안의 글자까지, 문단 안 태그는 태그만, 문단 안 `<script>`는 안의 글자까지 사라진다. 이미지는 없어지고, 기울임·인용·코드는 글자만 남는다
-- [ ] T038 [P] [US1] 날짜 표기 테스트 `packages/shared/src/format/date.test.ts`: 손님 "2027년 1월 15일", 관리 "2027-01-15". 시각이 붙지 않고, 기기 시간대를 KST가 아닌 값으로 두어도 같다(research R11)
-- [ ] T039 [P] [US1] Playwright 약관 보기 테스트 `web/e2e/terms-view.spec.ts`: 종류를 바꾸면 본문과 시행일이 바뀐다. `?version=upcoming`은 시행 예정 버전을, 없으면 현재 버전을 보인다. `/terms`는 이용약관, 없는 종류는 E-01이다. API 응답은 흉내 낸다
+- [X] T037 [P] [US1] 마크다운 해석 테스트 `packages/shared/src/richText/parseRichText.test.ts`: research R5 표의 모든 행. 제목, 번호·글머리 목록, 표, 굵게, 줄바꿈, `http`·`https`·`mailto` 링크는 남는다. `javascript:` 링크는 글자만, HTML 블록은 안의 글자까지, 문단 안 태그는 태그만, 문단 안 `<script>`는 안의 글자까지 사라진다. 이미지는 없어지고, 기울임·인용·코드는 글자만 남는다
+- [X] T038 [P] [US1] 날짜 표기 테스트 `packages/shared/src/format/date.test.ts`: 손님 "2027년 1월 15일", 관리 "2027-01-15". 시각이 붙지 않고, 기기 시간대를 KST가 아닌 값으로 두어도 같다(research R11)
+- [X] T039 [P] [US1] Playwright 약관 보기 테스트 `web/e2e/terms-view.spec.ts`: 종류를 바꾸면 본문과 시행일이 바뀐다. `?version=upcoming`은 시행 예정 버전을, 없으면 현재 버전을 보인다. `/terms`는 이용약관, 없는 종류는 E-01이다. API 응답은 흉내 낸다
 - [ ] T040 [P] [US1] 앱 약관 화면 테스트 `mobile/src/components/richText/RichText.test.tsx`: 제목, 목록, 표, 링크가 그려진다
 
 ### Implementation for 단위 C
 
-- [ ] T041 [US1] 마크다운 해석 `packages/shared/src/richText/parseRichText.ts`와 결과 타입 `packages/shared/src/richText/types.ts`: 세 패키지를 `packages/shared/package.json`에 넣고, 허용 서식만 담은 자체 타입으로 바꿔 돌려준다. 웹과 앱이 mdast를 직접 다루지 않게 한다. `packages/shared/src/index.ts`에 내보낸다
-- [ ] T042 [P] [US1] 날짜 표기 `packages/shared/src/format/date.ts`를 만들고 `packages/shared/src/index.ts`에 내보낸다
-- [ ] T043 [P] [US1] 약관 종류·상태의 이름과 경로 대응 `packages/shared/src/terms/terms.ts`: `service`, `privacy-consent`, `privacy-policy`와 API `type`, 상태 이름 "시행 예정", "현재", "이전"(data-model 3장, contracts/screens.md 1장)
-- [ ] T044 [US1] 웹 본문 부품 `web/src/components/richText/RichText.tsx`: React 요소로만 그리고 `dangerouslySetInnerHTML`을 쓰지 않는다. 넓은 표는 표만 가로로 스크롤한다. 화면 참고: ui-design 3장, 마크다운 본문 모양이 `ui-design.md`에 정해졌으면 그것을 따른다
-- [ ] T045 [US1] 웹 약관 보기 `web/src/app/(customer)/terms/page.tsx`, `web/src/app/(customer)/terms/[type]/page.tsx`(C-15): 종류 선택, 현재·시행 예정 전환, 버전과 시행일. 화면 참고: ui-design 5·8·9장, 시안 C-15·CW-15
+- [X] T041 [US1] 마크다운 해석 `packages/shared/src/richText/parseRichText.ts`와 결과 타입 `packages/shared/src/richText/types.ts`: 세 패키지를 `packages/shared/package.json`에 넣고, 허용 서식만 담은 자체 타입으로 바꿔 돌려준다. 웹과 앱이 mdast를 직접 다루지 않게 한다. `packages/shared/src/index.ts`에 내보낸다
+- [X] T042 [P] [US1] 날짜 표기 `packages/shared/src/format/date.ts`를 만들고 `packages/shared/src/index.ts`에 내보낸다
+- [X] T043 [P] [US1] 약관 종류·상태의 이름과 경로 대응 `packages/shared/src/terms/terms.ts`: `service`, `privacy-consent`, `privacy-policy`와 API `type`, 상태 이름 "시행 예정", "현재", "이전"(data-model 3장, contracts/screens.md 1장)
+- [X] T044 [US1] 웹 본문 부품 `web/src/components/richText/RichText.tsx`: React 요소로만 그리고 `dangerouslySetInnerHTML`을 쓰지 않는다. 넓은 표는 표만 가로로 스크롤한다. 화면 참고: ui-design 3장, 마크다운 본문 모양이 `ui-design.md`에 정해졌으면 그것을 따른다
+- [X] T045 [US1] 웹 약관 보기 `web/src/app/(customer)/terms/page.tsx`, `web/src/app/(customer)/terms/[type]/page.tsx`(C-15): 종류 선택, 현재·시행 예정 전환, 버전과 시행일. 화면 참고: ui-design 5·8·9장, 시안 C-15·CW-15
 - [ ] T046 [US1] 앱 본문 부품 `mobile/src/components/richText/RichText.tsx`: T001에서 정한 Jest 설정을 `mobile/jest.config.js`에 넣는다. 넓은 표는 표만 가로로 스크롤한다
 - [ ] T047 [US1] 앱 약관 보기 `mobile/src/app/terms/index.tsx`, `mobile/src/app/terms/[type].tsx`(C-15): 내용은 웹과 같다. 라이트·다크를 모두 지원한다. 화면 참고: ui-design 2·6장, 시안 C-15
 
@@ -156,16 +156,16 @@ description: "003 기준 데이터 구현 작업 목록"
 
 ### Tests for 단위 D ⚠️
 
-- [ ] T048 [P] [US1] 가격 구간 문구 테스트 `packages/shared/src/format/priceRange.test.ts`: research R10 표의 모든 행과 처음 구간 5개(무료, 3만 원 미만, 3만~5만 원, 5만~10만 원, 10만 원 이상)
-- [ ] T049 [P] [US1] Playwright 목록 안 편집 테스트 `web/e2e/admin-inline-edit.spec.ts`: A-14에서 이름을 고쳐 저장하고, 겹침(422)은 이름 칸 아래에, 409는 안내와 함께 입력이 남은 채 보인다. 순서는 키보드로도 바뀌고, 한 행을 고치는 동안에는 바꿀 수 없다. 항목이 11개여도 페이지 번호 없이 모두 보인다. API 응답은 흉내 낸다
+- [X] T048 [P] [US1] 가격 구간 문구 테스트 `packages/shared/src/format/priceRange.test.ts`: research R10 표의 모든 행과 처음 구간 5개(무료, 3만 원 미만, 3만~5만 원, 5만~10만 원, 10만 원 이상)
+- [X] T049 [P] [US1] Playwright 목록 안 편집 테스트 `web/e2e/admin-inline-edit.spec.ts`: A-14에서 이름을 고쳐 저장하고, 겹침(422)은 이름 칸 아래에, 409는 안내와 함께 입력이 남은 채 보인다. 순서는 키보드로도 바뀌고, 한 행을 고치는 동안에는 바꿀 수 없다. 항목이 11개여도 페이지 번호 없이 모두 보인다. API 응답은 흉내 낸다
 
 ### Implementation for 단위 D
 
-- [ ] T050 [P] [US1] 가격 구간 문구 `packages/shared/src/format/priceRange.ts`를 만들고 `packages/shared/src/index.ts`에 내보낸다(research R10)
-- [ ] T051 [P] [US1] 카테고리 아이콘 부품 `web/src/components/category/CategoryIcon.tsx`: `lucide-react`를 `web/package.json`에 넣고, API 타입의 아이콘 값마다 하나씩 연결한다. 빠진 값이 있으면 타입 검사가 실패해야 한다(research R6)
-- [ ] T052 [US1] 순서 바꾸기 부품 `web/src/components/list/ReorderableTable.tsx`: 끌기와 키보드로 바꾸고, 행을 고치는 중이면 막는다. 라이브러리 없이 만들며, 필요해지면 tech-stack 5장을 먼저 고친다(research R8). 화면 참고: 시안 A-14·A-25, 행 편집 모양이 `ui-design.md`에 정해졌으면 그것을 따른다
-- [ ] T053 [US1] 카테고리 관리 `web/src/app/admin/categories/page.tsx`(A-14): 이름, 아이콘 고르기, "숨김" 전환, 순서, 추가, 삭제. 확인 창은 두지 않는다(FR-001). 쓰는 프로그램 수와 숨김 경고는 006이 더한다. 고치는 중에 나가면 이탈 경고를 보인다. 화면 참고: ui-design 2장 카테고리 색·8장 표, 시안 A-14(차이는 contracts/screens.md 2장)
-- [ ] T054 [US1] 가격 구간 관리 `web/src/app/admin/price-ranges/page.tsx`(A-25): 하한, 상한(비우면 상한 없음), 순서, 표시 문구, 추가, 삭제. 빈틈이 있으면 표 위에 범위를 알린다. 화면 참고: ui-design 8장 표, 시안 A-25(차이는 contracts/screens.md 2장)
+- [X] T050 [P] [US1] 가격 구간 문구 `packages/shared/src/format/priceRange.ts`를 만들고 `packages/shared/src/index.ts`에 내보낸다(research R10)
+- [X] T051 [P] [US1] 카테고리 아이콘 부품 `web/src/components/category/CategoryIcon.tsx`: `lucide-react`를 `web/package.json`에 넣고, API 타입의 아이콘 값마다 하나씩 연결한다. 빠진 값이 있으면 타입 검사가 실패해야 한다(research R6)
+- [X] T052 [US1] 순서 바꾸기 부품 `web/src/components/list/ReorderableTable.tsx`: 끌기와 키보드로 바꾸고, 행을 고치는 중이면 막는다. 라이브러리 없이 만들며, 필요해지면 tech-stack 5장을 먼저 고친다(research R8). 화면 참고: 시안 A-14·A-25, 행 편집 모양이 `ui-design.md`에 정해졌으면 그것을 따른다
+- [X] T053 [US1] 카테고리 관리 `web/src/app/admin/categories/page.tsx`(A-14): 이름, 아이콘 고르기, "숨김" 전환, 순서, 추가, 삭제. 확인 창은 두지 않는다(FR-001). 쓰는 프로그램 수와 숨김 경고는 006이 더한다. 고치는 중에 나가면 이탈 경고를 보인다. 화면 참고: ui-design 2장 카테고리 색·8장 표, 시안 A-14(차이는 contracts/screens.md 2장)
+- [X] T054 [US1] 가격 구간 관리 `web/src/app/admin/price-ranges/page.tsx`(A-25): 하한, 상한(비우면 상한 없음), 순서, 표시 문구, 추가, 삭제. 빈틈이 있으면 표 위에 범위를 알린다. 화면 참고: ui-design 8장 표, 시안 A-25(차이는 contracts/screens.md 2장)
 
 **Checkpoint**: T048~T049가 통과한다. 실제 화면을 문서, 시안과 비교했다.
 

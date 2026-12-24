@@ -7,10 +7,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
 
-/** 가짜 계정 상태. 실제 계정 표는 002·004·005가 만든다 */
+/** 가짜 계정 상태. 001의 권한 규칙을 계정 표와 관계없이 확인한다 */
 public class FakeAccountStatusReader implements AccountStatusReader {
 
     public enum HostStatus {
@@ -25,6 +23,15 @@ public class FakeAccountStatusReader implements AccountStatusReader {
 
     private FakeAccountStatusReader(PrincipalType principalType) {
         this.principalType = principalType;
+    }
+
+    // ApiTestBase가 실제 구현 대신 끼움
+    static FakeAccountStatusReader forMembers() {
+        return new FakeAccountStatusReader(PrincipalType.MEMBER);
+    }
+
+    static FakeAccountStatusReader forOperators() {
+        return new FakeAccountStatusReader(PrincipalType.OPERATOR);
     }
 
     @Override
@@ -53,19 +60,5 @@ public class FakeAccountStatusReader implements AccountStatusReader {
 
     public void clear() {
         accounts.clear();
-    }
-
-    @TestConfiguration(proxyBeanMethods = false)
-    public static class Config {
-
-        @Bean
-        FakeAccountStatusReader members() {
-            return new FakeAccountStatusReader(PrincipalType.MEMBER);
-        }
-
-        @Bean
-        FakeAccountStatusReader operators() {
-            return new FakeAccountStatusReader(PrincipalType.OPERATOR);
-        }
     }
 }

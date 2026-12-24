@@ -78,10 +78,78 @@
         "required" : [ "gaps", "items" ],
         "type" : "object"
       },
+      "AdminTermsSummary" : {
+        "properties" : {
+          "effectiveDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "UPCOMING", "CURRENT", "PREVIOUS" ],
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "TERMS_OF_SERVICE", "PRIVACY_CONSENT", "PRIVACY_POLICY" ],
+            "type" : "string"
+          },
+          "version" : {
+            "description" : "동시 수정 확인용",
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "versionNo" : {
+            "description" : "종류마다 1부터 매기는 번호",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "effectiveDate", "id", "status", "type", "version", "versionNo" ],
+        "type" : "object"
+      },
+      "AdminTermsVersion" : {
+        "properties" : {
+          "body" : {
+            "description" : "마크다운 원문",
+            "type" : "string"
+          },
+          "effectiveDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "UPCOMING", "CURRENT", "PREVIOUS" ],
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "TERMS_OF_SERVICE", "PRIVACY_CONSENT", "PRIVACY_POLICY" ],
+            "type" : "string"
+          },
+          "version" : {
+            "description" : "동시 수정 확인용",
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "versionNo" : {
+            "description" : "종류마다 1부터 매기는 번호",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "body", "effectiveDate", "id", "status", "type", "version", "versionNo" ],
+        "type" : "object"
+      },
       "ApiError" : {
         "properties" : {
           "code" : {
-            "enum" : [ "VALIDATION_FAILED", "BAD_REQUEST", "IMAGE_INVALID_TYPE", "IMAGE_TOO_LARGE_DIMENSION", "IMAGE_TOO_LARGE", "UNAUTHENTICATED", "FORBIDDEN", "CSRF_INVALID", "NOT_FOUND", "METHOD_NOT_ALLOWED", "UNSUPPORTED_MEDIA_TYPE", "CONFLICT_MODIFIED", "ALREADY_PROCESSED", "CATEGORY_NAME_DUPLICATED", "PRICE_RANGE_OVERLAPPED", "TEMPORARY_ERROR" ],
+            "enum" : [ "VALIDATION_FAILED", "BAD_REQUEST", "IMAGE_INVALID_TYPE", "IMAGE_TOO_LARGE_DIMENSION", "IMAGE_TOO_LARGE", "UNAUTHENTICATED", "FORBIDDEN", "CSRF_INVALID", "NOT_FOUND", "METHOD_NOT_ALLOWED", "UNSUPPORTED_MEDIA_TYPE", "CONFLICT_MODIFIED", "ALREADY_PROCESSED", "CATEGORY_NAME_DUPLICATED", "PRICE_RANGE_OVERLAPPED", "TERMS_UPCOMING_EXISTS", "TERMS_ALREADY_EFFECTIVE", "TERMS_OUTDATED", "LOGIN_FAILED", "LOGIN_BLOCKED", "MAIL_SEND_LIMITED", "SIGNUP_CODE_INVALID", "SIGNUP_EMAIL_TAKEN", "SIGNUP_VERIFICATION_EXPIRED", "OPERATOR_INACTIVE", "OPERATOR_TEMP_PASSWORD_EXPIRED", "OPERATOR_OTP_INVALID", "OPERATOR_SELF_CHANGE_DENIED", "TEMPORARY_ERROR" ],
             "type" : "string"
           },
           "details" : {
@@ -185,6 +253,182 @@
         "required" : [ "data", "error", "success" ],
         "type" : "object"
       },
+      "ApiResultAdminTermsVersion" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AdminTermsVersion"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultEmailCodeSent" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/EmailCodeSent"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultEmailVerified" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/EmailVerified"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultLoginResponse" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/LoginResponse"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultLoginStageResponse" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/LoginStageResponse"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultMyAccount" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/MyAccount"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultMyInfo" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/MyInfo"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultOperatorDetail" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/OperatorDetail"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultOtpEnrollmentResponse" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/OtpEnrollmentResponse"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultPageResponseAdminTermsSummary" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PageResponseAdminTermsSummary"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultPageResponseOperatorSummary" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PageResponseOperatorSummary"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
       "ApiResultPublicCategoryList" : {
         "properties" : {
           "data" : {
@@ -205,6 +449,38 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/PublicPriceRangeList"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultPublicTerms" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PublicTerms"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultTempPassword" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/TempPassword"
           },
           "error" : {
             "type" : "null"
@@ -286,6 +562,65 @@
         "required" : [ "hidden", "icon", "name", "version" ],
         "type" : "object"
       },
+      "EmailCodeForm" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email" ],
+        "type" : "object"
+      },
+      "EmailCodeSent" : {
+        "properties" : {
+          "expiresInSeconds" : {
+            "description" : "코드를 쓸 수 있는 시간",
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "resendAfterSeconds" : {
+            "description" : "다시 받을 수 있을 때까지 남은 시간",
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "expiresInSeconds", "resendAfterSeconds" ],
+        "type" : "object"
+      },
+      "EmailCodeVerifyForm" : {
+        "properties" : {
+          "code" : {
+            "pattern" : "[0-9]{6}",
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "email" ],
+        "type" : "object"
+      },
+      "EmailVerified" : {
+        "properties" : {
+          "expiresInSeconds" : {
+            "description" : "가입을 마쳐야 하는 시간",
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "verificationToken" : {
+            "description" : "가입할 때 함께 보낼 토큰",
+            "type" : "string"
+          }
+        },
+        "required" : [ "expiresInSeconds", "verificationToken" ],
+        "type" : "object"
+      },
       "ImageUploadForm" : {
         "properties" : {
           "file" : {
@@ -298,6 +633,278 @@
           }
         },
         "required" : [ "file", "purpose" ],
+        "type" : "object"
+      },
+      "LoginForm" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "password" ],
+        "type" : "object"
+      },
+      "LoginResponse" : {
+        "properties" : {
+          "tokens" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LoginTokens"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "앱에만 담는다. 웹은 쿠키로 받으므로 null"
+          }
+        },
+        "required" : [ "tokens" ],
+        "type" : "object"
+      },
+      "LoginStageResponse" : {
+        "properties" : {
+          "stage" : {
+            "enum" : [ "OTP_REQUIRED", "PASSWORD_CHANGE_REQUIRED", "OTP_ENROLLMENT_REQUIRED", "ACTIVE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "stage" ],
+        "type" : "object"
+      },
+      "LoginTokens" : {
+        "properties" : {
+          "accessToken" : {
+            "type" : "string"
+          },
+          "refreshToken" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "accessToken", "refreshToken" ],
+        "type" : "object"
+      },
+      "MemberLoginForm" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "remember" : {
+            "description" : "로그인 유지. 앱은 늘 유지하므로 무시한다",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "email", "password" ],
+        "type" : "object"
+      },
+      "MyAccount" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "menuGroups" : {
+            "description" : "쓸 수 있는 메뉴 묶음",
+            "items" : {
+              "enum" : [ "BACKOFFICE", "CMS", "SYSTEM" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "otpEnrolled" : {
+            "type" : "boolean"
+          },
+          "roles" : {
+            "items" : {
+              "enum" : [ "CUSTOMER", "HOST", "SUPER_ADMIN", "OPERATIONS", "CONTENT" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "email", "id", "menuGroups", "name", "otpEnrolled", "roles" ],
+        "type" : "object"
+      },
+      "MyInfo" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "description" : "숫자만",
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "email", "id", "name", "phone", "version" ],
+        "type" : "object"
+      },
+      "OperatorCreateForm" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "roles" : {
+            "items" : {
+              "enum" : [ "CUSTOMER", "HOST", "SUPER_ADMIN", "OPERATIONS", "CONTENT" ],
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "email", "name", "roles" ],
+        "type" : "object"
+      },
+      "OperatorDetail" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "lastLoginAt" : {
+            "description" : "로그인한 적이 없으면 null",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "otpEnrolled" : {
+            "type" : "boolean"
+          },
+          "passwordChangeRequired" : {
+            "type" : "boolean"
+          },
+          "roles" : {
+            "items" : {
+              "enum" : [ "CUSTOMER", "HOST", "SUPER_ADMIN", "OPERATIONS", "CONTENT" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "self" : {
+            "description" : "보고 있는 본인의 계정인지 여부",
+            "type" : "boolean"
+          },
+          "tempPasswordExpiresAt" : {
+            "description" : "임시 비밀번호가 없으면 null",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "active", "createdAt", "email", "id", "lastLoginAt", "name", "otpEnrolled", "passwordChangeRequired", "roles", "self", "tempPasswordExpiresAt", "version" ],
+        "type" : "object"
+      },
+      "OperatorSummary" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "lastLoginAt" : {
+            "description" : "로그인한 적이 없으면 null",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "otpEnrolled" : {
+            "type" : "boolean"
+          },
+          "roles" : {
+            "items" : {
+              "enum" : [ "CUSTOMER", "HOST", "SUPER_ADMIN", "OPERATIONS", "CONTENT" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "active", "createdAt", "email", "id", "lastLoginAt", "name", "otpEnrolled", "roles" ],
+        "type" : "object"
+      },
+      "OperatorUpdateForm" : {
+        "properties" : {
+          "name" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "roles" : {
+            "items" : {
+              "enum" : [ "CUSTOMER", "HOST", "SUPER_ADMIN", "OPERATIONS", "CONTENT" ],
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "name", "roles", "version" ],
         "type" : "object"
       },
       "OrderChange" : {
@@ -325,6 +932,102 @@
           }
         },
         "required" : [ "id", "version" ],
+        "type" : "object"
+      },
+      "OtpEnrollmentResponse" : {
+        "properties" : {
+          "manualKey" : {
+            "description" : "직접 입력할 키",
+            "type" : "string"
+          },
+          "otpauthUri" : {
+            "description" : "QR 코드로 보일 주소",
+            "type" : "string"
+          }
+        },
+        "required" : [ "manualKey", "otpauthUri" ],
+        "type" : "object"
+      },
+      "OtpForm" : {
+        "properties" : {
+          "code" : {
+            "pattern" : "[0-9]{6}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "code" ],
+        "type" : "object"
+      },
+      "PageResponseAdminTermsSummary" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AdminTermsSummary"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "description" : "1부터 센다",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalElements", "totalPages" ],
+        "type" : "object"
+      },
+      "PageResponseOperatorSummary" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OperatorSummary"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "description" : "1부터 센다",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalElements", "totalPages" ],
+        "type" : "object"
+      },
+      "PasswordChangeForm" : {
+        "properties" : {
+          "currentPassword" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "newPassword" : {
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "currentPassword", "newPassword" ],
         "type" : "object"
       },
       "PriceRangeCreateForm" : {
@@ -439,6 +1142,152 @@
         "required" : [ "items" ],
         "type" : "object"
       },
+      "PublicTerms" : {
+        "properties" : {
+          "current" : {
+            "$ref" : "#/components/schemas/PublicTermsVersion"
+          },
+          "type" : {
+            "enum" : [ "TERMS_OF_SERVICE", "PRIVACY_CONSENT", "PRIVACY_POLICY" ],
+            "type" : "string"
+          },
+          "upcoming" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PublicTermsVersion"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "시행 예정 버전. 없으면 null"
+          }
+        },
+        "required" : [ "current", "type", "upcoming" ],
+        "type" : "object"
+      },
+      "PublicTermsVersion" : {
+        "properties" : {
+          "body" : {
+            "description" : "마크다운 원문",
+            "type" : "string"
+          },
+          "effectiveDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "versionNo" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "body", "effectiveDate", "id", "versionNo" ],
+        "type" : "object"
+      },
+      "RefreshTokenForm" : {
+        "properties" : {
+          "refreshToken" : {
+            "description" : "앱만 보낸다. 웹은 쿠키를 읽는다",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SignupForm" : {
+        "properties" : {
+          "ageConfirmed" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "password" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "description" : "하이픈과 공백이 있어도 된다",
+            "type" : "string"
+          },
+          "privacyConsentId" : {
+            "description" : "동의한 개인정보 수집·이용 동의문 버전의 ID",
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "termsOfServiceId" : {
+            "description" : "동의한 이용약관 버전의 ID",
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "verificationToken" : {
+            "description" : "이메일을 확인하고 받은 토큰",
+            "type" : "string"
+          }
+        },
+        "required" : [ "ageConfirmed", "email", "name", "password", "phone", "privacyConsentId", "termsOfServiceId", "verificationToken" ],
+        "type" : "object"
+      },
+      "TempPassword" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "tempPassword" : {
+            "type" : "string"
+          },
+          "tempPasswordExpiresAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "tempPassword", "tempPasswordExpiresAt" ],
+        "type" : "object"
+      },
+      "TermsCreateForm" : {
+        "properties" : {
+          "body" : {
+            "maxLength" : 50000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "effectiveDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "TERMS_OF_SERVICE", "PRIVACY_CONSENT", "PRIVACY_POLICY" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "body", "effectiveDate", "type" ],
+        "type" : "object"
+      },
+      "TermsUpdateForm" : {
+        "properties" : {
+          "body" : {
+            "maxLength" : 50000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "effectiveDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "body", "effectiveDate", "version" ],
+        "type" : "object"
+      },
       "UploadedImage" : {
         "properties" : {
           "height" : {
@@ -471,6 +1320,270 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/admin/auth/login" : {
+      "post" : {
+        "operationId" : "loginOperator",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultLoginStageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "operator-auth-controller" ]
+      }
+    },
+    "/api/admin/auth/logout" : {
+      "post" : {
+        "operationId" : "logoutOperator",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultVoid"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "operator-auth-controller" ]
+      }
+    },
+    "/api/admin/auth/otp" : {
+      "post" : {
+        "operationId" : "verifyOperatorOtp",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OtpForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultLoginStageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "operator-auth-controller" ]
+      }
+    },
+    "/api/admin/auth/otp-enrollment" : {
+      "post" : {
+        "operationId" : "startOperatorOtpEnrollment",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultOtpEnrollmentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "operator-auth-controller" ]
+      }
+    },
+    "/api/admin/auth/otp-enrollment/confirm" : {
+      "post" : {
+        "operationId" : "confirmOperatorOtpEnrollment",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OtpForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultLoginStageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "operator-auth-controller" ]
+      }
+    },
+    "/api/admin/auth/password" : {
+      "post" : {
+        "operationId" : "changeOperatorTempPassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasswordChangeForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultLoginStageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "operator-auth-controller" ]
+      }
+    },
+    "/api/admin/auth/refresh" : {
+      "post" : {
+        "operationId" : "refreshOperatorToken",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultLoginStageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "operator-auth-controller" ]
+      }
+    },
+    "/api/admin/auth/session" : {
+      "get" : {
+        "operationId" : "getOperatorLoginStage",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultLoginStageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "operator-auth-controller" ]
+      }
+    },
     "/api/admin/categories" : {
       "get" : {
         "operationId" : "getAdminCategories",
@@ -700,6 +1813,412 @@
         "tags" : [ "admin-image-controller" ]
       }
     },
+    "/api/admin/me" : {
+      "get" : {
+        "operationId" : "getMyOperatorAccount",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultMyAccount"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "my-account-controller" ]
+      }
+    },
+    "/api/admin/me/password" : {
+      "put" : {
+        "operationId" : "changeMyOperatorPassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasswordChangeForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultVoid"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "my-account-controller" ]
+      }
+    },
+    "/api/admin/operators" : {
+      "get" : {
+        "operationId" : "getOperators",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "role",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "CUSTOMER", "HOST", "SUPER_ADMIN", "OPERATIONS", "CONTENT" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "active",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "keyword",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultPageResponseOperatorSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "operator-account-controller" ]
+      },
+      "post" : {
+        "operationId" : "createOperator",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OperatorCreateForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultTempPassword"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "operator-account-controller" ]
+      }
+    },
+    "/api/admin/operators/{id}" : {
+      "get" : {
+        "operationId" : "getOperator",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultOperatorDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "operator-account-controller" ]
+      },
+      "put" : {
+        "operationId" : "updateOperator",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OperatorUpdateForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultOperatorDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "operator-account-controller" ]
+      }
+    },
+    "/api/admin/operators/{id}/activate" : {
+      "post" : {
+        "operationId" : "activateOperator",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultOperatorDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "operator-account-controller" ]
+      }
+    },
+    "/api/admin/operators/{id}/deactivate" : {
+      "post" : {
+        "operationId" : "deactivateOperator",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultOperatorDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "operator-account-controller" ]
+      }
+    },
+    "/api/admin/operators/{id}/otp-reset" : {
+      "post" : {
+        "operationId" : "resetOperatorOtp",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultOperatorDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "operator-account-controller" ]
+      }
+    },
+    "/api/admin/operators/{id}/password-reset" : {
+      "post" : {
+        "operationId" : "resetOperatorPassword",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultTempPassword"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "operator-account-controller" ]
+      }
+    },
     "/api/admin/price-ranges" : {
       "get" : {
         "operationId" : "getAdminPriceRanges",
@@ -892,6 +2411,453 @@
         "tags" : [ "admin-price-range-controller" ]
       }
     },
+    "/api/admin/terms" : {
+      "get" : {
+        "operationId" : "getAdminTermsPage",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "TERMS_OF_SERVICE", "PRIVACY_CONSENT", "PRIVACY_POLICY" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultPageResponseAdminTermsSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-terms-controller" ]
+      },
+      "post" : {
+        "operationId" : "createTerms",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TermsCreateForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultAdminTermsVersion"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-terms-controller" ]
+      }
+    },
+    "/api/admin/terms/{id}" : {
+      "delete" : {
+        "operationId" : "deleteTerms",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "version",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultVoid"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-terms-controller" ]
+      },
+      "get" : {
+        "operationId" : "getAdminTerms",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultAdminTermsVersion"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-terms-controller" ]
+      },
+      "put" : {
+        "operationId" : "updateTerms",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TermsUpdateForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultAdminTermsVersion"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-terms-controller" ]
+      }
+    },
+    "/api/auth/email-codes" : {
+      "post" : {
+        "operationId" : "sendSignupCode",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EmailCodeForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultEmailCodeSent"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "signup-controller" ]
+      }
+    },
+    "/api/auth/email-codes/verify" : {
+      "post" : {
+        "operationId" : "verifySignupCode",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EmailCodeVerifyForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultEmailVerified"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "signup-controller" ]
+      }
+    },
+    "/api/auth/login" : {
+      "post" : {
+        "operationId" : "loginMember",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MemberLoginForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultLoginResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "member-auth-controller" ]
+      }
+    },
+    "/api/auth/logout" : {
+      "post" : {
+        "operationId" : "logoutMember",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshTokenForm"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultVoid"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "member-auth-controller" ]
+      }
+    },
+    "/api/auth/refresh" : {
+      "post" : {
+        "operationId" : "refreshMemberToken",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshTokenForm"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultLoginResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "member-auth-controller" ]
+      }
+    },
+    "/api/auth/signup" : {
+      "post" : {
+        "operationId" : "signUpMember",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SignupForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultLoginResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "signup-controller" ]
+      }
+    },
     "/api/categories" : {
       "get" : {
         "operationId" : "getCategories",
@@ -957,6 +2923,34 @@
         "tags" : [ "host-image-controller" ]
       }
     },
+    "/api/me" : {
+      "get" : {
+        "operationId" : "getMyInfo",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultMyInfo"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "my-info-controller" ]
+      }
+    },
     "/api/price-ranges" : {
       "get" : {
         "operationId" : "getPriceRanges",
@@ -983,6 +2977,43 @@
           }
         },
         "tags" : [ "price-range-controller" ]
+      }
+    },
+    "/api/terms/{type}" : {
+      "get" : {
+        "operationId" : "getTerms",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "TERMS_OF_SERVICE", "PRIVACY_CONSENT", "PRIVACY_POLICY" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultPublicTerms"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "terms-controller" ]
       }
     }
   }

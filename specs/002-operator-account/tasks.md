@@ -29,9 +29,9 @@ description: "002 운영자 계정·권한 구현 작업 목록"
 
 **구현 브랜치**: `feat/002-server-login` (Phase 1~3을 함께. 001 단위 B와 C가 develop에 병합된 뒤 시작한다)
 
-- [ ] T001 `server/build.gradle`에 `spring-security-oauth2-jose`, `commons-codec`(둘 다 버전은 Spring Boot가 관리), `com.eatthepath:java-otp:1.0.0`을 더한다
-- [ ] T002 `JWT_SECRET`, `OTP_ENCRYPTION_KEY`(각각 Base64로 적은 32바이트), `BOOTSTRAP_ADMIN_EMAIL`·`_NAME`·`_PASSWORD`를 `server/src/main/resources/application.yml`에서 환경 변수로 받고, `.env.example`에 이름과 설명을 더한다. 앞의 둘은 비워 둘 수 없다고 적는다(파일 첫 줄의 "비워 두면 개발용 기본값" 안내의 예외). 쿠키 Secure 설정은 기본으로 켜고 `application-local.yml`과 테스트에서만 끈다. CSRF 이름 주석을 확정된 내용으로 고친다(research R3, R7, R9)
-- [ ] T003 `server/src/test/resources/application-test.yml`에 시험용 `JWT_SECRET`, `OTP_ENCRYPTION_KEY`를 둔다. 비밀 정보 검사(gitleaks)에 걸리지 않는지 확인한다
+- [x] T001 `server/build.gradle`에 `spring-security-oauth2-jose`, `commons-codec`(둘 다 버전은 Spring Boot가 관리), `com.eatthepath:java-otp:1.0.0`을 더한다
+- [x] T002 `JWT_SECRET`, `OTP_ENCRYPTION_KEY`(각각 Base64로 적은 32바이트), `BOOTSTRAP_ADMIN_EMAIL`·`_NAME`·`_PASSWORD`를 `server/src/main/resources/application.yml`에서 환경 변수로 받고, `.env.example`에 이름과 설명을 더한다. 앞의 둘은 비워 둘 수 없다고 적는다(파일 첫 줄의 "비워 두면 개발용 기본값" 안내의 예외). 쿠키 Secure 설정은 기본으로 켜고 `application-local.yml`과 테스트에서만 끈다. CSRF 이름 주석을 확정된 내용으로 고친다(research R3, R7, R9)
+- [x] T003 `server/src/test/resources/application-test.yml`에 시험용 `JWT_SECRET`, `OTP_ENCRYPTION_KEY`를 둔다. 비밀 정보 검사(gitleaks)에 걸리지 않는지 확인한다
 
 ---
 
@@ -41,25 +41,25 @@ description: "002 운영자 계정·권한 구현 작업 목록"
 
 ### 테스트 기반
 
-- [ ] T004 002의 테스트 기반 `{test}support/OperatorApiTestBase.java`를 만든다. 실제 로그인 구현과 실제 `PublicApis`를 쓰고, 바꿀 수 있는 시계와 쿠키·CSRF 헤더를 이어 보내는 HTTP 도우미를 둔다. 네 역할 표시가 하나씩 달린 시험 API `{test}support/OperatorProbeController.java`(`@TestComponent`)도 만든다. `ProbeController`는 불러오지 않는다
+- [x] T004 002의 테스트 기반 `{test}support/OperatorApiTestBase.java`를 만든다. 실제 로그인 구현과 실제 `PublicApis`를 쓰고, 바꿀 수 있는 시계와 쿠키·CSRF 헤더를 이어 보내는 HTTP 도우미를 둔다. 네 역할 표시가 하나씩 달린 시험 API `{test}support/OperatorProbeController.java`(`@TestComponent`)도 만든다. `ProbeController`는 불러오지 않는다
 
 ### 데이터
 
-- [ ] T005 Flyway 변경 파일 `server/src/main/resources/db/migration/V<다음 번호>__operator_account.sql`에 `operator_account`, `operator_session`, `login_failure`를 만든다. 열과 제약은 data-model 1~3장 그대로다: `name varchar(50) COLLATE "C"`, `email varchar(254)` 유일, 역할 조합 CHECK, `password_change_required`와 `temp_password_expires_at`의 짝 CHECK, `refresh_token_hash` 유일, `login_failure`의 기본 키 `(principal_type, email)`
-- [ ] T006 [P] 역할 조합 테스트 `{test}operator/account/OperatorAccountRolesTest.java`를 먼저 쓴다: 빈 역할, 최고 관리자와 다른 역할, 회원 역할은 엔티티가 거절하고, 같은 조합을 SQL로 직접 넣으면 DB 제약이 거절한다. 운영 담당과 콘텐츠 담당을 함께 가진 계정은 저장된다(FR-001)
-- [ ] T007 엔티티 `{main}operator/account/OperatorAccount.java`(`MutableEntity` 상속, `@DynamicUpdate`)와 `OperatorAccountRepository.java`를 만든다. 역할 열 세 개를 역할 목록으로 주고받고, 허용하지 않는 조합은 거절한다. 이메일은 공백을 빼고 소문자로 저장한다. `otp_last_used_step`과 `last_login_at`은 `version`을 올리지 않는 갱신 쿼리로 바꾼다(T006, data-model 1장)
-- [ ] T008 [P] 엔티티 `{main}operator/auth/OperatorSession.java`(기본 키 `uuid`)와 `OperatorSessionRepository.java`를 만든다(data-model 2장)
+- [x] T005 Flyway 변경 파일 `server/src/main/resources/db/migration/V<다음 번호>__operator_account.sql`에 `operator_account`, `operator_session`, `login_failure`를 만든다. 열과 제약은 data-model 1~3장 그대로다: `name varchar(50) COLLATE "C"`, `email varchar(254)` 유일, 역할 조합 CHECK, `password_change_required`와 `temp_password_expires_at`의 짝 CHECK, `refresh_token_hash` 유일, `login_failure`의 기본 키 `(principal_type, email)`
+- [x] T006 [P] 역할 조합 테스트 `{test}operator/account/OperatorAccountRolesTest.java`를 먼저 쓴다: 빈 역할, 최고 관리자와 다른 역할, 회원 역할은 엔티티가 거절하고, 같은 조합을 SQL로 직접 넣으면 DB 제약이 거절한다. 운영 담당과 콘텐츠 담당을 함께 가진 계정은 저장된다(FR-001)
+- [x] T007 엔티티 `{main}operator/account/OperatorAccount.java`(`MutableEntity` 상속, `@DynamicUpdate`)와 `OperatorAccountRepository.java`를 만든다. 역할 열 세 개를 역할 목록으로 주고받고, 허용하지 않는 조합은 거절한다. 이메일은 공백을 빼고 소문자로 저장한다. `otp_last_used_step`과 `last_login_at`은 `version`을 올리지 않는 갱신 쿼리로 바꾼다(T006, data-model 1장)
+- [x] T008 [P] 엔티티 `{main}operator/auth/OperatorSession.java`(기본 키 `uuid`)와 `OperatorSessionRepository.java`를 만든다(data-model 2장)
 
 ### 004와 함께 쓰는 로그인 부품
 
-- [ ] T009 [P] 비밀번호 규칙 테스트 `{test}common/login/PasswordPolicyTest.java`를 먼저 쓴다: 7자, 영문·숫자·특수문자 중 하나가 빠진 값, UTF-8 72바이트 초과는 거절, 8자와 72바이트는 허용. 만든 임시 비밀번호 1,000개가 16자이고 규칙에 맞으며 `0 O 1 l I`가 없다(research R8)
-- [ ] T010 `{main}common/login/PasswordPolicy.java`와 `TemporaryPasswordGenerator.java`(`SecureRandom`), bcrypt `PasswordEncoder` 빈을 만든다. 규칙은 문구가 아니라 어긴 종류를 돌려준다(T009, research R11)
-- [ ] T011 [P] 연속 실패 테스트 `{test}common/login/LoginFailureLimiterTest.java`를 먼저 쓴다: 5번째 실패부터 막힘, 10분 뒤 풀리고 0부터, 막는 동안의 시도는 시간을 늘리지 않음, 24시간 뒤 0부터, 주체 종류가 다르면 따로 셈, 틀린 값 20개를 동시에 보내도 확인은 5번(research R6)
-- [ ] T012 `{main}common/login/LoginFailureLimiter.java`를 만든다. 행이 없으면 만들고 잠근 채 확인하며, 실패로 응답해도 횟수가 저장된다. 24시간이 지난 행은 다른 트랜잭션에서 잠긴 행을 건너뛰고 지운다(T011, research R6, R10)
-- [ ] T013 [P] 접근 토큰 테스트 `{test}common/login/AccessTokensTest.java`를 먼저 쓰고 `{main}common/login/AccessTokens.java`를 만든다. 만료는 주입한 시계로 여유 시간 없이 판단한다: HS256, 10분, 주체 종류·ID·로그인 기록 ID만 담음. 만료, 위조, 다른 키, 다른 주체 종류는 빈 값(research R3)
-- [ ] T014 [P] `{main}common/response/ErrorCode.java`에 `LOGIN_FAILED`(422), `LOGIN_BLOCKED`(429), `OPERATOR_INACTIVE`, `OPERATOR_TEMP_PASSWORD_EXPIRED`, `OPERATOR_OTP_INVALID`, `OPERATOR_SELF_CHANGE_DENIED`(422)를 더한다. 모든 코드에 관리자용 문구(합니다체)를 두고, `/api/admin/**` 요청의 오류 응답은 그 문구를 쓴다. 기존 코드도 포함한다. 기본 문구를 직접 넘기는 `{main}common/persistence/AlreadyProcessedException.java`도 관리자용 문구가 나가게 한다. 테스트 `{test}common/response/AdminErrorMessageTest.java`를 먼저 쓴다(contracts/operator-api.md 4장, research R11)
-- [ ] T015 [P] 역할 표시 `AnyOperator.java`, `BackofficeOnly.java`, `CmsOnly.java`, `SuperAdminOnly.java`를 `{main}common/security/`에 만들고, `SecurityConfig.java`의 `hasRole('OPERATIONS')` 안내를 이 표시 안내로 고친다. `POST /api/admin/images`에 `@CmsOnly`를 달고, 001의 사진 권한 테스트 `{test}image/ImageUploadAccessTest.java`가 운영 담당을 쓰고 있으면 콘텐츠 담당으로 고친다(research R1)
-- [ ] T016 `{test}support/OperatorApiTestBase.java`에 계정 만들기 도우미(역할, 임시 비밀번호, OTP 등록 여부)와 처음 로그인을 끝까지 마치는 도우미를 더한다. OTP는 등록 API가 준 키로 코드를 계산한다
+- [x] T009 [P] 비밀번호 규칙 테스트 `{test}common/login/PasswordPolicyTest.java`를 먼저 쓴다: 7자, 영문·숫자·특수문자 중 하나가 빠진 값, UTF-8 72바이트 초과는 거절, 8자와 72바이트는 허용. 만든 임시 비밀번호 1,000개가 16자이고 규칙에 맞으며 `0 O 1 l I`가 없다(research R8)
+- [x] T010 `{main}common/login/PasswordPolicy.java`와 `TemporaryPasswordGenerator.java`(`SecureRandom`), bcrypt `PasswordEncoder` 빈을 만든다. 규칙은 문구가 아니라 어긴 종류를 돌려준다(T009, research R11)
+- [x] T011 [P] 연속 실패 테스트 `{test}common/login/LoginFailureLimiterTest.java`를 먼저 쓴다: 5번째 실패부터 막힘, 10분 뒤 풀리고 0부터, 막는 동안의 시도는 시간을 늘리지 않음, 24시간 뒤 0부터, 주체 종류가 다르면 따로 셈, 틀린 값 20개를 동시에 보내도 확인은 5번(research R6)
+- [x] T012 `{main}common/login/LoginFailureLimiter.java`를 만든다. 행이 없으면 만들고 잠근 채 확인하며, 실패로 응답해도 횟수가 저장된다. 24시간이 지난 행은 다른 트랜잭션에서 잠긴 행을 건너뛰고 지운다(T011, research R6, R10)
+- [x] T013 [P] 접근 토큰 테스트 `{test}common/login/AccessTokensTest.java`를 먼저 쓰고 `{main}common/login/AccessTokens.java`를 만든다. 만료는 주입한 시계로 여유 시간 없이 판단한다: HS256, 10분, 주체 종류·ID·로그인 기록 ID만 담음. 만료, 위조, 다른 키, 다른 주체 종류는 빈 값(research R3)
+- [x] T014 [P] `{main}common/response/ErrorCode.java`에 `LOGIN_FAILED`(422), `LOGIN_BLOCKED`(429), `OPERATOR_INACTIVE`, `OPERATOR_TEMP_PASSWORD_EXPIRED`, `OPERATOR_OTP_INVALID`, `OPERATOR_SELF_CHANGE_DENIED`(422)를 더한다. 모든 코드에 관리자용 문구(합니다체)를 두고, `/api/admin/**` 요청의 오류 응답은 그 문구를 쓴다. 기존 코드도 포함한다. 기본 문구를 직접 넘기는 `{main}common/persistence/AlreadyProcessedException.java`도 관리자용 문구가 나가게 한다. 테스트 `{test}common/response/AdminErrorMessageTest.java`를 먼저 쓴다(contracts/operator-api.md 4장, research R11)
+- [x] T015 [P] 역할 표시 `AnyOperator.java`, `BackofficeOnly.java`, `CmsOnly.java`, `SuperAdminOnly.java`를 `{main}common/security/`에 만들고, `SecurityConfig.java`의 `hasRole('OPERATIONS')` 안내를 이 표시 안내로 고친다. `POST /api/admin/images`에 `@CmsOnly`를 달고, 001의 사진 권한 테스트 `{test}image/ImageUploadAccessTest.java`와 `ImagePurposeTest.java`가 운영 담당을 쓰고 있으면 콘텐츠 담당으로 고친다(research R1)
+- [x] T016 `{test}support/OperatorApiTestBase.java`에 계정 만들기 도우미(역할, 임시 비밀번호, OTP 등록 여부)와 처음 로그인을 끝까지 마치는 도우미를 더한다. OTP는 등록 API가 준 키로 코드를 계산한다
 
 **Checkpoint**: 001의 서버 테스트와 T006, T009~T014의 테스트가 통과하고 서버가 `local`로 뜬다.
 
@@ -75,28 +75,28 @@ description: "002 운영자 계정·권한 구현 작업 목록"
 
 ### Tests for 단위 A (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T017 [P] [US1] 단계 테스트 `{test}operator/auth/LoginStageTest.java`: 새 계정, 비밀번호만 초기화, OTP만 초기화, 둘 다 초기화한 계정이 research R2의 순서로 간다. 단계마다 `/api/admin/me`는 401, 순서를 건너뛰면 409 `ALREADY_PROCESSED`와 지금 단계, `OTP_REQUIRED`는 5분 뒤 401. 비밀번호 단계만 지난 로그인으로는 연속 실패 횟수가 지워지지 않고 `ACTIVE`가 되면 지워짐. 임시 비밀번호를 그대로 새 비밀번호로 쓰면 거절(FR-004, FR-005, SC-002)
-- [ ] T018 [P] [US1] 로그인 실패 테스트 `{test}operator/auth/LoginFailureTest.java`: 없는 이메일과 틀린 비밀번호의 응답이 같음, 비밀번호 실패 3번 → 비밀번호 성공 → OTP 실패 2번이면 429와 `retryAfterSeconds`, 비활성과 기한 만료는 비밀번호가 맞을 때만 알림, 24시간 직전과 직후, A-03에서 현재 비밀번호를 틀린 것도 실패로 셈(FR-002, FR-005, 수용 시나리오 2)
-- [ ] T019 [P] [US1] TOTP 테스트 `{test}operator/auth/TotpServiceTest.java`: RFC 6238 부록의 SHA-1 시험 값(6자리로 줄여 비교), 앞뒤 한 칸 허용, 두 칸 밖 거절, 같은 코드 두 번 거절, 저장된 비밀 값은 암호문이고 같은 값도 매번 다르게 암호화됨(research R7)
-- [ ] T020 [P] [US1] 로그인 유지 시간 테스트 `{test}operator/auth/SessionLifetimeTest.java`: 토큰을 갱신하면서 28분 뒤 요청을 되풀이하면 유지, 31분 뒤 401, 12시간 뒤 401, 갱신만 되풀이한 것은 사용으로 치지 않음, 로그아웃 뒤 401(FR-004)
-- [ ] T021 [P] [US1] 즉시 적용 테스트 `{test}operator/auth/SessionRevocationTest.java`: 계정의 활성 여부, 역할, `session_epoch`를 바꾼 뒤 같은 쿠키로 요청과 갱신. 두 곳에서 로그인하고 한쪽에서 비밀번호를 바꾸면 다른 쪽만 401(FR-004, FR-006, SC-003)
-- [ ] T022 [P] [US1] 권한 테스트 `{test}operator/OperatorAccessTest.java`: 세 역할과 겸직 계정으로 `OperatorProbeController`를 불러 data-model 4장의 표와 비교하고, `/api/admin/me`의 `menuGroups`도 비교한다. 겸직에서 콘텐츠 담당을 빼면 다음 요청부터 CMS만 403(FR-001, FR-003, SC-001, 수용 시나리오 1·6)
-- [ ] T023 [P] [US1] 역할 표시 누락 테스트 `{test}common/security/AdminApiRoleTest.java`: 로그인 단계 API를 뺀 `/api/admin/**`의 모든 API에 네 표시 중 하나가 있다. `OperatorApiTestBase`에 등록된 API 목록에서 찾으므로 다른 spec의 API도 걸린다(SC-001)
-- [ ] T024 [P] [US1] CSRF와 쿠키 테스트 `{test}operator/auth/OperatorCsrfTest.java`: CSRF 헤더 없이 로그인, 갱신, 비밀번호 변경을 보내면 403 `CSRF_INVALID`. 이 403 응답이 준 쿠키로 다시 보내면 통과한다. 두 쿠키의 이름, 경로, HttpOnly, SameSite, 만료 시각 없음과 Secure 설정을 확인한다(tech-stack 4.2, research R3)
-- [ ] T025 [P] [US1] 최초 계정 테스트 `{test}operator/bootstrap/BootstrapAdminTest.java`: 빈 DB에만 만듦, 기한이 지났고 비밀번호를 바꾸지 않은 유일한 계정은 다시 적음, `session_epoch`가 오름, 비밀번호를 바꾼 계정과 이메일이 다른 계정은 그대로, 규칙에 맞지 않는 값이면 서버가 뜨지 않고 값을 보이지 않음(research R9)
+- [x] T017 [P] [US1] 단계 테스트 `{test}operator/auth/LoginStageTest.java`: 새 계정, 비밀번호만 초기화, OTP만 초기화, 둘 다 초기화한 계정이 research R2의 순서로 간다. 단계마다 `/api/admin/me`는 401, 순서를 건너뛰면 409 `ALREADY_PROCESSED`와 지금 단계, `OTP_REQUIRED`는 5분 뒤 401. 비밀번호 단계만 지난 로그인으로는 연속 실패 횟수가 지워지지 않고 `ACTIVE`가 되면 지워짐. 임시 비밀번호를 그대로 새 비밀번호로 쓰면 거절(FR-004, FR-005, SC-002)
+- [x] T018 [P] [US1] 로그인 실패 테스트 `{test}operator/auth/LoginFailureTest.java`: 없는 이메일과 틀린 비밀번호의 응답이 같음, 비밀번호 실패 3번 → 비밀번호 성공 → OTP 실패 2번이면 429와 `retryAfterSeconds`, 비활성과 기한 만료는 비밀번호가 맞을 때만 알림, 24시간 직전과 직후, A-03에서 현재 비밀번호를 틀린 것도 실패로 셈(FR-002, FR-005, 수용 시나리오 2)
+- [x] T019 [P] [US1] TOTP 테스트 `{test}operator/auth/TotpServiceTest.java`: RFC 6238 부록의 SHA-1 시험 값(6자리로 줄여 비교), 앞뒤 한 칸 허용, 두 칸 밖 거절, 같은 코드 두 번 거절, 저장된 비밀 값은 암호문이고 같은 값도 매번 다르게 암호화됨(research R7)
+- [x] T020 [P] [US1] 로그인 유지 시간 테스트 `{test}operator/auth/SessionLifetimeTest.java`: 토큰을 갱신하면서 28분 뒤 요청을 되풀이하면 유지, 31분 뒤 401, 12시간 뒤 401, 갱신만 되풀이한 것은 사용으로 치지 않음, 로그아웃 뒤 401(FR-004)
+- [x] T021 [P] [US1] 즉시 적용 테스트 `{test}operator/auth/SessionRevocationTest.java`: 계정의 활성 여부, 역할, `session_epoch`를 바꾼 뒤 같은 쿠키로 요청과 갱신. 두 곳에서 로그인하고 한쪽에서 비밀번호를 바꾸면 다른 쪽만 401(FR-004, FR-006, SC-003)
+- [x] T022 [P] [US1] 권한 테스트 `{test}operator/OperatorAccessTest.java`: 세 역할과 겸직 계정으로 `OperatorProbeController`를 불러 data-model 4장의 표와 비교하고, `/api/admin/me`의 `menuGroups`도 비교한다. 겸직에서 콘텐츠 담당을 빼면 다음 요청부터 CMS만 403(FR-001, FR-003, SC-001, 수용 시나리오 1·6)
+- [x] T023 [P] [US1] 역할 표시 누락 테스트 `{test}common/security/AdminApiRoleTest.java`: 로그인 단계 API를 뺀 `/api/admin/**`의 모든 API에 네 표시 중 하나가 있다. `OperatorApiTestBase`에 등록된 API 목록에서 찾으므로 다른 spec의 API도 걸린다(SC-001)
+- [x] T024 [P] [US1] CSRF와 쿠키 테스트 `{test}operator/auth/OperatorCsrfTest.java`: CSRF 헤더 없이 로그인, 갱신, 비밀번호 변경을 보내면 403 `CSRF_INVALID`. 이 403 응답이 준 쿠키로 다시 보내면 통과한다. 두 쿠키의 이름, 경로, HttpOnly, SameSite, 만료 시각 없음과 Secure 설정을 확인한다(tech-stack 4.2, research R3)
+- [x] T025 [P] [US1] 최초 계정 테스트 `{test}operator/bootstrap/BootstrapAdminTest.java`: 빈 DB에만 만듦, 기한이 지났고 비밀번호를 바꾸지 않은 유일한 계정은 다시 적음, `session_epoch`가 오름, 비밀번호를 바꾼 계정과 이메일이 다른 계정은 그대로, 규칙에 맞지 않는 값이면 서버가 뜨지 않고 값을 보이지 않음(research R9)
 
 ### Implementation for 단위 A
 
-- [ ] T026 [P] [US1] `{main}operator/auth/TotpService.java`와 `OtpSecretCipher.java`를 만든다: 비밀 값 160비트, SHA-1·6자리·30초, 앞뒤 한 칸, 마지막으로 쓴 칸보다 뒤만 허용(동시에 두 번 써도 한 번만), `otpauth://` 주소와 직접 입력할 키. 암호화는 `AesBytesEncryptor`에 GCM과 매번 새로 만드는 초기화 값을 지정한다(T019)
-- [ ] T027 [US1] `{main}operator/auth/OperatorSessionService.java`를 만든다: 로그인 기록 만들기, 단계 계산(research R2), 유효 조건(data-model 2장), 사용 시각은 1분이 지났을 때만 갱신, 갱신 토큰 확인, 로그아웃, 최대 시간이 지난 기록 정리(research R3, R10)
-- [ ] T028 [US1] `{main}operator/auth/OperatorPrincipalResolver.java`(단계가 `ACTIVE`일 때만 주체, `/api/admin/auth/**`는 사용으로 치지 않음, 로그인 기록 ID를 요청 속성에 남김)와 `{main}operator/account/OperatorAccountStatusReader.java`(활성 여부와 역할)를 만든다(research R4)
-- [ ] T029 [US1] 001 테스트를 실제 빈에 맞춘다: `{test}support/ApiTestBase.java`가 운영자용 `PrincipalResolver`와 `AccountStatusReader`를 `@TestBean`으로 바꿔 끼우고, `TestAuthentication.java`와 `FakeAccountStatusReader.java`에서 운영자용 빈 등록을 뺀다. 빈 이름은 T028의 실제 이름으로 적고 필드는 인터페이스 타입으로 선언한다. 001의 서버 테스트를 모두 다시 돌린다(plan "이미 있는 코드와 맞추기")
-- [ ] T030 [US1] `{main}operator/auth/OperatorLoginService.java`를 만든다: 비밀번호 확인, OTP 확인, 비밀번호 변경, OTP 등록 시작과 확인. 없는 이메일도 비밀번호 계산을 한 번 한다. 실패 횟수는 `ACTIVE`가 될 때만 지운다. `ACTIVE`가 되면 `last_login_at`을 남긴다. 012가 기록을 붙일 수 있게 각 처리를 메서드 하나로 끝낸다(research R2, R6, contracts/operator-api.md 5장)
-- [ ] T031 [US1] `{main}operator/auth/OperatorAuthController.java`에 contracts/operator-api.md 1장의 API 8개를 만든다. 쿠키 이름·경로·속성은 research R3을 따른다. 요청 본문이 로그에 남지 않게 한다(012 FR-005)
-- [ ] T032 [US1] `{main}common/security/PublicApis.java`에 위 8개를 근거 주석과 함께 하나씩 올리고, `SecurityConfig.java`의 CSRF 검사 대상에 `/api/admin/auth/**`의 상태 변경 요청을 더한다(T024)
-- [ ] T033 [US1] `{main}operator/account/MyAccountController.java`와 서비스에 `GET /api/admin/me`(`menuGroups` 포함)와 `PUT /api/admin/me/password`를 만든다. 현재 비밀번호를 틀리면 연속 실패로 세고, 바꾸면 지금 로그인만 남긴다(FR-004, contracts/operator-api.md 2장)
-- [ ] T034 [US1] `{main}operator/bootstrap/BootstrapAdminRunner.java`를 만든다(T025, research R9)
-- [ ] T035 [US1] `pnpm gen:api`로 `packages/api-types`를 다시 만든다. 성공 응답의 필드가 필수로 나오는지 확인한다
+- [x] T026 [P] [US1] `{main}operator/auth/TotpService.java`와 `OtpSecretCipher.java`를 만든다: 비밀 값 160비트, SHA-1·6자리·30초, 앞뒤 한 칸, 마지막으로 쓴 칸보다 뒤만 허용(동시에 두 번 써도 한 번만), `otpauth://` 주소와 직접 입력할 키. 암호화는 `AesBytesEncryptor`에 GCM과 매번 새로 만드는 초기화 값을 지정한다(T019)
+- [x] T027 [US1] `{main}operator/auth/OperatorSessionService.java`를 만든다: 로그인 기록 만들기, 단계 계산(research R2), 유효 조건(data-model 2장), 사용 시각은 1분이 지났을 때만 갱신, 갱신 토큰 확인, 로그아웃, 최대 시간이 지난 기록 정리(research R3, R10)
+- [x] T028 [US1] `{main}operator/auth/OperatorPrincipalResolver.java`(단계가 `ACTIVE`일 때만 주체, `/api/admin/auth/**`는 사용으로 치지 않음, 로그인 기록 ID를 요청 속성에 남김)와 `{main}operator/account/OperatorAccountStatusReader.java`(활성 여부와 역할)를 만든다(research R4)
+- [x] T029 [US1] 001 테스트를 실제 빈에 맞춘다: `{test}support/ApiTestBase.java`가 운영자용 `PrincipalResolver`와 `AccountStatusReader`를 `@TestBean`으로 바꿔 끼우고, `TestAuthentication.java`와 `FakeAccountStatusReader.java`에서 운영자용 빈 등록을 뺀다. 빈 이름은 T028의 실제 이름으로 적고 필드는 인터페이스 타입으로 선언한다. 001의 서버 테스트를 모두 다시 돌린다(plan "이미 있는 코드와 맞추기")
+- [x] T030 [US1] `{main}operator/auth/OperatorLoginService.java`를 만든다: 비밀번호 확인, OTP 확인, 비밀번호 변경, OTP 등록 시작과 확인. 없는 이메일도 비밀번호 계산을 한 번 한다. 실패 횟수는 `ACTIVE`가 될 때만 지운다. `ACTIVE`가 되면 `last_login_at`을 남긴다. 012가 기록을 붙일 수 있게 각 처리를 메서드 하나로 끝낸다(research R2, R6, contracts/operator-api.md 5장)
+- [x] T031 [US1] `{main}operator/auth/OperatorAuthController.java`에 contracts/operator-api.md 1장의 API 8개를 만든다. 쿠키 이름·경로·속성은 research R3을 따른다. 요청 본문이 로그에 남지 않게 한다(012 FR-005)
+- [x] T032 [US1] `{main}common/security/PublicApis.java`에 위 8개를 근거 주석과 함께 하나씩 올리고, `SecurityConfig.java`의 CSRF 검사 대상에 `/api/admin/auth/**`의 상태 변경 요청을 더한다(T024)
+- [x] T033 [US1] `{main}operator/account/MyAccountController.java`와 서비스에 `GET /api/admin/me`(`menuGroups` 포함)와 `PUT /api/admin/me/password`를 만든다. 현재 비밀번호를 틀리면 연속 실패로 세고, 바꾸면 지금 로그인만 남긴다(FR-004, contracts/operator-api.md 2장)
+- [x] T034 [US1] `{main}operator/bootstrap/BootstrapAdminRunner.java`를 만든다(T025, research R9)
+- [x] T035 [US1] `pnpm gen:api`로 `packages/api-types`를 다시 만든다. 성공 응답의 필드가 필수로 나오는지 확인한다
 
 **Checkpoint**: T017~T025와 기존 서버 테스트가 모두 통과한다. 최초 계정으로 로그인을 끝까지 마칠 수 있다.
 
@@ -112,18 +112,18 @@ description: "002 운영자 계정·권한 구현 작업 목록"
 
 ### Tests for 단위 B (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T036 [P] [US1] 계정 만들기·수정 테스트 `{test}operator/account/OperatorAccountApiTest.java`: 역할 조합(빈 값, 최고 관리자와 다른 역할, 회원 역할은 400), 이름 50자 초과, 비활성 계정이나 대소문자만 다른 이메일과 겹침, 수정해도 이메일 그대로, 같은 `version`으로 두 번 저장하면 409 `CONFLICT_MODIFIED`, 최고 관리자가 아니면 403, CSRF 헤더가 없으면 403 `CSRF_INVALID`(FR-001, FR-002, 001 FR-022)
-- [ ] T037 [P] [US1] 초기화·비활성화 테스트 `{test}operator/account/OperatorAccountActionTest.java`: 비활성화, 비밀번호 초기화, OTP 초기화 뒤 옛 쿠키의 요청과 갱신은 401, 재활성화해도 401, 두 번 처리하면 409와 `currentStatus`(FR-002, FR-005, FR-006, 수용 시나리오 3·4)
-- [ ] T038 [P] [US1] 최고 관리자 보호 테스트 `{test}operator/account/SuperAdminProtectionTest.java`: 자기 자신의 비활성화, 역할 변경, 비밀번호·OTP 초기화는 422 `OPERATOR_SELF_CHANGE_DENIED`. 두 명이 동시에 서로를 비활성화하면 한쪽만 성공하고 한 명이 남는다(FR-002, FR-005, 수용 시나리오 5)
-- [ ] T039 [P] [US1] 목록 테스트 `{test}operator/account/OperatorAccountListTest.java`: 이름 가나다순, 같은 이름은 `id` 순, 겸직 계정은 두 역할 조건에 모두 나옴, 활성 여부·이름·이메일 조건, `name,asc` 말고 다른 정렬은 400, 이메일을 가리지 않음(A-23)
-- [ ] T040 [P] [US1] 겹침과 비밀 값 테스트 `{test}operator/account/OperatorSecretsTest.java`: 최고 관리자가 계정을 읽은 뒤 그 운영자가 로그인해도 저장되고, 쓴 OTP 코드는 계속 거절되며 마지막 로그인 시각이 남는다. 계정 만들기부터 로그인까지의 서버 로그에 비밀번호, 임시 비밀번호, OTP 비밀 값, 토큰이 없다(data-model 1장, 012 FR-005)
+- [x] T036 [P] [US1] 계정 만들기·수정 테스트 `{test}operator/account/OperatorAccountApiTest.java`: 역할 조합(빈 값, 최고 관리자와 다른 역할, 회원 역할은 400), 이름 50자 초과, 비활성 계정이나 대소문자만 다른 이메일과 겹침, 수정해도 이메일 그대로, 같은 `version`으로 두 번 저장하면 409 `CONFLICT_MODIFIED`, 최고 관리자가 아니면 403, CSRF 헤더가 없으면 403 `CSRF_INVALID`(FR-001, FR-002, 001 FR-022)
+- [x] T037 [P] [US1] 초기화·비활성화 테스트 `{test}operator/account/OperatorAccountActionTest.java`: 비활성화, 비밀번호 초기화, OTP 초기화 뒤 옛 쿠키의 요청과 갱신은 401, 재활성화해도 401, 두 번 처리하면 409와 `currentStatus`(FR-002, FR-005, FR-006, 수용 시나리오 3·4)
+- [x] T038 [P] [US1] 최고 관리자 보호 테스트 `{test}operator/account/SuperAdminProtectionTest.java`: 자기 자신의 비활성화, 역할 변경, 비밀번호·OTP 초기화는 422 `OPERATOR_SELF_CHANGE_DENIED`. 두 명이 동시에 서로를 비활성화하면 한쪽만 성공하고 한 명이 남는다(FR-002, FR-005, 수용 시나리오 5)
+- [x] T039 [P] [US1] 목록 테스트 `{test}operator/account/OperatorAccountListTest.java`: 이름 가나다순, 같은 이름은 `id` 순, 겸직 계정은 두 역할 조건에 모두 나옴, 활성 여부·이름·이메일 조건, `name,asc` 말고 다른 정렬은 400, 이메일을 가리지 않음(A-23)
+- [x] T040 [P] [US1] 겹침과 비밀 값 테스트 `{test}operator/account/OperatorSecretsTest.java`: 최고 관리자가 계정을 읽은 뒤 그 운영자가 로그인해도 저장되고, 쓴 OTP 코드는 계속 거절되며 마지막 로그인 시각이 남는다. 계정 만들기부터 로그인까지의 서버 로그에 비밀번호, 임시 비밀번호, OTP 비밀 값, 토큰이 없다(data-model 1장, 012 FR-005)
 
 ### Implementation for 단위 B
 
-- [ ] T041 [US1] `{main}operator/account/OperatorAccountService.java`를 만든다: 만들기, 수정, 비밀번호 초기화, OTP 초기화, 비활성화, 재활성화. 바뀌는 값은 data-model 1장 "작업마다 바뀌는 값"의 표를 따른다. 역할 변경과 비활성화는 활성 최고 관리자 행을 ID 순서로 잠근 뒤 요청자를 다시 확인한다(research R5)
-- [ ] T042 [US1] 목록 조회를 `{main}operator/account/OperatorAccountQuery.java`에 QueryDSL로 만든다: `role`, `active`, `keyword`와 001의 `PageQuery`·`PageResponse`(contracts/operator-api.md 3장)
-- [ ] T043 [US1] `{main}operator/account/OperatorAccountController.java`에 contracts/operator-api.md 3장의 API 8개를 `@SuperAdminOnly`로 만든다. 임시 비밀번호는 만들기와 초기화 응답에만 싣는다
-- [ ] T044 [US1] `pnpm gen:api`로 `packages/api-types`를 다시 만든다
+- [x] T041 [US1] `{main}operator/account/OperatorAccountService.java`를 만든다: 만들기, 수정, 비밀번호 초기화, OTP 초기화, 비활성화, 재활성화. 바뀌는 값은 data-model 1장 "작업마다 바뀌는 값"의 표를 따른다. 역할 변경과 비활성화는 활성 최고 관리자 행을 ID 순서로 잠근 뒤 요청자를 다시 확인한다(research R5)
+- [x] T042 [US1] 목록 조회를 `{main}operator/account/OperatorAccountQuery.java`에 QueryDSL로 만든다: `role`, `active`, `keyword`와 001의 `PageQuery`·`PageResponse`(contracts/operator-api.md 3장)
+- [x] T043 [US1] `{main}operator/account/OperatorAccountController.java`에 contracts/operator-api.md 3장의 API 8개를 `@SuperAdminOnly`로 만든다. 임시 비밀번호는 만들기와 초기화 응답에만 싣는다
+- [x] T044 [US1] `pnpm gen:api`로 `packages/api-types`를 다시 만든다
 
 **Checkpoint**: T036~T040과 T023이 통과한다. 서버만으로 spec의 수용 시나리오 6개를 확인할 수 있다.
 

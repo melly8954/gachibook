@@ -6,6 +6,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +30,14 @@ public final class ConcurrentRequests {
     public interface Sql {
 
         void run(Connection connection) throws SQLException;
+
+        static Sql of(String statement) {
+            return connection -> {
+                try (Statement s = connection.createStatement()) {
+                    s.execute(statement);
+                }
+            };
+        }
     }
 
     /**

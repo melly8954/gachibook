@@ -1,0 +1,88 @@
+package com.gachibook.member.auth;
+
+import com.gachibook.common.login.SecretTokens;
+import com.gachibook.common.response.BusinessException;
+import com.gachibook.common.response.ErrorCode;
+import com.gachibook.member.account.Member;
+import com.gachibook.member.account.MemberRepository;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** 회원 로그인 기록의 시작, 확인, 종료 (004 research R1) */
+@Service
+@Transactional
+public class MemberSessionService {
+
+    // 요청마다 DB에 쓰지 않기 위한 간격
+    private static final Duration USE_RECORD_INTERVAL = Duration.ofHours(1);
+
+    /** 유효한 로그인. 응답에 담을 갱신 토큰의 원래 값을 함께 가진다 */
+    public record Login(long memberId, UUID sessionId, SessionKind kind, String refreshToken) {
+
+        // 토큰이 로그에 남지 않게 함
+        @Override
+        public String toString() {
+            return "Login[memberId=" + memberId + "]";
+        }
+    }
+
+    private final MemberSessionRepository sessions;
+    private final MemberRepository members;
+    private final Clock clock;
+
+    public MemberSessionService(MemberSessionRepository sessions, MemberRepository members, Clock clock) {
+        this.sessions = sessions;
+        this.members = members;
+        this.clock = clock;
+    }
+
+    /**
+     * 새 로그인 시작
+     *
+     * @param previousToken 같은 브라우저에 남아 있던 갱신 토큰. 그 로그인은 끝낸다. 없으면 null
+     */
+    public Login start(Member member, SessionKind kind, String previousToken) {
+        end(previousToken);
+        String token = SecretTokens.generate();
+        MemberSession session = sessions.save(new MemberSession(member, kind, SecretTokens.hash(token), clock.instant()));
+        return new Login(member.getId(), session.getId(), kind, token);
+    }
+
+    /** 갱신 토큰으로 로그인 확인. 유효하지 않으면 401 예외를 던진다 */
+    Login refresh(String refreshToken) {
+        return Optional.ofNullable(refreshToken)
+                .flatMap(token -> sessions.findByRefreshTokenHash(SecretTokens.hash(token)))
+                .filter(this::use)
+                .map(session -> new Login(session.getMemberId(), session.getId(), session.getKind(), refreshToken))
+                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHENTICATED));
+    }
+
+    /** 접근 토큰이 가리키는 로그인 확인 */
+    public boolean authenticate(UUID sessionId, long memberId) {
+        return sessions.findById(sessionId).filter(session -> session.getMemberId() == memberId).filter(this::use)
+                .isPresent();
+    }
+
+    // 유효하면 사용 시각을 남김
+    private boolean use(MemberSession session) {
+        Instant now = clock.instant();
+        boolean valid = members.findById(session.getMemberId()).filter(member -> session.isValid(member, now))
+                .isPresent();
+        if (valid && !now.isBefore(session.getLastUsedAt().plus(USE_RECORD_INTERVAL))) {
+            sessions.recordUse(session.getId(), now);
+        }
+        return valid;
+    }
+
+    /** 로그아웃. 로그인하지 않았어도 오류가 아니다 */
+    public void end(String refreshToken) {
+        if (refreshToken != null) {
+            sessions.deleteByRefreshTokenHash(SecretTokens.hash(refreshToken));
+        }
+    }
+}
