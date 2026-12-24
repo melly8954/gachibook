@@ -5,8 +5,8 @@ import com.gachibook.common.login.PasswordPolicy;
 import com.gachibook.common.security.Role;
 import com.gachibook.operator.account.OperatorAccount;
 import com.gachibook.operator.account.OperatorAccountRepository;
+import com.gachibook.operator.account.OperatorAccountService;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
@@ -29,8 +29,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class BootstrapAdminRunner implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(BootstrapAdminRunner.class);
-    private static final Duration PASSWORD_LIFETIME = Duration.ofHours(24);
-    private static final int MAX_NAME_LENGTH = 50;
 
     private final BootstrapAdminProperties admin;
     private final OperatorAccountRepository accounts;
@@ -81,7 +79,7 @@ public class BootstrapAdminRunner implements ApplicationRunner {
     }
 
     private Instant passwordExpiry() {
-        return clock.instant().plus(PASSWORD_LIFETIME);
+        return clock.instant().plus(OperatorAccountService.TEMP_PASSWORD_LIFETIME);
     }
 
     private void validate() {
@@ -89,7 +87,7 @@ public class BootstrapAdminRunner implements ApplicationRunner {
         if (email.length() > LoginEmail.MAX_LENGTH || !email.matches("[^@\\s]+@[^@\\s]+")) {
             throw new IllegalStateException("BOOTSTRAP_ADMIN_EMAIL이 이메일 형식이 아님");
         }
-        if (admin.name().strip().length() > MAX_NAME_LENGTH) {
+        if (admin.name().strip().length() > OperatorAccount.NAME_MAX_LENGTH) {
             throw new IllegalStateException("BOOTSTRAP_ADMIN_NAME은 50자 이하여야 함");
         }
         List<PasswordPolicy.Violation> violations = PasswordPolicy.check(admin.password());
