@@ -1,3 +1,6 @@
+import { ScreenHeader } from '@/components/layout/ScreenHeader';
+
+// TODO: 홈 내용 (specs/010-home-content)
 export default function Page() {
-  return <h1 className="text-display">가치북</h1>;
+  return <ScreenHeader title="홈" />;
 }

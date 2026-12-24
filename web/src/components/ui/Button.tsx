@@ -1,0 +1,50 @@
+'use client';
+
+import { LoaderCircle } from 'lucide-react';
+import Link from 'next/link';
+
+import { useArea } from '@/lib/area/AreaProvider';
+
+type Variant = 'primary' | 'secondary' | 'text' | 'danger';
+
+const VARIANTS: Record<Variant, string> = {
+  primary: 'bg-primary text-on-primary active:bg-primary-pressed',
+  secondary: 'border border-input-border bg-background text-text active:bg-surface',
+  text: 'text-primary active:bg-surface',
+  danger: 'bg-error text-on-primary active:bg-surface active:text-text',
+};
+
+function buttonClass(isManage: boolean, variant: Variant, className = '') {
+  const size = isManage ? 'h-9 rounded-admin-control px-3.5 text-admin-body' : 'h-12 rounded-control px-5 text-body';
+  // 글자 크기 단계가 굵기까지 정하므로 !로 굵게 고정
+  return `relative inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap font-bold! ${size} ${VARIANTS[variant]} disabled:border-transparent disabled:bg-surface disabled:text-text-disabled dark:disabled:bg-divider ${className}`;
+}
+
+type ButtonProps = React.ComponentProps<'button'> & {
+  variant?: Variant;
+  /** 처리 중. 폭을 그대로 두고 회전 표시를 보이며 누를 수 없다 */
+  loading?: boolean;
+};
+
+export function Button({ variant = 'secondary', loading = false, className, children, ...props }: ButtonProps) {
+  const { isManage } = useArea();
+  return (
+    <button
+      type="button"
+      {...props}
+      disabled={props.disabled || loading}
+      aria-busy={loading || undefined}
+      className={buttonClass(isManage, variant, className)}
+    >
+      <span className={`inline-flex items-center gap-1 ${loading ? 'opacity-0' : ''}`}>{children}</span>
+      {loading && <LoaderCircle aria-hidden className="absolute size-5 animate-spin" />}
+    </button>
+  );
+}
+
+type ButtonLinkProps = React.ComponentProps<typeof Link> & { variant?: Variant };
+
+export function ButtonLink({ variant = 'secondary', className, ...props }: ButtonLinkProps) {
+  const { isManage } = useArea();
+  return <Link {...props} className={buttonClass(isManage, variant, className)} />;
+}

@@ -1,2 +1,20 @@
 @import 'tailwindcss';
+@import 'pretendard/dist/web/static/pretendard-dynamic-subset.css';
 @config '../../tailwind.config.ts';
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@layer base {
+  /* Tailwind 4의 기본값은 화살표 커서라 누를 수 있는지 알기 어려움 */
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--gb-primary);
+    outline-offset: 2px;
+  }
+}
