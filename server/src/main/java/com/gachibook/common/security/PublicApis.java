@@ -16,6 +16,13 @@ public record PublicApis(List<PublicApi> apis) {
             new PublicApi(HttpMethod.GET, "/api/categories"),
             new PublicApi(HttpMethod.GET, "/api/price-ranges"),
             new PublicApi(HttpMethod.GET, "/api/terms/{type}"),
+            // 001 FR-023의 가입·로그인: 004 FR-001 (member-api 2장)
+            new PublicApi(HttpMethod.POST, "/api/auth/email-codes"),
+            new PublicApi(HttpMethod.POST, "/api/auth/email-codes/verify"),
+            new PublicApi(HttpMethod.POST, "/api/auth/signup"),
+            new PublicApi(HttpMethod.POST, "/api/auth/login"),
+            new PublicApi(HttpMethod.POST, "/api/auth/refresh"),
+            new PublicApi(HttpMethod.POST, "/api/auth/logout"),
             // 002 FR-004, FR-005: 운영자 로그인 단계. 로그인 기록의 단계는 각 API가 확인한다 (operator-api 1장)
             new PublicApi(HttpMethod.POST, "/api/admin/auth/login"),
             new PublicApi(HttpMethod.GET, "/api/admin/auth/session"),

@@ -404,6 +404,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/email-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sendSignupCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/email-codes/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["verifySignupCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["loginMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["logoutMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["refreshMemberToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["signUpMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/categories": {
         parameters: {
             query?: never;
@@ -430,6 +526,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["uploadHostImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMyInfo"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -546,7 +658,7 @@ export interface components {
         };
         ApiError: {
             /** @enum {string} */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "TEMPORARY_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "TEMPORARY_ERROR";
             /** @description 코드별 추가 값. 없으면 null */
             details: {
                 [key: string]: unknown;
@@ -593,6 +705,24 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultEmailCodeSent: {
+            data: components["schemas"]["EmailCodeSent"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultEmailVerified: {
+            data: components["schemas"]["EmailVerified"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultLoginResponse: {
+            data: components["schemas"]["LoginResponse"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultLoginStageResponse: {
             data: components["schemas"]["LoginStageResponse"];
             error: null;
@@ -601,6 +731,12 @@ export interface components {
         };
         ApiResultMyAccount: {
             data: components["schemas"]["MyAccount"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultMyInfo: {
+            data: components["schemas"]["MyInfo"];
             error: null;
             /** @constant */
             success: true;
@@ -678,6 +814,36 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        EmailCodeForm: {
+            /** Format: email */
+            email: string;
+        };
+        EmailCodeSent: {
+            /**
+             * Format: int64
+             * @description 코드를 쓸 수 있는 시간
+             */
+            expiresInSeconds: number;
+            /**
+             * Format: int64
+             * @description 다시 받을 수 있을 때까지 남은 시간
+             */
+            resendAfterSeconds: number;
+        };
+        EmailCodeVerifyForm: {
+            code: string;
+            /** Format: email */
+            email: string;
+        };
+        EmailVerified: {
+            /**
+             * Format: int64
+             * @description 가입을 마쳐야 하는 시간
+             */
+            expiresInSeconds: number;
+            /** @description 가입할 때 함께 보낼 토큰 */
+            verificationToken: string;
+        };
         ImageUploadForm: {
             /** Format: binary */
             file: string;
@@ -689,9 +855,24 @@ export interface components {
             email: string;
             password: string;
         };
+        LoginResponse: {
+            /** @description 앱에만 담는다. 웹은 쿠키로 받으므로 null */
+            tokens: components["schemas"]["LoginTokens"] | null;
+        };
         LoginStageResponse: {
             /** @enum {string} */
             stage: "OTP_REQUIRED" | "PASSWORD_CHANGE_REQUIRED" | "OTP_ENROLLMENT_REQUIRED" | "ACTIVE";
+        };
+        LoginTokens: {
+            accessToken: string;
+            refreshToken: string;
+        };
+        MemberLoginForm: {
+            /** Format: email */
+            email: string;
+            password: string;
+            /** @description 로그인 유지. 앱은 늘 유지하므로 무시한다 */
+            remember?: boolean;
         };
         MyAccount: {
             email: string;
@@ -702,6 +883,16 @@ export interface components {
             name: string;
             otpEnrolled: boolean;
             roles: ("CUSTOMER" | "HOST" | "SUPER_ADMIN" | "OPERATIONS" | "CONTENT")[];
+        };
+        MyInfo: {
+            email: string;
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** @description 숫자만 */
+            phone: string;
+            /** Format: int64 */
+            version: number;
         };
         OperatorCreateForm: {
             /** Format: email */
@@ -880,6 +1071,31 @@ export interface components {
             id: number;
             /** Format: int32 */
             versionNo: number;
+        };
+        RefreshTokenForm: {
+            /** @description 앱만 보낸다. 웹은 쿠키를 읽는다 */
+            refreshToken?: string;
+        };
+        SignupForm: {
+            ageConfirmed: boolean;
+            /** Format: email */
+            email: string;
+            name: string;
+            password: string;
+            /** @description 하이픈과 공백이 있어도 된다 */
+            phone: string;
+            /**
+             * Format: int64
+             * @description 동의한 개인정보 수집·이용 동의문 버전의 ID
+             */
+            privacyConsentId: number;
+            /**
+             * Format: int64
+             * @description 동의한 이용약관 버전의 ID
+             */
+            termsOfServiceId: number;
+            /** @description 이메일을 확인하고 받은 토큰 */
+            verificationToken: string;
         };
         TempPassword: {
             /** Format: int64 */
@@ -2021,6 +2237,204 @@ export interface operations {
             };
         };
     };
+    sendSignupCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailCodeForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultEmailCodeSent"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    verifySignupCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailCodeVerifyForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultEmailVerified"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    loginMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberLoginForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultLoginResponse"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    logoutMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RefreshTokenForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultVoid"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    refreshMemberToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RefreshTokenForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultLoginResponse"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    signUpMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignupForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultLoginResponse"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     getCategories: {
         parameters: {
             query?: never;
@@ -2070,6 +2484,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultUploadedImage"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getMyInfo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultMyInfo"];
                 };
             };
             /** @description 실패 */

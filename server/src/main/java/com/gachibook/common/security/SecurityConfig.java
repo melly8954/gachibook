@@ -1,6 +1,7 @@
 package com.gachibook.common.security;
 
 import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -36,6 +37,7 @@ public class SecurityConfig {
     static final String ADMIN_PATHS = "/api/admin/**";
     private static final RequestMatcher ADMIN_LOGIN =
             PathPatternRequestMatcher.pathPattern("/api/admin/auth/**");
+    private static final RequestMatcher MEMBER_LOGIN = PathPatternRequestMatcher.pathPattern("/api/auth/**");
     private static final String HOST_PATHS = "/api/host/**";
     private static final String[] API_DOCS_PATHS =
             {"/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml", "/swagger-ui.html", "/swagger-ui/**"};
@@ -107,7 +109,15 @@ public class SecurityConfig {
     // 쿠키는 브라우저가 저절로 보내지만 Authorization 헤더는 그렇지 않아 위조 요청에 쓰일 수 없음
     // 운영자 로그인 단계는 로그인 주체가 없어도 쿠키로 처리하므로 함께 검사 (002 research R3)
     private static RequestMatcher cookieChange() {
-        return request -> CsrfFilter.DEFAULT_CSRF_MATCHER.matches(request)
-                && (ADMIN_LOGIN.matches(request) || AccountStatusFilter.isCookieLogin(SecurityContextHolder.getContext().getAuthentication()));
+        return request -> CsrfFilter.DEFAULT_CSRF_MATCHER.matches(request) && changesByCookie(request);
+    }
+
+    private static boolean changesByCookie(HttpServletRequest request) {
+        // 회원 로그인 API는 앱이면 쿠키를 읽지 않음. 다른 사이트는 이 헤더를 붙여 보낼 수 없음 (004 research R2)
+        if (MEMBER_LOGIN.matches(request)) {
+            return !AppClient.isApp(request);
+        }
+        return ADMIN_LOGIN.matches(request)
+                || AccountStatusFilter.isCookieLogin(SecurityContextHolder.getContext().getAuthentication());
     }
 }

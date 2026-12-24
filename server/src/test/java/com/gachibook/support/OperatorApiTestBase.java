@@ -6,16 +6,12 @@ import com.eatthepath.otp.TimeBasedOneTimePasswordGenerator;
 import com.gachibook.common.security.Role;
 import com.gachibook.operator.account.OperatorAccount;
 import com.gachibook.operator.account.OperatorAccountRepository;
-import java.net.HttpCookie;
 import java.net.http.HttpResponse;
 import java.security.InvalidKeyException;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 import javax.crypto.spec.SecretKeySpec;
 import org.apache.commons.codec.binary.Base32;
 import org.junit.jupiter.api.BeforeEach;
@@ -114,19 +110,18 @@ public abstract class OperatorApiTestBase extends HttpTestBase {
     }
 
     /** 쿠키와 CSRF 헤더를 이어 보내는 브라우저. 하나가 로그인 하나다 */
-    protected class Browser {
+    protected class Browser extends CookieBrowser {
 
         private static final String AUTH = "/api/admin/auth/";
-        private final Map<String, HttpCookie> cookies = new HashMap<>();
-        private boolean csrf = true;
 
         // 다른 패키지의 테스트가 만들 수 있게 공개
         public Browser() {
+            super(OperatorApiTestBase.this);
         }
 
         /** CSRF 헤더를 보내지 않는 브라우저로 바꿈 */
         public Browser withoutCsrf() {
-            csrf = false;
+            stopSendingCsrf();
             return this;
         }
 
@@ -143,7 +138,7 @@ public abstract class OperatorApiTestBase extends HttpTestBase {
         }
 
         public HttpResponse<String> changeMyPassword(String current, String next) throws Exception {
-            return call("PUT", ME + "/password", passwords(current, next));
+            return put(ME + "/password", passwords(current, next));
         }
 
         private static String passwords(String current, String next) {
@@ -181,62 +176,10 @@ public abstract class OperatorApiTestBase extends HttpTestBase {
             return get(ME);
         }
 
-        public HttpResponse<String> get(String path) throws Exception {
-            return call("GET", path, null);
-        }
-
-        public HttpResponse<String> post(String path, String body) throws Exception {
-            // 웹처럼 처음에 CSRF 쿠키를 받아 둠
-            if (csrf && !cookies.containsKey("XSRF-TOKEN")) {
-                session();
-            }
-            return call("POST", path, body);
-        }
-
-        public HttpResponse<String> put(String path, String body) throws Exception {
-            return call("PUT", path, body);
-        }
-
-        private HttpResponse<String> call(String method, String path, String body) throws Exception {
-            HttpResponse<String> response = send(method, path, request -> {
-                String cookie = cookies.values().stream()
-                        .filter(c -> (path + "/").startsWith(c.getPath().endsWith("/") ? c.getPath() : c.getPath() + "/"))
-                        .map(c -> c.getName() + "=" + c.getValue()).collect(Collectors.joining("; "));
-                if (!cookie.isEmpty()) {
-                    request.header("Cookie", cookie);
-                }
-                if (csrf && cookies.containsKey("XSRF-TOKEN")) {
-                    request.header("X-XSRF-TOKEN", cookies.get("XSRF-TOKEN").getValue());
-                }
-                if (body != null) {
-                    request.header("Content-Type", "application/json")
-                            .method(method, java.net.http.HttpRequest.BodyPublishers.ofString(body));
-                }
-                return request;
-            });
-            response.headers().allValues("Set-Cookie").stream().flatMap(c -> HttpCookie.parse(c).stream())
-                    .forEach(c -> {
-                        if (c.getMaxAge() == 0) {
-                            cookies.remove(c.getName());
-                        } else {
-                            cookies.put(c.getName(), c);
-                        }
-                    });
-            return response;
-        }
-
-        public String cookie(String name) {
-            return cookies.get(name).getValue();
-        }
-
-        public Set<String> cookieNames() {
-            return cookies.keySet();
-        }
-
         /** 이 브라우저와 같은 쿠키를 가진 브라우저 */
         public Browser copy() {
             Browser copy = new Browser();
-            copy.cookies.putAll(cookies);
+            copy.copyCookiesFrom(this);
             return copy;
         }
 
