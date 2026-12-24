@@ -1,7 +1,7 @@
 # Quickstart: 공통 기반
 
 001을 만든 뒤 실행하고 검증하는 안내다. 계약은 [contracts/](contracts/), 데이터는 [data-model.md](data-model.md)를 본다.
-아래 명령과 스크립트 이름은 001 구현에서 만들 예정이며, 이름이 바뀌면 이 문서를 함께 고친다.
+명령과 스크립트 이름이 바뀌면 이 문서를 함께 고친다.
 
 ## 1. 준비
 
@@ -26,7 +26,8 @@ docker compose up -d postgres
 cd server; .\gradlew.bat bootRun
 ```
 
-- 처음 한 번은 저장소 루트의 `.env.example`을 `.env`로 복사한다. `bootRun`은 `local` 프로필로 뜨고 `.env`를 읽는다([research.md](research.md) R16).
+- 처음 한 번은 저장소 루트의 `.env.example`을 `.env`로 복사한다. `JWT_SECRET`과 `OTP_ENCRYPTION_KEY`가 비어 있으면 서버가 뜨지 않는다([002 quickstart](../002-operator-account/quickstart.md) 1장).
+  `bootRun`은 `local` 프로필로 뜨고 `.env`를 읽는다([research.md](research.md) R16).
 
 ```powershell
 pnpm install; pnpm --filter web dev
@@ -38,9 +39,21 @@ pnpm --filter mobile start
 
 - `pnpm install`을 하면 git 훅도 함께 켜진다. 서버만 작업할 때는 직접 켠다([git-checks.md](../../docs/git-checks.md) 1장).
 - 서버는 `localhost:8080`, 웹은 `localhost:3000`이다. 웹의 `/api/**` 요청은 서버로 넘어간다.
-- 앱은 같은 네트워크의 Android 휴대폰에서 연다. 서버 주소는 앱 설정 파일의 PC IP로 바꾼다.
-  휴대폰에서 사진을 보려면 서버의 사진 기준 주소 설정도 PC IP로 바꾼다([research.md](research.md) R8).
-- 앱의 공통 부품은 Expo Go에서 `exp://<PC IP>:8081/--/dev`를 열어 확인한다. 개발 서버로 열었을 때만 보이는 화면이다.
+- 앱은 같은 네트워크의 Android 휴대폰에서 연다. 앱을 띄우기 전에 서버 주소를 PC IP로 바꾼다.
+
+  ```powershell
+  $env:EXPO_PUBLIC_API_URL = 'http://<PC IP>:8080'; pnpm --filter mobile start
+  ```
+
+- 휴대폰에서 사진을 보려면 `.env`의 `STORAGE_BASE_URL`도 `http://<PC IP>:8080`으로 바꾸고 서버를 다시 띄운다([research.md](research.md) R8).
+  사진 주소는 `exp://<PC IP>:8081/--/dev/photo?url=<URL 인코딩한 사진 주소>`로 열어 확인한다.
+- 앱의 공통 부품은 Expo Go에서 `exp://<PC IP>:8081/--/dev`를 열어 확인한다. `/dev` 화면은 개발 서버로 열었을 때만 보인다.
+- 휴대폰 브라우저에서 웹을 볼 때는 빌드한 웹을 연다. 개발 서버는 다른 기기의 접속을 막는다.
+
+  ```powershell
+  pnpm --filter web build; pnpm --filter web start
+  ```
+
 - OpenAPI 명세와 Swagger UI는 `local` 프로필(과 자동 테스트의 `test` 프로필)에서만 열린다.
 
 ## 3. 자동 테스트
@@ -54,10 +67,11 @@ pnpm -r test
 ```
 
 ```powershell
-$env:E2E_CHANNEL = 'msedge'; pnpm --filter web e2e
+$env:E2E_CHANNEL = 'msedge'; pnpm --filter web e2e --project=chromium
 ```
 
 - e2e는 웹을 빌드해 3100번 포트에 띄우고, 서버 응답은 테스트가 흉내 낸다. `E2E_CHANNEL`은 PC에 설치된 브라우저로 돌린다는 뜻이다. 빼면 Playwright가 받은 Chromium을 쓴다.
+- GitHub 검사의 e2e는 Chromium과 WebKit을 함께 돌린다. PC에서 WebKit까지 돌리려면 `pnpm --filter web exec playwright install webkit`으로 먼저 받는다.
 - 서버 테스트는 공통 테스트 기반 클래스가 `test` 프로필을 켜고 내장 PostgreSQL로 돌아서 Docker가 꺼져 있어도 된다.
 - 서버 API를 바꾼 뒤에는 `pnpm gen:api`로 `packages/api-types`를 다시 만든다. 서버 테스트로 명세를 내보낸 뒤 타입을 만들므로 Docker DB가 필요 없다([research.md](research.md) R4).
 

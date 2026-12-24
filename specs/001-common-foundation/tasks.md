@@ -247,10 +247,10 @@ description: "001 공통 기반 구현 작업 목록"
 
 **Purpose**: 전체를 quickstart로 확인하고 문서를 맞춘다.
 
-- [ ] T097 [P] 사진 기준 주소를 PC IP로 바꿔 Android 실기기에서 `/files/**` 사진이 보이는지 확인하고, 방법을 [quickstart.md](quickstart.md) 2장에 맞춘다(research R8)
-- [ ] T098 [P] 웹 9.9MB JPG를 웹 주소(`localhost:3000/api/...`)로 올려 201을 확인한다(quickstart 4장 "10MB에 가까운 사진이 웹 전달 단계를 통과한다")
-- [ ] T099 실제로 만든 명령·스크립트 이름이 [quickstart.md](quickstart.md)와 다르면 quickstart를 고친다
-- [ ] T100 Playwright를 Chromium과 WebKit으로 돌리고, 손님 웹을 삼성 인터넷과 iOS Safari 실기기에서 한 번 열어 본다(research R1)
+- [X] T097 [P] 사진 기준 주소를 PC IP로 바꿔 Android 실기기에서 `/files/**` 사진이 보이는지 확인하고, 방법을 [quickstart.md](quickstart.md) 2장에 맞춘다(research R8)
+- [X] T098 [P] 웹 9.9MB JPG를 웹 주소(`localhost:3000/api/...`)로 올려 201을 확인한다(quickstart 4장 "10MB에 가까운 사진이 웹 전달 단계를 통과한다")
+- [X] T099 실제로 만든 명령·스크립트 이름이 [quickstart.md](quickstart.md)와 다르면 quickstart를 고친다
+- [ ] T100 Playwright를 Chromium과 WebKit으로 돌리고, 손님 웹을 삼성 인터넷과 iOS Safari 실기기에서 한 번 열어 본다(research R1). 삼성 인터넷은 확인했다. iOS Safari는 아이폰이 없어 실기기로 확인하지 못했고, WebKit 테스트로 대신한다
 - [ ] T101 [quickstart.md](quickstart.md) 4장의 모든 행을 실행해 결과를 확인한다. 다른 spec이 있어야 하는 행(실제 로그인, 허용 목록의 실제 API)은 그 spec으로 넘긴다고 PR에 적는다
 
 ---
