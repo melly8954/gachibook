@@ -24,6 +24,9 @@ public enum ErrorCode {
     ALREADY_PROCESSED(HttpStatus.CONFLICT, "이미 처리된 건이에요."),
     CATEGORY_NAME_DUPLICATED(HttpStatus.UNPROCESSABLE_CONTENT, "같은 이름의 카테고리가 있습니다. 다른 이름을 입력해 주세요."),
     PRICE_RANGE_OVERLAPPED(HttpStatus.UNPROCESSABLE_CONTENT, "다른 가격 구간과 겹칩니다. 하한과 상한을 확인해 주세요."),
+    TERMS_UPCOMING_EXISTS(HttpStatus.UNPROCESSABLE_CONTENT, "시행 예정 버전이 이미 있습니다. 그 버전을 고쳐 주세요."),
+    TERMS_ALREADY_EFFECTIVE(HttpStatus.UNPROCESSABLE_CONTENT, "이미 시행된 버전은 고치거나 지울 수 없습니다. 새 버전을 등록해 주세요."),
+    TERMS_OUTDATED(HttpStatus.UNPROCESSABLE_CONTENT, "약관이 바뀌었어요. 새 약관을 확인하고 다시 동의해 주세요."),
     /** 일시 장애로 판단되면 상태만 503으로 바꿔 쓴다 */
     TEMPORARY_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 생겼어요. 잠시 뒤 다시 시도해 주세요.");
 

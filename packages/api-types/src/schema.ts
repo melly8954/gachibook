@@ -116,6 +116,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminTermsPage"];
+        put?: never;
+        post: operations["createTerms"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/terms/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminTerms"];
+        put: operations["updateTerms"];
+        post?: never;
+        delete: operations["deleteTerms"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/categories": {
         parameters: {
             query?: never;
@@ -164,6 +196,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/terms/{type}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getTerms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -198,9 +246,51 @@ export interface components {
             gaps: components["schemas"]["PriceRangeGap"][];
             items: components["schemas"]["AdminPriceRange"][];
         };
+        AdminTermsSummary: {
+            /** Format: date */
+            effectiveDate: string;
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            status: "UPCOMING" | "CURRENT" | "PREVIOUS";
+            /** @enum {string} */
+            type: "TERMS_OF_SERVICE" | "PRIVACY_CONSENT" | "PRIVACY_POLICY";
+            /**
+             * Format: int64
+             * @description 동시 수정 확인용
+             */
+            version: number;
+            /**
+             * Format: int32
+             * @description 종류마다 1부터 매기는 번호
+             */
+            versionNo: number;
+        };
+        AdminTermsVersion: {
+            /** @description 마크다운 원문 */
+            body: string;
+            /** Format: date */
+            effectiveDate: string;
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            status: "UPCOMING" | "CURRENT" | "PREVIOUS";
+            /** @enum {string} */
+            type: "TERMS_OF_SERVICE" | "PRIVACY_CONSENT" | "PRIVACY_POLICY";
+            /**
+             * Format: int64
+             * @description 동시 수정 확인용
+             */
+            version: number;
+            /**
+             * Format: int32
+             * @description 종류마다 1부터 매기는 번호
+             */
+            versionNo: number;
+        };
         ApiError: {
             /** @enum {string} */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TEMPORARY_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "TEMPORARY_ERROR";
             /** @description 코드별 추가 값. 없으면 null */
             details: {
                 [key: string]: unknown;
@@ -241,6 +331,18 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultAdminTermsVersion: {
+            data: components["schemas"]["AdminTermsVersion"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultPageResponseAdminTermsSummary: {
+            data: components["schemas"]["PageResponseAdminTermsSummary"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultPublicCategoryList: {
             data: components["schemas"]["PublicCategoryList"];
             error: null;
@@ -249,6 +351,12 @@ export interface components {
         };
         ApiResultPublicPriceRangeList: {
             data: components["schemas"]["PublicPriceRangeList"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultPublicTerms: {
+            data: components["schemas"]["PublicTerms"];
             error: null;
             /** @constant */
             success: true;
@@ -293,6 +401,20 @@ export interface components {
             id: number;
             /** Format: int64 */
             version: number;
+        };
+        PageResponseAdminTermsSummary: {
+            items: components["schemas"]["AdminTermsSummary"][];
+            /**
+             * Format: int32
+             * @description 1부터 센다
+             */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
         };
         PriceRangeCreateForm: {
             /** Format: int32 */
@@ -349,6 +471,37 @@ export interface components {
         };
         PublicPriceRangeList: {
             items: components["schemas"]["PublicPriceRange"][];
+        };
+        PublicTerms: {
+            current: components["schemas"]["PublicTermsVersion"];
+            /** @enum {string} */
+            type: "TERMS_OF_SERVICE" | "PRIVACY_CONSENT" | "PRIVACY_POLICY";
+            /** @description 시행 예정 버전. 없으면 null */
+            upcoming: components["schemas"]["PublicTermsVersion"] | null;
+        };
+        PublicTermsVersion: {
+            /** @description 마크다운 원문 */
+            body: string;
+            /** Format: date */
+            effectiveDate: string;
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            versionNo: number;
+        };
+        TermsCreateForm: {
+            body: string;
+            /** Format: date */
+            effectiveDate: string;
+            /** @enum {string} */
+            type: "TERMS_OF_SERVICE" | "PRIVACY_CONSENT" | "PRIVACY_POLICY";
+        };
+        TermsUpdateForm: {
+            body: string;
+            /** Format: date */
+            effectiveDate: string;
+            /** Format: int64 */
+            version: number;
         };
         UploadedImage: {
             /**
@@ -734,6 +887,172 @@ export interface operations {
             };
         };
     };
+    getAdminTermsPage: {
+        parameters: {
+            query: {
+                type: "TERMS_OF_SERVICE" | "PRIVACY_CONSENT" | "PRIVACY_POLICY";
+                page?: number;
+                size?: number;
+                sort?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponseAdminTermsSummary"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    createTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TermsCreateForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminTermsVersion"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getAdminTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminTermsVersion"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    updateTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TermsUpdateForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminTermsVersion"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    deleteTerms: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultVoid"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     getCategories: {
         parameters: {
             query?: never;
@@ -812,6 +1131,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultPublicPriceRangeList"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type: "TERMS_OF_SERVICE" | "PRIVACY_CONSENT" | "PRIVACY_POLICY";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPublicTerms"];
                 };
             };
             /** @description 실패 */

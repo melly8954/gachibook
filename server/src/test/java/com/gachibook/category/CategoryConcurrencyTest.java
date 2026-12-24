@@ -19,7 +19,7 @@ class CategoryConcurrencyTest extends CategoryTestBase {
     // 서비스의 확인을 통과한 뒤 DB 제약에 걸리는 경우
     @Test
     void 저장하는_순간_같은_이름이_먼저_저장되면_거절한다() throws Exception {
-        Sql other = sql("""
+        Sql other = Sql.of("""
                 insert into category (name, icon, display_order, version, created_at, updated_at)
                 values ('Music', 'MUSIC', 5, 0, now(), now())
                 """);
@@ -31,7 +31,7 @@ class CategoryConcurrencyTest extends CategoryTestBase {
 
     @Test
     void 이름을_바꾸는_순간_겹쳐도_거절한다() throws Exception {
-        Sql other = sql("update category set name = '음악', version = 1 where id = 1");
+        Sql other = Sql.of("update category set name = '음악', version = 1 where id = 1");
 
         expectError(ConcurrentRequests.duringUncommitted(dataSource, other, () -> update(2, "음악", false, 0)),
                 422, "CATEGORY_NAME_DUPLICATED");
@@ -45,13 +45,5 @@ class CategoryConcurrencyTest extends CategoryTestBase {
 
         assertThat(responses).extracting(HttpResponse::statusCode).containsExactlyInAnyOrder(201, 422);
         assertThat(adminNames()).filteredOn("음악"::equals).hasSize(1);
-    }
-
-    private static Sql sql(String statement) {
-        return connection -> {
-            try (var s = connection.createStatement()) {
-                s.execute(statement);
-            }
-        };
     }
 }

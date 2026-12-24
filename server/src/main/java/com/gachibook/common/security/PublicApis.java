@@ -12,9 +12,10 @@ import org.springframework.http.HttpMethod;
 public record PublicApis(List<PublicApi> apis) {
 
     static final PublicApis ALL = new PublicApis(List.of(
-            // 001 FR-023의 조회: 카테고리(003 FR-001), 가격 구간(003 FR-003)
+            // 001 FR-023의 조회: 카테고리(003 FR-001), 가격 구간(003 FR-003), 약관(003 FR-002)
             new PublicApi(HttpMethod.GET, "/api/categories"),
-            new PublicApi(HttpMethod.GET, "/api/price-ranges")));
+            new PublicApi(HttpMethod.GET, "/api/price-ranges"),
+            new PublicApi(HttpMethod.GET, "/api/terms/{type}")));
 
     public PublicApis {
         apis = List.copyOf(apis);
