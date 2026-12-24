@@ -39,11 +39,11 @@ description: "005 호스트 입점·프로필 구현 작업 목록"
 
 **Purpose**: 호스트와 심사 테이블, 입력값, 활동명 등록, 테스트 기반을 만든다.
 
-- [ ] T002 마이그레이션 `server/src/main/resources/db/migration/V<다음>__host.sql`: data-model 1~4장의 `host`, `host_review`, `host_name`을 만든다. 열은 문서 그대로다: `kind` `varchar(10)`(`INDIVIDUAL`, `BUSINESS`), `activity_name` `varchar(30) COLLATE "C"`, `intro` `varchar(1000)`, `phone` `varchar(11)`, `business_name` `varchar(100)`, `business_number` `char(10)`, `host.member_id` "겹칠 수 없다", `host.status` `varchar(10)`(`ACTIVE`, `SUSPENDED`, `RESIGNED`), `type` `varchar(12)`(`ONBOARDING`, `NAME_CHANGE`), `host_review.status` `varchar(10)`(`PENDING`, `APPROVED`, `REJECTED`), `reject_reason` `varchar(500)`, `name_key` `varchar(30)` 기본 키. 구분과 사업자 정보, 상태와 처리 열, 종류와 1장의 열이 맞는지 CHECK로 막고, `status = 'PENDING'`인 행은 `member_id`마다 하나인 부분 유일 인덱스를 둔다. `member_id`는 `member`, `reviewed_by`는 `operator_account`, `profile_image_id`는 `stored_image`의 외래 키다
-- [ ] T003 [P] 입력값 테스트 `{test}host/profile/HostInputTest.java`를 먼저 쓰고 `{main}host/profile/HostPhone.java`, `BusinessNumber.java`, `ActivityName.java`를 만든다. 연락처는 하이픈과 공백을 빼고 "`0`으로 시작하는 9~11자리", 사업자등록번호는 하이픈을 빼고 "숫자 10자리". 활동명은 "1~30자"이고, 보이는 값은 NFC·앞뒤 공백 제거·이어진 공백 하나로, 비교용 값은 공백을 모두 빼고 소문자로 만든다. "흙과 손"·"흙과손"·"흙 과 손"의 비교용 값이 같고, 풀어 쓴 한글(NFD)도 같다(research R3, R10)
+- [ ] T002 마이그레이션 `server/src/main/resources/db/migration/V<다음>__host.sql`: data-model 1~4장의 `host`, `host_review`, `host_name`을 만든다. 열은 문서 그대로다: `kind` `varchar(10)`(`INDIVIDUAL`, `BUSINESS`), `activity_name` `varchar(30) COLLATE "C"`, `intro` `varchar(1000)`, `phone` `varchar(11)`, `business_name` `varchar(100)`, `business_number` `char(10)`, `host.member_id` "겹칠 수 없다", `host.status` `varchar(10)`(`ACTIVE`, `SUSPENDED`, `RESIGNED`), `type` `varchar(12)`(`ONBOARDING`, `NAME_CHANGE`), `host_review.status` `varchar(10)`(`PENDING`, `APPROVED`, `REJECTED`), `reject_reason` `varchar(500)`, `name_key` `varchar(60)` 기본 키. 구분과 사업자 정보, 상태와 처리 열, 종류와 1장의 열이 맞는지 CHECK로 막고, `status = 'PENDING'`인 행은 `member_id`마다 하나인 부분 유일 인덱스를 둔다. `member_id`는 `member`, `reviewed_by`는 `operator_account`, `profile_image_id`는 `stored_image`의 외래 키다. PostgreSQL은 외래 키로 가리키는 테이블을 함께 비우지 않으면 `truncate`를 거절하므로, 같은 커밋에서 `{test}support/MemberApiTestBase.java`의 `truncate` 목록에 `host`, `host_review`, `host_name`을, `OperatorApiTestBase.java`의 목록에 `host_review`를 더한다
+- [ ] T003 [P] 입력값 테스트 `{test}host/profile/HostInputTest.java`를 먼저 쓰고 `{main}host/profile/HostPhone.java`, `BusinessNumber.java`, `ActivityName.java`를 만든다. 연락처는 하이픈과 공백을 빼고 "`0`으로 시작하는 9~11자리", 사업자등록번호는 하이픈을 빼고 "숫자 10자리". 활동명은 "1~30자"이고, 보이는 값은 NFC·앞뒤 공백 제거·이어진 공백 하나로, 비교용 값은 공백을 모두 빼고 소문자로 만든다. "흙과 손"·"흙과손"·"흙 과 손"의 비교용 값이 같고, 풀어 쓴 한글(NFD)도 같다. 소문자로 바꾸면 길어지는 `İ` 30자의 비교용 값도 60자를 넘지 않는다(research R3, R10)
 - [ ] T004 엔티티와 저장소 `{main}host/profile/Host.java`, `HostStatus.java`, `HostKind.java`, `HostInfo.java`(data-model 1장의 열 묶음), `HostRepository.java`, `{main}host/review/HostReview.java`, `ReviewType.java`, `ReviewStatus.java`, `HostReviewRepository.java`. `Host`와 `HostReview`는 `MutableEntity`를 상속한다. 개인으로 저장하면 상호와 사업자등록번호를 비운다(T002, T003)
 - [ ] T005 활동명 등록 `{main}host/review/ActivityNameRegistry.java`와 엔티티·저장소: 등록과 풀기. 새 이름을 먼저 등록하고 옛 이름을 나중에 지운다. 이미 자기 것이면 그대로 두고, 남의 것이면(유일 제약 위반 포함, `ConstraintViolations`) 422 `HOST_NAME_TAKEN`이다. 이름이 같은지는 모두 비교용 값으로 본다(T004, research R3)
-- [ ] T006 테스트 기반 `{test}support/HostApiTestBase.java`: 004의 `MemberApiTestBase` 위에 승인된 호스트와 역할별로 로그인한 운영자를 만드는 도우미를 두고, 테스트마다 호스트 관련 테이블을 비운다. 004 기반이 `member`를 비우기 전에 지워지게 순서를 맞춘다(T004, plan "이미 있는 코드와 맞추기")
+- [ ] T006 테스트 기반 `{test}support/HostApiTestBase.java`: 004의 `MemberApiTestBase` 위에 승인된 호스트와 역할별로 로그인한 운영자를 만드는 도우미를 둔다. 호스트 관련 테이블은 T002에서 고친 `MemberApiTestBase`가 비우므로 따로 비우지 않고, 운영자 관련 테이블만 `host_review`와 함께 한 `truncate`로 비운다(T002, T004, plan "이미 있는 코드와 맞추기")
 
 **Checkpoint**: T003과 기존 서버 테스트가 모두 통과하고 서버가 `local`로 뜬다.
 
@@ -101,7 +101,7 @@ description: "005 호스트 입점·프로필 구현 작업 목록"
 
 ### Implementation for 단위 B
 
-- [ ] T028 [US1] 마이그레이션 `server/src/main/resources/db/migration/V<다음>__host_suspension.sql`: `host_suspension`(`action` `varchar(10)`은 `SUSPENDED`·`RELEASED`, `reason` `varchar(500)`은 "정지면 1~500자, 해제면 비어 있음"을 CHECK로, `operator_id`는 `operator_account`의 외래 키)과 `stored_image.delete_requested_at`(data-model 5·6장). `{main}image/StoredImage.java`에 지울 표시를 더한다
+- [ ] T028 [US1] 마이그레이션 `server/src/main/resources/db/migration/V<다음>__host_suspension.sql`: `host_suspension`(`action` `varchar(10)`은 `SUSPENDED`·`RELEASED`, `reason` `varchar(500)`은 "정지면 1~500자, 해제면 비어 있음"을 CHECK로, `operator_id`는 `operator_account`의 외래 키)과 `stored_image.delete_requested_at`(data-model 5·6장). `{main}image/StoredImage.java`에 지울 표시를 더한다. T002와 같은 이유로 `{test}support/MemberApiTestBase.java`, `OperatorApiTestBase.java`, `HostApiTestBase.java`의 `truncate` 목록에 `host_suspension`을 더한다
 - [ ] T029 [US1] `{main}common/response/ErrorCode.java`에 `HOST_RESIGN_BLOCKED`(422)를 더한다
 - [ ] T030 [P] [US1] `{main}common/storage/FileStorage.java`에 `delete(key)`를 더하고 `LocalFileStorage.java`에 구현한다. 없는 파일을 지워도 성공이다. 테스트는 `{test}common/storage/LocalFileStorageTest.java`에 둔다(constitution V)
 - [ ] T031 [US1] `{main}host/profile/HostProfileService.java`와 `HostProfileController.java`에 `GET`·`PUT /api/host/profile`을 만든다. 사진은 공유 잠금으로 읽어 용도와 올린 회원을 확인한다(T022, T028, research R9)
@@ -134,7 +134,7 @@ description: "005 호스트 입점·프로필 구현 작업 목록"
 ### Implementation for 단위 C
 
 - [ ] T042 [US1] 상태 이름을 `packages/shared/src/status/labels.ts`에 더한다: 심사(심사 중, 승인, 반려)와 호스트(활동 중, 활동 정지, 그만둠). 색은 `web/src/components/display/hostStatusTone.ts`에 두고 ui-design 2장 "입점 상태 색"을 따른다(001 FR-014)
-- [ ] T043 [P] [US1] 지역 번호 표시 테스트를 `packages/shared/src/format/phone.test.ts`에 먼저 더하고 `phone.ts`를 고친다: `021234567`은 `02-123-4567`, `0311234567`은 `031-123-4567`, `07012345678`은 `070-1234-5678`. 004의 휴대폰 표시는 그대로다(research R10)
+- [ ] T043 [P] [US1] 지역 번호 표시 테스트를 `packages/shared/src/format/phone.test.ts`에 먼저 더하고 `phone.ts`를 고친다: `021234567`은 `02-123-4567`, `0212345678`은 `02-1234-5678`, `0311234567`은 `031-123-4567`, `07012345678`은 `070-1234-5678`. 004의 휴대폰 표시는 그대로다(research R10)
 - [ ] T044 [US1] 메뉴 옆 숫자를 `web/src/components/layout/ManageFrame.tsx`의 메뉴 항목에 더하고, `web/src/components/admin/HostReviewCount.tsx`를 만들어 `AdminMenu.tsx`의 백오피스에 "입점 신청"과 "호스트"를 더한다. 화면 참고: ui-design 6장, 시안 A-04(T040)
 - [ ] T045 [P] [US1] 사유 입력 창 `web/src/components/feedback/ReasonDialog.tsx`: 001의 확인 창에 사유 칸(필수, 500자)을 더한다. 대상과 결과를 알리고 처리 버튼은 처리 이름의 위험 버튼이다. 화면 참고: ui-design 8장 확인 창
 - [ ] T046 [US1] A-04 `web/src/app/admin/(console)/host-reviews/page.tsx`: 조건과 표시 항목은 spec A-04, 활동명 변경은 "현재 → 요청". 화면 참고: ui-design 8장 표, 시안 A-04(차이는 contracts/screens.md 3장)(T041, T042, T044)
@@ -157,12 +157,12 @@ description: "005 호스트 입점·프로필 구현 작업 목록"
 ### Tests for 단위 D ⚠️
 
 - [ ] T050 [P] [US1] C-14 테스트 `web/src/app/(customer)/me/host-application/HostApplication.test.tsx`: 여섯 상태의 모습, 사업자를 고를 때만 상호와 사업자등록번호 칸, 반려와 그만둠의 채워진 양식, `HOST_NAME_TAKEN`은 활동명 칸 아래, `ALREADY_PROCESSED`면 상태를 다시 읽음(spec C-14)
-- [ ] T051 [US1] Playwright `web/e2e/host-onboarding.spec.ts`: C-14 신청 → A-04 → A-05 반려 → 다시 신청 → 승인 → 호스트 센터. H-01에서 호스트는 `next`로, 호스트가 아닌 회원은 C-14로. 정지 → H-02와 H-09에 정지 안내 → 해제. 002 T046과 004 T053의 실제 서버 환경을 쓰고 테스트마다 다른 이메일과 활동명을 쓴다(quickstart 2장)
+- [ ] T051 [US1] Playwright `web/e2e/host-onboarding.spec.ts`: C-14 신청 → A-04 → A-05 반려 → 다시 신청 → 승인 → 호스트 센터. H-01에서 호스트는 `next`로, 호스트가 아닌 회원은 C-14로. 호스트가 아닌 회원이 로그인한 채 `/host`를 열면 E-02. 정지 → H-02와 H-09에 정지 안내 → 해제. 002 T046과 004 T053의 실제 서버 환경을 쓰고 테스트마다 다른 이메일과 활동명을 쓴다(quickstart 2장)
 
 ### Implementation for 단위 D
 
-- [ ] T052 [US1] 호스트 센터의 뼈대를 `web/src/app/host/(center)/layout.tsx`로 옮긴다. `web/src/app/host/`의 첫 화면, `[...rest]`, `not-found.tsx`, `error.tsx`와 001의 e2e 화면도 함께 옮겨 E-01이 메뉴 안에 보이게 한다. 상단 바에 활동명을, 본문 맨 위에 정지 안내 `web/src/components/host/SuspensionNotice.tsx`(사유와 할 수 있는 일)를 둔다. 메뉴에 "호스트 프로필"을 더한다. `/host`를 여는 001의 e2e를 로그인 확인에 맞춘다. 화면 참고: ui-design 6장, 시안 H-02(contracts/screens.md 1·2장)
-- [ ] T053 [US1] H-01 `web/src/app/host/login/page.tsx`: 004 C-07의 양식 부품을 쓴다. "로그인 유지", 재설정 링크, 연속 실패, 탈퇴 철회도 같다. 성공했거나 이미 로그인했으면 `GET /api/me`의 `host`로 `next`·`/host` 또는 C-14로 보낸다. 화면 참고: ui-design 8·9장, 시안 H-01(T052)
+- [ ] T052 [US1] 호스트 센터의 뼈대를 `web/src/app/host/(center)/layout.tsx`로 옮긴다. `web/src/app/host/`의 첫 화면, `[...rest]`, `not-found.tsx`, `error.tsx`와 001의 e2e 화면도 함께 옮겨 E-01이 메뉴 안에 보이게 한다. 상단 바에 활동명을, 본문 맨 위에 정지 안내 `web/src/components/host/SuspensionNotice.tsx`(사유와 할 수 있는 일)를 둔다. 메뉴에 "호스트 프로필"을 더한다. `GET /api/host/me`가 403이면(호스트가 아닌 회원, 그만둔 호스트) 본문 대신 E-02를 보인다. `/host`를 여는 001의 e2e를 로그인 확인에 맞춘다. 화면 참고: ui-design 6장, 시안 H-02(contracts/screens.md 1·2장)
+- [ ] T053 [US1] H-01 `web/src/app/host/login/page.tsx`: 004 C-07의 양식과 탈퇴 철회 창을 `web/src/app/(customer)/login/page.tsx`에서 `web/src/components/member/LoginForm.tsx`로 빼서 함께 쓴다. 지금은 `web/src/lib/member/useEnter.ts`와 `web/src/components/member/GuestOnly.tsx`가 손님 웹의 주소로만 보내므로, 보낼 곳을 화면이 정할 수 있게 고친다. C-07의 동작은 그대로이고 004의 웹 테스트가 통과한다. "로그인 유지", 재설정 링크, 연속 실패, 탈퇴 철회도 같다. 성공했거나 이미 로그인했으면 `GET /api/me`의 `host`로 `next`·`/host` 또는 C-14로 보낸다. 화면 참고: ui-design 8·9장, 시안 H-01(T052)
 - [ ] T054 [P] [US1] H-02 `web/src/app/host/(center)/page.tsx`: 요약 영역의 자리만 둔다. 화면 참고: 시안 H-02(처리할 예약과 최근 공지는 만들지 않는다)(FR-007, T052)
 - [ ] T055 [US1] C-14 `web/src/app/(customer)/me/host-application/page.tsx`, `HostApplicationForm.tsx`: 상태별 모습, 연락처가 확정 예약 손님에게 보인다는 안내, 이탈 경고. 휴대폰 폭에서는 주 버튼을 화면 아래에 고정한다. 호스트 정보 칸은 `web/src/components/host/HostInfoFields.tsx`로 만들어 H-09와 함께 쓴다. 화면 참고: ui-design 2·5·6·8·9장, 시안 C-14·C-14s·C-14a·CW-14·CW-14s·CW-14a(T050)
 - [ ] T056 [US1] H-09 `web/src/app/host/(center)/profile/page.tsx`, `NameChangeForm.tsx`: 프로필 저장(동시 수정 안내), `ImagePicker`(`PROFILE`, 1장), 활동명 변경 요청과 심사 중·반려 표시. 알림 설정은 두지 않는다(009). 화면 참고: ui-design 6·8장, 시안 H-09(T052, T055)
