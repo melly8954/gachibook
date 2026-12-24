@@ -30,15 +30,25 @@ function shortName(title) {
   return title.replace(/\s*\(Priority:.*$/, '').replace(/^User Story \d+ · /, '');
 }
 
-function status(phase, isNext) {
-  if (phase.left.length === 0) return '완료';
-  if (phase.left.length === phase.total) return isNext ? '다음' : '';
-  const shown = phase.left.slice(0, 5).join(', ');
-  return `남음: ${shown}${phase.left.length > 5 ? ` 외 ${phase.left.length - 5}개` : ''}`;
+// 내림이라 하나라도 남으면 100%가 되지 않음
+function gauge(done, total) {
+  const percent = total === 0 ? 0 : Math.floor((done / total) * 100);
+  const filled = Math.floor(percent / 10);
+  const bar = '█'.repeat(filled) + '░'.repeat(10 - filled);
+  return `${bar}  ${`${percent}%`.padStart(4)}  ${`${done}/${total}`.padStart(7)}`;
 }
 
+// 시작한 Phase에 남은 작업만 표시. 시작하지 않은 Phase는 전부 남은 것이라 적지 않음
+function leftTasks(phase) {
+  if (phase.left.length === 0 || phase.left.length === phase.total) return '';
+  const shown = phase.left.slice(0, 5).join(', ');
+  return `  [남음: ${shown}${phase.left.length > 5 ? ` 외 ${phase.left.length - 5}개` : ''}]`;
+}
+
+const specs = readdirSync(specsDir).sort();
+const width = Math.max(...specs.map((spec) => spec.length));
 const withoutTasks = [];
-for (const spec of readdirSync(specsDir).sort()) {
+for (const spec of specs) {
   const file = `${specsDir}/${spec}/tasks.md`;
   if (!existsSync(file)) {
     withoutTasks.push(spec.slice(0, 3));
@@ -47,17 +57,13 @@ for (const spec of readdirSync(specsDir).sort()) {
   const phases = readPhases(file);
   const total = phases.reduce((sum, p) => sum + p.total, 0);
   const done = total - phases.reduce((sum, p) => sum + p.left.length, 0);
-  // 내림이라 하나라도 남으면 100%가 되지 않음
-  const percent = total === 0 ? 0 : Math.floor((done / total) * 100);
-  console.log(`${spec}: ${done}/${total} (${percent}%)${total > 0 && done === total ? ' 완료' : ''}`);
+  console.log(`${spec.padEnd(width)}  ${gauge(done, total)}`);
 
   // 끝났거나 시작하지 않은 spec은 한 줄로 두고 진행 중인 spec만 펼침
   if (done === 0 || done === total) continue;
-  const next = phases.find((p) => p.left.length === p.total);
   for (const p of phases) {
-    const count = `${p.total - p.left.length}/${p.total}`;
-    const state = status(p, p === next);
-    console.log(`  Phase ${p.number}  ${count.padStart(5)}  ${p.name}${state && `  [${state}]`}`);
+    const label = `  Phase ${p.number}`.padEnd(width);
+    console.log(`${label}  ${gauge(p.total - p.left.length, p.total)}  ${p.name}${leftTasks(p)}`);
   }
 }
 if (withoutTasks.length > 0) console.log(`tasks.md 없음: ${withoutTasks.join(', ')}`);
