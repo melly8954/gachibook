@@ -2,6 +2,7 @@ package com.gachibook.image;
 
 import com.gachibook.common.response.ApiResult;
 import com.gachibook.common.security.AuthenticatedPrincipal;
+import com.gachibook.common.security.CmsOnly;
 import jakarta.validation.Valid;
 import java.io.IOException;
 import org.springframework.http.HttpStatus;
@@ -23,6 +24,8 @@ public class AdminImageController {
     }
 
     /** 사진 한 장 올리기 */
+    // 배너와 공지는 CMS 메뉴 (002 FR-001)
+    @CmsOnly
     @PostMapping(path = "/api/admin/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     ApiResult<UploadedImage> uploadAdminImage(@Valid @ModelAttribute ImageUploadForm form,

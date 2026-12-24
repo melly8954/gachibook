@@ -4,6 +4,134 @@
  */
 
 export interface paths {
+    "/api/admin/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["loginOperator"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["logoutOperator"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/auth/otp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["verifyOperatorOtp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/auth/otp-enrollment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["startOperatorOtpEnrollment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/auth/otp-enrollment/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmOperatorOtpEnrollment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/auth/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["changeOperatorTempPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["refreshOperatorToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/auth/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getOperatorLoginStage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/categories": {
         parameters: {
             query?: never;
@@ -62,6 +190,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["uploadAdminImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMyOperatorAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeMyOperatorPassword"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -290,7 +450,7 @@ export interface components {
         };
         ApiError: {
             /** @enum {string} */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "TEMPORARY_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "TEMPORARY_ERROR";
             /** @description 코드별 추가 값. 없으면 null */
             details: {
                 [key: string]: unknown;
@@ -333,6 +493,24 @@ export interface components {
         };
         ApiResultAdminTermsVersion: {
             data: components["schemas"]["AdminTermsVersion"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultLoginStageResponse: {
+            data: components["schemas"]["LoginStageResponse"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultMyAccount: {
+            data: components["schemas"]["MyAccount"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultOtpEnrollmentResponse: {
+            data: components["schemas"]["OtpEnrollmentResponse"];
             error: null;
             /** @constant */
             success: true;
@@ -392,6 +570,25 @@ export interface components {
             /** @enum {string} */
             purpose: "PROFILE" | "PROGRAM" | "BANNER" | "NOTICE";
         };
+        LoginForm: {
+            /** Format: email */
+            email: string;
+            password: string;
+        };
+        LoginStageResponse: {
+            /** @enum {string} */
+            stage: "OTP_REQUIRED" | "PASSWORD_CHANGE_REQUIRED" | "OTP_ENROLLMENT_REQUIRED" | "ACTIVE";
+        };
+        MyAccount: {
+            email: string;
+            /** Format: int64 */
+            id: number;
+            /** @description 쓸 수 있는 메뉴 묶음 */
+            menuGroups: ("BACKOFFICE" | "CMS" | "SYSTEM")[];
+            name: string;
+            otpEnrolled: boolean;
+            roles: ("CUSTOMER" | "HOST" | "SUPER_ADMIN" | "OPERATIONS" | "CONTENT")[];
+        };
         OrderChange: {
             /** @description 새 순서대로 적은 전체 항목 */
             items: components["schemas"]["OrderChangeItem"][];
@@ -401,6 +598,15 @@ export interface components {
             id: number;
             /** Format: int64 */
             version: number;
+        };
+        OtpEnrollmentResponse: {
+            /** @description 직접 입력할 키 */
+            manualKey: string;
+            /** @description QR 코드로 보일 주소 */
+            otpauthUri: string;
+        };
+        OtpForm: {
+            code: string;
         };
         PageResponseAdminTermsSummary: {
             items: components["schemas"]["AdminTermsSummary"][];
@@ -415,6 +621,10 @@ export interface components {
             totalElements: number;
             /** Format: int32 */
             totalPages: number;
+        };
+        PasswordChangeForm: {
+            currentPassword: string;
+            newPassword: string;
         };
         PriceRangeCreateForm: {
             /** Format: int32 */
@@ -528,6 +738,254 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    loginOperator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultLoginStageResponse"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    logoutOperator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultVoid"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    verifyOperatorOtp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OtpForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultLoginStageResponse"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    startOperatorOtpEnrollment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultOtpEnrollmentResponse"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    confirmOperatorOtpEnrollment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OtpForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultLoginStageResponse"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    changeOperatorTempPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordChangeForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultLoginStageResponse"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    refreshOperatorToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultLoginStageResponse"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getOperatorLoginStage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultLoginStageResponse"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     getAdminCategories: {
         parameters: {
             query?: never;
@@ -711,6 +1169,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultUploadedImage"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getMyOperatorAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultMyAccount"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    changeMyOperatorPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordChangeForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultVoid"];
                 };
             };
             /** @description 실패 */

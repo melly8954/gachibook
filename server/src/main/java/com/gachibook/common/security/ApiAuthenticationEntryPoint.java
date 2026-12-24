@@ -22,6 +22,6 @@ public class ApiAuthenticationEntryPoint implements AuthenticationEntryPoint {
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException e)
             throws IOException {
-        errors.write(response, ErrorCode.UNAUTHENTICATED);
+        errors.write(request, response, ErrorCode.UNAUTHENTICATED);
     }
 }

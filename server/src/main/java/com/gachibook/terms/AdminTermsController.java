@@ -3,10 +3,10 @@ package com.gachibook.terms;
 import com.gachibook.common.paging.PageQuery;
 import com.gachibook.common.paging.PageResponse;
 import com.gachibook.common.response.ApiResult;
+import com.gachibook.common.security.CmsOnly;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,8 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 /** 약관 관리 API (003 api 2장, A-20~A-22) */
 @RestController
 @RequestMapping("/api/admin/terms")
-// 002 FR-001: CMS 메뉴는 최고 관리자와 콘텐츠 담당만 사용
-@PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT')")
+@CmsOnly
 public class AdminTermsController {
 
     private final TermsService service;

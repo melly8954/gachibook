@@ -34,6 +34,9 @@ dependencies {
     implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdocVersion}"
     implementation 'com.github.usefulness:webp-imageio:0.11.0'
     implementation 'com.drewnoakes:metadata-extractor:2.22.0'
+    implementation 'org.springframework.security:spring-security-oauth2-jose'
+    implementation 'commons-codec:commons-codec'
+    implementation 'com.eatthepath:java-otp:1.0.0'
     // 제약 위반의 이름을 드라이버 예외에서 읽음 (003 research R9)
     implementation 'org.postgresql:postgresql'
 

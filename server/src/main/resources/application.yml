@@ -50,9 +50,21 @@ gachibook:
     max-file-size: 10MB
   security:
     csrf:
-      # 002·004 plan에서 확정. 지금은 Spring Security의 기본 이름
+      # 회원과 운영자 로그인이 함께 쓰는 이름 (002 research R3)
       cookie-name: XSRF-TOKEN
       header-name: X-XSRF-TOKEN
+  login:
+    # 접근 토큰 서명 키. Base64로 적은 32바이트 이상 (002 research R3)
+    jwt-secret: ${JWT_SECRET:}
+    # OTP 비밀 값 암호화 키. Base64로 적은 32바이트 (002 research R7)
+    otp-encryption-key: ${OTP_ENCRYPTION_KEY:}
+    # 로그인 쿠키를 HTTPS에서만 보낼지 여부
+    cookie-secure: true
+  # 운영자 계정이 하나도 없을 때 만드는 최고 관리자 (002 research R9)
+  bootstrap-admin:
+    email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    name: ${BOOTSTRAP_ADMIN_NAME:}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
   storage:
     # 로컬 디스크 사진을 /files/**로 제공할지 여부
     serve-local-files: false

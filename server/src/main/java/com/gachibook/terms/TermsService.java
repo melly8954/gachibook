@@ -145,8 +145,7 @@ public class TermsService {
     }
 
     private static BusinessException upcomingExists(Long upcomingId) {
-        ErrorCode code = ErrorCode.TERMS_UPCOMING_EXISTS;
-        return new BusinessException(code, code.defaultMessage(),
+        return new BusinessException(ErrorCode.TERMS_UPCOMING_EXISTS, null,
                 upcomingId == null ? null : Map.of("upcomingId", upcomingId));
     }
 }

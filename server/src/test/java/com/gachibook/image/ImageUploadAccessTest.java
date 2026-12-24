@@ -22,7 +22,7 @@ class ImageUploadAccessTest extends ApiTestBase {
     void accounts() {
         members.putMember(5, HostStatus.ACTIVE);
         members.putMember(6, HostStatus.NONE);
-        operators.put(1, Role.OPERATIONS);
+        operators.put(1, Role.CONTENT);
     }
 
     @Test
