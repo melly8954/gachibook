@@ -14,11 +14,12 @@
 
 - 프로젝트 이름은 가치북(GachiBook)이다. 같이(함께) + 가치(value) + book(예약)을 겹친 이름이다.
 - 기능 작업은 Spec Kit 흐름(`/speckit-specify` → `/speckit-clarify` → `/speckit-plan` →
-  `/speckit-tasks` → `/speckit-implement`)을 따른다.
+  `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`)을 따른다.
   plan과 tasks 사이의 독립 검토는 constitution "개발 절차"가 원천이다. Claude는 이 대화의 맥락을 넘기지 않고
   `plan-reviewer` 하위 에이전트([.claude/agents/plan-reviewer.md](.claude/agents/plan-reviewer.md))에게 맡긴다.
   주요 결정과 위험 후보를 적은 메모를 함께 넘길 수 있으며, 넘긴 메모는 결과와 함께 사용자에게 보인다.
   결과는 원문과 대조해 확인한 뒤 반영한다.
+  tasks와 구현 사이의 `/speckit-analyze`도 constitution "개발 절차"가 원천이다.
 - 화면이 있는 기능의 plan, tasks, 구현은 [docs/ui/README.md](docs/ui/README.md)의 "문서, 시안, 화면 코드의 관계"를 따른다.
 - Claude는 PR을 만들 때와 병합하기 전에 [docs/git-checks.md](docs/git-checks.md)의 "e2e 판단"을 따른다.
 - Claude는 `tasks.md`의 체크 표시를 바꾼 커밋을 만들면 [docs/git-checks.md](docs/git-checks.md)의 "진척도 보기"에 따라 진척도를 알린다.
