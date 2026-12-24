@@ -258,17 +258,18 @@ add("A-22", "A-22 약관 새 버전 등록", 900, admin_desk("A-20", "약관 새
                                                        '<a href="#" class="btn secondary sm">취소</a><a href="#" class="btn primary sm">등록</a>'))
 
 # A-23 운영자 계정 목록
-a23 = (table(["이름", "이메일", "역할", "상태", "2단계 인증", "최근 로그인"],
-             [[link("박운영"), "ops@gachibook.example", "최고 관리자", s2("활성", "conf"), s2("등록됨", "conf"), '<span class="num">2026-12-22 09:01</span>'],
-              [link("이백오"), "back@gachibook.example", "운영 담당", s2("활성", "conf"), s2("등록됨", "conf"), '<span class="num">2026-12-21 18:22</span>'],
-              [link("김콘텐"), "cms@gachibook.example", "콘텐츠 담당", s2("활성", "conf"), s2("미등록", "req"), '<span class="num">2026-12-20 10:40</span>'],
-              [link("정퇴사"), "old@gachibook.example", "운영 담당", s2("비활성", "closed"), s2("등록됨", "conf"), '<span class="num">2026-11-30 17:05</span>']], pager=False))
+a23 = ('<div class="filters">' + search_f("이름·이메일", "검색어", ph=True) + filt("역할", "전체") + filt("활성 여부", "전체") + '</div>' +
+       table(["이름", "이메일", "역할", "상태", "2단계 인증", "마지막 로그인", "만든 날"],
+             [[link("박운영"), "ops@gachibook.example", "최고 관리자", s2("활성", "conf"), s2("등록됨", "conf"), '<span class="num">2026-12-22 09:01</span>', '<span class="num">2026-11-01</span>'],
+              [link("이백오"), "back@gachibook.example", "운영 담당", s2("활성", "conf"), s2("등록됨", "conf"), '<span class="num">2026-12-21 18:22</span>', '<span class="num">2026-11-01</span>'],
+              [link("김콘텐"), "cms@gachibook.example", "운영 담당, 콘텐츠 담당", s2("활성", "conf"), s2("미등록", "req"), '<span class="num">2026-12-20 10:40</span>', '<span class="num">2026-11-01</span>'],
+              [link("정퇴사"), "old@gachibook.example", "운영 담당", s2("비활성", "closed"), s2("등록됨", "conf"), '<span class="num">2026-11-30 17:05</span>', '<span class="num">2026-11-01</span>']], pager=False))
 add("A-23", "A-23 운영자 계정 목록", 900, admin_desk("A-23", "운영자 계정", a23, "시스템", '<a href="#" class="btn primary sm">계정 만들기</a>'))
 
 # A-24 운영자 계정 상세
 a24 = ('<section class="panel"><h2>계정</h2><div class="formgrid">' +
        fg("이름", di("김콘텐", w=320), True) + fg("이메일", di("cms@gachibook.example", w=320, ro=True), True) +
-       fg("역할", '<div class="seg" style="max-width:420px"><span>최고 관리자</span><span>운영 담당</span><span class="on">콘텐츠 담당</span></div>', True, "콘텐츠 담당은 CMS 메뉴만 씁니다. 역할 변경은 다음 요청부터 적용됩니다") +
+       fg("역할", '<div style="display:flex;gap:20px"><label><input type="checkbox"> 최고 관리자</label><label><input type="checkbox" checked> 운영 담당</label><label><input type="checkbox" checked> 콘텐츠 담당</label></div>', True, "운영 담당과 콘텐츠 담당은 함께 고를 수 있습니다. 역할 변경은 다음 요청부터 적용됩니다") +
        '</div></section>'
        '<section class="panel"><h2>보안 조치</h2><div class="list">'
        '<div class="li"><span>비밀번호 초기화<br><span class="cap muted">임시 비밀번호는 24시간 동안만 쓸 수 있고, 로그인이 바로 끝납니다</span></span><a href="#" class="btn secondary xs">초기화</a></div>'
