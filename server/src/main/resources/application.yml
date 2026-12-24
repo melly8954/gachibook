@@ -18,7 +18,13 @@ spring:
       max-request-size: 11MB
 
 server:
+  # 접속 주소를 X-Forwarded-For에서 읽음 (001 research R2)
+  forward-headers-strategy: native
   tomcat:
+    remoteip:
+      # 이 주소에서 온 요청일 때만 전달 헤더를 믿음. 기본값은 사설망 전체라 같은 망의 다른 PC가 주소를 꾸밀 수 있다.
+      # 전달 서버를 다른 곳에 두면 배포 설정에서 그 주소로 바꾼다
+      internal-proxies: 127.0.0.0/8, ::1/128
     # 이 크기까지는 연결을 끊지 않고 413으로 응답 (001 research R8)
     max-swallow-size: 50MB
 
@@ -30,6 +36,9 @@ management:
   endpoint:
     health:
       show-details: never
+      # 응답에 상태 값 말고 하위 그룹 이름이 섞이지 않게 함
+      probes:
+        enabled: false
 
 springdoc:
   default-produces-media-type: application/json
@@ -39,6 +48,11 @@ springdoc:
     enabled: false
 
 gachibook:
+  security:
+    csrf:
+      # 002·004 plan에서 확정. 지금은 Spring Security의 기본 이름
+      cookie-name: XSRF-TOKEN
+      header-name: X-XSRF-TOKEN
   storage:
     # 로컬 디스크 사진을 /files/**로 제공할지 여부
     serve-local-files: false

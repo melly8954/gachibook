@@ -1,0 +1,18 @@
+package com.gachibook.common.security;
+
+import java.util.List;
+
+/**
+ * 로그인 없이 여는 API의 전체 목록
+ *
+ * <p>공개 API는 여기에만 적는다. 그 API를 만드는 spec이 근거 번호를 주석으로 달아 한 줄씩 더한다.
+ * 손님 API는 001 FR-023의 범위(조회, 가입·로그인) 안에서만, 관리자 API는 운영자 로그인 단계(002)만 연다.
+ */
+public record PublicApis(List<PublicApi> apis) {
+
+    static final PublicApis ALL = new PublicApis(List.of());
+
+    public PublicApis {
+        apis = List.copyOf(apis);
+    }
+}
