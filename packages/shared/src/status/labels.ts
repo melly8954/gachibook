@@ -10,4 +10,6 @@ export const STATUS_LABELS = {
   program: {},
   // TODO: 예약 상태 이름 (specs/008-booking)
   booking: {},
+  operator: { ACTIVE: '활성', INACTIVE: '비활성' },
+  operatorOtp: { OTP_ENROLLED: '등록됨', OTP_NOT_ENROLLED: '미등록' },
 } as const satisfies Record<string, Record<string, string>>;

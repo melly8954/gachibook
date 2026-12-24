@@ -23,6 +23,19 @@ ext {
     shedlockVersion = '7.13.0'
 }
 
+sourceSets {
+    // 웹 e2e가 쓰는 서버의 시작점. 시험용 API가 섞이지 않게 test와 나눔 (002 T046)
+    e2e {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+configurations {
+    e2eImplementation.extendsFrom implementation
+    e2eRuntimeOnly.extendsFrom runtimeOnly
+}
+
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-security'
@@ -52,6 +65,8 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
     testImplementation 'io.zonky.test:embedded-postgres:2.2.3'
     testImplementation platform('io.zonky.test.postgres:embedded-postgres-binaries-bom:18.7.0')
+    e2eImplementation 'io.zonky.test:embedded-postgres:2.2.3'
+    e2eImplementation platform('io.zonky.test.postgres:embedded-postgres-binaries-bom:18.7.0')
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
@@ -92,4 +107,16 @@ tasks.named('bootRun') {
             }
         }
     }
+}
+
+// 빈 내장 DB로 서버를 띄움. web/playwright.config.ts가 포트와 비밀 값을 환경 변수로 넘겨 실행
+tasks.register('e2eServer', JavaExec) {
+    classpath = sourceSets.e2e.runtimeClasspath
+    mainClass = 'com.gachibook.e2e.E2eServer'
+    systemProperty 'spring.profiles.active', 'local'
+    environment 'STORAGE_LOCAL_DIR', layout.buildDirectory.dir('e2e-files').get().asFile.path
+}
+
+tasks.named('check') {
+    dependsOn 'e2eClasses'
 }

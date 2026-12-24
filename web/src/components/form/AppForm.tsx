@@ -21,6 +21,8 @@ type AppFormProps<T extends FieldValues> = {
   /** 동시 수정으로 거절된 뒤 최신 값을 다시 불러온다. `version`이 있는 양식에 필요하다 (001 FR-022) */
   onReload?: () => Promise<T>;
   statusLabel?: (status: string) => string;
+  /** 저장하지 않은 입력이 있을 때 나가면 묻는지 여부. 로그인처럼 저장할 내용이 없는 양식에서만 끈다 */
+  warnOnLeave?: boolean;
   className?: string;
   children: React.ReactNode;
 };
@@ -32,6 +34,7 @@ export function AppForm<T extends FieldValues>({
   onSubmit,
   onReload,
   statusLabel,
+  warnOnLeave = true,
   className = 'flex flex-col gap-5',
   children,
 }: AppFormProps<T>) {
@@ -121,7 +124,7 @@ export function AppForm<T extends FieldValues>({
         )}
         {children}
       </form>
-      <LeaveWarning dirty={form.formState.isDirty} />
+      <LeaveWarning dirty={warnOnLeave && form.formState.isDirty} />
     </FormProvider>
   );
 }
