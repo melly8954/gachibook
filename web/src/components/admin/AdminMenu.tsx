@@ -6,7 +6,15 @@ type GroupKey = MyAccount['menuGroups'][number];
 // 묶음의 순서는 ui-design 6장을 따름. 항목은 그 화면을 만드는 spec이 더함
 const GROUPS: (MenuGroup & { key: GroupKey })[] = [
   { key: 'BACKOFFICE', label: '백오피스', items: [] },
-  { key: 'CMS', label: 'CMS', items: [] },
+  {
+    key: 'CMS',
+    label: 'CMS',
+    items: [
+      { href: '/admin/categories', label: '카테고리' },
+      { href: '/admin/terms', label: '약관' },
+      { href: '/admin/price-ranges', label: '가격 구간' },
+    ],
+  },
   { key: 'SYSTEM', label: '시스템', items: [{ href: '/admin/operators', label: '운영자 계정' }] },
 ];
 
