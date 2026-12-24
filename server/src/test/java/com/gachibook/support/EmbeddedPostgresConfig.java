@@ -3,6 +3,8 @@ package com.gachibook.support;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import java.io.IOException;
 import javax.sql.DataSource;
+import org.postgresql.ds.PGSimpleDataSource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 
@@ -19,7 +21,11 @@ public class EmbeddedPostgresConfig {
     }
 
     @Bean
-    DataSource dataSource(EmbeddedPostgres postgres) {
-        return postgres.getPostgresDatabase();
+    DataSource dataSource(EmbeddedPostgres postgres,
+            // 연결을 직접 만들므로 실제 설정의 값을 읽어 넣음
+            @Value("${spring.datasource.hikari.data-source-properties.logServerErrorDetail}") boolean errorDetail) {
+        PGSimpleDataSource dataSource = (PGSimpleDataSource) postgres.getPostgresDatabase();
+        dataSource.setLogServerErrorDetail(errorDetail);
+        return dataSource;
     }
 }

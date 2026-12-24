@@ -17,6 +17,9 @@ gachibook:
     otp-encryption-key: dGVzdC1vbmx5LW90cC1zZWNyZXQtMzItYnl0ZXMtISE= # gitleaks:allow
     cookie-secure: false
   web-base-url: http://web.test
+  scheduling:
+    # 예약 작업은 테스트가 직접 부름
+    enabled: false
   storage:
     type: local
     local-dir: ./build/test-files

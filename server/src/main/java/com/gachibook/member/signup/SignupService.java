@@ -9,6 +9,7 @@ import com.gachibook.member.account.MemberRepository;
 import com.gachibook.member.auth.MemberSessionService;
 import com.gachibook.member.auth.MemberSessionService.Login;
 import com.gachibook.member.auth.SessionKind;
+import com.gachibook.member.withdrawal.MemberPurgeService;
 import com.gachibook.terms.TermsConsentService;
 import java.time.Clock;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -22,15 +23,18 @@ public class SignupService {
 
     private final EmailVerificationRepository verifications;
     private final MemberRepository members;
+    private final MemberPurgeService purges;
     private final TermsConsentService consents;
     private final MemberSessionService sessions;
     private final PasswordEncoder encoder;
     private final Clock clock;
 
     public SignupService(EmailVerificationRepository verifications, MemberRepository members,
-            TermsConsentService consents, MemberSessionService sessions, PasswordEncoder encoder, Clock clock) {
+            MemberPurgeService purges, TermsConsentService consents, MemberSessionService sessions,
+            PasswordEncoder encoder, Clock clock) {
         this.verifications = verifications;
         this.members = members;
+        this.purges = purges;
         this.consents = consents;
         this.sessions = sessions;
         this.encoder = encoder;
@@ -50,6 +54,8 @@ public class SignupService {
                 .filter(found -> form.verificationToken() != null
                         && found.isVerifiedBy(form.verificationToken(), clock.instant()))
                 .orElseThrow(() -> new BusinessException(ErrorCode.SIGNUP_VERIFICATION_EXPIRED));
+        // 삭제 예정 시각이 지난 회원이 이 이메일을 아직 가지고 있을 수 있음 (004 research R8)
+        purges.purgeDue(LoginEmail.normalize(form.email()));
         Member member = save(new Member(form.email(), encoder.encode(form.password()), form.name(), form.phone()));
         consents.agree(member.getId(), form.termsOfServiceId(), form.privacyConsentId());
         verifications.delete(verification);

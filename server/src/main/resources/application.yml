@@ -2,6 +2,11 @@
 spring:
   application:
     name: gachibook
+  datasource:
+    hikari:
+      data-source-properties:
+        # DB 오류의 상세 문장에는 저장하려던 이메일 같은 값이 있어 로그에 남지 않게 뺌 (012 FR-005)
+        logServerErrorDetail: false
   jpa:
     open-in-view: false
     hibernate:
