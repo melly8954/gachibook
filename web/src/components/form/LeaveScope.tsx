@@ -7,6 +7,14 @@ import { useArea } from '@/lib/area/AreaProvider';
 import { useLeaveGuard } from '@/lib/form/useLeaveGuard';
 
 const LeaveScopeContext = createContext<((dirty: boolean) => void) | null>(null);
+const ConfirmLeaveContext = createContext<(go: () => void) => void>((go) => go());
+
+/**
+ * LeaveScope 안에서 화면은 그대로 두고 양식만 닫을 때 쓰는 함수
+ *
+ * 저장하지 않은 입력이 있으면 물은 뒤에, 없으면 바로 넘겨받은 일을 한다.
+ */
+export const useConfirmLeave = () => useContext(ConfirmLeaveContext);
 
 /**
  * 양식이 열렸다 닫히는 화면의 이탈 경고 (001 FR-012)
@@ -16,10 +24,11 @@ const LeaveScopeContext = createContext<((dirty: boolean) => void) | null>(null)
  */
 export function LeaveScope({ children }: { children: React.ReactNode }) {
   const [dirty, setDirty] = useState(false);
+  const guard = useLeaveGuard(dirty);
   return (
     <LeaveScopeContext value={setDirty}>
-      {children}
-      <LeaveDialog dirty={dirty} />
+      <ConfirmLeaveContext value={guard.confirm}>{children}</ConfirmLeaveContext>
+      <LeaveDialog guard={guard} />
     </LeaveScopeContext>
   );
 }
@@ -31,12 +40,15 @@ export function LeaveWarning({ dirty }: { dirty: boolean }) {
     report?.(dirty);
     return () => report?.(false);
   }, [report, dirty]);
-  return report ? null : <LeaveDialog dirty={dirty} />;
+  return report ? null : <OwnLeaveWarning dirty={dirty} />;
 }
 
-function LeaveDialog({ dirty }: { dirty: boolean }) {
+function OwnLeaveWarning({ dirty }: { dirty: boolean }) {
+  return <LeaveDialog guard={useLeaveGuard(dirty)} />;
+}
+
+function LeaveDialog({ guard }: { guard: ReturnType<typeof useLeaveGuard> }) {
   const { copy } = useArea();
-  const guard = useLeaveGuard(dirty);
   return (
     <ConfirmDialog
       open={guard.asking}

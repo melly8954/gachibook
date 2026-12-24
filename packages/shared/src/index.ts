@@ -4,6 +4,7 @@ export { POLITE_COPY } from './copy/politeCopy';
 export { formatAdminDate, formatDate, kstDateAfter } from './format/date';
 export { formatAdminDateTime, formatDateTime } from './format/dateTime';
 export { formatMoney } from './format/money';
+export { formatPhone } from './format/phone';
 export { formatPriceRange } from './format/priceRange';
 export { STATUS_LABELS } from './status/labels';
 export { IMAGE_RULES } from './image/rules';

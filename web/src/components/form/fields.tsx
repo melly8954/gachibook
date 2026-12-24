@@ -17,10 +17,10 @@ type FieldProps = {
   hint?: string;
 };
 
-function useField({ name, required, hint }: FieldProps) {
+function useField({ name, required, hint }: FieldProps, ownError?: string) {
   const id = useId();
   const { register, getFieldState, formState } = useFormContext();
-  const error = getFieldState(name, formState).error?.message;
+  const error = ownError ?? getFieldState(name, formState).error?.message;
   const describedBy = [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(' ');
   return {
     id,
@@ -33,6 +33,16 @@ function useField({ name, required, hint }: FieldProps) {
       'aria-describedby': describedBy || undefined,
     },
   };
+}
+
+function FieldError({ id, children }: { id: string; children: React.ReactNode }) {
+  const { isManage } = useArea();
+  return (
+    <p id={id} className={`flex items-center gap-1 text-error ${isManage ? 'text-admin-caption' : 'text-caption'}`}>
+      <CircleAlert aria-hidden className="size-4 shrink-0" />
+      {children}
+    </p>
+  );
 }
 
 function FieldFrame({
@@ -56,12 +66,7 @@ function FieldFrame({
         )}
       </label>
       {children}
-      {error && (
-        <p id={`${id}-error`} className={`flex items-center gap-1 text-error ${caption}`}>
-          <CircleAlert aria-hidden className="size-4 shrink-0" />
-          {error}
-        </p>
-      )}
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
       {hint && (
         <p id={`${id}-hint`} className={`text-text-muted ${caption}`}>
           {hint}
@@ -71,17 +76,76 @@ function FieldFrame({
   );
 }
 
+type TextFieldProps = FieldProps &
+  Native<'input'> & {
+    /** 화면이 직접 정한 오류. 칸을 벗어나 다시 검사해도 남는다 */
+    error?: string;
+    /** 칸 오른쪽의 버튼 */
+    action?: React.ReactNode;
+  };
+
 type Native<Tag extends 'input' | 'textarea' | 'select'> = Omit<React.ComponentProps<Tag>, 'name' | 'required' | 'id'>;
 
 /** 한 줄 입력 칸 */
-export function TextField({ name, label, required, hint, ...input }: FieldProps & Native<'input'>) {
+export function TextField({
+  name,
+  label,
+  required,
+  hint,
+  error: ownError,
+  action,
+  onChange,
+  ...input
+}: TextFieldProps) {
   const { isManage } = useArea();
   const field = { name, label, required, hint };
-  const { id, error, control } = useField(field);
+  const { id, error, control } = useField(field, ownError);
   return (
     <FieldFrame {...field} id={id} error={error}>
-      <input type="text" {...input} {...control} className={controlClass(isManage)} />
+      {/* 버튼이 생기고 사라져도 입력 칸이 새로 만들어져 초점을 잃지 않게 늘 같은 틀에 둠 */}
+      <div className="flex gap-2">
+        <input
+          type="text"
+          {...input}
+          {...control}
+          onChange={(event) => {
+            void control.onChange(event);
+            onChange?.(event);
+          }}
+          className={`min-w-0 ${controlClass(isManage)}`}
+        />
+        {action}
+      </div>
     </FieldFrame>
+  );
+}
+
+/** 체크 칸 하나. 동의처럼 켜고 끄는 값에 쓴다 */
+export function CheckboxField({
+  name,
+  label,
+  required,
+  action,
+}: FieldProps & {
+  /** 줄 오른쪽 끝의 링크 */
+  action?: React.ReactNode;
+}) {
+  const { isManage } = useArea();
+  const { id, error, control } = useField({ name, label, required });
+  return (
+    <div>
+      <div className={`flex items-center gap-3 ${isManage ? 'min-h-9' : 'min-h-12'}`}>
+        <label className="flex flex-1 cursor-pointer items-center gap-2.5 self-stretch">
+          <input type="checkbox" {...control} className="size-5 shrink-0 accent-primary" />
+          <span>
+            {label}
+            {required && <span className="text-text-muted"> (필수)</span>}
+          </span>
+        </label>
+        {action}
+      </div>
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
+    </div>
   );
 }
 

@@ -14,12 +14,12 @@ import { TextField } from '@/components/form/fields';
 import { SubmitButton } from '@/components/form/SubmitButton';
 import { QueryView } from '@/components/list/QueryView';
 import { Button } from '@/components/ui/Button';
-import { FORM_TOP, withRetryTime } from '@/lib/admin/loginErrors';
+import { withRetryTime } from '@/lib/admin/loginErrors';
 import { AUTH_API, readStage, sendStep, stageOf, stageUrl, type LoginStage } from '@/lib/admin/session';
 import { apiFetch } from '@/lib/api/client';
 import { useActionError } from '@/lib/api/useActionError';
 import { useArea } from '@/lib/area/AreaProvider';
-import { asFieldError } from '@/lib/form/asFieldError';
+import { asFieldError, FORM_TOP } from '@/lib/form/asFieldError';
 
 type OtpEnrollment = components['schemas']['OtpEnrollmentResponse'];
 

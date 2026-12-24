@@ -1,5 +1,5 @@
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
  * 저장하지 않은 입력이 있을 때 화면을 떠나는 것을 막고 묻는다 (001 FR-012)
@@ -94,8 +94,19 @@ export function useLeaveGuard(dirty: boolean) {
     };
   }, [router]);
 
+  const confirm = useCallback((go: () => void) => {
+    if (state.current.dirty) {
+      leave.current = go;
+      setAsking(true);
+    } else {
+      go();
+    }
+  }, []);
+
   return {
     asking,
+    /** 화면을 떠나지 않고 입력만 버리는 일을 하기 전에 묻는다 */
+    confirm,
     stay: () => {
       setAsking(false);
       const current = state.current;

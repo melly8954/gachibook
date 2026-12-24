@@ -4,7 +4,15 @@ import { errorKind, type ApiClientError } from '@gachibook/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CircleAlert } from 'lucide-react';
 import { useState } from 'react';
-import { FormProvider, get, useForm, type DefaultValues, type FieldValues, type Path } from 'react-hook-form';
+import {
+  FormProvider,
+  get,
+  useForm,
+  type DefaultValues,
+  type FieldValues,
+  type Path,
+  type UseFormReturn,
+} from 'react-hook-form';
 import type { ZodType } from 'zod';
 
 import { ConflictNotice, isConflict } from '@/components/feedback/ConflictNotice';
@@ -12,12 +20,15 @@ import { useActionError } from '@/lib/api/useActionError';
 
 import { LeaveWarning } from './LeaveScope';
 
+/** 저장하지 못했지만 화면이 직접 안내했다는 표시. `onSubmit`이 돌려주면 양식은 저장 전 상태로 남는다 */
+export const NOT_SAVED = Symbol('NOT_SAVED');
+
 type AppFormProps<T extends FieldValues> = {
   schema: ZodType<T, T>;
   /** 모든 칸의 처음 값. 빠진 칸은 서버 오류를 그 칸에 보이지 못한다 */
   defaultValues: T;
   /** 저장. 실패하면 던진 오류를 양식이 안내한다. 서버가 값을 고쳤으면 고친 값을 돌려준다 */
-  onSubmit: (values: T) => Promise<T | void>;
+  onSubmit: (values: T, form: UseFormReturn<T, unknown, T>) => Promise<T | void | typeof NOT_SAVED>;
   /** 동시 수정으로 거절된 뒤 최신 값을 다시 불러온다. `version`이 있는 양식에 필요하다 (001 FR-022) */
   onReload?: () => Promise<T>;
   statusLabel?: (status: string) => string;
@@ -54,7 +65,10 @@ export function AppForm<T extends FieldValues>({
     setConflict(null);
     const submitted = JSON.stringify(form.getValues());
     try {
-      const saved = await onSubmit(values);
+      const saved = await onSubmit(values, form);
+      if (saved === NOT_SAVED) {
+        return;
+      }
       // 저장하는 동안 더 고친 내용이 있으면 남겨 두고 저장 전으로 봄
       const editedMeanwhile = JSON.stringify(form.getValues()) !== submitted;
       form.reset(saved ?? values, { keepValues: editedMeanwhile });
