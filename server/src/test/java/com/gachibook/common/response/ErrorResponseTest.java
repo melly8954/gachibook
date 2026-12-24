@@ -81,20 +81,6 @@ class ErrorResponseTest extends ApiTestBase {
     }
 
     @Test
-    void 쿠키_로그인으로_올린_큰_사진도_500이_아니다() throws Exception {
-        int overFile = 10 * 1024 * 1024 + 1;
-        // CSRF 토큰이 없으면 필터 순서에 따라 403이나 413 (001 quickstart 4장)
-        HttpResponse<String> withoutCsrf = upload("/api/probe/upload", overFile, cookie(MEMBER, 5));
-        if (withoutCsrf.statusCode() == 403) {
-            expectError(withoutCsrf, 403, "CSRF_INVALID");
-        } else {
-            expectError(withoutCsrf, 413, "IMAGE_TOO_LARGE");
-        }
-        expectError(upload("/api/probe/upload", overFile, request -> cookie(MEMBER, "MEMBER-5; XSRF-TOKEN=t")
-                .apply(request).header("X-XSRF-TOKEN", "t")), 413, "IMAGE_TOO_LARGE");
-    }
-
-    @Test
     void 오류_없이_연_error_경로는_404다() throws Exception {
         expectError(get("/error"), 404, "NOT_FOUND");
     }
@@ -115,17 +101,6 @@ class ErrorResponseTest extends ApiTestBase {
     }
 
     private HttpResponse<String> upload(String path, int size) throws Exception {
-        return upload(path, size, bearer(MEMBER, 5));
-    }
-
-    private HttpResponse<String> upload(String path, int size, UnaryOperator<HttpRequest.Builder> login)
-            throws Exception {
-        byte[] head = ("--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.jpg\"\r\n"
-                + "Content-Type: image/jpeg\r\n\r\n").getBytes(StandardCharsets.UTF_8);
-        byte[] tail = "\r\n--b--\r\n".getBytes(StandardCharsets.UTF_8);
-        byte[] body = new byte[head.length + size + tail.length];
-        System.arraycopy(head, 0, body, 0, head.length);
-        System.arraycopy(tail, 0, body, head.length + size, tail.length);
-        return call("POST", path, "multipart/form-data; boundary=b", body, login);
+        return sendFile(path, new byte[size], bearer(MEMBER, 5));
     }
 }

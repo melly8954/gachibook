@@ -14,7 +14,8 @@ springdoc:
 gachibook:
   storage:
     type: local
-    local-dir: ./build/local-files
+    # 빌드 정리에 지워지지 않고 워크트리끼리 같은 사진을 보도록 프로젝트 밖에 둠
+    local-dir: ${STORAGE_LOCAL_DIR:${user.home}/gachibook/files}
     # Android 실기기로 사진을 볼 때는 PC의 IP로 변경
     base-url: ${STORAGE_BASE_URL:http://localhost:8080}
     serve-local-files: true

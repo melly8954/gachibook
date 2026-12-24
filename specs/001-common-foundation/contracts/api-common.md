@@ -168,7 +168,10 @@ HTTP 상태 코드는 아래 표대로 그대로 쓰고, `success`는 상태 코
 | `POST /api/host/images` | 호스트 | 프로필 사진(005), 프로그램 사진(006) |
 | `POST /api/admin/images` | 최고 관리자, 콘텐츠 담당(002 FR-001의 CMS 메뉴) | 배너 이미지(010 FR-001), 공지 본문 이미지(010 FR-003) |
 
-- 요청: `multipart/form-data`, 필드 `file` 하나에 사진 한 장.
+- 요청: `multipart/form-data`. 필드는 두 개다.
+  - `file`: 사진 한 장
+  - `purpose`: 사진의 용도. 호스트는 `PROFILE`(프로필)·`PROGRAM`(프로그램), 운영자는 `BANNER`(배너)·`NOTICE`(공지 본문)만 쓴다.
+  - 빠진 칸이 있거나 그 경로에서 쓸 수 없는 용도면 400 `VALIDATION_FAILED`, 모르는 용도 값이면 400 `BAD_REQUEST`다.
 - 성공: 201. `data`의 내용:
 
   ```json

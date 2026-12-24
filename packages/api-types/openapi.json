@@ -59,6 +59,60 @@
         },
         "required" : [ "field", "message" ],
         "type" : "object"
+      },
+      "ApiResultUploadedImage" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/UploadedImage"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ImageUploadForm" : {
+        "properties" : {
+          "file" : {
+            "format" : "binary",
+            "type" : "string"
+          },
+          "purpose" : {
+            "enum" : [ "PROFILE", "PROGRAM", "BANNER", "NOTICE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "file", "purpose" ],
+        "type" : "object"
+      },
+      "UploadedImage" : {
+        "properties" : {
+          "height" : {
+            "description" : "방향을 반영한 뒤의 세로 픽셀",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "imageId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "url" : {
+            "description" : "절대 주소",
+            "type" : "string"
+          },
+          "width" : {
+            "description" : "방향을 반영한 뒤의 가로 픽셀",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "height", "imageId", "url", "width" ],
+        "type" : "object"
       }
     }
   },
@@ -67,5 +121,80 @@
     "version" : "1"
   },
   "openapi" : "3.1.0",
-  "paths" : { }
+  "paths" : {
+    "/api/admin/images" : {
+      "post" : {
+        "operationId" : "uploadAdminImage",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ImageUploadForm"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultUploadedImage"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-image-controller" ]
+      }
+    },
+    "/api/host/images" : {
+      "post" : {
+        "operationId" : "uploadHostImage",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ImageUploadForm"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultUploadedImage"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-image-controller" ]
+      }
+    }
+  }
 }
