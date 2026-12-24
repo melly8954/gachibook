@@ -2,6 +2,7 @@ package com.gachibook.support;
 
 import com.gachibook.common.time.ClockConfig;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -16,6 +17,10 @@ public class MutableClock extends Clock {
     // 서버의 요청 스레드가 읽는 값
     private volatile Instant fixed;
 
+    public MutableClock() {
+        this(ClockConfig.KST);
+    }
+
     private MutableClock(ZoneId zone) {
         this.zone = zone;
     }
@@ -23,6 +28,15 @@ public class MutableClock extends Clock {
     /** 한국 시각으로 고정 */
     public void setTo(LocalDateTime kst) {
         fixed = kst.atZone(ClockConfig.KST).toInstant();
+    }
+
+    public void setTo(Instant instant) {
+        fixed = instant;
+    }
+
+    /** 지금 시각에서 앞으로 돌려 고정. 기한을 실제로 기다리지 않고 확인한다 */
+    public void advance(Duration duration) {
+        fixed = instant().plus(duration);
     }
 
     public void reset() {
@@ -51,7 +65,7 @@ public class MutableClock extends Clock {
         @Bean
         @Primary
         MutableClock mutableClock() {
-            return new MutableClock(ClockConfig.KST);
+            return new MutableClock();
         }
     }
 }

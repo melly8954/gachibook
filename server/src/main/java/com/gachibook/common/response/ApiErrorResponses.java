@@ -1,6 +1,8 @@
 package com.gachibook.common.response;
 
 import jakarta.persistence.OptimisticLockException;
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,12 +40,28 @@ final class ApiErrorResponses {
 
     private static final Logger log = LoggerFactory.getLogger(ApiErrorResponses.class);
 
-    private ApiErrorResponses() {
+    private final boolean admin;
+
+    private ApiErrorResponses(boolean admin) {
+        this.admin = admin;
     }
 
-    static ResponseEntity<ApiResult<Void>> of(Throwable e) {
+    /** 요청한 영역의 말투로 응답을 만드는 도구. 관리자 콘솔만 합니다체다 (002 research R11) */
+    static ApiErrorResponses forRequest(HttpServletRequest request) {
+        // /error로 넘어온 요청은 원래 경로를 속성에서 읽어야 함
+        Object original = request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI);
+        String path = original == null ? request.getRequestURI() : original.toString();
+        return new ApiErrorResponses(path.startsWith("/api/admin/"));
+    }
+
+    private String message(ErrorCode code) {
+        return admin ? code.adminMessage() : code.defaultMessage();
+    }
+
+    ResponseEntity<ApiResult<Void>> of(Throwable e) {
         return switch (e) {
-            case BusinessException b -> build(b.code(), b.code().status(), b.getMessage(), b.fieldErrors(), b.details());
+            case BusinessException b -> build(b.code(), b.code().status(),
+                    b.customMessage() == null ? message(b.code()) : b.customMessage(), b.fieldErrors(), b.details());
             case BindException b -> ofBinding(b);
             case HandlerMethodValidationException h -> validationFailed(fieldErrors(h));
             case ConstraintViolationException c -> validationFailed(c.getConstraintViolations().stream()
@@ -63,12 +81,12 @@ final class ApiErrorResponses {
         };
     }
 
-    static ResponseEntity<ApiResult<Void>> of(ErrorCode code) {
-        return build(code, code.status(), code.defaultMessage(), null, null);
+    ResponseEntity<ApiResult<Void>> of(ErrorCode code) {
+        return build(code, code.status(), message(code), null, null);
     }
 
     /** 예외 없이 상태 코드만 있을 때의 응답. 원래 상태를 지킨다 */
-    static ResponseEntity<ApiResult<Void>> ofStatus(HttpStatusCode status, HttpHeaders headers, Throwable cause) {
+    ResponseEntity<ApiResult<Void>> ofStatus(HttpStatusCode status, HttpHeaders headers, Throwable cause) {
         if (status.is5xxServerError()) {
             log.error("처리하지 못한 오류 {}", status.value(), cause);
         }
@@ -76,7 +94,7 @@ final class ApiErrorResponses {
         return ResponseEntity.status(status)
                 .headers(headers)
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(ApiResult.fail(error(code, code.defaultMessage(), null, null)));
+                .body(ApiResult.fail(error(code, message(code), null, null)));
     }
 
     private static ErrorCode codeOf(HttpStatusCode status) {
@@ -91,7 +109,7 @@ final class ApiErrorResponses {
         };
     }
 
-    private static ResponseEntity<ApiResult<Void>> ofBinding(BindingResult result) {
+    private ResponseEntity<ApiResult<Void>> ofBinding(BindingResult result) {
         // 쿼리 값의 타입이 맞지 않은 것은 입력 검사 실패가 아니라 BAD_REQUEST (api-common 2장)
         if (result.getFieldErrors().stream().anyMatch(org.springframework.validation.FieldError::isBindingFailure)) {
             return of(ErrorCode.BAD_REQUEST);
@@ -123,18 +141,18 @@ final class ApiErrorResponses {
         return new ApiError.FieldError(field, error.getDefaultMessage());
     }
 
-    private static ResponseEntity<ApiResult<Void>> validationFailed(List<ApiError.FieldError> errors) {
+    private ResponseEntity<ApiResult<Void>> validationFailed(List<ApiError.FieldError> errors) {
         ErrorCode code = ErrorCode.VALIDATION_FAILED;
-        return build(code, code.status(), code.defaultMessage(), errors, null);
+        return build(code, code.status(), message(code), errors, null);
     }
 
-    private static ResponseEntity<ApiResult<Void>> unavailable(Throwable e) {
+    private ResponseEntity<ApiResult<Void>> unavailable(Throwable e) {
         log.error("일시 장애", e);
         ErrorCode code = ErrorCode.TEMPORARY_ERROR;
-        return build(code, HttpStatus.SERVICE_UNAVAILABLE, code.defaultMessage(), null, null);
+        return build(code, HttpStatus.SERVICE_UNAVAILABLE, message(code), null, null);
     }
 
-    private static ResponseEntity<ApiResult<Void>> unexpected(Throwable e) {
+    private ResponseEntity<ApiResult<Void>> unexpected(Throwable e) {
         log.error("처리하지 못한 예외", e);
         return of(ErrorCode.TEMPORARY_ERROR);
     }

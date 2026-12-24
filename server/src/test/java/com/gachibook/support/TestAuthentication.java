@@ -9,7 +9,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.util.WebUtils;
 
-/** 테스트 전용 로그인. 토큰은 "MEMBER-5"처럼 주체 종류와 ID다. 실제 토큰은 002·004가 만든다 */
+/** 테스트 전용 로그인. 토큰은 "MEMBER-5"처럼 주체 종류와 ID다. 실제 회원 토큰은 004가 만든다 */
 @TestConfiguration(proxyBeanMethods = false)
 public class TestAuthentication {
 
@@ -28,8 +28,8 @@ public class TestAuthentication {
         return new TestResolver(PrincipalType.MEMBER);
     }
 
-    @Bean
-    PrincipalResolver testOperatorResolver() {
+    // 운영자용은 실제 구현이 있어 ApiTestBase가 바꿔 끼움
+    static PrincipalResolver operatorResolver() {
         return new TestResolver(PrincipalType.OPERATOR);
     }
 
