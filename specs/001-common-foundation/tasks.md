@@ -277,7 +277,8 @@ description: "001 공통 기반 구현 작업 목록"
 | B | `feat/001-concurrency-paging` | Phase 4 |
 | C | `feat/001-image-upload` | Phase 5 |
 | D | `feat/001-web-common` | Phase 6 |
-| E | `feat/001-mobile-common` | Phase 7, 8 |
+| E | `feat/001-mobile-common` | Phase 7 |
+| 마무리 | `feat/001-polish` | Phase 8 |
 
 ### Within Each Unit
 
