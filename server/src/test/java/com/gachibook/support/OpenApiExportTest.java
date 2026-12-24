@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import tools.jackson.databind.JsonNode;
@@ -24,7 +23,6 @@ class OpenApiExportTest extends IntegrationTestBase {
     MockMvc mvc;
 
     @Test
-    @WithMockUser
     void 명세를_파일로_내보낸다() throws Exception {
         String spec = mvc.perform(MockMvcRequestBuilders.get("/v3/api-docs"))
                 .andReturn().getResponse().getContentAsString();

@@ -101,28 +101,28 @@ description: "001 공통 기반 구현 작업 목록"
 
 ### Tests for 단위 A (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T036 [P] [US1] 테스트 전용 인증 수단과 가짜 계정 상태를 `{test}support/TestAuthentication.java`, `{test}support/FakeAccountStatusReader.java`에 만든다. 주체 종류(회원·운영자), ID, 역할 목록, 호스트 상태를 테스트마다 정할 수 있다. 테스트 코드에만 두고 서버 프로필에는 두지 않는다(research R5)
-- [ ] T037 [P] [US1] 기본 거부와 영역 규칙 테스트 `{test}common/security/AreaAccessTest.java`: 규칙에 없는 요청은 로그인 없이 401 `UNAUTHENTICATED`, 로그인하면 403 `FORBIDDEN`. 회원으로 `/api/admin/**`, 운영자로 `/api/host/**`는 401. 같은 ID(5번)의 회원 토큰과 운영자 토큰을 바꿔 보내도 401. 모두 `ApiResult` 실패 형식(quickstart 4장)
-- [ ] T038 [P] [US1] 역할 테스트 `{test}common/security/RoleAccessTest.java`: 호스트가 아닌 회원과 그만둔 호스트로 `/api/host/**`는 403, 정지된 호스트는 허용. 콘텐츠 담당으로 백오피스 메뉴 시험 API는 403(수용 시나리오 3). 같은 인증으로 요청 → 가짜 계정 상태에서 역할·호스트 상태 변경 → 다시 요청하면 바뀐 역할로 판단(002 FR-006, 005)
-- [ ] T039 [P] [US1] 방문자와 공개 경로 테스트 `{test}common/security/PublicAccessTest.java`: 로그인 없이 허용 목록에 없는 손님 API는 401(FR-023). `test` 프로필에서 `GET /files/…`, 상태 확인, `/v3/api-docs`가 로그인 없이 열리고, 명세 공개 설정을 끈 테스트 설정(`@TestPropertySource`)에서는 `/v3/api-docs`가 막힌다. `local` 프로필은 켜지 않는다(Docker DB)
-- [ ] T040 [P] [US1] CSRF 테스트 `{test}common/security/CsrfTest.java`: 쿠키로 인증한 `POST`를 CSRF 토큰 없이 보내면 403 `CSRF_INVALID`(`FORBIDDEN`이 아님). `Authorization` 헤더로 인증한 요청은 CSRF 검사를 받지 않는다
-- [ ] T041 [P] [US1] 소유 확인 테스트 `{test}common/security/OwnershipTest.java`: 다른 회원 소유의 시험 데이터를 조회하면 404 `NOT_FOUND`(FR-016, 수용 시나리오 2)
-- [ ] T042 [P] [US1] 오류 처리 테스트 `{test}common/response/ErrorResponseTest.java`: 시험 API의 예외는 500 `TEMPORARY_ERROR`이고 401·403으로 바뀌지 않으며 `error.traceId`가 로그와 같다. 지원하지 않는 메서드·형식, 읽을 수 없는 JSON, 없는 API 경로는 405·415·400 `BAD_REQUEST`·404이고 500이 아니다
+- [X] T036 [P] [US1] 테스트 전용 인증 수단과 가짜 계정 상태를 `{test}support/TestAuthentication.java`, `{test}support/FakeAccountStatusReader.java`에 만든다. 주체 종류(회원·운영자), ID, 역할 목록, 호스트 상태를 테스트마다 정할 수 있다. 테스트 코드에만 두고 서버 프로필에는 두지 않는다(research R5)
+- [X] T037 [P] [US1] 기본 거부와 영역 규칙 테스트 `{test}common/security/AreaAccessTest.java`: 규칙에 없는 요청은 로그인 없이 401 `UNAUTHENTICATED`, 로그인하면 403 `FORBIDDEN`. 회원으로 `/api/admin/**`, 운영자로 `/api/host/**`는 401. 같은 ID(5번)의 회원 토큰과 운영자 토큰을 바꿔 보내도 401. 모두 `ApiResult` 실패 형식(quickstart 4장)
+- [X] T038 [P] [US1] 역할 테스트 `{test}common/security/RoleAccessTest.java`: 호스트가 아닌 회원과 그만둔 호스트로 `/api/host/**`는 403, 정지된 호스트는 허용. 콘텐츠 담당으로 백오피스 메뉴 시험 API는 403(수용 시나리오 3). 같은 인증으로 요청 → 가짜 계정 상태에서 역할·호스트 상태 변경 → 다시 요청하면 바뀐 역할로 판단(002 FR-006, 005)
+- [X] T039 [P] [US1] 방문자와 공개 경로 테스트 `{test}common/security/PublicAccessTest.java`: 로그인 없이 허용 목록에 없는 손님 API는 401(FR-023). `test` 프로필에서 `GET /files/…`, 상태 확인, `/v3/api-docs`가 로그인 없이 열리고, 명세 공개 설정을 끈 테스트 설정(`@TestPropertySource`)에서는 `/v3/api-docs`가 막힌다. `local` 프로필은 켜지 않는다(Docker DB)
+- [X] T040 [P] [US1] CSRF 테스트 `{test}common/security/CsrfTest.java`: 쿠키로 인증한 `POST`를 CSRF 토큰 없이 보내면 403 `CSRF_INVALID`(`FORBIDDEN`이 아님). `Authorization` 헤더로 인증한 요청은 CSRF 검사를 받지 않는다
+- [X] T041 [P] [US1] 소유 확인 테스트 `{test}common/security/OwnershipTest.java`: 다른 회원 소유의 시험 데이터를 조회하면 404 `NOT_FOUND`(FR-016, 수용 시나리오 2)
+- [X] T042 [P] [US1] 오류 처리 테스트 `{test}common/response/ErrorResponseTest.java`: 시험 API의 예외는 500 `TEMPORARY_ERROR`이고 401·403으로 바뀌지 않으며 `error.traceId`가 로그와 같다. 지원하지 않는 메서드·형식, 읽을 수 없는 JSON, 없는 API 경로는 405·415·400 `BAD_REQUEST`·404이고 500이 아니다
 
 ### Implementation for 단위 A
 
-- [ ] T043 [P] [US1] 역할 enum `{main}common/security/Role.java`(`CUSTOMER`, `HOST`, `SUPER_ADMIN`, `OPERATIONS`, `CONTENT`)과 주체 종류 enum `PrincipalType.java`(`MEMBER`, `OPERATOR`)를 만든다(data-model 1장)
-- [ ] T044 [P] [US1] 로그인 주체 `{main}common/security/AuthenticatedPrincipal.java`(주체 종류, ID, 역할 목록)를 만든다. 역할은 목록으로 다룬다(research R5)
-- [ ] T045 [P] [US1] 역할·계정 상태를 읽는 인터페이스 `{main}common/security/AccountStatusReader.java`를 만든다. 주체 종류와 ID로 현재 역할 목록과 계정 유효 여부를 돌려준다. 구현은 002(운영자)·004(회원)·005(호스트 상태)가 만든다는 것을 문서 주석으로 남긴다(research R5)
-- [ ] T046 [US1] 토큰 해석 지점 `{main}common/security/PrincipalResolver.java`를 인터페이스로 두고, 영역마다 받는 주체 종류가 다르게 한다. 회원 영역은 `MEMBER`, 관리자 영역은 `OPERATOR`만 받고, 다른 주체 종류의 토큰은 "로그인하지 않음"으로 본다. 실제 토큰 형식은 002·004가 구현한다(research R5)
-- [ ] T047 [US1] 요청마다 `AccountStatusReader`로 역할과 계정 상태를 다시 읽어 로그인 주체를 만드는 필터 `{main}common/security/AccountStatusFilter.java`를 만든다. 계정이 유효하지 않으면 401이다(tech-stack 4.2 "계정 확인")
-- [ ] T048 [US1] 보안 설정 `{main}common/security/SecurityConfig.java`: 영역 규칙(`/api/admin/**` 운영자, `/api/host/**` `HOST`, 그 밖의 `/api/**` 회원), 상태 확인 공개, `GET /files/**`는 로컬 사진 제공 설정이 켜졌을 때만, `/v3/api-docs/**`·Swagger UI는 명세 공개 설정이 켜졌을 때만 공개, ERROR dispatch·`/error` 허용, 그 밖은 `denyAll()`. 로그인 없이 허용할 손님·운영자 API를 각 spec이 더할 자리를 둔다(api-common 1장)
-- [ ] T049 [US1] 인증 진입점 `{main}common/security/ApiAuthenticationEntryPoint.java`(401 `UNAUTHENTICATED`)와 거부 처리기 `ApiAccessDeniedHandler.java`(403 `FORBIDDEN`, CSRF 실패는 403 `CSRF_INVALID`)를 `ApiResult`로 낸다
-- [ ] T050 [US1] 쿠키 기반 CSRF 토큰을 `SecurityConfig`에 설정하고, `Authorization` 헤더로 인증한 요청은 제외한다(research R5). 헤더·쿠키 이름은 002·004가 정하므로 설정값으로 둔다
-- [ ] T051 [US1] 전달 헤더(`X-Forwarded-For`)를 전달 서버에서 온 요청일 때만 믿도록 `application.yml`의 forward-headers 설정을 둔다(research R2)
-- [ ] T052 [US1] 소유 확인 공통 도구 `{main}common/security/Ownership.java`를 만든다. 자기 것이 아니면 403이 아니라 404 `NOT_FOUND` 예외를 던진다(FR-016)
-- [ ] T053 [US1] 시험용 컨트롤러를 `{test}support/ProbeController.java`에 둔다(영역별 경로, 예외 발생, 소유 데이터 조회). 테스트 코드에만 둔다
-- [ ] T054 [US1] 서버 상태 확인 경로를 Spring Boot Actuator `health`로 열고 상태 값만 내보낸다. 다른 Actuator 경로는 열지 않는다(tech-stack 4.4, api-common 1장)
+- [X] T043 [P] [US1] 역할 enum `{main}common/security/Role.java`(`CUSTOMER`, `HOST`, `SUPER_ADMIN`, `OPERATIONS`, `CONTENT`)과 주체 종류 enum `PrincipalType.java`(`MEMBER`, `OPERATOR`)를 만든다(data-model 1장)
+- [X] T044 [P] [US1] 로그인 주체 `{main}common/security/AuthenticatedPrincipal.java`(주체 종류, ID, 역할 목록)를 만든다. 역할은 목록으로 다룬다(research R5)
+- [X] T045 [P] [US1] 역할·계정 상태를 읽는 인터페이스 `{main}common/security/AccountStatusReader.java`를 만든다. 주체 종류와 ID로 현재 역할 목록과 계정 유효 여부를 돌려준다. 구현은 002(운영자)·004(회원)·005(호스트 상태)가 만든다는 것을 문서 주석으로 남긴다(research R5)
+- [X] T046 [US1] 토큰 해석 지점 `{main}common/security/PrincipalResolver.java`를 인터페이스로 두고, 영역마다 받는 주체 종류가 다르게 한다. 회원 영역은 `MEMBER`, 관리자 영역은 `OPERATOR`만 받고, 다른 주체 종류의 토큰은 "로그인하지 않음"으로 본다. 실제 토큰 형식은 002·004가 구현한다(research R5)
+- [X] T047 [US1] 요청마다 `AccountStatusReader`로 역할과 계정 상태를 다시 읽어 로그인 주체를 만드는 필터 `{main}common/security/AccountStatusFilter.java`를 만든다. 계정이 유효하지 않으면 401이다(tech-stack 4.2 "계정 확인")
+- [X] T048 [US1] 보안 설정 `{main}common/security/SecurityConfig.java`: 영역 규칙(`/api/admin/**` 운영자, `/api/host/**` `HOST`, 그 밖의 `/api/**` 회원), 상태 확인 공개, `GET /files/**`는 로컬 사진 제공 설정이 켜졌을 때만, `/v3/api-docs/**`·Swagger UI는 명세 공개 설정이 켜졌을 때만 공개, ERROR dispatch·`/error` 허용, 그 밖은 `denyAll()`. 로그인 없이 허용할 손님·운영자 API는 각 spec이 `PublicApis.java` 한 파일에 더한다(api-common 1장)
+- [X] T049 [US1] 인증 진입점 `{main}common/security/ApiAuthenticationEntryPoint.java`(401 `UNAUTHENTICATED`)와 거부 처리기 `ApiAccessDeniedHandler.java`(403 `FORBIDDEN`, CSRF 실패는 403 `CSRF_INVALID`)를 `ApiResult`로 낸다
+- [X] T050 [US1] 쿠키 기반 CSRF 토큰을 `SecurityConfig`에 설정하고, `Authorization` 헤더로 인증한 요청은 제외한다(research R5). 헤더·쿠키 이름은 002·004가 정하므로 설정값으로 둔다
+- [X] T051 [US1] 전달 헤더(`X-Forwarded-For`)를 전달 서버에서 온 요청일 때만 믿도록 `application.yml`의 forward-headers 설정을 둔다(research R2)
+- [X] T052 [US1] 소유 확인 공통 도구 `{main}common/security/Ownership.java`를 만든다. 자기 것이 아니면 403이 아니라 404 `NOT_FOUND` 예외를 던진다(FR-016)
+- [X] T053 [US1] 시험용 컨트롤러를 `{test}support/ProbeController.java`에 둔다(영역별 경로, 예외 발생, 소유 데이터 조회). 테스트 코드에만 둔다
+- [X] T054 [US1] 서버 상태 확인 경로를 Spring Boot Actuator `health`로 열고 상태 값만 내보낸다. 다른 Actuator 경로는 열지 않는다(tech-stack 4.4, api-common 1장)
 
 **Checkpoint**: T037~T042가 모두 통과한다. SC-001의 서버 쪽 판단이 끝났다.
 
