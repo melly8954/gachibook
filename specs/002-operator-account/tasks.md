@@ -112,18 +112,18 @@ description: "002 운영자 계정·권한 구현 작업 목록"
 
 ### Tests for 단위 B (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T036 [P] [US1] 계정 만들기·수정 테스트 `{test}operator/account/OperatorAccountApiTest.java`: 역할 조합(빈 값, 최고 관리자와 다른 역할, 회원 역할은 400), 이름 50자 초과, 비활성 계정이나 대소문자만 다른 이메일과 겹침, 수정해도 이메일 그대로, 같은 `version`으로 두 번 저장하면 409 `CONFLICT_MODIFIED`, 최고 관리자가 아니면 403, CSRF 헤더가 없으면 403 `CSRF_INVALID`(FR-001, FR-002, 001 FR-022)
-- [ ] T037 [P] [US1] 초기화·비활성화 테스트 `{test}operator/account/OperatorAccountActionTest.java`: 비활성화, 비밀번호 초기화, OTP 초기화 뒤 옛 쿠키의 요청과 갱신은 401, 재활성화해도 401, 두 번 처리하면 409와 `currentStatus`(FR-002, FR-005, FR-006, 수용 시나리오 3·4)
-- [ ] T038 [P] [US1] 최고 관리자 보호 테스트 `{test}operator/account/SuperAdminProtectionTest.java`: 자기 자신의 비활성화, 역할 변경, 비밀번호·OTP 초기화는 422 `OPERATOR_SELF_CHANGE_DENIED`. 두 명이 동시에 서로를 비활성화하면 한쪽만 성공하고 한 명이 남는다(FR-002, FR-005, 수용 시나리오 5)
-- [ ] T039 [P] [US1] 목록 테스트 `{test}operator/account/OperatorAccountListTest.java`: 이름 가나다순, 같은 이름은 `id` 순, 겸직 계정은 두 역할 조건에 모두 나옴, 활성 여부·이름·이메일 조건, `name,asc` 말고 다른 정렬은 400, 이메일을 가리지 않음(A-23)
-- [ ] T040 [P] [US1] 겹침과 비밀 값 테스트 `{test}operator/account/OperatorSecretsTest.java`: 최고 관리자가 계정을 읽은 뒤 그 운영자가 로그인해도 저장되고, 쓴 OTP 코드는 계속 거절되며 마지막 로그인 시각이 남는다. 계정 만들기부터 로그인까지의 서버 로그에 비밀번호, 임시 비밀번호, OTP 비밀 값, 토큰이 없다(data-model 1장, 012 FR-005)
+- [x] T036 [P] [US1] 계정 만들기·수정 테스트 `{test}operator/account/OperatorAccountApiTest.java`: 역할 조합(빈 값, 최고 관리자와 다른 역할, 회원 역할은 400), 이름 50자 초과, 비활성 계정이나 대소문자만 다른 이메일과 겹침, 수정해도 이메일 그대로, 같은 `version`으로 두 번 저장하면 409 `CONFLICT_MODIFIED`, 최고 관리자가 아니면 403, CSRF 헤더가 없으면 403 `CSRF_INVALID`(FR-001, FR-002, 001 FR-022)
+- [x] T037 [P] [US1] 초기화·비활성화 테스트 `{test}operator/account/OperatorAccountActionTest.java`: 비활성화, 비밀번호 초기화, OTP 초기화 뒤 옛 쿠키의 요청과 갱신은 401, 재활성화해도 401, 두 번 처리하면 409와 `currentStatus`(FR-002, FR-005, FR-006, 수용 시나리오 3·4)
+- [x] T038 [P] [US1] 최고 관리자 보호 테스트 `{test}operator/account/SuperAdminProtectionTest.java`: 자기 자신의 비활성화, 역할 변경, 비밀번호·OTP 초기화는 422 `OPERATOR_SELF_CHANGE_DENIED`. 두 명이 동시에 서로를 비활성화하면 한쪽만 성공하고 한 명이 남는다(FR-002, FR-005, 수용 시나리오 5)
+- [x] T039 [P] [US1] 목록 테스트 `{test}operator/account/OperatorAccountListTest.java`: 이름 가나다순, 같은 이름은 `id` 순, 겸직 계정은 두 역할 조건에 모두 나옴, 활성 여부·이름·이메일 조건, `name,asc` 말고 다른 정렬은 400, 이메일을 가리지 않음(A-23)
+- [x] T040 [P] [US1] 겹침과 비밀 값 테스트 `{test}operator/account/OperatorSecretsTest.java`: 최고 관리자가 계정을 읽은 뒤 그 운영자가 로그인해도 저장되고, 쓴 OTP 코드는 계속 거절되며 마지막 로그인 시각이 남는다. 계정 만들기부터 로그인까지의 서버 로그에 비밀번호, 임시 비밀번호, OTP 비밀 값, 토큰이 없다(data-model 1장, 012 FR-005)
 
 ### Implementation for 단위 B
 
-- [ ] T041 [US1] `{main}operator/account/OperatorAccountService.java`를 만든다: 만들기, 수정, 비밀번호 초기화, OTP 초기화, 비활성화, 재활성화. 바뀌는 값은 data-model 1장 "작업마다 바뀌는 값"의 표를 따른다. 역할 변경과 비활성화는 활성 최고 관리자 행을 ID 순서로 잠근 뒤 요청자를 다시 확인한다(research R5)
-- [ ] T042 [US1] 목록 조회를 `{main}operator/account/OperatorAccountQuery.java`에 QueryDSL로 만든다: `role`, `active`, `keyword`와 001의 `PageQuery`·`PageResponse`(contracts/operator-api.md 3장)
-- [ ] T043 [US1] `{main}operator/account/OperatorAccountController.java`에 contracts/operator-api.md 3장의 API 8개를 `@SuperAdminOnly`로 만든다. 임시 비밀번호는 만들기와 초기화 응답에만 싣는다
-- [ ] T044 [US1] `pnpm gen:api`로 `packages/api-types`를 다시 만든다
+- [x] T041 [US1] `{main}operator/account/OperatorAccountService.java`를 만든다: 만들기, 수정, 비밀번호 초기화, OTP 초기화, 비활성화, 재활성화. 바뀌는 값은 data-model 1장 "작업마다 바뀌는 값"의 표를 따른다. 역할 변경과 비활성화는 활성 최고 관리자 행을 ID 순서로 잠근 뒤 요청자를 다시 확인한다(research R5)
+- [x] T042 [US1] 목록 조회를 `{main}operator/account/OperatorAccountQuery.java`에 QueryDSL로 만든다: `role`, `active`, `keyword`와 001의 `PageQuery`·`PageResponse`(contracts/operator-api.md 3장)
+- [x] T043 [US1] `{main}operator/account/OperatorAccountController.java`에 contracts/operator-api.md 3장의 API 8개를 `@SuperAdminOnly`로 만든다. 임시 비밀번호는 만들기와 초기화 응답에만 싣는다
+- [x] T044 [US1] `pnpm gen:api`로 `packages/api-types`를 다시 만든다
 
 **Checkpoint**: T036~T040과 T023이 통과한다. 서버만으로 spec의 수용 시나리오 6개를 확인할 수 있다.
 

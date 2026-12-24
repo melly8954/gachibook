@@ -32,6 +32,7 @@ public abstract class OperatorApiTestBase extends HttpTestBase {
     protected static final String TEMP_PASSWORD = "Temp-pass-123";
     protected static final String PASSWORD = "New-pass-456";
     protected static final String ME = "/api/admin/me";
+    protected static final String OPERATORS = "/api/admin/operators";
 
     @Autowired
     protected OperatorAccountRepository accounts;
@@ -70,6 +71,15 @@ public abstract class OperatorApiTestBase extends HttpTestBase {
 
     /** 처음 로그인을 마친 운영자와 그때 쓴 브라우저 */
     protected record Operator(String email, String otpKey, Browser browser) {
+    }
+
+    /** 처음 로그인을 마친 최고 관리자의 브라우저 */
+    protected Browser superAdmin() throws Exception {
+        return enrolled("root@gachibook.example", Role.SUPER_ADMIN).browser();
+    }
+
+    protected long idOf(String email) {
+        return accounts.findByEmail(email).orElseThrow().getId();
     }
 
     /** 다른 곳에서 비밀번호와 OTP로 로그인. 앞에서 쓴 코드와 겹치지 않게 시계를 한 칸 돌린다 */
@@ -183,6 +193,10 @@ public abstract class OperatorApiTestBase extends HttpTestBase {
             return call("POST", path, body);
         }
 
+        public HttpResponse<String> put(String path, String body) throws Exception {
+            return call("PUT", path, body);
+        }
+
         private HttpResponse<String> call(String method, String path, String body) throws Exception {
             HttpResponse<String> response = send(method, path, request -> {
                 String cookie = cookies.values().stream()
@@ -209,6 +223,10 @@ public abstract class OperatorApiTestBase extends HttpTestBase {
                         }
                     });
             return response;
+        }
+
+        public String cookie(String name) {
+            return cookies.get(name).getValue();
         }
 
         public Set<String> cookieNames() {

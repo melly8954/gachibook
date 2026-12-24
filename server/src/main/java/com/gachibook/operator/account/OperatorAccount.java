@@ -7,6 +7,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import org.hibernate.annotations.DynamicUpdate;
@@ -20,7 +21,9 @@ import org.hibernate.annotations.DynamicUpdate;
 @DynamicUpdate
 public class OperatorAccount extends MutableEntity {
 
-    @Column(nullable = false, length = 50)
+    public static final int NAME_MAX_LENGTH = 50;
+
+    @Column(nullable = false, length = NAME_MAX_LENGTH)
     private String name;
 
     @Column(nullable = false, updatable = false, unique = true, length = 254)
@@ -68,14 +71,23 @@ public class OperatorAccount extends MutableEntity {
         assignTempPassword(tempPasswordHash, tempPasswordExpiresAt);
     }
 
-    // 002 FR-001: 역할은 하나 이상이고 최고 관리자는 다른 역할과 함께 가질 수 없음
+    /** 운영자가 가질 수 있는 역할 조합인지 여부. 하나 이상이고 최고 관리자는 다른 역할과 함께 가질 수 없다 (002 FR-001) */
+    static boolean isAllowed(Set<Role> roles) {
+        return roles.equals(Set.of(Role.SUPER_ADMIN))
+                || !roles.isEmpty() && EnumSet.of(Role.OPERATIONS, Role.CONTENT).containsAll(roles);
+    }
+
+    /** 이름과 역할 수정 */
+    void update(String name, Set<Role> roles) {
+        this.name = name;
+        assignRoles(roles);
+    }
+
     private void assignRoles(Set<Role> roles) {
-        boolean superAdmin = roles.contains(Role.SUPER_ADMIN);
-        boolean onlyOperators = Set.of(Role.SUPER_ADMIN, Role.OPERATIONS, Role.CONTENT).containsAll(roles);
-        if (roles.isEmpty() || !onlyOperators || superAdmin && roles.size() > 1) {
+        if (!isAllowed(roles)) {
             throw new IllegalArgumentException("운영자가 가질 수 없는 역할 조합: " + roles);
         }
-        this.roleSuperAdmin = superAdmin;
+        this.roleSuperAdmin = roles.contains(Role.SUPER_ADMIN);
         this.roleOperations = roles.contains(Role.OPERATIONS);
         this.roleContent = roles.contains(Role.CONTENT);
     }
@@ -98,6 +110,23 @@ public class OperatorAccount extends MutableEntity {
         this.passwordChangeRequired = false;
         this.tempPasswordExpiresAt = null;
         endSessions();
+    }
+
+    /** OTP 등록 초기화. 그 운영자의 로그인을 모두 끝낸다 */
+    void resetOtp() {
+        this.otpSecret = null;
+        this.otpLastUsedStep = null;
+        endSessions();
+    }
+
+    /** 비활성화. 그 운영자의 로그인을 모두 끝내며, 다시 활성화해도 옛 로그인은 살아나지 않는다 */
+    void deactivate() {
+        this.active = false;
+        endSessions();
+    }
+
+    void activate() {
+        this.active = true;
     }
 
     // 로그인 기록을 지우지 않고 세대 번호를 바꾸는 이유는 002 research R4
@@ -151,6 +180,14 @@ public class OperatorAccount extends MutableEntity {
 
     public boolean isActive() {
         return active;
+    }
+
+    public Instant getTempPasswordExpiresAt() {
+        return tempPasswordExpiresAt;
+    }
+
+    public Instant getLastLoginAt() {
+        return lastLoginAt;
     }
 
     public byte[] getOtpSecret() {
