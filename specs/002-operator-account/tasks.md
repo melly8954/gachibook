@@ -10,7 +10,7 @@ description: "002 운영자 계정·권한 구현 작업 목록"
 **Prerequisites**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md)
 
 **Tests**: constitution IV에 따라 권한, 로그인 단계, 기한, 연속 실패 제한, 즉시 로그아웃, 최고 관리자 보호는 테스트를 먼저 쓰고 실패를 확인한 뒤 구현한다.
-화면 테스트는 처음 로그인과 로그인 복귀만 둔다(quickstart 3장).
+화면 테스트는 핵심 흐름만 둔다(quickstart 3장).
 
 **Organization**: spec의 사용자 시나리오는 US1(운영자 계정과 역할별 메뉴) 하나다. 범위가 커서 세 단위로 나누고, 단위마다 구현 브랜치와 PR 하나를 둔다([docs/git-convention.md](../../docs/git-convention.md) 브랜치 규칙).
 단위와 순서는 아래 "Dependencies"에 있다.
