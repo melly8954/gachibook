@@ -40,10 +40,10 @@ description: "007 프로그램 탐색 구현 작업 목록"
 **Purpose**: 카드, 상세, 링크 미리보기가 쓸 줄인 사진을 만들고 정리한다(research R8).
 
 - [ ] T002 [P] 줄인 사진 테스트 `{test}image/ImageResizeTest.java`를 먼저 쓴다: `PROGRAM`과 `PROFILE`에 JPG, 투명한 PNG, WEBP, 세로 사진, 방향 정보가 있는 JPG를 올리면 긴 변이 800px, 1,600px인 JPG 두 장이 `<원본 위치에서 확장자를 뺀 값>-800.jpg`, `-1600.jpg`로 저장되고 `resized`가 참이다. 투명한 곳은 흰색이다. 작은 사진은 키우지 않는다. 구한 가로·세로가 실제 파일과 같다. `BANNER`는 만들지 않는다. 원본의 형식과 올리기 응답은 그대로다
-- [ ] T003 [P] 사진 지우기 테스트를 `{test}host/profile/ProfileImageCleanupTest.java`에 먼저 더한다: `resized`가 참이면 세 파일이, 거짓이면 원본이 지워진다. 셋 중 하나를 지우다 실패하면 다음 번에 모두 지워진다(005 research R9)
+- [ ] T003 [P] 사진 지우기 테스트를 `{test}host/profile/ProfileImageCleanupTest.java`에 먼저 더한다. 006 T046이 먼저 병합됐으면 `{test}program/ProgramImageCleanupTest.java`에도 더한다: `resized`가 참이면 세 파일이, 거짓이면 원본이 지워진다. 셋 중 하나를 지우다 실패하면 다음 번에 모두 지워진다(005 research R9)
 - [ ] T004 크기 줄이기 `{main}image/ImageProcessor.java`와 `ImageResizer.java`: 사진을 한 번만 풀어 원본과 두 장을 만든다. 품질 0.85, 투명은 흰 바탕이다. 가로·세로를 구하는 함수 하나를 만들기와 주소 고르기가 함께 쓴다(T001, T002)
 - [ ] T005 저장과 주소 `{main}image/ImageUploadService.java`와 `ImageFiles.java`: 세 파일을 모두 저장한 뒤 DB에 남긴다. `ImageFiles`에 크기별 주소와 가로·세로(`resized`가 거짓이면 원본의 것), 사진 한 장의 파일 모두 지우기를 둔다(T004)
-- [ ] T006 `{main}host/profile/ProfileImageCleanup.java`가 `ImageFiles`로 지우게 하고, 호스트 프로필 API의 사진 주소를 800px로 바꾼다. 006 단위 C(006 T040, T041의 사진 정리)가 먼저 병합됐으면 `PROGRAM` 사진 정리도 같은 메서드를 쓰는지 확인하고, 나중이면 그 PR에서 쓰도록 006 tasks에 적는다(T003, T005)
+- [ ] T006 `{main}host/profile/ProfileImageCleanup.java`가 `ImageFiles`로 지우게 하고, 호스트 프로필 API의 사진 주소를 800px로 바꾼다. 006 T046이 먼저 병합됐으면 고칠 파일은 `{main}image/ImageCleanup.java`이고 `PROGRAM` 사진도 함께 된다. 나중이면 006 T046이 `ImageFiles`를 쓴다(T003, T005)
 
 **Checkpoint**: T002, T003과 기존 서버 테스트가 모두 통과한다.
 
@@ -101,16 +101,16 @@ description: "007 프로그램 탐색 구현 작업 목록"
 - [ ] T027 [P] [US1] 공통 함수 테스트를 먼저 쓴다: `packages/shared/src/format/dateRange.test.ts`(월요일, 토요일, 일요일, 연말의 "오늘", "이번 주말", "다음 주"), `packages/shared/src/program/recentSearches.test.ts`(맨 앞으로 옮기기, 공백 정리, 10개 제한, 하나·모두 지우기, 읽을 수 없는 값), `packages/shared/src/program/duration.test.ts`("50분", "2시간", "2시간 30분")(research R10, R11, contracts/screens.md 5장)
 - [ ] T028 [P] [US1] 목록 부품 테스트 `web/src/components/list/CursorList.test.tsx`: 두 쪽에 같은 항목이 있으면 한 번만 보이고, 첫 쪽이 비어도 다음이 있으면 빈 안내 대신 이어 부른다(research R2, R4)
 - [ ] T029 [P] [US1] 주소의 조건 테스트 `web/src/lib/program/searchParams.test.ts`: 여러 값, 기본값 빼기, 받을 수 없는 값 빼기, 다른 시·도를 고르면 시·군·구 비우기, 목록에 없는 카테고리·가격 구간·지역 빼기, 초기화는 정렬을 남김(contracts/screens.md 2장)
-- [ ] T030 [US1] Playwright `web/e2e/program-search.spec.ts`: 006 T052의 흐름으로 만든 프로그램으로 검색 → 필터(조건 표시, 하나씩 해제, 초기화) → 정렬 → 결과 없음. 최근 검색어 다시 검색과 지우기. 조건을 바꾼 뒤 다른 화면에 다녀오면 조건과 보던 자리가 남는다. 저장이 막힌 브라우저에서도 검색은 된다(quickstart 3장)
+- [ ] T030 [US1] Playwright `web/e2e/program-search.spec.ts`: 006 T052의 흐름으로 만든 프로그램으로 검색 → 필터(조건 표시, 하나씩 해제, 초기화) → 정렬 → 결과 없음. 조건 위의 결과 건수와 현재 정렬이 맞고, 아래로 내린 뒤 조건이나 정렬을 바꾸면 처음부터 보인다. 두 브라우저가 같은 DB에서 함께 돌므로 제목에 테스트마다 다른 낱말을 넣는다. 최근 검색어 다시 검색과 지우기. 조건을 바꾼 뒤 다른 화면에 다녀오면 조건과 보던 자리가 남는다. 저장이 막힌 브라우저에서도 검색은 된다(001 FR-008, FR-018, FR-019, quickstart 3장)
 
 ### Implementation for 단위 C
 
-- [ ] T031 [P] [US1] `packages/shared`에 `format/dateRange.ts`, `program/recentSearches.ts`(넣기·지우기 규칙만), `program/duration.ts`, `program/categoryTone.ts`(카테고리 순서를 6으로 나눈 나머지, 없으면 첫 색)를 만들고 `index.ts`에 내보낸다. 난이도와 유형 이름, 임박·마감 표시 이름을 `status/labels.ts`에 더한다. 006이 이미 더한 것은 그대로 쓴다(T027, 001 FR-014)
+- [ ] T031 [P] [US1] `packages/shared`에 `format/dateRange.ts`, `program/recentSearches.ts`(넣기·지우기 규칙만), `program/duration.ts`, `program/categoryOrder.ts`(카테고리 번호로 순서 찾기, 없으면 0. 색을 고르는 것은 이미 있는 `Photo`의 `categoryOrder`가 한다)를 만들고 `index.ts`에 내보낸다. 난이도와 유형 이름, 임박·마감 표시 이름을 `status/labels.ts`에 더한다. 006이 이미 더한 것은 그대로 쓴다(T027, 001 FR-014)
 - [ ] T032 [US1] `web/src/components/list/CursorList.tsx`를 고친다: `itemKey`로 겹친 것을 빼고, 다음 쪽이 없을 때만 빈 안내를 보인다. 001의 e2e 화면은 그대로 돌아야 한다(T028)
 - [ ] T033 [P] [US1] 카드 `web/src/components/program/ProgramCard.tsx`: 대표 사진(없으면 카테고리 색과 아이콘), 왼쪽 위 배지, 카테고리 · 지역, 난이도 · 소요 시간, 가격(006의 가격 함수), 일시와 "외 N개". 화면 참고: ui-design 8장, 시안 C-02(차이는 contracts/screens.md 4장)(T031)
-- [ ] T034 [P] [US1] 검색창과 최근 검색어 `web/src/components/program/SearchBox.tsx`와 `web/src/lib/program/recentSearchStore.ts`(`localStorage`의 `gb_recent_searches`, 막히면 빈 목록). 고르면 바로 검색하고, 하나도 없으면 목록을 띄우지 않는다(T031, FR-004)
+- [ ] T034 [P] [US1] 검색창과 최근 검색어 `web/src/components/program/SearchBox.tsx`와 `web/src/lib/program/recentSearchStore.ts`(`localStorage`의 `gb_recent_searches`, 막히면 빈 목록). 고르면 바로 검색하고, 하나도 없으면 목록을 띄우지 않는다. 화면 참고: ui-design 8장 "입력 칸", 시안 C-02, CW-02(T031, FR-004)
 - [ ] T035 [US1] 조건 `web/src/lib/program/searchParams.ts`와 `web/src/components/program/ProgramFilters.tsx`: 카테고리, 날짜(빠른 선택과 기간), 지역, 예약 가능한 것만, 난이도, 가격대. 화면 참고: ui-design 8장 "필터 고르기"(T029, T031)
-- [ ] T036 [US1] C-02 `web/src/app/(customer)/programs/page.tsx`: 조건이 담긴 주소를 `CursorList`의 `key`로 주고, 조건을 바꿀 때는 방문 기록을 쌓지 않는다. `customerTabs.ts`의 007 TODO를 지운다. 화면 참고: ui-design 5장·8장, 시안 C-02, C-02b, CW-02, CW-02b(T030, T032~T035, research R10)
+- [ ] T036 [US1] C-02 `web/src/app/(customer)/programs/page.tsx`: 조건이 담긴 주소를 `CursorList`의 `key`로 주고, 조건을 바꿀 때는 방문 기록을 쌓지 않고 목록의 처음부터 보인다. 목록 위에 적용 중인 조건, 현재 정렬, 결과 건수를 둔다(001 FR-018, FR-019). `customerTabs.ts`의 007 TODO를 지운다. 화면 참고: ui-design 5장·8장, 시안 C-02, C-02b, CW-02, CW-02b(T030, T032~T035, research R10)
 
 **Checkpoint**: T027~T030과 기존 e2e가 통과한다. C-02를 라이트·다크, 휴대폰 폭·넓은 화면으로 문서, 시안과 비교했다([docs/ui/README.md](../../docs/ui/README.md)).
 
@@ -124,24 +124,24 @@ description: "007 프로그램 탐색 구현 작업 목록"
 
 **구현 브랜치**: `feat/007-web-detail`
 
-- [ ] T037 [US1] 시험(research R7): 사용자가 받은 카카오 JavaScript 키로 `localhost`, PC의 IP로 연 웹, Android 실기기의 웹뷰에서 지도와 주소 검색이 되는지, 주소 검색이 어느 한도에 집계되는지, Next.js 개발 서버가 PC의 IP로 연 요청을 막는지(`allowedDevOrigins`) 확인한다. 웹뷰는 `mobile/`에서 임시 화면으로 보고 커밋하지 않는다. 결과를 `specs/007-program-search/research.md` R7에 적는다. 앱에서 안 되면 T044, T045, T056을 멈추고 사용자와 다시 정한다. 키는 문서와 커밋에 남기지 않는다
+- [ ] T037 [US1] 시험(research R7): 사용자가 받은 카카오 JavaScript 키로 `localhost`, PC의 IP로 연 웹, Android 실기기의 웹뷰에서 지도와 주소 검색이 되는지, 주소 검색이 어느 한도에 집계되는지, Next.js 개발 서버가 PC의 IP로 연 요청을 막는지(`allowedDevOrigins`) 확인한다. 웹뷰는 `mobile/`에서 임시 화면으로 보고 커밋하지 않는다. 결과를 `specs/007-program-search/research.md` R7에 적는다. 앱에서 안 되면 T044, T045, T056을 멈추고 사용자와 다시 정한다. 키는 문서와 커밋에 남기지 않는다. 카카오톡 링크 미리보기 수집기의 이름(User-Agent)도 카카오의 공식 문서에서 확인해 R12에 적는다. 찾지 못하면 그렇게 적고, T041은 일반 수집기로만 시험하며 카카오톡은 배포한 뒤에 확인한다
 
 ### Tests for 단위 D ⚠️
 
 - [ ] T038 [P] [US1] 회차 표기 테스트 `packages/shared/src/program/sessions.test.ts`: 단회형, "4회 · 1/4·1/11·1/18·1/25 오후 2:00", 시각이 다른 회차, 올해가 아닌 회차, 해가 바뀌는 회차(contracts/screens.md 5장)
-- [ ] T039 [P] [US1] 지도 테스트 `web/src/components/program/PlaceMap.test.tsx`: `none`, 스크립트 실패, 주소를 못 찾음, 10초 초과에서 지도 자리가 없고 주소는 보인다. 화면에 들어오기 전에는 불러오지 않는다(시나리오 5, FR-002)
-- [ ] T040 [US1] Playwright `web/e2e/program-detail.spec.ts`: 목록 → 상세 → 뒤로(조건과 자리 유지). 마감된 일정은 고를 수 없고, 5개를 넘으면 "더 보기", 일정이 없으면 안내. 볼 수 없는 프로그램의 안내와 "같은 카테고리 보기", 없는 번호와 숫자가 아닌 주소는 E-01. 링크 복사와 실패 안내(시나리오 4, contracts/screens.md 3장)
-- [ ] T041 [US1] Playwright `web/e2e/program-preview.spec.ts`: `facebookexternalhit`와 확인한 카카오톡 수집기 이름으로 받은 첫 HTML의 `<head>`에 제목, 800px 사진의 절대 주소, "45,000원 · 마포구"가 있다. 0원은 "무료". 볼 수 없는 프로그램과 서버가 3초 안에 답하지 않을 때는 기본 미리보기이고 프로그램 제목이 없다(FR-003, research R12)
+- [ ] T039 [P] [US1] 지도 테스트 `web/src/components/program/PlaceMap.test.tsx`: `none`, 스크립트 실패, 주소를 못 찾음, 10초 초과에서 지도 자리가 없고 주소는 보인다(research R7). 화면에 들어오기 전에는 불러오지 않는다(시나리오 5, FR-002)
+- [ ] T040 [US1] Playwright `web/e2e/program-detail.spec.ts`: 목록 → 상세 → 뒤로(조건과 자리 유지). 마감된 일정은 고를 수 없고, 5개를 넘으면 "더 보기", 일정이 없으면 안내. 볼 수 없는 프로그램의 안내와 "같은 카테고리 보기", 없는 번호와 숫자가 아닌 주소는 E-01. 링크 복사와 실패 안내. 제목은 T030처럼 테스트마다 다르게 한다(시나리오 4, contracts/screens.md 3장)
+- [ ] T041 [US1] Playwright `web/e2e/program-preview.spec.ts`: `facebookexternalhit`와 T037에서 확인한 카카오톡 수집기 이름으로 받은 첫 HTML의 `<head>`에 제목, 800px 사진의 절대 주소, "45,000원 · 마포구"가 있다. 0원은 "무료". 볼 수 없는 프로그램은 기본 미리보기이고 프로그램 제목이 없다. 서버가 3초 안에 답하지 않거나 실패하는 경우는 실제 서버로 만들 수 없으므로 `web/src/lib/program/fetchPreview.test.ts`에서 확인한다(FR-003, research R12)
 
 ### Implementation for 단위 D
 
 - [ ] T042 [P] [US1] `packages/shared/src/program/sessions.ts`(회차 표기)와 `packages/shared/src/copy/bookingPolicy.ts`(취소 규정과 현장 결제 안내)를 만들어 내보낸다. 문구는 008 FR-006과 001의 해요체를 따르고 008의 C-04가 함께 쓴다(T038, research R13)
-- [ ] T043 [US1] 웹 설정: `web/next.config.ts`에 `/embed/map`의 `frame-ancestors 'none'`을 더하고, `WEB_ORIGIN`(기본 `http://localhost:3000`), `NEXT_PUBLIC_MAP_PROVIDER`(기본 `none`), `NEXT_PUBLIC_KAKAO_MAP_KEY`의 이름을 `.env.example`에 적는다. `allowedDevOrigins`와 `htmlLimitedBots`는 T037과 T041에서 필요할 때만 더한다. 뒤의 것은 기본 이름도 함께 적는다(quickstart 1장)
+- [ ] T043 [US1] 웹 설정: `web/next.config.ts`에 `/embed/map`의 `frame-ancestors 'none'`을 더하고, 웹이 `WEB_BASE_URL`(기본 `http://localhost:3000`, 서버와 같은 이름)을 읽게 한다. `web/playwright.config.ts`의 웹 서버에도 넣는다. `NEXT_PUBLIC_MAP_PROVIDER`(기본 `none`), `NEXT_PUBLIC_KAKAO_MAP_KEY`의 이름을 `.env.example`에 적는다. `allowedDevOrigins`와 `htmlLimitedBots`는 T037과 T041에서 필요할 때만 더한다. 뒤의 것은 기본 이름도 함께 적는다(quickstart 1장)
 - [ ] T044 [US1] 지도 `web/src/lib/map/MapProvider.ts`(요소와 도로명주소를 받아 그리거나 실패를 알림), `kakaoMap.ts`, `noMap.ts`와 `web/src/components/program/PlaceMap.tsx`: 끌기와 확대는 끄고 상세 주소는 보내지 않는다. 좌표를 저장하지 않는다. 008의 C-06이 같은 부품을 쓴다(T037, T039, T043, constitution V)
 - [ ] T045 [US1] 지도 전용 화면 `web/src/app/embed/layout.tsx`와 `web/src/app/embed/map/page.tsx`: 메뉴 없이 지도만 그린다. 주소는 200자까지 받고 글자로 보이지 않는다. 다 그림과 실패를 웹뷰에 알리고 `none`이면 바로 실패를 알린다(T044, research R7)
-- [ ] T046 [P] [US1] 사진 넘겨 보기 `web/src/components/program/ProgramPhotos.tsx`: 최대 10장, 키보드로도 넘긴다. 화면 참고: 시안 C-03, CW-03
-- [ ] T047 [P] [US1] 일정 목록 `web/src/components/program/ScheduleList.tsx`: 회차, "N자리 남음", "정원 마감", "예약 마감", 5개 뒤 "더 보기", 일정 고르기. 고른 일정을 부모가 알 수 있게 해 008이 "예약하기"를 붙인다. "예약하기"는 두지 않는다(T042, research R13)
-- [ ] T048 [US1] C-03 `web/src/app/(customer)/programs/[programId]/page.tsx`: 표시 항목은 spec C-03이다. `PROGRAM_UNAVAILABLE`을 상태 코드보다 먼저 보고, 링크 복사를 둔다. 폴더 이름은 008의 C-04와 같은 `[programId]`여야 한다. 화면 참고: 시안 C-03, CW-03(차이는 contracts/screens.md 4장)(T040, T044, T046, T047)
+- [ ] T046 [P] [US1] 사진 넘겨 보기 `web/src/components/program/ProgramPhotos.tsx`: 최대 10장, 키보드로도 넘긴다. 화면 참고: ui-design 4·8장, 시안 C-03, CW-03
+- [ ] T047 [P] [US1] 일정 목록 `web/src/components/program/ScheduleList.tsx`: 회차, "N자리 남음", "정원 마감", "예약 마감", 5개 뒤 "더 보기", 일정 고르기. 고른 일정을 부모가 알 수 있게 해 008이 "예약하기"를 붙인다. "예약하기"는 두지 않는다. 화면 참고: ui-design 8장 "칩과 상태 배지", 시안 C-03, CW-03(차이는 contracts/screens.md 4장)(T042, research R13)
+- [ ] T048 [US1] C-03 `web/src/app/(customer)/programs/[programId]/page.tsx`: 표시 항목은 spec C-03이다. `PROGRAM_UNAVAILABLE`을 상태 코드보다 먼저 보고, 링크 복사를 둔다. 폴더 이름은 008의 C-04와 같은 `[programId]`여야 한다. 화면 참고: ui-design 5·6·8장, 시안 C-03, CW-03(차이는 contracts/screens.md 4장)(T040, T044, T046, T047)
 - [ ] T049 [US1] 링크 미리보기: 같은 `page.tsx`의 `generateMetadata`와 `web/src/lib/program/fetchPreview.ts`가 `API_ORIGIN`으로 상세를 3초까지 기다려 부른다. 서비스 기본 미리보기는 `web/src/app/(customer)/layout.tsx`에 둔다(T041, T043, T048)
 
 **Checkpoint**: T038~T041과 기존 e2e가 통과한다. 키를 넣고 실제 지도를 확인했다. C-03을 라이트·다크, 휴대폰 폭·넓은 화면으로 문서, 시안과 비교했다.
@@ -166,11 +166,11 @@ description: "007 프로그램 탐색 구현 작업 목록"
 - [ ] T052 [US1] `mobile/package.json`에 `react-native-webview`를 `npx expo install`로 Expo SDK에 맞는 버전으로 더하고 `mobile/src/components/category/CategoryIcon.tsx`를 만든다. 아이콘 목록은 웹의 `CategoryIcon.tsx`와 같다(003 plan에서 넘어옴)
 - [ ] T053 [US1] `mobile/src/components/list/CursorList.tsx`를 웹과 같은 규칙으로 고친다(T050)
 - [ ] T054 [P] [US1] `mobile/src/components/program/`에 `ProgramCard.tsx`, `ProgramFilters.tsx`, `SearchBox.tsx`와 `mobile/src/lib/program/recentSearchStore.ts`(AsyncStorage)를 만든다. 규칙은 `packages/shared`의 함수를 쓴다. 화면 참고: ui-design 8장, 시안 C-02, C-02b(T031, T050, T052)
-- [ ] T055 [US1] C-02 `mobile/src/app/(tabs)/programs.tsx`: 조건을 경로의 쿼리에 담는다. `(tabs)/_layout.tsx`와 이 파일의 007 TODO를 지운다(T053, T054)
+- [ ] T055 [US1] C-02 `mobile/src/app/(tabs)/programs.tsx`: 조건을 경로의 쿼리에 담고, 바꾸면 목록의 처음부터 보인다. 목록 위에 적용 중인 조건, 현재 정렬, 결과 건수를 둔다(001 FR-018, FR-019). `(tabs)/_layout.tsx`와 이 파일의 007 TODO를 지운다. 화면 참고: ui-design 6·8장, 시안 C-02, C-02b(T053, T054)
 - [ ] T056 [US1] 지도 `mobile/src/components/program/PlaceMap.tsx`: `{webUrl}/embed/map?address=`를 웹뷰로 연다(T037, T045, T051, T052)
-- [ ] T057 [US1] C-03 `mobile/src/app/programs/[programId].tsx`와 `mobile/src/components/program/`의 `ProgramPhotos.tsx`, `ScheduleList.tsx`: 하단 탭을 숨기고, 공유는 React Native `Share`로 웹 주소를 보낸다. 볼 수 없는 프로그램, 일정 없음은 웹과 같다. "예약하기"는 두지 않는다. 화면 참고: 시안 C-03(T042, T054, T056)
+- [ ] T057 [US1] C-03 `mobile/src/app/programs/[programId].tsx`와 `mobile/src/components/program/`의 `ProgramPhotos.tsx`, `ScheduleList.tsx`: 하단 탭을 숨기고, 공유는 React Native `Share`로 웹 주소를 보낸다. 볼 수 없는 프로그램, 일정 없음은 웹과 같다. "예약하기"는 두지 않는다. 화면 참고: ui-design 6·8장, 시안 C-03(T042, T054, T056)
 
-**Checkpoint**: T050, T051과 앱의 타입 검사, lint가 통과한다. Android 실기기에서 C-02, C-03, 지도, 공유 창, 라이트·다크를 확인했다.
+**Checkpoint**: T050, T051과 앱의 타입 검사, lint가 통과한다. Android 실기기에서 C-02, C-03, 상세에 다녀온 뒤 조건과 보던 자리가 남는 것, 지도, 공유 창, 라이트·다크를 확인했다.
 
 ---
 

@@ -128,7 +128,7 @@ description: "006 프로그램·일정 구현 작업 목록"
 
 - [ ] T038 [P] [US1] 정지 테스트 `{test}program/HostSuspensionProgramTest.java`: 정지하면 공개 프로그램이 모두 비공개가 되고 `version`이 오르며 해제해도 비공개다. 작성 중은 그대로다. 정지와 공개를 동시에 해도 정지된 호스트의 공개 프로그램은 0건(005 SC-002, research R3)
 - [ ] T039 [P] [US1] 탈퇴와 그만두기 테스트 `{test}program/HostLeaveProgramTest.java`: 공개 프로그램이 있으면 탈퇴는 422 `MEMBER_WITHDRAWAL_BLOCKED`, 그만두기는 422 `HOST_RESIGN_BLOCKED`이고 둘 다 `reasons`에 `PUBLIC_PROGRAM`. 비공개로 바꾸면 성공. 공개와 동시에 해도 탈퇴 유예나 그만둔 호스트의 공개 프로그램은 0건(004 FR-004, 005 FR-008)
-- [ ] T040 [P] [US1] 사진 정리 테스트 `{test}program/ProgramImageCleanupTest.java`: 24시간이 지나면 어느 프로그램에도 없는 사진만 행과 파일이 지워진다. 복제본에만 남은 사진과 삭제 표시된 프로그램의 사진은 남는다. 정리와 붙이기를 동시에 해도 붙은 사진의 파일이 없는 경우는 없다(research R8)
+- [ ] T040 [P] [US1] 사진 정리 테스트 `{test}program/ProgramImageCleanupTest.java`: 24시간이 지나면 어느 프로그램에도 없는 사진만 행과 파일이 지워진다. 복제본에만 남은 사진과 삭제 표시된 프로그램의 사진은 남는다. 정리와 붙이기를 동시에 해도 붙은 사진의 파일이 없는 경우는 없다. 007 단위 A가 먼저 병합됐으면 줄인 사진 두 장의 파일도 함께 지워진다(research R8, 007 research R8)
 - [ ] T041 [P] [US1] 개인정보 삭제 테스트: `{test}member/withdrawal/MemberPurgeJobTest.java`에 프로그램, 일정(취소 사유 포함), 회차, 사진을 더한다. 사진 정리까지 돌리면 그 호스트의 프로그램 데이터와 사진 파일이 0건이고 다른 호스트의 것은 남는다(004 SC-001, research R9)
 - [ ] T042 [P] [US1] 관리자 조회 테스트 `{test}host/suspension/AdminHostProgramTest.java`: 목록과 상세의 `publicProgramCount`, `GET /api/admin/hosts/{memberId}/programs`는 등록일 최신순이고 삭제 표시된 것은 빠진다. 없는 호스트는 404, 콘텐츠 담당은 403, 회원은 401(research R13)
 
@@ -137,7 +137,7 @@ description: "006 프로그램·일정 구현 작업 목록"
 - [ ] T043 [US1] `{main}common/response/ErrorCode.java`에 `MEMBER_WITHDRAWAL_BLOCKED`(422)를 더한다([004 member-api](../004-member-account/contracts/member-api.md) 4장)
 - [ ] T044 [US1] `{main}program/ProgramHostEvents.java`에 호스트의 공개 프로그램이 있는지, 모두 비공개로 바꾸기(번호 순서로 잠금), 호스트 데이터 삭제를 모은다. `{main}host/suspension/HostSuspensionService.java`의 정지, `{main}host/resignation/HostResignationService.java`와 `ResignBlockReason.java`, `{main}member/withdrawal/WithdrawalService.java`가 같은 트랜잭션에서 부르게 한다(T038, T039, T043)
 - [ ] T045 [US1] `{main}member/withdrawal/MemberPurgeService.java`에서 005의 `HostMemberCleanup` 뒤에 T044의 삭제를 부르고, 그 회원이 올린 `PROGRAM` 사진에 지울 표시를 남긴다(T041, data-model 5장)
-- [ ] T046 [US1] 005의 `{main}host/profile/ProfileImageCleanup.java`와 `ProfileImageCleanupJob.java`를 `PROGRAM`까지 넓힌다. 용도마다 붙은 곳을 확인하는 질의가 다르다. 이름이 맞지 않게 되므로 `{main}image/ImageCleanup.java`, `ImageCleanupJob.java`로 옮기고 005의 테스트를 맞춘다(T040, T041)
+- [ ] T046 [US1] 005의 `{main}host/profile/ProfileImageCleanup.java`와 `ProfileImageCleanupJob.java`를 `PROGRAM`까지 넓힌다. 용도마다 붙은 곳을 확인하는 질의가 다르다. 이름이 맞지 않게 되므로 `{main}image/ImageCleanup.java`, `ImageCleanupJob.java`로 옮기고 005의 테스트를 맞춘다. 007 단위 A가 먼저 병합됐으면 파일은 `{main}image/ImageFiles.java`로 지워 줄인 사진까지 지운다. 아니면 007 T006이 나중에 고친다(T040, T041)
 - [ ] T047 [US1] `{main}host/suspension/HostAdminQuery.java`와 `AdminHostController.java`에 공개 프로그램 수와 프로그램 목록 API를 더하고 `@BackofficeOnly`를 단다. `{test}host/HostAccessTest.java`에 새 API를 더한다(T042)
 - [ ] T048 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다. 새 API가 contracts/program-api.md의 17개와 같은지 확인한다
 
