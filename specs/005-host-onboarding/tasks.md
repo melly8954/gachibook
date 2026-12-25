@@ -31,7 +31,7 @@ description: "005 호스트 입점·프로필 구현 작업 목록"
 
 **구현 브랜치**: `feat/005-server-onboarding` (Phase 1~3을 함께. 004 단위 B가 develop에 병합된 뒤 시작한다)
 
-- [ ] T001 `{main}common/response/ErrorCode.java`에 `HOST_NAME_TAKEN`(422)을 손님·호스트용 해요체 문구로 더한다. 관리자용 문구 칸도 채운다. `HOST_RESIGN_BLOCKED`는 단위 B가 더한다(contracts/host-api.md 4장)
+- [X] T001 `{main}common/response/ErrorCode.java`에 `HOST_NAME_TAKEN`(422)을 손님·호스트용 해요체 문구로 더한다. 관리자용 문구 칸도 채운다. `HOST_RESIGN_BLOCKED`는 단위 B가 더한다(contracts/host-api.md 4장)
 
 ---
 
@@ -39,11 +39,11 @@ description: "005 호스트 입점·프로필 구현 작업 목록"
 
 **Purpose**: 호스트와 심사 테이블, 입력값, 활동명 등록, 테스트 기반을 만든다.
 
-- [ ] T002 마이그레이션 `server/src/main/resources/db/migration/V<다음>__host.sql`: data-model 1~4장의 `host`, `host_review`, `host_name`을 만든다. 열은 문서 그대로다: `kind` `varchar(10)`(`INDIVIDUAL`, `BUSINESS`), `activity_name` `varchar(30) COLLATE "C"`, `intro` `varchar(1000)`, `phone` `varchar(11)`, `business_name` `varchar(100)`, `business_number` `char(10)`, `host.member_id` "겹칠 수 없다", `host.status` `varchar(10)`(`ACTIVE`, `SUSPENDED`, `RESIGNED`), `type` `varchar(12)`(`ONBOARDING`, `NAME_CHANGE`), `host_review.status` `varchar(10)`(`PENDING`, `APPROVED`, `REJECTED`), `reject_reason` `varchar(500)`, `name_key` `varchar(60)` 기본 키. 구분과 사업자 정보, 상태와 처리 열, 종류와 1장의 열이 맞는지 CHECK로 막고, `status = 'PENDING'`인 행은 `member_id`마다 하나인 부분 유일 인덱스를 둔다. `member_id`는 `member`, `reviewed_by`는 `operator_account`, `profile_image_id`는 `stored_image`의 외래 키다. PostgreSQL은 외래 키로 가리키는 테이블을 함께 비우지 않으면 `truncate`를 거절하므로, 같은 커밋에서 `{test}support/MemberApiTestBase.java`의 `truncate` 목록에 `host`, `host_review`, `host_name`을, `OperatorApiTestBase.java`의 목록에 `host_review`를 더한다
-- [ ] T003 [P] 입력값 테스트 `{test}host/profile/HostInputTest.java`를 먼저 쓰고 `{main}host/profile/HostPhone.java`, `BusinessNumber.java`, `ActivityName.java`를 만든다. 연락처는 하이픈과 공백을 빼고 "`0`으로 시작하는 9~11자리", 사업자등록번호는 하이픈을 빼고 "숫자 10자리". 활동명은 "1~30자"이고, 보이는 값은 NFC·앞뒤 공백 제거·이어진 공백 하나로, 비교용 값은 공백을 모두 빼고 소문자로 만든다. "흙과 손"·"흙과손"·"흙 과 손"의 비교용 값이 같고, 풀어 쓴 한글(NFD)도 같다. 소문자로 바꾸면 길어지는 `İ` 30자의 비교용 값도 60자를 넘지 않는다(research R3, R10)
-- [ ] T004 엔티티와 저장소 `{main}host/profile/Host.java`, `HostStatus.java`, `HostKind.java`, `HostInfo.java`(data-model 1장의 열 묶음), `HostRepository.java`, `{main}host/review/HostReview.java`, `ReviewType.java`, `ReviewStatus.java`, `HostReviewRepository.java`. `Host`와 `HostReview`는 `MutableEntity`를 상속한다. 개인으로 저장하면 상호와 사업자등록번호를 비운다(T002, T003)
-- [ ] T005 활동명 등록 `{main}host/review/ActivityNameRegistry.java`와 엔티티·저장소: 등록과 풀기. 새 이름을 먼저 등록하고 옛 이름을 나중에 지운다. 이미 자기 것이면 그대로 두고, 남의 것이면(유일 제약 위반 포함, `ConstraintViolations`) 422 `HOST_NAME_TAKEN`이다. 이름이 같은지는 모두 비교용 값으로 본다(T004, research R3)
-- [ ] T006 테스트 기반 `{test}support/HostApiTestBase.java`: 004의 `MemberApiTestBase` 위에 승인된 호스트와 역할별로 로그인한 운영자를 만드는 도우미를 둔다. 호스트 관련 테이블은 T002에서 고친 `MemberApiTestBase`가 비우므로 따로 비우지 않고, 운영자 관련 테이블만 `host_review`와 함께 한 `truncate`로 비운다(T002, T004, plan "이미 있는 코드와 맞추기")
+- [X] T002 마이그레이션 `server/src/main/resources/db/migration/V<다음>__host.sql`: data-model 1~4장의 `host`, `host_review`, `host_name`을 만든다. 열은 문서 그대로다: `kind` `varchar(10)`(`INDIVIDUAL`, `BUSINESS`), `activity_name` `varchar(30) COLLATE "C"`, `intro` `varchar(1000)`, `phone` `varchar(11)`, `business_name` `varchar(100)`, `business_number` `char(10)`, `host.member_id` "겹칠 수 없다", `host.status` `varchar(10)`(`ACTIVE`, `SUSPENDED`, `RESIGNED`), `type` `varchar(12)`(`ONBOARDING`, `NAME_CHANGE`), `host_review.status` `varchar(10)`(`PENDING`, `APPROVED`, `REJECTED`), `reject_reason` `varchar(500)`, `name_key` `varchar(60)` 기본 키. 구분과 사업자 정보, 상태와 처리 열, 종류와 1장의 열이 맞는지 CHECK로 막고, `status = 'PENDING'`인 행은 `member_id`마다 하나인 부분 유일 인덱스를 둔다. `member_id`는 `member`, `reviewed_by`는 `operator_account`, `profile_image_id`는 `stored_image`의 외래 키다. PostgreSQL은 외래 키로 가리키는 테이블을 함께 비우지 않으면 `truncate`를 거절하므로, 같은 커밋에서 `{test}support/MemberApiTestBase.java`의 `truncate` 목록에 `host`, `host_review`, `host_name`을, `OperatorApiTestBase.java`의 목록에 `host_review`를 더한다
+- [X] T003 [P] 입력값 테스트 `{test}host/profile/HostInputTest.java`를 먼저 쓰고 `{main}host/profile/HostPhone.java`, `BusinessNumber.java`, `ActivityName.java`를 만든다. 연락처는 하이픈과 공백을 빼고 "`0`으로 시작하는 9~11자리", 사업자등록번호는 하이픈을 빼고 "숫자 10자리". 활동명은 "1~30자"이고, 보이는 값은 NFC·앞뒤 공백 제거·이어진 공백 하나로, 비교용 값은 공백을 모두 빼고 소문자로 만든다. "흙과 손"·"흙과손"·"흙 과 손"의 비교용 값이 같고, 풀어 쓴 한글(NFD)도 같다. 소문자로 바꾸면 길어지는 `İ` 30자의 비교용 값도 60자를 넘지 않는다(research R3, R10)
+- [X] T004 엔티티와 저장소 `{main}host/profile/Host.java`, `HostStatus.java`, `HostKind.java`, `HostInfo.java`(data-model 1장의 열 묶음), `HostRepository.java`, `{main}host/review/HostReview.java`, `ReviewType.java`, `ReviewStatus.java`, `HostReviewRepository.java`. `Host`와 `HostReview`는 `MutableEntity`를 상속한다. 개인으로 저장하면 상호와 사업자등록번호를 비운다(T002, T003)
+- [X] T005 활동명 등록 `{main}host/review/ActivityNameRegistry.java`와 엔티티·저장소: 등록과 풀기. 새 이름을 먼저 등록하고 옛 이름을 나중에 지운다. 이미 자기 것이면 그대로 두고, 남의 것이면(유일 제약 위반 포함, `ConstraintViolations`) 422 `HOST_NAME_TAKEN`이다. 이름이 같은지는 모두 비교용 값으로 본다(T004, research R3)
+- [X] T006 테스트 기반 `{test}support/HostApiTestBase.java`: 004의 `MemberApiTestBase` 위에 승인된 호스트와 역할별로 로그인한 운영자를 만드는 도우미를 둔다. 호스트 관련 테이블은 T002에서 고친 `MemberApiTestBase`가 비우므로 따로 비우지 않고, 운영자 관련 테이블만 `host_review`와 함께 한 `truncate`로 비운다(T002, T004, plan "이미 있는 코드와 맞추기")
 
 **Checkpoint**: T003과 기존 서버 테스트가 모두 통과하고 서버가 `local`로 뜬다.
 
@@ -59,24 +59,24 @@ description: "005 호스트 입점·프로필 구현 작업 목록"
 
 ### Tests for 단위 A (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T007 [P] [US1] 신청 테스트 `{test}host/review/HostApplicationApiTest.java`: 신청하면 201 `PENDING`, 승인 전에는 `GET /api/host/me`가 403. 사업자인데 상호 없음, 번호 9자리, 짧은 연락처, 31자 활동명, 1,001자 소개는 400 `VALIDATION_FAILED`(`field` 확인). 하이픈은 빼고 저장하고, 개인이면 사업자 정보를 저장하지 않는다. `NONE`, `PENDING`, `REJECTED`, `APPROVED`의 응답 모양이 contracts/host-api.md 1장과 같다. 심사 중이거나 승인된 회원의 신청은 409 `ALREADY_PROCESSED`(FR-001, FR-004, research R2)
-- [ ] T008 [P] [US1] 심사 테스트 `{test}host/review/HostReviewApiTest.java`: 승인하면 다시 로그인하지 않아도 `GET /api/host/me`가 200이고 `GET /api/me`의 `host`가 참. 반려하면 사유와 이전 내용이 보이고 여러 번 다시 신청된다. 사유가 없거나 501자면 400. 이미 처리한 심사는 409 `ALREADY_PROCESSED`와 `currentStatus`, 옛 `version`은 409 `CONFLICT_MODIFIED`. 처리 API의 `data`는 `null`이다(FR-002, 수용 시나리오 2·3)
-- [ ] T009 [P] [US1] 심사 목록 테스트 `{test}host/review/HostReviewListTest.java`: 상태를 생략하면 심사 중만 오래된 순, `ALL`이면 전체. 종류, 활동명(띄어쓰기와 대소문자를 무시하고 지금 이름과 요청한 이름 모두에서), 기간의 양 끝 날짜로 거른다. 페이지와 정렬은 001 api-common 3장. 대기 건수가 처리한 만큼 준다(spec A-04, research R11)
-- [ ] T010 [P] [US1] 활동명 중복 테스트 `{test}host/review/ActivityNameTest.java`: 활동 중·심사 중인 이름과 띄어쓰기·대소문자만 다른 이름은 422 `HOST_NAME_TAKEN`. 정지·그만둔 호스트의 이름은 상태를 직접 저장해 확인한다. 반려된 이름은 다른 회원이 쓸 수 있다. 같은 이름으로 다시 입점해 승인된 뒤에도 다른 회원은 `HOST_NAME_TAKEN`이다(FR-001, research R3)
-- [ ] T011 [P] [US1] 동시 처리 테스트 `{test}host/review/HostReviewConcurrencyTest.java`: 같은 회원의 동시 신청은 하나만 201이고 다른 하나는 409. 두 회원이 같은 이름을 동시에 신청하면 하나만 성공. 승인과 반려를 동시에 하면 하나만 성공. 신청과 탈퇴를 동시에 해도 탈퇴한 회원의 심사 중 요청이 남지 않는다. 순서는 `ConcurrentRequests`로 고정한다(001 FR-022, research R5)
-- [ ] T012 [P] [US1] 권한 테스트 `{test}host/HostAccessTest.java`: 단위 A의 관리자 API 전부에 회원과 로그인 안 한 요청은 401, 콘텐츠 담당은 403. `/api/host/me`는 호스트가 아닌 회원과 그만둔 호스트에게 403, 정지된 호스트에게 200. 신청 API는 로그인하지 않으면 401. 단위 B가 API를 더할 때마다 이 테스트의 목록에 더한다(SC-001, 수용 시나리오 4)
-- [ ] T013 [P] [US1] 탈퇴와 심사 테스트 `{test}host/review/HostReviewWithdrawalTest.java`: 심사 중인 회원이 탈퇴하면 목록과 건수에서 사라지고 상세와 승인은 404이며, 그 이름을 다른 회원이 쓸 수 있다. 철회해도 되살아나지 않고 다시 신청할 수 있다. 7일이 지나 개인정보를 지우면 `host`, `host_review`, `host_name`에 그 회원의 행이 없다. 004 `{test}member/withdrawal/MemberPurgeJobTest.java`의 "모든 테이블" 확인에도 호스트 데이터를 더한다(FR-002, FR-008, 004 SC-001)
+- [X] T007 [P] [US1] 신청 테스트 `{test}host/review/HostApplicationApiTest.java`: 신청하면 201 `PENDING`, 승인 전에는 `GET /api/host/me`가 403. 사업자인데 상호 없음, 번호 9자리, 짧은 연락처, 31자 활동명, 1,001자 소개는 400 `VALIDATION_FAILED`(`field` 확인). 하이픈은 빼고 저장하고, 개인이면 사업자 정보를 저장하지 않는다. `NONE`, `PENDING`, `REJECTED`, `APPROVED`의 응답 모양이 contracts/host-api.md 1장과 같다. 심사 중이거나 승인된 회원의 신청은 409 `ALREADY_PROCESSED`(FR-001, FR-004, research R2)
+- [X] T008 [P] [US1] 심사 테스트 `{test}host/review/HostReviewApiTest.java`: 승인하면 다시 로그인하지 않아도 `GET /api/host/me`가 200이고 `GET /api/me`의 `host`가 참. 반려하면 사유와 이전 내용이 보이고 여러 번 다시 신청된다. 사유가 없거나 501자면 400. 이미 처리한 심사는 409 `ALREADY_PROCESSED`와 `currentStatus`, 옛 `version`은 409 `CONFLICT_MODIFIED`. 처리 API의 `data`는 `null`이다(FR-002, 수용 시나리오 2·3)
+- [X] T009 [P] [US1] 심사 목록 테스트 `{test}host/review/HostReviewListTest.java`: 상태를 생략하면 심사 중만 오래된 순, `ALL`이면 전체. 종류, 활동명(띄어쓰기와 대소문자를 무시하고 지금 이름과 요청한 이름 모두에서), 기간의 양 끝 날짜로 거른다. 페이지와 정렬은 001 api-common 3장. 대기 건수가 처리한 만큼 준다(spec A-04, research R11)
+- [X] T010 [P] [US1] 활동명 중복 테스트 `{test}host/review/ActivityNameTest.java`: 활동 중·심사 중인 이름과 띄어쓰기·대소문자만 다른 이름은 422 `HOST_NAME_TAKEN`. 정지·그만둔 호스트의 이름은 상태를 직접 저장해 확인한다. 반려된 이름은 다른 회원이 쓸 수 있다. 같은 이름으로 다시 입점해 승인된 뒤에도 다른 회원은 `HOST_NAME_TAKEN`이다(FR-001, research R3)
+- [X] T011 [P] [US1] 동시 처리 테스트 `{test}host/review/HostReviewConcurrencyTest.java`: 같은 회원의 동시 신청은 하나만 201이고 다른 하나는 409. 두 회원이 같은 이름을 동시에 신청하면 하나만 성공. 승인과 반려를 동시에 하면 하나만 성공. 신청과 탈퇴를 동시에 해도 탈퇴한 회원의 심사 중 요청이 남지 않는다. 순서는 `ConcurrentRequests`로 고정한다(001 FR-022, research R5)
+- [X] T012 [P] [US1] 권한 테스트 `{test}host/HostAccessTest.java`: 단위 A의 관리자 API 전부에 회원과 로그인 안 한 요청은 401, 콘텐츠 담당은 403. `/api/host/me`는 호스트가 아닌 회원과 그만둔 호스트에게 403, 정지된 호스트에게 200. 신청 API는 로그인하지 않으면 401. 단위 B가 API를 더할 때마다 이 테스트의 목록에 더한다(SC-001, 수용 시나리오 4)
+- [X] T013 [P] [US1] 탈퇴와 심사 테스트 `{test}host/review/HostReviewWithdrawalTest.java`: 심사 중인 회원이 탈퇴하면 목록과 건수에서 사라지고 상세와 승인은 404이며, 그 이름을 다른 회원이 쓸 수 있다. 철회해도 되살아나지 않고 다시 신청할 수 있다. 7일이 지나 개인정보를 지우면 `host`, `host_review`, `host_name`에 그 회원의 행이 없다. 004 `{test}member/withdrawal/MemberPurgeJobTest.java`의 "모든 테이블" 확인에도 호스트 데이터를 더한다(FR-002, FR-008, 004 SC-001)
 
 ### Implementation for 단위 A
 
-- [ ] T014 [US1] 회원 행 잠금과 상태 확인을 `{main}host/profile/HostLock.java`에 모은다: `member`를 잠그고 → `host_review` → `host` → `host_name` 순서로 다시 읽는다. 신청처럼 회원이 부르는 처리는 회원이 `ACTIVE`인지도 확인한다(research R5)
-- [ ] T015 [US1] `{main}host/review/HostApplicationService.java`와 `HostApplicationController.java`에 `GET`·`POST /api/me/host-application`을 만든다. 상태는 research R2의 표 순서대로 계산하고 저장하지 않는다(T005, T014, T007)
-- [ ] T016 [US1] `{main}host/review/HostReviewService.java`: 입점 신청의 승인과 반려. 승인은 `host`를 만들거나 되돌리고 `approved_at`을 적으며 이전 활동명을 푼다. 상태를 먼저 보고 그다음 `version`을 본다. 반려 사유는 "1~500자". 운영자 ID를 인자로 받고 메서드 하나가 트랜잭션 하나다(T008, T010, research R3, R4)
-- [ ] T017 [US1] 목록 조회 `{main}host/review/HostReviewQuery.java`(QueryDSL)와 `{main}host/review/AdminHostReviewController.java`에 목록, 대기 건수, 상세, 승인, 반려 5개를 만들고 `@BackofficeOnly`를 단다. 입점 신청 상세에는 다시 입점 표시(`returning`)를 넣는다(T009, contracts/host-api.md 3장)
-- [ ] T018 [US1] 004의 `{main}member/account/MemberAccountStatusReader.java`가 회원과 `host`를 한 번에 읽어 `ACTIVE`·`SUSPENDED`면 `HOST` 역할을 더하게 한다. `{main}member/account/MyInfoController.java`와 `MyInfoService.java`의 내 정보 응답에 `host`를 더하고 004의 테스트를 맞춘다(research R5, R12)
-- [ ] T019 [US1] `{main}host/profile/HostCenterController.java`에 `GET /api/host/me`(`activityName`, `status`)를 만든다. `suspension`은 단위 B가 더한다(T018)
-- [ ] T020 [US1] `{main}member/withdrawal/WithdrawalService.java`의 탈퇴에 심사 중인 요청 취소를, `{main}member/withdrawal/MemberPurgeService.java`에 호스트 데이터 삭제를 더한다. 처리는 `{main}host/profile/HostMemberCleanup.java`에 두고 같은 트랜잭션에서 부른다(T013, research R4, data-model 7장)
-- [ ] T021 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다
+- [X] T014 [US1] 회원 행 잠금과 상태 확인을 `{main}host/profile/HostLock.java`에 모은다: `member`를 잠그고 → `host_review` → `host` → `host_name` 순서로 다시 읽는다. 신청처럼 회원이 부르는 처리는 회원이 `ACTIVE`인지도 확인한다(research R5)
+- [X] T015 [US1] `{main}host/review/HostApplicationService.java`와 `HostApplicationController.java`에 `GET`·`POST /api/me/host-application`을 만든다. 상태는 research R2의 표 순서대로 계산하고 저장하지 않는다(T005, T014, T007)
+- [X] T016 [US1] `{main}host/review/HostReviewService.java`: 입점 신청의 승인과 반려. 승인은 `host`를 만들거나 되돌리고 `approved_at`을 적으며 이전 활동명을 푼다. 상태를 먼저 보고 그다음 `version`을 본다. 반려 사유는 "1~500자". 운영자 ID를 인자로 받고 메서드 하나가 트랜잭션 하나다(T008, T010, research R3, R4)
+- [X] T017 [US1] 목록 조회 `{main}host/review/HostReviewQuery.java`(QueryDSL)와 `{main}host/review/AdminHostReviewController.java`에 목록, 대기 건수, 상세, 승인, 반려 5개를 만들고 `@BackofficeOnly`를 단다. 입점 신청 상세에는 다시 입점 표시(`returning`)를 넣는다(T009, contracts/host-api.md 3장)
+- [X] T018 [US1] 004의 `{main}member/account/MemberAccountStatusReader.java`가 회원과 `host`를 한 번에 읽어 `ACTIVE`·`SUSPENDED`면 `HOST` 역할을 더하게 한다. `{main}member/account/MyInfoController.java`와 `MyInfoService.java`의 내 정보 응답에 `host`를 더하고 004의 테스트를 맞춘다(research R5, R12)
+- [X] T019 [US1] `{main}host/profile/HostCenterController.java`에 `GET /api/host/me`(`activityName`, `status`)를 만든다. `suspension`은 단위 B가 더한다(T018)
+- [X] T020 [US1] `{main}member/withdrawal/WithdrawalService.java`의 탈퇴에 심사 중인 요청 취소를, `{main}member/withdrawal/MemberPurgeService.java`에 호스트 데이터 삭제를 더한다. 처리는 `{main}host/profile/HostMemberCleanup.java`에 두고 같은 트랜잭션에서 부른다(T013, research R4, data-model 7장)
+- [X] T021 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다
 
 **Checkpoint**: T007~T013과 기존 서버 테스트가 모두 통과한다. 006이 승인된 호스트 위에서 시작할 수 있다.
 

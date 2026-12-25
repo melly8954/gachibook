@@ -7,6 +7,7 @@ import com.gachibook.common.login.PasswordVerifier;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
 import com.gachibook.common.security.PrincipalType;
+import com.gachibook.host.profile.HostMemberCleanup;
 import com.gachibook.member.account.Member;
 import com.gachibook.member.account.MemberRepository;
 import com.gachibook.member.auth.MemberSessionService;
@@ -26,14 +27,16 @@ public class WithdrawalService {
     private final MemberSessionService sessions;
     private final PasswordVerifier passwords;
     private final LoginFailureLimiter limiter;
+    private final HostMemberCleanup hostCleanup;
     private final Clock clock;
 
     public WithdrawalService(MemberRepository members, MemberSessionService sessions, PasswordVerifier passwords,
-            LoginFailureLimiter limiter, Clock clock) {
+            LoginFailureLimiter limiter, HostMemberCleanup hostCleanup, Clock clock) {
         this.members = members;
         this.sessions = sessions;
         this.passwords = passwords;
         this.limiter = limiter;
+        this.hostCleanup = hostCleanup;
         this.clock = clock;
     }
 
@@ -43,7 +46,7 @@ public class WithdrawalService {
     }
 
     /**
-     * 탈퇴. 모든 기기를 로그아웃시키고 7일 뒤에 개인정보를 지운다
+     * 탈퇴. 모든 기기를 로그아웃시키고 7일 뒤에 개인정보를 지운다. 심사 중인 호스트 요청은 취소한다
      *
      * <p>거절 조건(006, 008)은 회원 행을 잠근 뒤에 확인해야 같은 때 생긴 예약이나 공개를 놓치지 않는다.
      *
@@ -53,6 +56,7 @@ public class WithdrawalService {
     public Instant withdraw(long memberId) {
         Member member = members.findForUpdate(memberId).filter(Member::isActive)
                 .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHENTICATED));
+        hostCleanup.cancelPendingReview(memberId);
         member.withdraw(clock.instant());
         sessions.endAll(memberId);
         return member.getDeletionScheduledAt();

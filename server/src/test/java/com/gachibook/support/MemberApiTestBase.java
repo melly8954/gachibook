@@ -38,6 +38,9 @@ public abstract class MemberApiTestBase extends HttpTestBase {
             Pattern.compile("http://web\\.test/password-reset/confirm#token=([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])");
     private static final Pattern CODE = Pattern.compile("(?<![0-9])[0-9]{6}(?![0-9])");
 
+    // 일부러 느린 해시라 회원을 만들 때마다 계산하지 않음
+    private static String passwordHash;
+
     @Autowired
     protected MemberRepository members;
 
@@ -66,7 +69,7 @@ public abstract class MemberApiTestBase extends HttpTestBase {
         time.setTo(Instant.parse("2027-01-05T03:00:00Z"));
         jdbc.sql("""
                 truncate member, member_session, password_reset, email_verification, mail_send_limit,
-                         terms_consent, login_failure""").update();
+                         terms_consent, login_failure, host, host_review, host_name""").update();
         mails.clear();
     }
 
@@ -78,7 +81,10 @@ public abstract class MemberApiTestBase extends HttpTestBase {
 
     /** 가입 절차 없이 바로 만든 회원. 비밀번호는 {@link #PASSWORD}다 */
     protected Member newMember(String email) {
-        return members.save(new Member(email, passwords.encode(PASSWORD), "김가치", "010-1234-5678"));
+        if (passwordHash == null) {
+            passwordHash = passwords.encode(PASSWORD);
+        }
+        return members.save(new Member(email, passwordHash, "김가치", "010-1234-5678"));
     }
 
     protected String body(Map<String, ?> values) {

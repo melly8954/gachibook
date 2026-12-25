@@ -2,7 +2,7 @@ package com.gachibook.member.withdrawal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.gachibook.support.MemberApiTestBase;
+import com.gachibook.support.HostApiTestBase;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,7 +11,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-class MemberPurgeJobTest extends MemberApiTestBase {
+class MemberPurgeJobTest extends HostApiTestBase {
 
     @Autowired
     MemberPurgeJob job;
@@ -32,6 +32,7 @@ class MemberPurgeJobTest extends MemberApiTestBase {
         expectCreated(signUp(web, form));
         long id = expectOk(web.me()).get("id").asLong();
         resetToken(EMAIL);
+        hostData(web);
         expectOk(withdraw(web));
         expectError(login(web, EMAIL, "Wrong-pass-1"), 422, "LOGIN_FAILED");
 
@@ -45,9 +46,25 @@ class MemberPurgeJobTest extends MemberApiTestBase {
         assertThat(found()).isEmpty();
         assertThat(jdbc.sql("select id from member where status = 'DELETED' and deleted_at is not null")
                 .query(Long.class).list()).containsExactly(id);
-        for (String table : List.of("member_session", "password_reset", "terms_consent", "login_failure")) {
+        for (String table : List.of("member_session", "password_reset", "terms_consent", "login_failure", "host",
+                "host_review", "host_name")) {
             assertThat(count(table)).as(table).isZero();
         }
+    }
+
+    // 005 FR-008: 반려된 신청과 승인된 호스트
+    private void hostData(Web web) throws Exception {
+        Map<String, Object> form = businessForm("남궁지움 공방");
+        form.put("phone", "010-9876-5432");
+        form.put("businessName", "남궁지움 상회");
+        expectCreated(web.post(APPLICATION, body(form)));
+        rejected(lastReview(), "남궁지움 님, 소개를 더 적어 주세요.");
+        expectCreated(web.post(APPLICATION, body(form)));
+        approved(lastReview());
+    }
+
+    private long lastReview() {
+        return jdbc.sql("select max(id) from host_review").query(Long.class).single();
     }
 
     // 다른 spec이 더하는 테이블도 걸리게 DB의 목록에서 읽음
@@ -63,7 +80,7 @@ class MemberPurgeJobTest extends MemberApiTestBase {
         for (Map<String, Object> column : columns) {
             String sql = "select count(*) from \"%s\" where \"%s\"::text ~ :values".formatted(
                     column.get("table_name"), column.get("column_name"));
-            if (jdbc.sql(sql).param("values", "gachi@example\\.com|남궁지움|01098765432|010-9876-5432")
+            if (jdbc.sql(sql).param("values", "gachi@example\\.com|남궁지움|01098765432|010-9876-5432|1234567890")
                     .query(Integer.class).single() > 0) {
                 places.add(column.toString());
             }
