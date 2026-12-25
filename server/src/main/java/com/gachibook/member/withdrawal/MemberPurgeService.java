@@ -2,6 +2,7 @@ package com.gachibook.member.withdrawal;
 
 import com.gachibook.common.login.LoginFailureLimiter;
 import com.gachibook.common.security.PrincipalType;
+import com.gachibook.host.profile.HostMemberCleanup;
 import com.gachibook.member.account.Member;
 import com.gachibook.member.account.MemberRepository;
 import com.gachibook.member.auth.MemberSessionService;
@@ -23,15 +24,17 @@ public class MemberPurgeService {
     private final PasswordResetRepository resets;
     private final TermsConsentService consents;
     private final LoginFailureLimiter limiter;
+    private final HostMemberCleanup hostCleanup;
     private final Clock clock;
 
     public MemberPurgeService(MemberRepository members, MemberSessionService sessions, PasswordResetRepository resets,
-            TermsConsentService consents, LoginFailureLimiter limiter, Clock clock) {
+            TermsConsentService consents, LoginFailureLimiter limiter, HostMemberCleanup hostCleanup, Clock clock) {
         this.members = members;
         this.sessions = sessions;
         this.resets = resets;
         this.consents = consents;
         this.limiter = limiter;
+        this.hostCleanup = hostCleanup;
         this.clock = clock;
     }
 
@@ -58,6 +61,7 @@ public class MemberPurgeService {
         sessions.endAll(memberId);
         resets.deleteByMemberId(memberId);
         consents.deleteAll(memberId);
+        hostCleanup.deleteAll(memberId);
         due.get().erase(now);
         // 같은 이메일로 이어서 가입할 수 있게 비운 이메일을 먼저 반영
         members.flush();

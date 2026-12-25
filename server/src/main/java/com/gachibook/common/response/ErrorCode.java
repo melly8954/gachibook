@@ -74,6 +74,8 @@ public enum ErrorCode {
             "인증 코드가 맞지 않습니다. 인증 앱의 새 코드를 입력해 주십시오."),
     OPERATOR_SELF_CHANGE_DENIED(HttpStatus.UNPROCESSABLE_CONTENT, "자기 계정에는 할 수 없는 작업이에요.",
             "자기 계정에는 할 수 없는 작업입니다."),
+    HOST_NAME_TAKEN(HttpStatus.UNPROCESSABLE_CONTENT, "다른 호스트가 쓰고 있거나 심사 중인 활동명이에요. 다른 활동명을 입력해 주세요.",
+            "다른 호스트가 쓰고 있거나 심사 중인 활동명입니다. 다른 활동명을 입력해 주십시오."),
     /** 일시 장애로 판단되면 상태만 503으로 바꿔 쓴다 */
     TEMPORARY_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 생겼어요. 잠시 뒤 다시 시도해 주세요.",
             "일시적인 오류가 발생했습니다. 잠시 뒤 다시 시도해 주십시오.");

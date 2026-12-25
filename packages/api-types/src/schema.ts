@@ -180,6 +180,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/host-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getHostReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/host-reviews/pending-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPendingHostReviewCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/host-reviews/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getHostReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/host-reviews/{id}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approveHostReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/host-reviews/{id}/rejection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rejectHostReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/images": {
         parameters: {
             query?: never;
@@ -596,6 +676,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/host/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMyHost"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -606,6 +702,22 @@ export interface paths {
         get: operations["getMyInfo"];
         put: operations["updateMyInfo"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/host-application": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getHostApplication"];
+        put?: never;
+        post: operations["applyForHost"];
         delete?: never;
         options?: never;
         head?: never;
@@ -754,7 +866,7 @@ export interface components {
         };
         ApiError: {
             /** @enum {string} */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "TEMPORARY_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "TEMPORARY_ERROR";
             /** @description 코드별 추가 값. 없으면 null */
             details: {
                 [key: string]: unknown;
@@ -813,6 +925,18 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultHostApplicationView: {
+            data: components["schemas"]["HostApplicationView"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultHostReviewDetail: {
+            data: components["schemas"]["HostReviewDetail"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultLoginResponse: {
             data: components["schemas"]["LoginResponse"];
             error: null;
@@ -827,6 +951,12 @@ export interface components {
         };
         ApiResultMyAccount: {
             data: components["schemas"]["MyAccount"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultMyHost: {
+            data: components["schemas"]["MyHost"];
             error: null;
             /** @constant */
             success: true;
@@ -855,6 +985,12 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultPageResponseHostReviewSummary: {
+            data: components["schemas"]["PageResponseHostReviewSummary"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultPageResponseOperatorSummary: {
             data: components["schemas"]["PageResponseOperatorSummary"];
             error: null;
@@ -863,6 +999,12 @@ export interface components {
         };
         ApiResultPasswordResetRequested: {
             data: components["schemas"]["PasswordResetRequested"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultPendingCount: {
+            data: components["schemas"]["PendingCount"];
             error: null;
             /** @constant */
             success: true;
@@ -952,6 +1094,88 @@ export interface components {
             /** @description 가입할 때 함께 보낼 토큰 */
             verificationToken: string;
         };
+        HostApplicationView: {
+            /** @description PENDING과 REJECTED면 그 신청, RESIGNED면 보관한 프로필, 그 밖에는 null */
+            content: components["schemas"]["HostInfoView"] | null;
+            /** @description REJECTED에만 있음 */
+            rejectReason: string | null;
+            /**
+             * Format: date-time
+             * @description PENDING과 REJECTED에만 있음
+             */
+            requestedAt: string | null;
+            /** @enum {string} */
+            state: "NONE" | "PENDING" | "REJECTED" | "APPROVED" | "SUSPENDED" | "RESIGNED";
+        };
+        HostInfoForm: {
+            activityName: string;
+            /** @description 상호. 사업자이면 필요하고 개인이면 무시한다 */
+            businessName?: string | null;
+            /** @description 사업자등록번호. 하이픈이 있어도 된다. 사업자이면 필요하고 개인이면 무시한다 */
+            businessNumber?: string | null;
+            intro: string;
+            /** @enum {string} */
+            kind: "INDIVIDUAL" | "BUSINESS";
+            /** @description 하이픈과 공백이 있어도 된다 */
+            phone: string;
+        };
+        HostInfoView: {
+            activityName: string;
+            /** @description 상호. 개인이면 null */
+            businessName: string | null;
+            /** @description 숫자만. 개인이면 null */
+            businessNumber: string | null;
+            intro: string;
+            /** @enum {string} */
+            kind: "INDIVIDUAL" | "BUSINESS";
+            /** @description 숫자만 */
+            phone: string;
+        };
+        HostReviewApprovalForm: {
+            /** Format: int64 */
+            version: number;
+        };
+        HostReviewDetail: {
+            /** @description 신청한 호스트 정보 */
+            content: components["schemas"]["HostInfoView"];
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            memberId: number;
+            memberName: string;
+            /** @description 반려하지 않았으면 null */
+            rejectReason: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            /** @description 그만둔 호스트의 다시 입점인지 여부 */
+            returning: boolean;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED";
+            /** @enum {string} */
+            type: "ONBOARDING" | "NAME_CHANGE";
+            /** Format: int64 */
+            version: number;
+        };
+        HostReviewRejectionForm: {
+            reason: string;
+            /** Format: int64 */
+            version: number;
+        };
+        HostReviewSummary: {
+            /** @description 요청한 활동명 */
+            activityName: string;
+            /** Format: int64 */
+            id: number;
+            memberName: string;
+            /** @description 요청할 때의 활동명. 처음 입점이면 null */
+            previousActivityName: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED";
+            /** @enum {string} */
+            type: "ONBOARDING" | "NAME_CHANGE";
+        };
         ImageUploadForm: {
             /** Format: binary */
             file: string;
@@ -992,8 +1216,15 @@ export interface components {
             otpEnrolled: boolean;
             roles: ("CUSTOMER" | "HOST" | "SUPER_ADMIN" | "OPERATIONS" | "CONTENT")[];
         };
+        MyHost: {
+            activityName: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "SUSPENDED";
+        };
         MyInfo: {
             email: string;
+            /** @description 호스트 센터를 쓸 수 있는지 여부 */
+            host: boolean;
             /** Format: int64 */
             id: number;
             name: string;
@@ -1103,6 +1334,20 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
+        PageResponseHostReviewSummary: {
+            items: components["schemas"]["HostReviewSummary"][];
+            /**
+             * Format: int32
+             * @description 1부터 센다
+             */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
         PageResponseOperatorSummary: {
             items: components["schemas"]["OperatorSummary"][];
             /**
@@ -1140,6 +1385,10 @@ export interface components {
         PasswordResetVerifyForm: {
             /** @description 메일 링크의 토큰 */
             token: string;
+        };
+        PendingCount: {
+            /** Format: int64 */
+            count: number;
         };
         PriceRangeCreateForm: {
             /** Format: int32 */
@@ -1682,6 +1931,174 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultVoid"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getHostReviews: {
+        parameters: {
+            query?: {
+                type?: "ONBOARDING" | "NAME_CHANGE";
+                status?: "PENDING" | "APPROVED" | "REJECTED" | "ALL";
+                requestedFrom?: string;
+                requestedTo?: string;
+                activityName?: string;
+                page?: number;
+                size?: number;
+                sort?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponseHostReviewSummary"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getPendingHostReviewCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPendingCount"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getHostReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultHostReviewDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    approveHostReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostReviewApprovalForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultVoid"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    rejectHostReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostReviewRejectionForm"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -2778,6 +3195,35 @@ export interface operations {
             };
         };
     };
+    getMyHost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultMyHost"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     getMyInfo: {
         parameters: {
             query?: never;
@@ -2827,6 +3273,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultMyInfo"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getHostApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultHostApplicationView"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    applyForHost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostInfoForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultHostApplicationView"];
                 };
             };
             /** @description 실패 */

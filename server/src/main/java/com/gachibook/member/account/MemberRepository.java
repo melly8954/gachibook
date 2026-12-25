@@ -27,6 +27,13 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
     @Query("select m.email from Member m where m.id = :id and m.email is not null")
     Optional<String> findEmail(long id);
 
+    /** 활성 회원이 활동 중이거나 정지된 호스트인지 여부. 활성 회원이 아니면 비어 있다. 요청마다 부르므로 한 번에 읽는다 */
+    @Query("""
+            select case when h.id is null then false else true end
+              from Member m left join Host h on h.memberId = m.id and h.status in (ACTIVE, SUSPENDED)
+             where m.id = :id and m.status = ACTIVE""")
+    Optional<Boolean> findActiveIsHost(long id);
+
     /** 삭제 예정 시각이 지난 회원의 ID */
     @Query("select m.id from Member m where m.status = WITHDRAWING and m.deletionScheduledAt <= :now order by m.id")
     List<Long> findDueIds(Instant now);

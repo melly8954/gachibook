@@ -2,6 +2,7 @@ package com.gachibook.member.account;
 
 import com.gachibook.common.response.ApiResult;
 import com.gachibook.common.security.AuthenticatedPrincipal;
+import com.gachibook.common.security.Role;
 import com.gachibook.member.auth.MemberPrincipalResolver;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.servlet.http.HttpServletRequest;
@@ -25,11 +26,14 @@ public class MyInfoController {
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String email,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String name,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "숫자만") String phone,
-            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long version) {
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long version,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "호스트 센터를 쓸 수 있는지 여부")
+            boolean host) {
 
-        static MyInfo of(Member member) {
+        // 005 research R12: 호스트 역할은 요청마다 다시 읽으므로 그 값을 그대로 씀
+        static MyInfo of(Member member, AuthenticatedPrincipal principal) {
             return new MyInfo(member.getId(), member.getEmail(), member.getName(), member.getPhone(),
-                    member.getVersion());
+                    member.getVersion(), principal.roles().contains(Role.HOST));
         }
 
         // 개인정보가 로그에 남지 않게 함 (012 FR-005)
@@ -73,14 +77,15 @@ public class MyInfoController {
     /** 내 정보 조회 */
     @GetMapping
     ApiResult<MyInfo> getMyInfo(@AuthenticationPrincipal AuthenticatedPrincipal principal) {
-        return ApiResult.ok(MyInfo.of(service.get(principal.id())));
+        return ApiResult.ok(MyInfo.of(service.get(principal.id()), principal));
     }
 
     /** 이름과 연락처 수정. 이메일은 바꿀 수 없다 */
     @PutMapping
     ApiResult<MyInfo> updateMyInfo(@AuthenticationPrincipal AuthenticatedPrincipal principal,
             @Valid @RequestBody MyInfoForm form) {
-        return ApiResult.ok(MyInfo.of(service.update(principal.id(), form.name(), form.phone(), form.version())));
+        return ApiResult.ok(MyInfo.of(service.update(principal.id(), form.name(), form.phone(), form.version()),
+                principal));
     }
 
     /** 비밀번호 변경. 다른 기기는 로그아웃된다 */
@@ -88,6 +93,7 @@ public class MyInfoController {
     ApiResult<MyInfo> changeMyPassword(@AuthenticationPrincipal AuthenticatedPrincipal principal,
             @Valid @RequestBody MyPasswordForm form, HttpServletRequest request) {
         return ApiResult.ok(MyInfo.of(service.changePassword(principal.id(),
-                MemberPrincipalResolver.currentSessionId(request), form.currentPassword(), form.newPassword())));
+                MemberPrincipalResolver.currentSessionId(request), form.currentPassword(), form.newPassword()),
+                principal));
     }
 }

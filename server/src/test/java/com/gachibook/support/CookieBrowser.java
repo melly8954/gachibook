@@ -29,6 +29,12 @@ public class CookieBrowser {
         cookies.putAll(other.cookies);
     }
 
+    protected void addCookie(String name, String value, String path) {
+        HttpCookie cookie = new HttpCookie(name, value);
+        cookie.setPath(path);
+        store(cookie);
+    }
+
     public HttpResponse<String> get(String path) throws Exception {
         return call("GET", path, null);
     }

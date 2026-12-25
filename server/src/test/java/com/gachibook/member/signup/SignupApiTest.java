@@ -37,7 +37,7 @@ class SignupApiTest extends MemberApiTestBase {
         expectCreated(signUp(client, form));
 
         JsonNode me = expectOk(client.me());
-        assertThat(me.propertyNames()).containsExactlyInAnyOrder("id", "email", "name", "phone", "version");
+        assertThat(me.propertyNames()).containsExactlyInAnyOrder("id", "email", "name", "phone", "version", "host");
         assertThat(me.get("email").asString()).isEqualTo(EMAIL);
         assertThat(me.get("name").asString()).isEqualTo("김가치");
         assertThat(me.get("phone").asString()).isEqualTo("01012345678");
