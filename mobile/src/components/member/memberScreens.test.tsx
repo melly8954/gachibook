@@ -348,4 +348,75 @@ describe('C-18 회원 정보 수정', () => {
     await press('닫기');
     await waitFor(() => expect(app.getPathname()).toBe('/'));
   });
+
+  describe('001 FR-009: 고치던 중 로그인이 만료되면', () => {
+    const OTHER = { id: 2, email: 'other@example.com', name: '이다른', phone: '01099998888', version: 0 };
+
+    /** 이름을 고치고 저장하다 만료되어 로그인 화면이 열린 상태 */
+    const expireWhileEditing = async () => {
+      answers['PUT /api/me'] = () => fail(401, 'UNAUTHENTICATED');
+      answers['POST /api/auth/refresh'] = () => fail(401, 'UNAUTHENTICATED');
+      const app = await open('/me/edit');
+      await screen.findByText('010-1234-5678');
+      await press('이름·연락처 바꾸기');
+      await type('이름, 필수', '박가치');
+      await press('저장');
+      await waitFor(() => expect(app.getPathname()).toBe('/login'));
+      expect(await readTokens()).toBeNull();
+      return app;
+    };
+    /** 내 정보의 답을 붙잡아 둔다. 바로 답하면 데이터가 빈 동안의 화면이 그려지지 않아 문제가 드러나지 않는다 */
+    const holdMember = () => {
+      const waiting: ((value: unknown) => void)[] = [];
+      answers['GET /api/me'] = () => new Promise((resolve) => waiting.push(resolve));
+      return async (member: typeof MEMBER) => {
+        await waitFor(() => expect(waiting).not.toEqual([]));
+        // 빈 데이터가 화면에 반영될 틈
+        await act(() => jest.advanceTimersByTimeAsync(50));
+        answers['GET /api/me'] = () => ok(member);
+        await act(async () => waiting.forEach((resolve) => resolve(ok(member))));
+      };
+    };
+    const login = async (email: string) => {
+      await screen.findByLabelText('비밀번호');
+      await type('이메일', email);
+      await type('비밀번호', 'Gachi-2026!');
+      await press('로그인');
+    };
+
+    it('같은 회원으로 다시 로그인했을 때 입력이 남고 저장할 수 있다', async () => {
+      const app = await expireWhileEditing();
+      const answer = holdMember();
+      // 서버는 대소문자를 가리지 않음
+      await login('Gachi@Example.com');
+      await waitFor(() => expect(app.getPathname()).toBe('/me/edit'));
+      await answer(MEMBER);
+      expect(await screen.findByDisplayValue('박가치')).toBeTruthy();
+
+      answers['PUT /api/me'] = (json) => ok({ ...MEMBER, name: json.name, version: 1 });
+      await press('저장');
+      expect(await screen.findByText('박가치')).toBeTruthy();
+      expect(screen.queryByLabelText('이름, 필수')).toBeNull();
+    });
+
+    it('다른 회원으로 로그인했을 때 앞사람의 데이터와 입력이 보이지 않는다', async () => {
+      const app = await expireWhileEditing();
+      const answer = holdMember();
+      await login(OTHER.email);
+      await waitFor(() => expect(app.getPathname()).toBe('/me/edit'));
+      const expectNoTrace = () => {
+        expect(screen.queryByDisplayValue('박가치')).toBeNull();
+        expect(screen.queryByText('김가치')).toBeNull();
+        expect(screen.queryByText(MEMBER.email)).toBeNull();
+        expect(screen.queryByText('010-1234-5678')).toBeNull();
+      };
+      // 누가 로그인했는지 알기 전에도 보이지 않아야 함
+      expectNoTrace();
+      await answer(OTHER);
+      expect(await screen.findByText('이다른')).toBeTruthy();
+      expectNoTrace();
+      await press('이름·연락처 바꾸기');
+      expect(screen.getByDisplayValue('이다른')).toBeTruthy();
+    });
+  });
 });

@@ -76,7 +76,7 @@ function Login() {
             }
             throw asFieldError(withRetryTime(error), 'LOGIN_FAILED', FORM_TOP);
           }
-          enter();
+          enter(values.email);
         }}
       >
         <TextField
@@ -121,7 +121,7 @@ function WithdrawalCancelDialog({ pending, onClose }: { pending: Pending | null;
       const json = toJson(values);
       await saveLogin(await apiFetch<LoginResponse>('/api/auth/withdrawal-cancellation', { method: 'POST', json }));
       onClose();
-      enter();
+      enter(values.email);
     } catch (error) {
       // 짧은 안내는 열린 창 뒤에 가려지므로 창을 닫고 알림
       onClose();
