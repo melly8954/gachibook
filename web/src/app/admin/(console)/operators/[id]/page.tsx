@@ -44,6 +44,10 @@ const PASSWORD_RESET: Action = {
   button: '초기화',
   done: '비밀번호를 초기화했습니다.',
 };
+const INACTIVE_PASSWORD_RESET: Action = {
+  ...PASSWORD_RESET,
+  result: '새 임시 비밀번호를 만듭니다. 계정을 재활성화해야 로그인할 수 있으며, 임시 비밀번호는 24시간 동안 쓸 수 있습니다.',
+};
 const OTP_RESET: Action = {
   key: 'otp-reset',
   name: 'OTP 등록 초기화',
@@ -154,7 +158,7 @@ function Operator({ api, detail, reload }: OperatorProps) {
 
   const { self, active, otpEnrolled, tempPasswordExpiresAt, lastLoginAt, createdAt } = detail;
   const actions: { action: Action; unavailable?: boolean }[] = [
-    { action: PASSWORD_RESET },
+    { action: active ? PASSWORD_RESET : INACTIVE_PASSWORD_RESET },
     { action: OTP_RESET, unavailable: !otpEnrolled },
     { action: active ? DEACTIVATE : ACTIVATE },
   ];
