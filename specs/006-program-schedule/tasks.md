@@ -128,7 +128,7 @@ description: "006 프로그램·일정 구현 작업 목록"
 
 - [ ] T038 [P] [US1] 정지 테스트 `{test}program/HostSuspensionProgramTest.java`: 정지하면 공개 프로그램이 모두 비공개가 되고 `version`이 오르며 해제해도 비공개다. 작성 중은 그대로다. 정지와 공개를 동시에 해도 정지된 호스트의 공개 프로그램은 0건(005 SC-002, research R3)
 - [ ] T039 [P] [US1] 탈퇴와 그만두기 테스트 `{test}program/HostLeaveProgramTest.java`: 공개 프로그램이 있으면 탈퇴는 422 `MEMBER_WITHDRAWAL_BLOCKED`, 그만두기는 422 `HOST_RESIGN_BLOCKED`이고 둘 다 `reasons`에 `PUBLIC_PROGRAM`. 비공개로 바꾸면 성공. 공개와 동시에 해도 탈퇴 유예나 그만둔 호스트의 공개 프로그램은 0건(004 FR-004, 005 FR-008)
-- [ ] T040 [P] [US1] 사진 정리 테스트 `{test}program/ProgramImageCleanupTest.java`: 24시간이 지나면 어느 프로그램에도 없는 사진만 행과 파일이 지워진다. 복제본에만 남은 사진과 삭제 표시된 프로그램의 사진은 남는다. 정리와 붙이기를 동시에 해도 붙은 사진의 파일이 없는 경우는 없다(research R8)
+- [ ] T040 [P] [US1] 사진 정리 테스트 `{test}program/ProgramImageCleanupTest.java`: 24시간이 지나면 어느 프로그램에도 없는 사진만 행과 파일이 지워진다. 복제본에만 남은 사진과 삭제 표시된 프로그램의 사진은 남는다. 정리와 붙이기를 동시에 해도 붙은 사진의 파일이 없는 경우는 없다. 007 단위 A가 먼저 병합됐으면 줄인 사진 두 장의 파일도 함께 지워진다(research R8, 007 research R8)
 - [ ] T041 [P] [US1] 개인정보 삭제 테스트: `{test}member/withdrawal/MemberPurgeJobTest.java`에 프로그램, 일정(취소 사유 포함), 회차, 사진을 더한다. 사진 정리까지 돌리면 그 호스트의 프로그램 데이터와 사진 파일이 0건이고 다른 호스트의 것은 남는다(004 SC-001, research R9)
 - [ ] T042 [P] [US1] 관리자 조회 테스트 `{test}host/suspension/AdminHostProgramTest.java`: 목록과 상세의 `publicProgramCount`, `GET /api/admin/hosts/{memberId}/programs`는 등록일 최신순이고 삭제 표시된 것은 빠진다. 없는 호스트는 404, 콘텐츠 담당은 403, 회원은 401. 호스트 목록의 공개 프로그램 수를 행마다 따로 조회하지 않는지 질의 수로 확인한다(research R13)
 
