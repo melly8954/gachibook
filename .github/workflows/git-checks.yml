@@ -62,6 +62,20 @@ jobs:
       - name: 커밋 메시지 검사
         run: bash scripts/check-commit.sh --range "origin/$BASE_REF..$HEAD_SHA"
 
+  check-migration:
+    # 릴리스 PR의 마이그레이션은 develop에 들어올 때 이미 검사됨
+    if: github.base_ref == 'develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # PR의 병합 결과 커밋과 그 첫 부모(대상 브랜치)를 비교
+      - name: 마이그레이션 번호 검사
+        run: bash scripts/check-migration.sh --base HEAD^1
+
   check-secret:
     runs-on: ubuntu-latest
     timeout-minutes: 5
