@@ -8,12 +8,16 @@ source "$(dirname "${BASH_SOURCE[0]}")/git-rules.sh"
 check_name() {
   # 로케일에 따라 [a-z]에 대문자가 섞이는 것 방지
   local LC_ALL=C
-  if [[ "$1" =~ ^($TYPES)/[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
+  if [[ "$1" =~ ^($TYPES)/(0[0-9]{2}-.+)$ ]]; then
+    # fix/404-page 같은 이름을 막지 않도록 0으로 시작하는 번호만 확인
+    error "브랜치 이름의 spec 번호 앞에 'spec-'이 없음: $1"
+    echo "    예: ${BASH_REMATCH[1]}/spec-${BASH_REMATCH[2]}" >&2
+  elif [[ "$1" =~ ^($TYPES)/[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
     pass "브랜치 이름: $1"
   else
     error "브랜치 이름이 '<type>/<설명>'이 아님: $1"
     echo "    type: ${TYPES//|/, }" >&2
-    echo "    설명: 영문 소문자, 숫자, 하이픈. 예: feat/008-cancel" >&2
+    echo "    설명: 영문 소문자, 숫자, 하이픈. 예: feat/spec-008-cancel" >&2
   fi
 }
 

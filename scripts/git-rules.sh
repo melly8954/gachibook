@@ -45,6 +45,10 @@ check_title() {
   if [[ "$summary" == *. ]]; then
     error "$label 끝에 마침표가 있음: $title"
   fi
+  # '404 화면 추가' 같은 제목과 구분하려고 0으로 시작하는 번호만 확인
+  if [[ "$summary" =~ ^0[0-9]{2}[[:space:]] ]]; then
+    warn "$label의 spec 번호 앞에 'spec'이 없음. 예: spec $summary"
+  fi
   if (( errors == before )); then pass "$label: $title"; fi
 }
 
