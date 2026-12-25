@@ -3,14 +3,19 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { safeNextPath } from '@/lib/auth/nextPath';
 
-/** 로그인이나 가입을 마친 뒤 할 일. 앞사람의 데이터를 비우고 원래 화면으로 돌아간다 (001 FR-009) */
+import { refreshAfterLogin } from './session';
+
+/**
+ * 로그인이나 가입을 마친 뒤 할 일. 원래 화면으로 돌아가고, 앞사람의 데이터가 있으면 비운다 (001 FR-009)
+ *
+ * 로그인했으면 그 이메일을 넘긴다. 넘기지 않으면 새 회원으로 본다.
+ */
 export function useEnter() {
   const goNext = useGoNext();
   const queryClient = useQueryClient();
-  return () => {
+  return (email?: string) => {
     goNext();
-    // 로그인 화면 아래에 남아 있던 화면은 새 로그인으로 다시 받음
-    void queryClient.resetQueries();
+    refreshAfterLogin(queryClient, email);
   };
 }
 

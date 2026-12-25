@@ -44,6 +44,24 @@ export async function saveLogin({ tokens }: LoginResponse): Promise<void> {
   await saveTokens(tokens);
 }
 
+/**
+ * 로그인 화면 아래에 남아 있던 화면의 데이터를 새 로그인으로 다시 받는다 (001 FR-009)
+ *
+ * 데이터를 비우면 그 화면의 양식도 사라진다. 그래서 만료되기 전과 같은 회원이면 비우지 않아 입력을 남기고,
+ * 다른 회원이거나 알 수 없으면 앞사람의 데이터와 입력이 보이지 않게 모두 비운다.
+ */
+export function refreshAfterLogin(queryClient: QueryClient, email?: string): void {
+  const previous = queryClient.getQueryData<MyInfo | null>(MEMBER_QUERY_KEY);
+  // 이메일은 회원마다 하나이고 바꿀 수 없음(004 FR-001). 서버는 소문자로 바꿔 보관함
+  if (!previous || previous.email !== email?.trim().toLowerCase()) {
+    void queryClient.resetQueries();
+    return;
+  }
+  // 받지 못한 데이터는 비워, 다시 받는 동안 로그인 안내가 남지 않게 함
+  void queryClient.resetQueries({ predicate: ({ state }) => state.data === undefined || state.status === 'error' });
+  void queryClient.invalidateQueries({ predicate: ({ state }) => state.data !== undefined });
+}
+
 /** 이 기기의 로그인을 끝내고 그 사람의 데이터를 모두 비운다 (004 screens 3장) */
 export async function endLogin(queryClient: QueryClient): Promise<void> {
   await clearTokens();
