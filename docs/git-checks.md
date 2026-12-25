@@ -72,13 +72,14 @@ e2e는 느려서 develop PR마다 실행하지 않는다. 대신 PR마다 필요
 - 필요하다고 판단해도 실행할지는 작업자가 정한다. 검사는 판단과 이유가 적혀 있는지만 본다.
 - 실행은 PR을 올린 뒤 GitHub에서 한다. develop PR에서는 자동으로 돌지 않으므로 직접 실행한다(5장). 여러 작업이 PC를 함께 쓰면 느려져 시간 초과로 실패하고,
   Safari 계열(webkit)은 PC에 없을 수 있기 때문이다. PC에서는 새로 쓴 테스트를 확인하거나 실패 원인을 찾을 때만 돌린다.
-- 실행한 뒤 코드가 바뀌었으면 다시 실행할지 판단한다. 결과는 실행 링크와 함께 PR 본문에 적는다.
+- 실행한 결과는 그 커밋의 PR 검사 목록에 `e2e (직접 실행)`으로 보인다. 커밋을 더 올리면 목록에서 사라지므로, 실행한 뒤 코드가 바뀌었으면
+  다시 실행할지 판단한다. 결과는 실행 링크와 함께 PR 본문에 적는다.
 - Claude는 PR을 만들면 판단을 본문에 적고, 필요하면 사용자에게 묻지 않고 바로 실행한다. 병합하기 전에는 그 뒤의 변경까지 보고 다시 판단하며,
   필요한 e2e가 통과하지 않았으면 병합하지 않고 알린다.
 
 ## 5. 코드 검사
 
-`.github/workflows/ci.yml`이 develop·main으로 가는 PR에서 lint, 테스트, 빌드를 실행한다.
+`.github/workflows/ci.yml`이 develop·main으로 가는 PR에서 lint, 테스트, 빌드를 실행한다. 웹 전체 e2e는 `.github/workflows/e2e.yml`이 따로 맡는다.
 
 | job | 확인하는 것 | develop PR에서 실행하는 경우 |
 |---|---|---|
@@ -86,14 +87,14 @@ e2e는 느려서 develop PR마다 실행하지 않는다. 대신 PR마다 필요
 | `web` | 웹과 공통 패키지의 lint, 타입 검사, 테스트, 웹 빌드 | `web/`, `packages/`, 루트 설정 변경 |
 | `mobile` | lint, 타입 검사, 테스트, 앱 번들 생성 | `mobile/`, `packages/`, 루트 설정 변경 |
 | `api-types` | `pnpm gen:api` 결과가 커밋된 파일과 같은지 | `server/`, `packages/api-types/`, 루트 설정 변경 |
-| `e2e` | 웹 전체 e2e | 실행하지 않음 |
+| `e2e` (`e2e.yml`) | 웹 전체 e2e | 실행하지 않음. 필요하면 직접 실행 |
 
 - 바뀐 파일로 job을 고르는 기준은 `scripts/changed-jobs.sh`에 있다. 목록에 없는 파일이 바뀌면 전부 실행하므로, 새 폴더를 만들면 여기에 추가한다.
   표에 없는 예외로, `scripts/`의 `.mjs`와 루트 ESLint 설정은 `web`이 확인하고, `ci.yml`과 이 스크립트를 바꾸면 전부 실행한다.
 - `changes`는 실행할 job을 고르는 준비 job이다.
 - develop → main PR에서는 다섯 job을 모두 실행한다.
-- `e2e`를 직접 실행하려면 GitHub의 Actions → ci → Run workflow에서 브랜치를 고른다. 명령으로는 `gh workflow run ci.yml --ref <브랜치>`다.
-  직접 실행한 결과는 확인용이며, main PR의 필수 검사를 대신하지 않는다.
+- `e2e`를 직접 실행하려면 GitHub의 Actions → e2e → Run workflow에서 브랜치를 고른다. 명령으로는 `gh workflow run e2e.yml --ref <브랜치>`다.
+  그 브랜치에 `e2e.yml`이 없으면 develop을 먼저 합친다. 직접 실행한 결과는 확인용이며, main PR의 필수 검사를 대신하지 않는다.
 - `web/e2e/`에 테스트가 없으면 `e2e`는 "테스트 없음"을 표시하고 통과한다.
 - 병합한 뒤에는 다시 실행하지 않는다. 보호 규칙이 develop 최신화를 요구해 병합 전에 같은 내용을 이미 검사했기 때문이다.
 - 앱 화면의 실제 동작은 확인하지 않는다. Android 실기기로 확인한다(constitution "개발 환경 제약").
