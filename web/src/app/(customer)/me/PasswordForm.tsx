@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  newPassword,
+  PASSWORD_HINT,
+  PASSWORD_MISMATCH,
+  passwordConfirm,
+  withRetryTime,
+} from '@gachibook/shared/member';
 import { z } from 'zod';
 
 import { useToast } from '@/components/feedback/Toast';
@@ -7,8 +14,6 @@ import { AppForm } from '@/components/form/AppForm';
 import { TextField } from '@/components/form/fields';
 import { SubmitButton } from '@/components/form/SubmitButton';
 import { apiFetch } from '@/lib/api/client';
-import { withRetryTime } from '@/lib/member/errors';
-import { newPassword, PASSWORD_HINT, PASSWORD_MISMATCH, passwordConfirm } from '@/lib/member/schema';
 import { useSetMember, type MyInfo } from '@/lib/member/session';
 
 const schema = z

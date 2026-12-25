@@ -1,4 +1,4 @@
-import { asFieldError, FORM_TOP, retryAfterSeconds } from '@/lib/form/asFieldError';
+import { asFieldError, FORM_TOP, retryAfterSeconds } from '../api/asFieldError';
 
 /** 사람이 읽는 남은 시간. 1분까지는 초로, 넘으면 올림한 분으로 적는다 */
 export const remainingTime = (seconds: number): string => (seconds <= 60 ? `${seconds}초` : `${Math.ceil(seconds / 60)}분`);

@@ -4,3 +4,12 @@ jest.mock('@/lib/config', () => ({ config: { apiUrl: 'http://localhost:8080', we
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
+
+jest.mock('expo-secure-store', () => {
+  const mockItems = new Map();
+  return {
+    getItemAsync: jest.fn(async (key) => mockItems.get(key) ?? null),
+    setItemAsync: jest.fn(async (key, value) => void mockItems.set(key, value)),
+    deleteItemAsync: jest.fn(async (key) => void mockItems.delete(key)),
+  };
+});

@@ -23,6 +23,8 @@ type ButtonProps = {
   children: string;
   onPress?: () => void;
   variant?: Variant;
+  /** 종류가 정한 글자색 대신 쓸 색. 로그아웃처럼 눈에 덜 띄어야 하는 글자 버튼에 쓴다 */
+  tone?: TextTone;
   disabled?: boolean;
   /** 처리 중. 폭을 그대로 두고 회전 표시를 보이며 누를 수 없다 */
   loading?: boolean;
@@ -34,6 +36,7 @@ export function Button({
   children,
   onPress,
   variant = 'secondary',
+  tone: ownTone,
   disabled = false,
   loading = false,
   className = '',
@@ -57,7 +60,7 @@ export function Button({
     >
       <AppText
         bold
-        tone={blocked ? 'disabled' : pressed ? pressedTone : tone}
+        tone={blocked ? 'disabled' : (ownTone ?? (pressed ? pressedTone : tone))}
         className={`text-center ${loading ? 'opacity-0' : ''}`}
       >
         {children}

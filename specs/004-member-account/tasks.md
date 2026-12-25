@@ -170,19 +170,19 @@ description: "004 회원 계정 구현 작업 목록"
 
 **구현 브랜치**: `feat/004-app` (Phase 6과 7을 함께)
 
-- [ ] T062 [US1] 시험(research R5): Android 실기기의 Expo Go에서 `exp://<PC IP>:8081/--/password-reset/confirm#token=…`을 열어 Expo Router가 `#` 뒤 값을 읽는지 확인한다. 꺼져 있던 앱과 켜져 있던 앱에서 모두 본다. 읽지 못하면 앱 링크만 쿼리로 받는다. Expo Go에는 `gachibook://`이 등록되지 않으므로 그 주소는 개발 빌드가 생길 때(009) 확인한다. 결과를 `specs/004-member-account/research.md` R5에 적고 임시 코드는 지운다
+- [X] T062 [US1] 시험(research R5): Android 실기기의 Expo Go에서 `exp://<PC IP>:8081/--/password-reset/confirm#token=…`을 열어 Expo Router가 `#` 뒤 값을 읽는지 확인한다. 꺼져 있던 앱과 켜져 있던 앱에서 모두 본다. 읽지 못하면 앱 링크만 쿼리로 받는다. Expo Go에는 `gachibook://`이 등록되지 않으므로 그 주소는 개발 빌드가 생길 때(009) 확인한다. 결과를 `specs/004-member-account/research.md` R5에 적고 임시 코드는 지운다
 
 ### Tests for 단위 D ⚠️
 
-- [ ] T063 [P] [US1] 로그인 상태 테스트 `mobile/src/lib/member/session.test.ts`: 앱을 다시 켜면 저장한 토큰으로 로그인되어 있다. 401이면 갱신은 한 번만 하고 원래 요청을 다시 보낸다. 갱신이 401일 때만 토큰을 지우고, 네트워크가 끊기면 지우지 않는다. 로그아웃, 탈퇴, 다른 계정으로 로그인하면 이전 토큰과 불러 둔 데이터를 비운다(contracts/screens.md 3장)
+- [X] T063 [P] [US1] 로그인 상태 테스트 `mobile/src/lib/member/session.test.ts`: 앱을 다시 켜면 저장한 토큰으로 로그인되어 있다. 401이면 갱신은 한 번만 하고 원래 요청을 다시 보낸다. 갱신이 401일 때만 토큰을 지우고, 네트워크가 끊기면 지우지 않는다. 로그아웃, 탈퇴, 다른 계정으로 로그인하면 이전 토큰과 불러 둔 데이터를 비운다(contracts/screens.md 3장)
 
 ### Implementation for 단위 D
 
-- [ ] T064 [US1] `expo install expo-secure-store`로 `mobile/package.json`에 더하고, `mobile/src/lib/member/tokenStore.ts`와 `session.ts`를 만들어 001의 `mobile/src/lib/api/client.ts`에 잇는다. 모든 요청에 `X-Client-Type: APP`을 붙인다. 토큰은 secure-store에만 둔다. 서버에 닿지 않아도 로그아웃하면 기기의 토큰은 지운다(T063, research R1, R2)
-- [ ] T065 [US1] C-07 `mobile/src/app/login.tsx`: 웹과 같되 "로그인 유지" 선택이 없다. 로그인한 뒤 원래 화면으로 돌아간다(001 T094). 화면 참고: ui-design 2·6·8·9장, 시안 C-07(T064)
-- [ ] T066 [US1] C-08 `mobile/src/app/signup.tsx`와 `mobile/src/components/member/EmailVerification.tsx`: 응답별 처리는 웹과 같다. 약관 전문(C-15)을 보고 돌아와도 입력이 남는다. 이미 로그인했으면 C-07처럼 보낸다. 화면 참고: ui-design 2·6·8·9장, 시안 C-08(T064)
-- [ ] T067 [P] [US1] C-09, C-10 `mobile/src/app/password-reset/index.tsx`, `mobile/src/app/password-reset/confirm.tsx`: 토큰은 T062에서 정한 방법으로 읽는다. 응답별 처리는 웹과 같다(contracts/screens.md 2장). 화면 참고: ui-design 2·6·8장, 시안 C-09·C-10(T062, T064)
-- [ ] T068 [US1] C-11 `mobile/src/app/(tabs)/me.tsx`와 `mobile/src/components/member/`의 이름·연락처 양식, 비밀번호 양식, 탈퇴 확인 창: 내용과 동작은 웹과 같다. 화면 모드는 001의 앱 선택 부품을 쓴다. 화면 참고: ui-design 2·6·8장, 시안 C-11·C-11g(T064)
+- [X] T064 [US1] `expo install expo-secure-store`로 `mobile/package.json`에 더하고, `mobile/src/lib/member/tokenStore.ts`와 `session.ts`를 만들어 001의 `mobile/src/lib/api/client.ts`에 잇는다. 모든 요청에 `X-Client-Type: APP`을 붙인다. 토큰은 secure-store에만 둔다. 서버에 닿지 않아도 로그아웃하면 기기의 토큰은 지운다(T063, research R1, R2)
+- [X] T065 [US1] C-07 `mobile/src/app/login.tsx`: 웹과 같되 "로그인 유지" 선택이 없다. 로그인한 뒤 원래 화면으로 돌아간다(001 T094). 화면 참고: ui-design 2·6·8·9장, 시안 C-07(T064)
+- [X] T066 [US1] C-08 `mobile/src/app/signup.tsx`와 `mobile/src/components/member/EmailVerification.tsx`: 응답별 처리는 웹과 같다. 약관 전문(C-15)을 보고 돌아와도 입력이 남는다. 이미 로그인했으면 C-07처럼 보낸다. 화면 참고: ui-design 2·6·8·9장, 시안 C-08(T064)
+- [X] T067 [P] [US1] C-09, C-10 `mobile/src/app/password-reset/index.tsx`, `mobile/src/app/password-reset/confirm.tsx`: 토큰은 T062에서 정한 방법으로 읽는다. 응답별 처리는 웹과 같다(contracts/screens.md 2장). 화면 참고: ui-design 2·6·8장, 시안 C-09·C-10(T062, T064)
+- [X] T068 [US1] C-11 `mobile/src/app/(tabs)/me.tsx`와 `mobile/src/components/member/`의 이름·연락처 양식, 비밀번호 양식, 탈퇴 확인 창: 내용과 동작은 웹과 같다. 화면 모드는 001의 앱 선택 부품을 쓴다. 화면 참고: ui-design 2·6·8장, 시안 C-11·C-11g(T064)
 
 **Checkpoint**: T063이 통과하고, Android 실기기에서 C-07~C-11을 라이트·다크로 문서, 시안과 비교했다. iOS는 001이 정한 범위를 따른다.
 
@@ -192,9 +192,9 @@ description: "004 회원 계정 구현 작업 목록"
 
 **Purpose**: 전체를 quickstart로 확인하고 문서를 맞춘다.
 
-- [ ] T069 [quickstart.md](quickstart.md) 1장대로 빈 개발 DB에서 웹과 앱으로 가입부터 탈퇴 철회까지 해 보고, 다른 점이 있으면 quickstart를 고친다
-- [ ] T070 [quickstart.md](quickstart.md) 2·3장의 모든 행이 테스트나 실기기 확인에 있는지 대조하고, 빠진 것이 있으면 더한다. 4장의 행은 그 spec으로 넘긴다고 PR에 적는다
-- [ ] T071 Resend 키가 있으면 `resend` 설정으로 인증 코드와 재설정 메일을 한 번씩 받아 본다. 키와 도메인은 사용자가 준비하며, 없으면 배포할 때 확인한다고 PR에 적는다([research.md](research.md) R6)
+- [X] T069 [quickstart.md](quickstart.md) 1장대로 빈 개발 DB에서 웹과 앱으로 가입부터 탈퇴 철회까지 해 보고, 다른 점이 있으면 quickstart를 고친다
+- [X] T070 [quickstart.md](quickstart.md) 2·3장의 모든 행이 테스트나 실기기 확인에 있는지 대조하고, 빠진 것이 있으면 더한다. 4장의 행은 그 spec으로 넘긴다고 PR에 적는다
+- [X] T071 Resend 키가 있으면 `resend` 설정으로 인증 코드와 재설정 메일을 한 번씩 받아 본다. 키와 도메인은 사용자가 준비하며, 없으면 배포할 때 확인한다고 PR에 적는다([research.md](research.md) R6)
 
 ---
 

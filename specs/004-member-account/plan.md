@@ -102,7 +102,7 @@ server/src/main/java/com/gachibook/
 
 server/src/main/resources/db/migration/   # 테이블 여섯 개, terms_consent의 외래 키
 
-packages/shared/src/format/  # 연락처 표시
+packages/shared/src/            # 연락처 표시(format), 웹과 앱이 함께 쓰는 입력 규칙과 오류 문구(member)
 
 web/src/
 ├── app/(customer)/          # login, signup, password-reset, password-reset/confirm, me

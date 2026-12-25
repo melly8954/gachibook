@@ -1,7 +1,8 @@
 'use client';
 
 import type { components } from '@gachibook/api-types';
-import { ApiClientError } from '@gachibook/shared';
+import { ApiClientError, retryAfterSeconds } from '@gachibook/shared';
+import { remainingTime } from '@gachibook/shared/member';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useFormContext } from 'react-hook-form';
@@ -10,8 +11,6 @@ import { TextField } from '@/components/form/fields';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { useActionError } from '@/lib/api/useActionError';
-import { retryAfterSeconds } from '@/lib/form/asFieldError';
-import { remainingTime } from '@/lib/member/errors';
 import { useWithNext } from '@/lib/member/useEnter';
 import { useMailLimit } from '@/lib/member/useMailLimit';
 import { useSecondsLeft } from '@/lib/useSecondsLeft';

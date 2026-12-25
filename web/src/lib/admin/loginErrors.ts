@@ -1,4 +1,4 @@
-import { asFieldError, FORM_TOP, retryAfterSeconds } from '@/lib/form/asFieldError';
+import { asFieldError, FORM_TOP, retryAfterSeconds } from '@gachibook/shared';
 
 /** 연속 실패로 막힌 오류에 남은 시간을 붙여 양식 위에 보인다. 다른 오류는 그대로 둔다 (002 A-01, FR-005) */
 export const withRetryTime = (error: unknown): unknown =>

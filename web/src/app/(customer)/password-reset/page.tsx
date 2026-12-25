@@ -1,6 +1,8 @@
 'use client';
 
 import type { components } from '@gachibook/api-types';
+import { retryAfterSeconds } from '@gachibook/shared';
+import { email, remainingTime } from '@gachibook/shared/member';
 import { useState } from 'react';
 import { z } from 'zod';
 
@@ -11,9 +13,6 @@ import { BottomAction } from '@/components/member/BottomAction';
 import { Notice } from '@/components/member/Notice';
 import { SubmitButton } from '@/components/form/SubmitButton';
 import { apiFetch } from '@/lib/api/client';
-import { retryAfterSeconds } from '@/lib/form/asFieldError';
-import { remainingTime } from '@/lib/member/errors';
-import { email } from '@/lib/member/schema';
 import { useMailLimit } from '@/lib/member/useMailLimit';
 
 type Requested = components['schemas']['PasswordResetRequested'];

@@ -1,6 +1,7 @@
 'use client';
 
 import { formatPhone } from '@gachibook/shared';
+import { name, phone, PHONE_PLACEHOLDER } from '@gachibook/shared/member';
 import { z } from 'zod';
 
 import { useToast } from '@/components/feedback/Toast';
@@ -8,7 +9,6 @@ import { AppForm } from '@/components/form/AppForm';
 import { TextField } from '@/components/form/fields';
 import { SubmitButton } from '@/components/form/SubmitButton';
 import { apiFetch } from '@/lib/api/client';
-import { name, phone, PHONE_PLACEHOLDER } from '@/lib/member/schema';
 import { useSetMember, type MyInfo } from '@/lib/member/session';
 
 // 화면이 새로 읽은 version이 고치던 옛 값에 붙지 않게 양식의 값으로 함께 듦 (001 FR-022)

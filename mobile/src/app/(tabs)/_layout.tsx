@@ -14,7 +14,6 @@ const TABS = [
   { name: 'programs', title: '검색', icon: Search },
   // TODO: 경로 확정 (specs/008-booking)
   { name: 'bookings', title: '내 예약', icon: CalendarDays },
-  // TODO: 경로 확정 (specs/004-member-account)
   { name: 'me', title: '내 정보', icon: UserRound },
 ];
 
