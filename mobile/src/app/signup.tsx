@@ -23,6 +23,7 @@ import { CheckboxField, TextField } from '@/components/form/fields';
 import { Screen } from '@/components/layout/Screen';
 import { Skeleton } from '@/components/list/Skeleton';
 import { EmailVerification, NOT_VERIFIED, type EmailStatus } from '@/components/member/EmailVerification';
+import { FormHeading } from '@/components/member/FormHeading';
 import { GuestOnly } from '@/components/member/GuestOnly';
 import { Notice } from '@/components/member/Notice';
 import { AppText } from '@/components/ui/AppText';
@@ -157,6 +158,9 @@ function Signup() {
       leaveOnSaved
       footer={<SignupButton />}
     >
+      <View className="pt-2">
+        <FormHeading title="이메일부터 인증할게요" description="가입에 쓸 이메일로 인증 코드를 보내 드려요." />
+      </View>
       <EmailVerification status={emailStatus} onChange={setEmailStatus} />
       <TextField
         name="password"

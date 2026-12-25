@@ -1,11 +1,12 @@
 'use client';
 
+import { Settings } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { AREAS } from '@/lib/area/area';
 
-import { CUSTOMER_TABS, isInTab, isTabPath } from './customerTabs';
+import { CUSTOMER_TABS, isInTab, isTabPath, SETTINGS_PATH } from './customerTabs';
 
 /** 손님 웹의 뼈대. 768px부터 상단 메뉴, 그보다 좁으면 하단 탭 (ui-design 5·6장) */
 export function CustomerFrame({ children }: { children: React.ReactNode }) {
@@ -30,6 +31,14 @@ export function CustomerFrame({ children }: { children: React.ReactNode }) {
               </Link>
             ))}
           </nav>
+          <Link
+            href={SETTINGS_PATH}
+            aria-label="설정"
+            aria-current={pathname === SETTINGS_PATH ? 'page' : undefined}
+            className="-mr-3 ml-auto flex size-12 items-center justify-center self-center text-text-muted aria-[current]:text-primary"
+          >
+            <Settings aria-hidden className="size-6" />
+          </Link>
         </div>
       </header>
       <main className={`mx-auto max-w-[1248px] px-4 pb-6 md:px-6 md:pt-8 ${showTabs ? 'max-md:pb-24' : ''}`}>

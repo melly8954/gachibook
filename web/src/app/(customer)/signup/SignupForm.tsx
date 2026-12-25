@@ -22,6 +22,7 @@ import { CheckboxField, TextField } from '@/components/form/fields';
 import { SubmitButton } from '@/components/form/SubmitButton';
 import { QueryView } from '@/components/list/QueryView';
 import { BottomAction } from '@/components/member/BottomAction';
+import { FormHeading } from '@/components/member/FormHeading';
 import { Notice } from '@/components/member/Notice';
 import { apiFetch } from '@/lib/api/client';
 import { useEnter } from '@/lib/member/useEnter';
@@ -128,6 +129,11 @@ export function SignupForm() {
             enter();
           }}
         >
+          <FormHeading
+            title="이메일부터 인증할게요"
+            description="가입에 쓸 이메일로 인증 코드를 보내 드려요."
+            className="pt-2 md:hidden"
+          />
           <EmailVerification status={emailStatus} onChange={setEmailStatus} />
           <TextField
             name="password"

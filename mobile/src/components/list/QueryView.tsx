@@ -1,5 +1,6 @@
 import { errorKind, POLITE_COPY } from '@gachibook/shared';
 import type { UseQueryResult } from '@tanstack/react-query';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { ErrorScreen } from '@/components/error/ErrorScreen';
@@ -19,9 +20,11 @@ type QueryViewProps<T> = {
 
 /** 서버 데이터의 불러오는 중, 실패와 다시 시도, 내용을 나누어 보인다 (001 FR-013) */
 export function QueryView<T>({ query, loading = <Skeleton />, fresh = false, children }: QueryViewProps<T>) {
-  const { data, error, isFetchedAfterMount, isFetching, refetch } = query;
+  const { data, dataUpdatedAt, error, isFetching, refetch } = query;
+  const [openedAt] = useState(() => Date.now());
   useRefetchOnFocus({ error, refetch });
-  const usable = data !== undefined && (!fresh || isFetchedAfterMount);
+  // 다시 로그인하면 받은 횟수가 0부터 다시 세어지므로 isFetchedAfterMount 대신 받은 시각을 비교
+  const usable = data !== undefined && (!fresh || dataUpdatedAt >= openedAt);
 
   if (error && (!usable || errorKind(error) !== 'temporary')) {
     return <ErrorScreen error={error} onRetry={() => void refetch()} />;

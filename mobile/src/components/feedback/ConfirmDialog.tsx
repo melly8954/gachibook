@@ -1,4 +1,4 @@
-import { Modal, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, ScrollView, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -10,15 +10,15 @@ type ConfirmDialogProps = {
   body?: string;
   /** 글만으로 부족할 때 `body` 대신 넣는 내용 */
   children?: React.ReactNode;
-  /** "확인"이 아니라 처리 이름. 예: 예약 취소 */
-  confirmLabel: string;
+  /** "확인"이 아니라 처리 이름. 예: 예약 취소. 없으면 닫기만 있는 알림 창이다 */
+  confirmLabel?: string;
   /** 되돌리는 처리처럼 위험하지 않으면 primary */
   confirmVariant?: 'danger' | 'primary';
   confirmDisabled?: boolean;
   closeLabel?: string;
   /** 처리 중. 창을 닫거나 다시 누를 수 없다 */
   pending?: boolean;
-  onConfirm: () => void;
+  onConfirm?: () => void;
   onClose: () => void;
 };
 
@@ -53,10 +53,13 @@ export function ConfirmDialog({
         }
       }}
     >
-      <View className="flex-1 items-center justify-center bg-black/40 px-4">
-        <View
+      {/* 입력 칸이 있는 창에서 키보드가 칸과 버튼을 가리지 않게 하고, 그래도 좁으면 창 안에서 스크롤 */}
+      <KeyboardAvoidingView behavior="padding" className="flex-1 items-center justify-center bg-black/40 px-4">
+        <ScrollView
           accessibilityViewIsModal
-          className="w-full max-w-[400px] rounded-card border border-transparent bg-card p-6 shadow-floating dark:shadow-none dark:border-divider"
+          keyboardShouldPersistTaps="handled"
+          className="my-4 w-full max-w-[400px] grow-0 rounded-card border border-transparent bg-card shadow-floating dark:shadow-none dark:border-divider"
+          contentContainerClassName="p-6"
         >
           <AppText accessibilityRole="header" variant="title">
             {title}
@@ -68,15 +71,17 @@ export function ConfirmDialog({
           )}
           {children && <View className="mt-2 gap-2">{children}</View>}
           <View className="mt-5 gap-2">
-            <Button variant={confirmVariant} onPress={onConfirm} loading={pending} disabled={confirmDisabled}>
-              {confirmLabel}
-            </Button>
+            {confirmLabel && (
+              <Button variant={confirmVariant} onPress={onConfirm} loading={pending} disabled={confirmDisabled}>
+                {confirmLabel}
+              </Button>
+            )}
             <Button onPress={onClose} disabled={pending}>
               {closeLabel}
             </Button>
           </View>
-        </View>
-      </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

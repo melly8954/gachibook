@@ -10,6 +10,8 @@ export const CUSTOMER_TABS = [
   { href: '/me', label: '내 정보', icon: UserRound },
 ];
 
+export const SETTINGS_PATH = '/settings';
+
 export const isTabPath = (pathname: string) => CUSTOMER_TABS.some((tab) => tab.href === pathname);
 
 export const isInTab = (pathname: string, href: string) =>

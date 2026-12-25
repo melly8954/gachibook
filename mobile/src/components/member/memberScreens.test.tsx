@@ -2,9 +2,12 @@ import { Stack } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
 import TabsLayout from '@/app/(tabs)/_layout';
+import BookingsScreen from '@/app/(tabs)/bookings';
 import MeScreen from '@/app/(tabs)/me';
 import LoginScreen from '@/app/login';
+import MeEditScreen from '@/app/me/edit';
 import PasswordResetConfirmScreen from '@/app/password-reset/confirm';
+import SettingsScreen from '@/app/settings';
 import SignupScreen from '@/app/signup';
 import { ToastProvider } from '@/components/feedback/Toast';
 import { Screen } from '@/components/layout/Screen';
@@ -68,10 +71,16 @@ const open = (initialUrl: string) =>
         unstable_settings: { anchor: '(tabs)' },
       },
       '(tabs)/_layout': TabsLayout,
-      '(tabs)/index': () => <AppText>홈 내용</AppText>,
+      '(tabs)/index': () => (
+        <Screen tab title="홈">
+          <AppText>홈 내용</AppText>
+        </Screen>
+      ),
       '(tabs)/programs': () => null,
-      '(tabs)/bookings': () => null,
+      '(tabs)/bookings': BookingsScreen,
       '(tabs)/me': MeScreen,
+      'me/edit': MeEditScreen,
+      settings: SettingsScreen,
       login: LoginScreen,
       signup: SignupScreen,
       'password-reset/index': () => <AppText>재설정 요청</AppText>,
@@ -95,8 +104,7 @@ describe('C-07 로그인', () => {
 
   it('001 FR-009: 로그인하면 원래 화면으로 돌아가 그 회원으로 보인다', async () => {
     const app = await open('/me');
-    await screen.findByText('로그인하고 예약을 관리해 보세요');
-    await press('로그인');
+    await waitFor(() => expect(app.getPathname()).toBe('/login'));
     await login();
     expect(await screen.findByText('김가치')).toBeTruthy();
     expect(app.getPathname()).toBe('/me');
@@ -215,11 +223,81 @@ describe('C-10 새 비밀번호', () => {
   });
 });
 
-describe('C-11 내 정보', () => {
+describe('001 FR-023: 로그인 전', () => {
+  const pressTab = async (name: string) => {
+    await screen.findByText('홈 내용');
+    await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${name}`) }));
+  };
+
+  it.each([
+    ['내 정보', '/me'],
+    ['내 예약', '/bookings'],
+  ])('%s 탭을 누르면 로그인 화면이 열리고, 뒤로 가면 보던 탭이 나온다', async (tab, path) => {
+    const app = await open('/');
+    await pressTab(tab);
+    await waitFor(() => expect(app.getPathname()).toBe('/login'));
+    expect(app.getSearchParams()).toEqual({ next: path });
+    await press('뒤로 가기');
+    await waitFor(() => expect(app.getPathname()).toBe('/'));
+    expect(screen.getByText('홈 내용')).toBeTruthy();
+  });
+
+  it('탭에서 로그인하면 누른 탭이 열리고, 로그아웃한 뒤 다시 로그인해도 열린다', async () => {
+    const app = await open('/');
+    const login = async () => {
+      await screen.findByLabelText('비밀번호');
+      await type('이메일', 'gachi@example.com');
+      await type('비밀번호', 'Gachi-2026!');
+      await press('로그인');
+    };
+    await pressTab('내 정보');
+    await login();
+    expect(await screen.findByText('김가치')).toBeTruthy();
+    expect(app.getPathname()).toBe('/me');
+
+    await press('로그아웃');
+    await press('닫기');
+    expect(app.getPathname()).toBe('/me');
+    await press('로그아웃');
+    const buttons = screen.getAllByRole('button', { name: '로그아웃' });
+    await fireEvent.press(buttons[buttons.length - 1]);
+    await waitFor(() => expect(app.getPathname()).toBe('/'));
+    expect(await readTokens()).toBeNull();
+
+    await pressTab('내 정보');
+    await waitFor(() => expect(app.getPathname()).toBe('/login'));
+    await login();
+    expect(await screen.findByText('김가치')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('link', { name: /^김가치/ }));
+    await waitFor(() => expect(app.getPathname()).toBe('/me/edit'));
+    expect(await screen.findByText('이름·연락처 바꾸기')).toBeTruthy();
+  });
+
+  it.each(['/me', '/me/edit', '/bookings'])('%s를 바로 열어도 로그인 화면을 거치고, 뒤로 가면 홈이다', async (path) => {
+    const app = await open(path);
+    await waitFor(() => expect(app.getPathname()).toBe('/login'));
+    expect(app.getSearchParams()).toEqual({ next: path });
+    await press('뒤로 가기');
+    await waitFor(() => expect(app.getPathname()).toBe('/'));
+    expect(await screen.findByText('홈 내용')).toBeTruthy();
+  });
+
+  it('004 C-17: 톱니바퀴로 설정을 열어 화면 모드와 약관을 본다', async () => {
+    const app = await open('/');
+    await screen.findByText('홈 내용');
+    await press('설정');
+    await waitFor(() => expect(app.getPathname()).toBe('/settings'));
+    expect(await screen.findByText('화면 모드')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('link', { name: '약관 및 개인정보' }));
+    await waitFor(() => expect(app.getPathname()).toBe('/terms/service'));
+  });
+});
+
+describe('C-18 회원 정보 수정', () => {
   beforeEach(() => saveTokens(TOKENS));
 
   it('001 FR-012: 고치던 양식을 접거나 다른 양식을 열면 묻는다', async () => {
-    await open('/me');
+    await open('/me/edit');
     await screen.findByText('010-1234-5678');
     await press('이름·연락처 바꾸기');
     await type('이름, 필수', '박가치');
@@ -235,7 +313,7 @@ describe('C-11 내 정보', () => {
 
   it('이름을 저장하면 양식을 접고 바뀐 이름을 보인다', async () => {
     answers['PUT /api/me'] = (json) => ok({ ...MEMBER, name: json.name, version: 1 });
-    await open('/me');
+    await open('/me/edit');
     await screen.findByText('김가치');
     await press('이름·연락처 바꾸기');
     await type('이름, 필수', '박가치');
@@ -245,15 +323,29 @@ describe('C-11 내 정보', () => {
     expect(sentTo('PUT /api/me')).toEqual([{ name: '박가치', phone: '010-1234-5678', version: 0 }]);
   });
 
-  it('004 FR-004: 탈퇴하면 로그인 전 모습과 삭제 예정 시각을 보인다', async () => {
-    await open('/me');
+  it('004 FR-004: 문구를 입력해야 탈퇴하고, 삭제 예정 시각을 알린 뒤 홈으로 간다', async () => {
+    const app = await open('/me/edit');
     await screen.findByText('김가치');
     await press('회원 탈퇴');
+    const pressLast = () => {
+      const buttons = screen.getAllByRole('button', { name: '회원 탈퇴' });
+      return fireEvent.press(buttons[buttons.length - 1]);
+    };
+    await pressLast();
     await screen.findByText(/2027년 1월 1일.*개인정보를 삭제해요/);
-    const buttons = screen.getAllByRole('button', { name: '회원 탈퇴' });
-    await fireEvent.press(buttons[buttons.length - 1]);
-    expect(await screen.findByText(/^탈퇴했어요\. 2027년 1월 1일/)).toBeTruthy();
+    const phrase = "계속하려면 '탈퇴하겠습니다'를 입력해 주세요";
+    await type(phrase, '탈퇴');
+    await pressLast();
+    expect(sentTo('POST /api/me/withdrawal')).toEqual([]);
+
+    await type(phrase, ' 탈퇴하겠습니다 ');
+    await pressLast();
+    expect(await screen.findByText('탈퇴했어요')).toBeTruthy();
+    expect(screen.getByText(/^2027년 1월 1일.*탈퇴를 철회할 수 있어요/)).toBeTruthy();
     expect(screen.queryByText('김가치')).toBeNull();
     expect(await readTokens()).toBeNull();
+    expect(app.getPathname()).toBe('/me/edit');
+    await press('닫기');
+    await waitFor(() => expect(app.getPathname()).toBe('/'));
   });
 });
