@@ -1,7 +1,7 @@
 'use client';
 
 import type { components } from '@gachibook/api-types';
-import { errorKind } from '@gachibook/shared';
+import { asFieldError, errorKind, FORM_TOP } from '@gachibook/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { QRCodeSVG } from 'qrcode.react';
@@ -19,7 +19,6 @@ import { AUTH_API, readStage, sendStep, stageOf, stageUrl, type LoginStage } fro
 import { apiFetch } from '@/lib/api/client';
 import { useActionError } from '@/lib/api/useActionError';
 import { useArea } from '@/lib/area/AreaProvider';
-import { asFieldError, FORM_TOP } from '@/lib/form/asFieldError';
 
 type OtpEnrollment = components['schemas']['OtpEnrollmentResponse'];
 

@@ -1,7 +1,7 @@
 'use client';
 
 import type { components } from '@gachibook/api-types';
-import { formatMoney, formatPriceRange } from '@gachibook/shared';
+import { asFieldError, formatMoney, formatPriceRange } from '@gachibook/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, TriangleAlert } from 'lucide-react';
 import { z } from 'zod';
@@ -19,7 +19,6 @@ import { ReorderableTable } from '@/components/list/ReorderableTable';
 import { RowActions } from '@/components/list/RowActions';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
-import { asFieldError } from '@/lib/form/asFieldError';
 import { NEW_ROW, useInlineEdit } from '@/lib/list/useInlineEdit';
 
 type PriceRange = components['schemas']['AdminPriceRange'];

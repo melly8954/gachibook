@@ -1,8 +1,8 @@
+import { remainingTime } from '@gachibook/shared/member';
 import { useCallback, useState } from 'react';
 
 import { useSecondsLeft } from '@/lib/useSecondsLeft';
 
-import { remainingTime } from './errors';
 
 type Limit = { until: number; rejected: boolean };
 

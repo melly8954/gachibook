@@ -1,6 +1,6 @@
 'use client';
 
-import { ApiClientError, errorKind, type TermsType } from '@gachibook/shared';
+import { ApiClientError, asFieldError, errorKind, type TermsType } from '@gachibook/shared';
 import { useQuery } from '@tanstack/react-query';
 import { TriangleAlert } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -12,7 +12,6 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import type { PagedResult } from '@/components/list/PagedList';
 import { ButtonLink } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
-import { asFieldError } from '@/lib/form/asFieldError';
 
 import { TERMS_API, termsListPath, type AdminTermsSummary } from './adminTerms';
 import { TermsForm, type TermsValues } from './TermsForm';

@@ -2,6 +2,16 @@
 
 import type { components } from '@gachibook/api-types';
 import { ApiClientError, TERMS_KINDS, type TermsType } from '@gachibook/shared';
+import {
+  email,
+  name,
+  newPassword,
+  PASSWORD_HINT,
+  PASSWORD_MISMATCH,
+  passwordConfirm,
+  phone,
+  PHONE_PLACEHOLDER,
+} from '@gachibook/shared/member';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
@@ -14,16 +24,6 @@ import { QueryView } from '@/components/list/QueryView';
 import { BottomAction } from '@/components/member/BottomAction';
 import { Notice } from '@/components/member/Notice';
 import { apiFetch } from '@/lib/api/client';
-import {
-  email,
-  name,
-  newPassword,
-  PASSWORD_HINT,
-  PASSWORD_MISMATCH,
-  passwordConfirm,
-  phone,
-  PHONE_PLACEHOLDER,
-} from '@/lib/member/schema';
 import { useEnter } from '@/lib/member/useEnter';
 
 import { EmailVerification, NOT_VERIFIED, type EmailStatus } from './EmailVerification';

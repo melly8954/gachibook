@@ -1,5 +1,5 @@
 import type { ErrorCode } from '@gachibook/api-types';
-import { ApiClientError } from '@gachibook/shared';
+import { ApiClientError } from './parseResponse';
 
 /** 양식의 칸 이름이 아닌 값. 오류를 양식 위에 보이게 한다 */
 export const FORM_TOP = 'form';

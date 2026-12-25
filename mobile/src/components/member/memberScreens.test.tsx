@@ -1,0 +1,259 @@
+import { Stack } from 'expo-router';
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+
+import TabsLayout from '@/app/(tabs)/_layout';
+import MeScreen from '@/app/(tabs)/me';
+import LoginScreen from '@/app/login';
+import PasswordResetConfirmScreen from '@/app/password-reset/confirm';
+import SignupScreen from '@/app/signup';
+import { ToastProvider } from '@/components/feedback/Toast';
+import { Screen } from '@/components/layout/Screen';
+import { AppText } from '@/components/ui/AppText';
+import { ApiProvider } from '@/lib/api/ApiProvider';
+import { clearTokens, readTokens, saveTokens } from '@/lib/member/tokenStore';
+
+const TOKENS = { accessToken: 'access', refreshToken: 'refresh' };
+const MEMBER = { id: 1, email: 'gachi@example.com', name: '김가치', phone: '01012345678', version: 0 };
+const DELETION = '2027-01-01T03:00:00Z';
+
+const ok = (data: unknown) => ({ status: 200, json: async () => ({ success: true, data, error: null }) });
+const fail = (status: number, code: string, message = '', details: unknown = null) => ({
+  status,
+  json: async () => ({ success: false, data: null, error: { code, message, fieldErrors: null, details, traceId: '' } }),
+});
+
+type Answer = (json: Record<string, unknown>) => unknown;
+/** `메서드 경로`마다의 답. 테스트가 바꿔 쓴다 */
+let answers: Record<string, Answer>;
+let calls: { api: string; json: Record<string, unknown> }[];
+const sentTo = (api: string) => calls.filter((call) => call.api === api).map(({ json }) => json);
+
+let termsId: number;
+
+beforeEach(async () => {
+  termsId = 1;
+  calls = [];
+  answers = {
+    'GET /api/me': () => ok(MEMBER),
+    'GET /api/me/withdrawal': () => ok({ deletionScheduledAt: DELETION }),
+    'POST /api/me/withdrawal': () => ok({ deletionScheduledAt: DELETION }),
+    'POST /api/auth/login': () => ok({ tokens: TOKENS }),
+    'POST /api/auth/signup': () => ok({ tokens: TOKENS }),
+    'POST /api/auth/email-codes': () => ok({ expiresInSeconds: 600, resendAfterSeconds: 60 }),
+    'POST /api/auth/email-codes/verify': () => ok({ verificationToken: 'verified', expiresInSeconds: 1800 }),
+    'POST /api/auth/password-resets/verify': () => ok(null),
+    'GET /api/terms/TERMS_OF_SERVICE': () => ok({ current: { id: termsId } }),
+    'GET /api/terms/PRIVACY_CONSENT': () => ok({ current: { id: termsId + 100 } }),
+  };
+  globalThis.fetch = jest.fn(async (url: string, init: { method: string; body?: string }) => {
+    const api = `${init.method} ${new URL(url).pathname}`;
+    const json = init.body ? JSON.parse(init.body) : {};
+    calls.push({ api, json });
+    return answers[api]?.(json) ?? ok(null);
+  }) as unknown as typeof fetch;
+  await clearTokens();
+});
+
+const open = (initialUrl: string) =>
+  renderRouter(
+    {
+      _layout: {
+        default: () => (
+          <ToastProvider>
+            <ApiProvider>
+              <Stack screenOptions={{ headerShown: false }} />
+            </ApiProvider>
+          </ToastProvider>
+        ),
+        unstable_settings: { anchor: '(tabs)' },
+      },
+      '(tabs)/_layout': TabsLayout,
+      '(tabs)/index': () => <AppText>홈 내용</AppText>,
+      '(tabs)/programs': () => null,
+      '(tabs)/bookings': () => null,
+      '(tabs)/me': MeScreen,
+      login: LoginScreen,
+      signup: SignupScreen,
+      'password-reset/index': () => <AppText>재설정 요청</AppText>,
+      'password-reset/confirm': PasswordResetConfirmScreen,
+      'terms/[type]': () => <Screen title="약관 전문" />,
+    },
+    { initialUrl },
+  );
+
+const press = (name: string | RegExp) => fireEvent.press(screen.getByRole('button', { name }));
+const type = (label: string, text: string) => fireEvent.changeText(screen.getByLabelText(label), text);
+const check = (label: string) => fireEvent.press(screen.getByRole('checkbox', { name: label }));
+
+describe('C-07 로그인', () => {
+  const login = async () => {
+    await screen.findByLabelText('비밀번호');
+    await type('이메일', 'gachi@example.com');
+    await type('비밀번호', 'Gachi-2026!');
+    await press('로그인');
+  };
+
+  it('001 FR-009: 로그인하면 원래 화면으로 돌아가 그 회원으로 보인다', async () => {
+    const app = await open('/me');
+    await screen.findByText('로그인하고 예약을 관리해 보세요');
+    await press('로그인');
+    await login();
+    expect(await screen.findByText('김가치')).toBeTruthy();
+    expect(app.getPathname()).toBe('/me');
+    expect(await readTokens()).toEqual(TOKENS);
+  });
+
+  it('로그인에 실패하면 이유를 보이고 남는다', async () => {
+    answers['POST /api/auth/login'] = () => fail(422, 'LOGIN_FAILED', '이메일 또는 비밀번호가 맞지 않아요.');
+    const app = await open('/login');
+    await login();
+    expect(await screen.findByText('이메일 또는 비밀번호가 맞지 않아요.')).toBeTruthy();
+    expect(app.getPathname()).toBe('/login');
+  });
+
+  it('004 FR-004: 탈퇴 유예 중이면 철회를 묻고, 철회하면 로그인된다', async () => {
+    answers['POST /api/auth/login'] = () => fail(422, 'MEMBER_WITHDRAWAL_PENDING', '', { deletionScheduledAt: DELETION });
+    answers['POST /api/auth/withdrawal-cancellation'] = () => ok({ tokens: TOKENS });
+    const app = await open('/login?next=%2Fme');
+    await login();
+    expect(await screen.findByText(/2027년 1월 1일.*개인정보가 삭제될 예정이에요/)).toBeTruthy();
+    expect(await readTokens()).toBeNull();
+    await press('탈퇴 철회');
+    await waitFor(() => expect(app.getPathname()).toBe('/me'));
+    expect(await readTokens()).toEqual(TOKENS);
+  });
+
+  it('이미 로그인했으면 원래 화면으로 보낸다', async () => {
+    await saveTokens(TOKENS);
+    const app = await open('/login?next=%2Fme');
+    await waitFor(() => expect(app.getPathname()).toBe('/me'));
+  });
+});
+
+describe('C-08 회원가입', () => {
+  const fill = async () => {
+    await screen.findByLabelText('이메일, 필수');
+    await type('이메일, 필수', 'gachi@example.com');
+    await press('코드 받기');
+    await fireEvent.changeText(await screen.findByLabelText('인증 코드, 필수'), '482107');
+    await screen.findByLabelText('이메일, 필수');
+    await waitFor(() => expect(screen.queryByLabelText('인증 코드, 필수')).toBeNull());
+    await type('비밀번호, 필수', 'Gachi-2026!');
+    await type('비밀번호 확인, 필수', 'Gachi-2026!');
+    await type('이름, 필수', '김가치');
+    await type('연락처, 필수', '010-1234-5678');
+    await check('만 14세 이상이에요, 필수');
+    await check('이용약관 동의, 필수');
+    await check('개인정보 수집·이용 동의, 필수');
+  };
+
+  it('약관이 바뀌었으면 두 동의만 풀고, 다시 동의하면 새 약관으로 가입해 원래 화면으로 간다', async () => {
+    answers['POST /api/auth/signup'] = () => fail(422, 'TERMS_OUTDATED');
+    const app = await open('/signup?next=%2Fme');
+    await fill();
+    termsId = 2;
+    await press('가입하기');
+    expect(await screen.findByText(/약관이 바뀌었어요/)).toBeTruthy();
+    expect(screen.getByDisplayValue('김가치')).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: '만 14세 이상이에요, 필수', checked: true })).toBeTruthy();
+
+    answers['POST /api/auth/signup'] = () => ok({ tokens: TOKENS });
+    await check('이용약관 동의, 필수');
+    await check('개인정보 수집·이용 동의, 필수');
+    await press('가입하기');
+    await waitFor(() => expect(app.getPathname()).toBe('/me'));
+    expect(screen.queryByText('이 화면에서 나갈까요?')).toBeNull();
+    expect(sentTo('POST /api/auth/signup')).toMatchObject([
+      { verificationToken: 'verified', termsOfServiceId: 1, privacyConsentId: 101 },
+      { verificationToken: 'verified', termsOfServiceId: 2, privacyConsentId: 102 },
+    ]);
+  });
+
+  it('약관 전문을 보고 돌아와도 입력이 남고, 동의한 약관이 몰래 바뀌지 않는다', async () => {
+    const app = await open('/signup');
+    await fill();
+    termsId = 2;
+    await fireEvent.press(screen.getByRole('link', { name: '이용약관 보기' }));
+    await waitFor(() => expect(app.getPathname()).toBe('/terms/service'));
+    await press('뒤로 가기');
+    await waitFor(() => expect(app.getPathname()).toBe('/signup'));
+    expect(screen.getByDisplayValue('김가치')).toBeTruthy();
+    await press('가입하기');
+    await waitFor(() => expect(sentTo('POST /api/auth/signup')).toMatchObject([{ termsOfServiceId: 1 }]));
+  });
+});
+
+describe('C-10 새 비밀번호', () => {
+  it('004 R5: 링크의 # 뒤에서 토큰을 읽는다', async () => {
+    await open('/password-reset/confirm#token=abc_-1');
+    expect(await screen.findByLabelText('새 비밀번호, 필수')).toBeTruthy();
+    expect(sentTo('POST /api/auth/password-resets/verify')).toEqual([{ token: 'abc_-1' }]);
+  });
+
+  it('토큰이 없거나 쓸 수 없으면 다시 요청하게 한다', async () => {
+    answers['POST /api/auth/password-resets/verify'] = () => fail(422, 'PASSWORD_RESET_LINK_INVALID');
+    const app = await open('/password-reset/confirm');
+    expect(await screen.findByText('이 링크는 쓸 수 없어요')).toBeTruthy();
+    expect(calls).toEqual([]);
+    await act(async () => app.unmount());
+    await open('/password-reset/confirm#token=used');
+    expect(await screen.findByText('이 링크는 쓸 수 없어요')).toBeTruthy();
+  });
+
+  it('바꾸면 이 기기의 로그인도 끝내고 로그인 화면으로 보낸다', async () => {
+    await saveTokens(TOKENS);
+    answers['GET /api/me'] = () => fail(401, 'UNAUTHENTICATED');
+    answers['POST /api/auth/refresh'] = () => fail(401, 'UNAUTHENTICATED');
+    const app = await open('/password-reset/confirm#token=abc');
+    await screen.findByLabelText('새 비밀번호, 필수');
+    await type('새 비밀번호, 필수', 'Gachi-2027!');
+    await type('새 비밀번호 확인, 필수', 'Gachi-2027!');
+    await press('비밀번호 바꾸기');
+    await waitFor(() => expect(app.getPathname()).toBe('/login'));
+    expect(await screen.findByLabelText('비밀번호')).toBeTruthy();
+    expect(await readTokens()).toBeNull();
+  });
+});
+
+describe('C-11 내 정보', () => {
+  beforeEach(() => saveTokens(TOKENS));
+
+  it('001 FR-012: 고치던 양식을 접거나 다른 양식을 열면 묻는다', async () => {
+    await open('/me');
+    await screen.findByText('010-1234-5678');
+    await press('이름·연락처 바꾸기');
+    await type('이름, 필수', '박가치');
+    await press('비밀번호 바꾸기');
+    expect(await screen.findByText('이 화면에서 나갈까요?')).toBeTruthy();
+    await press('머무르기');
+    expect(screen.getByDisplayValue('박가치')).toBeTruthy();
+    await press('비밀번호 바꾸기');
+    await press('나가기');
+    expect(await screen.findByLabelText('현재 비밀번호, 필수')).toBeTruthy();
+    expect(screen.queryByDisplayValue('박가치')).toBeNull();
+  });
+
+  it('이름을 저장하면 양식을 접고 바뀐 이름을 보인다', async () => {
+    answers['PUT /api/me'] = (json) => ok({ ...MEMBER, name: json.name, version: 1 });
+    await open('/me');
+    await screen.findByText('김가치');
+    await press('이름·연락처 바꾸기');
+    await type('이름, 필수', '박가치');
+    await press('저장');
+    expect(await screen.findByText('박가치')).toBeTruthy();
+    expect(screen.queryByLabelText('이름, 필수')).toBeNull();
+    expect(sentTo('PUT /api/me')).toEqual([{ name: '박가치', phone: '010-1234-5678', version: 0 }]);
+  });
+
+  it('004 FR-004: 탈퇴하면 로그인 전 모습과 삭제 예정 시각을 보인다', async () => {
+    await open('/me');
+    await screen.findByText('김가치');
+    await press('회원 탈퇴');
+    await screen.findByText(/2027년 1월 1일.*개인정보를 삭제해요/);
+    const buttons = screen.getAllByRole('button', { name: '회원 탈퇴' });
+    await fireEvent.press(buttons[buttons.length - 1]);
+    expect(await screen.findByText(/^탈퇴했어요\. 2027년 1월 1일/)).toBeTruthy();
+    expect(screen.queryByText('김가치')).toBeNull();
+    expect(await readTokens()).toBeNull();
+  });
+});

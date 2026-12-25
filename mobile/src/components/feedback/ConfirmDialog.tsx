@@ -8,8 +8,13 @@ type ConfirmDialogProps = {
   title: string;
   /** 처리의 대상과 결과 */
   body?: string;
+  /** 글만으로 부족할 때 `body` 대신 넣는 내용 */
+  children?: React.ReactNode;
   /** "확인"이 아니라 처리 이름. 예: 예약 취소 */
   confirmLabel: string;
+  /** 되돌리는 처리처럼 위험하지 않으면 primary */
+  confirmVariant?: 'danger' | 'primary';
+  confirmDisabled?: boolean;
   closeLabel?: string;
   /** 처리 중. 창을 닫거나 다시 누를 수 없다 */
   pending?: boolean;
@@ -26,7 +31,10 @@ export function ConfirmDialog({
   open,
   title,
   body,
+  children,
   confirmLabel,
+  confirmVariant = 'danger',
+  confirmDisabled,
   closeLabel = '닫기',
   pending = false,
   onConfirm,
@@ -58,8 +66,9 @@ export function ConfirmDialog({
               {body}
             </AppText>
           )}
+          {children && <View className="mt-2 gap-2">{children}</View>}
           <View className="mt-5 gap-2">
-            <Button variant="danger" onPress={onConfirm} loading={pending}>
+            <Button variant={confirmVariant} onPress={onConfirm} loading={pending} disabled={confirmDisabled}>
               {confirmLabel}
             </Button>
             <Button onPress={onClose} disabled={pending}>

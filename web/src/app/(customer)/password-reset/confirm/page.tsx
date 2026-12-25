@@ -1,6 +1,7 @@
 'use client';
 
 import { ApiClientError } from '@gachibook/shared';
+import { newPassword, PASSWORD_HINT, PASSWORD_MISMATCH, passwordConfirm } from '@gachibook/shared/member';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
@@ -16,7 +17,6 @@ import { AccountPanel } from '@/components/member/AccountPanel';
 import { BottomAction } from '@/components/member/BottomAction';
 import { ButtonLink } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
-import { newPassword, PASSWORD_HINT, PASSWORD_MISMATCH, passwordConfirm } from '@/lib/member/schema';
 
 const API = '/api/auth/password-resets';
 

@@ -1,16 +1,16 @@
 import { errorKind } from '@gachibook/shared';
 
-import { setAccessTokenReader } from '@/lib/auth/accessToken';
+import { clearTokens, saveTokens } from '@/lib/member/tokenStore';
 
 import { apiFetch } from './client';
 
 const fetchMock = jest.fn();
 const ok = { status: 200, json: async () => ({ success: true, data: 1, error: null }) };
 
-beforeEach(() => {
+beforeEach(async () => {
   fetchMock.mockReset();
   globalThis.fetch = fetchMock;
-  setAccessTokenReader(async () => null);
+  await clearTokens();
 });
 
 it('서버 주소로 부르고 쿠키를 보내지 않는다', async () => {
@@ -23,7 +23,7 @@ it('서버 주소로 부르고 쿠키를 보내지 않는다', async () => {
 });
 
 it('로그인 토큰이 있으면 Authorization 헤더로 보낸다', async () => {
-  setAccessTokenReader(async () => 'token');
+  await saveTokens({ accessToken: 'token', refreshToken: 'refresh' });
   fetchMock.mockResolvedValue(ok);
   await apiFetch('/api/items');
   expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('Bearer token');
