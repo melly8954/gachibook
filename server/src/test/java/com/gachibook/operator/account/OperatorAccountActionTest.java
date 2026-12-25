@@ -74,6 +74,18 @@ class OperatorAccountActionTest extends OperatorApiTestBase {
     }
 
     @Test
+    void 비활성_계정도_초기화할_수_있지만_재활성화해야_로그인한다() throws Exception {
+        expectOk(act("deactivate"));
+        assertThat(expectOk(act("otp-reset")).get("active").asBoolean()).isFalse();
+        String tempPassword = expectOk(act("password-reset")).get("tempPassword").asString();
+        expectError(new Browser().login(EMAIL, tempPassword), 422, "OPERATOR_INACTIVE");
+
+        expectOk(act("activate"));
+        Browser browser = new Browser();
+        browser.expectStage(browser.login(EMAIL, tempPassword), "PASSWORD_CHANGE_REQUIRED");
+    }
+
+    @Test
     void 처리하면_먼저_연_수정_화면의_저장은_거절한다() throws Exception {
         String path = OPERATORS + "/" + idOf(EMAIL);
         long version = expectOk(admin.get(path)).get("version").asLong();
