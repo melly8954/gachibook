@@ -37,6 +37,7 @@ git은 원래 `.git/hooks/`의 훅을 실행한다. 이 저장소가 `.githooks/
 | `check-commit.sh` | `commit-msg` | `check-commit` | 커밋 제목 형식, 제목과 본문 사이 빈 줄 |
 | `check-branch.sh` | `pre-push` | `check-branch` | 브랜치 이름. 훅은 main·develop 직접 push도 막는다 |
 | `check-pr.sh` | 없음 | `check-pr` | 병합 방향, PR 제목과 본문 |
+| `check-migration.sh` | 없음 | `check-migration` | 마이그레이션 번호(develop의 마지막 번호부터 1씩 이어지는지), 병합된 마이그레이션의 변경 |
 
 - 여러 스크립트가 함께 쓰는 type·scope 목록과 제목 형식은 `scripts/git-rules.sh`에 있다.
 - PR 검사는 `.github/workflows/git-checks.yml`이 develop·main으로 가는 PR에서 실행한다. 제목이나 본문만 고쳐도 다시 실행한다.
@@ -48,7 +49,7 @@ git은 원래 `.git/hooks/`의 훅을 실행한다. 이 저장소가 `.githooks/
 
 | 구분 | 기준 | 항목 |
 |---|---|---|
-| 실패 | 기계로 판정할 수 있고, 어기면 되돌리기 어렵거나 기록이 어긋난다 | 비밀 정보, 커밋·PR 제목 형식, 브랜치 이름, 병합 방향, PR 본문 필수 항목, e2e 판단 |
+| 실패 | 기계로 판정할 수 있고, 어기면 되돌리기 어렵거나 기록이 어긋난다 | 비밀 정보, 커밋·PR 제목 형식, 브랜치 이름, 병합 방향, PR 본문 필수 항목, e2e 판단, 마이그레이션 번호와 병합된 파일의 변경 |
 | 경고 | 기계로 판정할 수 있지만 예외가 있다 | 제목의 spec 번호 앞에 `spec`이 없음, spec 번호가 있는 브랜치인데 관련 작업이 "없음", develop에 해당 spec의 `tasks.md`가 없음, constitution에 Sync Impact Report 주석이 남음, PR 본문에 안내문이 남음 |
 | 사람 | 뜻을 읽어야 한다 | 요약이 명사형인지, 커밋 하나에 변경 하나인지, 본문이 충실한지, e2e 판단이 맞는지 |
 
@@ -103,6 +104,9 @@ e2e는 느려서 develop PR마다 실행하지 않는다. 대신 PR마다 필요
 | 비밀 정보가 아닌데 걸림 | 커밋 전이면 그 줄 끝에 `gitleaks:allow` 주석을 단다. 이미 커밋했다면 PR 검사가 옛 커밋도 보므로 그 커밋 자체를 고친다. 고칠 수 없는 커밋은 검사 결과의 Fingerprint를 `.gitleaksignore`에 적는다 |
 | 브랜치 이름 오류 | `git branch -m <새 이름>`으로 바꾼 뒤 `git push -u origin HEAD`로 올린다. 이미 PR이 있으면 새 브랜치로 다시 만든다 |
 | PR 제목·본문 오류 | GitHub에서 고치면 자동으로 다시 검사한다. 본문에 `<!--`나 줄 첫머리의 `## `를 예시로 쓰면 항목을 잘못 읽을 수 있다 |
+| 마이그레이션 번호 오류 | develop을 합친 뒤 `pnpm migration:renumber`를 실행한다. 이 브랜치에서 새로 만든 파일만 develop의 마지막 번호 다음으로 바꾼다. 결과를 커밋한다 |
+| 번호를 바꾼 뒤 개발 PC의 서버가 뜨지 않음 | 옛 번호가 개발 DB에 적용된 것이다. DB를 띄운 폴더에서 `docker compose down -v`와 `docker compose up -d`로 새로 만든다. **개발 DB의 데이터가 모두 지워진다** |
+| 병합된 마이그레이션을 고침 | 그 파일을 develop의 내용으로 되돌리고, 고칠 내용은 새 마이그레이션으로 만든다 |
 | `api-types` 실패 | `pnpm gen:api`를 실행하고 바뀐 `packages/api-types/` 파일을 커밋한다 |
 | `server` 실패 | 실행 화면 아래의 `server-test-report`를 받아 어느 테스트가 왜 실패했는지 본다 |
 | 병합한 PR 되돌리기 | GitHub의 Revert 버튼은 브랜치 이름과 제목이 규칙에 맞지 않아 막힌다. `fix/<설명>` 브랜치에서 `git revert`한 뒤 PR을 만든다 |
