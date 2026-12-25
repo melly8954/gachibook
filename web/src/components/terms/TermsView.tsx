@@ -4,6 +4,7 @@ import type { components } from '@gachibook/api-types';
 import { formatDate, TERMS_KINDS, TERMS_STATUS_LABELS, type TermsType } from '@gachibook/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { useEffect, useRef } from 'react';
 
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { QueryView } from '@/components/list/QueryView';
@@ -22,19 +23,31 @@ type TermsViewProps = {
 export function TermsView({ type, wantsUpcoming }: TermsViewProps) {
   const path = `/api/terms/${type}`;
   const query = useQuery({ queryKey: [path], queryFn: () => apiFetch<Terms>(path) });
+  const kinds = useRef<HTMLElement>(null);
+  // 좁은 화면에서 고른 종류가 화면 밖에 있지 않게 함
+  useEffect(() => {
+    const selected = kinds.current?.querySelector<HTMLElement>('[aria-current]');
+    if (kinds.current && selected) {
+      kinds.current.scrollLeft = selected.offsetLeft - 16;
+    }
+  }, [type]);
   return (
     <div className="mx-auto max-w-[720px]">
       <ScreenHeader title="약관" />
-      <nav aria-label="약관 종류" className="mb-3 flex flex-wrap gap-x-2">
+      <nav
+        ref={kinds}
+        aria-label="약관 종류"
+        className="relative -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0"
+      >
         {TERMS_KINDS.map((kind) => (
           <Link
             key={kind.type}
             href={`/terms/${kind.slug}`}
             replace
             aria-current={kind.type === type ? 'page' : undefined}
-            className="group flex h-12 items-center"
+            className="group flex h-12 shrink-0 items-center"
           >
-            <span className="flex h-9 items-center rounded-pill border border-divider bg-background px-3.5 group-aria-[current]:border-primary-fill group-aria-[current]:bg-selected group-aria-[current]:text-selected-text">
+            <span className="flex h-9 items-center rounded-pill whitespace-nowrap border border-divider bg-background px-3.5 group-aria-[current]:border-primary-fill group-aria-[current]:bg-selected group-aria-[current]:text-selected-text">
               {kind.label}
             </span>
           </Link>

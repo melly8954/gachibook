@@ -30,7 +30,7 @@ type Pending = { values: Values; deletionScheduledAt: string };
 /** C-07 로그인 (004 FR-001, FR-004) */
 export default function Page() {
   return (
-    <AccountPanel title="로그인">
+    <AccountPanel bare centered title="로그인">
       <GuestOnly>
         <Login />
       </GuestOnly>
@@ -45,7 +45,7 @@ function Login() {
   const [pending, setPending] = useState<Pending | null>(null);
   return (
     <>
-      <div className="md:text-center">
+      <div className="text-center max-md:pb-3">
         <p className="text-display text-primary">{name}</p>
         <p className="text-text-muted">같이 찾고, 가치 있게 예약해요</p>
       </div>

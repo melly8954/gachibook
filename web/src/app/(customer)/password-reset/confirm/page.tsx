@@ -14,7 +14,7 @@ import { TextField } from '@/components/form/fields';
 import { SubmitButton } from '@/components/form/SubmitButton';
 import { Skeleton } from '@/components/list/Skeleton';
 import { AccountPanel } from '@/components/member/AccountPanel';
-import { BottomAction } from '@/components/member/BottomAction';
+import { FormHeading } from '@/components/member/FormHeading';
 import { ButtonLink } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 
@@ -38,7 +38,7 @@ export default function Page() {
   // 서버는 # 뒤를 받지 않으므로 브라우저에서만 읽음
   const token = useSyncExternalStore(subscribeHash, readToken, () => null);
   return (
-    <AccountPanel title="새 비밀번호">
+    <AccountPanel centered title="새 비밀번호">
       {token === null ? <Skeleton count={1} /> : token === '' ? <InvalidLink /> : <Confirm key={token} token={token} />}
     </AccountPanel>
   );
@@ -82,7 +82,11 @@ function Confirm({ token }: { token: string }) {
   }
   return (
     <>
-      <p className="text-text-muted">새 비밀번호를 정해 주세요. 바꾸면 모든 기기에서 로그아웃돼요.</p>
+      <FormHeading
+        title="새 비밀번호를 정해 주세요"
+        description="바꾸면 모든 기기에서 로그아웃돼요."
+        className="max-md:text-center"
+      />
       <AppForm
         schema={schema}
         defaultValues={{ newPassword: '', newPasswordConfirm: '' }}
@@ -118,9 +122,7 @@ function Confirm({ token }: { token: string }) {
           autoComplete="new-password"
           required
         />
-        <BottomAction>
-          <SubmitButton>비밀번호 바꾸기</SubmitButton>
-        </BottomAction>
+        <SubmitButton>비밀번호 바꾸기</SubmitButton>
       </AppForm>
     </>
   );
@@ -129,7 +131,7 @@ function Confirm({ token }: { token: string }) {
 function InvalidLink() {
   return (
     <div className="flex flex-col gap-5">
-      <div>
+      <div className="max-md:text-center">
         <h2 className="text-title">이 링크는 쓸 수 없어요</h2>
         <p className="mt-2 text-text-muted">링크가 만료되었거나 이미 쓰였어요. 재설정 메일을 다시 요청해 주세요.</p>
       </div>

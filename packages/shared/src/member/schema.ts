@@ -36,3 +36,6 @@ export const phone = z
     (value) => /^(010\d{8}|01[16-9]\d{7,8})$/.test(value.replace(/[-\s]/g, '')),
     '휴대폰 번호를 확인해 주세요. 예: 010-1234-5678',
   );
+
+/** 실수로 탈퇴하지 않게 확인 창에서 입력받는 문구 (004 C-18). 서버는 검사하지 않는다 */
+export const WITHDRAW_PHRASE = '탈퇴하겠습니다';

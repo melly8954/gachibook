@@ -12,7 +12,7 @@ export function LoginRequired() {
       icon={UserRound}
       message="로그인하면 볼 수 있어요."
       action={
-        <Button variant="primary" onPress={openLogin}>
+        <Button variant="primary" onPress={() => openLogin()}>
           로그인
         </Button>
       }

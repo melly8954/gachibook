@@ -6,9 +6,10 @@ import { z } from 'zod';
 
 import { AppForm, NOT_SAVED, SubmitButton } from '@/components/form/AppForm';
 import { TextField } from '@/components/form/fields';
+import { Centered } from '@/components/layout/Centered';
 import { Screen } from '@/components/layout/Screen';
+import { FormHeading } from '@/components/member/FormHeading';
 import { Notice } from '@/components/member/Notice';
-import { AppText } from '@/components/ui/AppText';
 import { apiFetch } from '@/lib/api/client';
 import { useMailLimit } from '@/lib/member/useMailLimit';
 
@@ -21,56 +22,59 @@ export default function PasswordResetScreen() {
   const mail = useMailLimit();
   const [sent, setSent] = useState(false);
   return (
-    <Screen title="비밀번호 재설정" scroll={false}>
-      <AppForm
-        schema={schema}
-        defaultValues={{ email: '' }}
-        warnOnLeave={false}
-        footer={
-          <SubmitButton disabled={mail.seconds > 0}>
-            {mail.seconds > 0
-              ? `다시 받기 (${remainingTime(mail.seconds)})`
-              : sent
-                ? '재설정 링크 다시 받기'
-                : '재설정 링크 받기'}
-          </SubmitButton>
-        }
-        onSubmit={async (values) => {
-          try {
-            const { resendAfterSeconds } = await apiFetch<Requested>('/api/auth/password-resets', {
-              method: 'POST',
-              json: values,
-            });
-            mail.wait(resendAfterSeconds);
-            setSent(true);
-          } catch (error) {
-            const seconds = retryAfterSeconds(error);
-            if (seconds === null) {
-              throw error;
-            }
-            mail.wait(seconds, true);
-            return NOT_SAVED;
+    <Screen title="비밀번호 재설정">
+      <Centered>
+        <FormHeading center title="가입한 이메일을 알려 주세요" description="비밀번호를 다시 정하는 링크를 보내 드려요." />
+        <AppForm
+          embedded
+          schema={schema}
+          defaultValues={{ email: '' }}
+          warnOnLeave={false}
+          footer={
+            <SubmitButton disabled={mail.seconds > 0}>
+              {mail.seconds > 0
+                ? `다시 받기 (${remainingTime(mail.seconds)})`
+                : sent
+                  ? '재설정 링크 다시 받기'
+                  : '재설정 링크 받기'}
+            </SubmitButton>
           }
-        }}
-      >
-        <AppText tone="muted">가입한 이메일로 비밀번호를 다시 정하는 링크를 보내 드려요.</AppText>
-        <TextField
-          name="email"
-          label="이메일"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="email"
-          error={mail.message}
-          onChangeText={() => {
-            mail.reset();
-            setSent(false);
+          onSubmit={async (values) => {
+            try {
+              const { resendAfterSeconds } = await apiFetch<Requested>('/api/auth/password-resets', {
+                method: 'POST',
+                json: values,
+              });
+              mail.wait(resendAfterSeconds);
+              setSent(true);
+            } catch (error) {
+              const seconds = retryAfterSeconds(error);
+              if (seconds === null) {
+                throw error;
+              }
+              mail.wait(seconds, true);
+              return NOT_SAVED;
+            }
           }}
-        />
-        {sent && (
-          <Notice>가입한 이메일이면 링크가 담긴 메일이 가요. 메일이 오지 않으면 스팸함도 확인해 주세요.</Notice>
-        )}
-      </AppForm>
+        >
+          <TextField
+            name="email"
+            label="이메일"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+            error={mail.message}
+            onChangeText={() => {
+              mail.reset();
+              setSent(false);
+            }}
+          />
+          {sent && (
+            <Notice>가입한 이메일이면 링크가 담긴 메일이 가요. 메일이 오지 않으면 스팸함도 확인해 주세요.</Notice>
+          )}
+        </AppForm>
+      </Centered>
     </Screen>
   );
 }

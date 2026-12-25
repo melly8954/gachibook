@@ -7,7 +7,7 @@ import { TextField } from '@/components/form/fields';
 import { apiFetch } from '@/lib/api/client';
 import { useSetMember, type MyInfo } from '@/lib/member/session';
 
-/** 내 정보 화면 안에서 펼치는 양식 */
+/** 회원 정보 수정 화면 안에서 펼치는 양식 */
 export type EditFormProps = { onSaved: () => void; onDirtyChange: (dirty: boolean) => void };
 
 const schema = z

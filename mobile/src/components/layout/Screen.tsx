@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import Settings from 'lucide-react-native/icons/settings';
 import { useEffect, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,17 +10,17 @@ import { useColors } from '@/lib/theme/useColors';
 
 type ScreenProps = {
   title?: string;
-  /** 하단 탭의 화면. 뒤로 가기를 보이지 않는다 */
+  /** 하단 탭의 화면. 뒤로 가기 대신 오른쪽에 설정으로 가는 아이콘을 보인다 */
   tab?: boolean;
-  /** 위쪽 바의 오른쪽 */
-  action?: React.ReactNode;
+  /** 위쪽 바 없이 뒤로 가기만 둔다. 제목은 화면 낭독기에만 읽힌다 */
+  bare?: boolean;
   /** 목록과 양식처럼 스스로 스크롤하는 내용이면 false */
   scroll?: boolean;
   children?: React.ReactNode;
 };
 
 /** 화면의 뼈대. 위쪽 바와 본문을 두고 상태 표시줄, 시스템 내비게이션, 키보드를 피한다 (ui-design 5·6장) */
-export function Screen({ title, tab = false, action, scroll = true, children }: ScreenProps) {
+export function Screen({ title, tab = false, bare = false, scroll = true, children }: ScreenProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useColors();
@@ -35,21 +36,39 @@ export function Screen({ title, tab = false, action, scroll = true, children }: 
         className="flex-1"
         style={{ paddingTop: insets.top, paddingBottom: tab || keyboardOpen ? 0 : insets.bottom }}
       >
-        <View className="min-h-14 flex-row items-center gap-1 border-b border-divider px-4">
-          {!tab && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="뒤로 가기"
-              onPress={goBack}
-              className="-ml-3 size-12 items-center justify-center"
-            >
-              <ChevronLeft color={colors.text} size={24} />
-            </Pressable>
+        <View className={`min-h-14 flex-row items-center px-1 ${bare ? '' : 'border-b border-divider'}`}>
+          {/* 한쪽에만 아이콘이 있어도 제목이 화면 가운데에 오게 양쪽 폭을 같게 둠 */}
+          <View className="size-12">
+            {!tab && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="뒤로 가기"
+                onPress={goBack}
+                className="size-12 items-center justify-center"
+              >
+                <ChevronLeft color={colors.text} size={24} />
+              </Pressable>
+            )}
+          </View>
+          {bare ? (
+            <View accessible accessibilityRole="header" accessibilityLabel={title} className="flex-1 self-stretch" />
+          ) : (
+            <AppText accessibilityRole="header" variant="title" numberOfLines={1} className="flex-1 text-center">
+              {title}
+            </AppText>
           )}
-          <AppText accessibilityRole="header" variant="title" className="flex-1">
-            {title}
-          </AppText>
-          {action}
+          <View className="size-12">
+            {tab && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="설정"
+                onPress={() => router.push('/settings')}
+                className="size-12 items-center justify-center"
+              >
+                <Settings color={colors.text} size={24} />
+              </Pressable>
+            )}
+          </View>
         </View>
         {scroll ? (
           <ScrollView className="flex-1" contentContainerClassName="grow p-4" keyboardShouldPersistTaps="handled">
