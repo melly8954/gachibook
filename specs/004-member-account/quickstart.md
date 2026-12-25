@@ -54,7 +54,7 @@
 | 탈퇴 → 로그인 → 철회 | 시나리오 5·6 | Playwright |
 | 약관이 바뀐 가입에서 입력이 남는다 | 003 시나리오 4 | Vitest |
 | 앱의 가입, 로그인, 재설정(Expo Go에서 `exp://<PC IP>:8081/--/password-reset/confirm#token=…`을 직접 열기), 정보 수정, 탈퇴. 앱을 껐다 켜도 로그인 유지 | 001 FR-003, C-07 | Android 실기기 |
-| C-07~C-11을 라이트·다크로 문서, 시안과 비교 | docs/ui/README.md | 웹과 실기기 |
+| C-07~C-11, C-17, C-18을 라이트·다크로 문서, 시안과 비교 | docs/ui/README.md | 웹과 실기기 |
 
 ## 4. 다른 spec을 만들 때 확인하는 것
 

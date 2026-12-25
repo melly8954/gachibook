@@ -1,7 +1,8 @@
 import type { components } from '@gachibook/api-types';
 import { formatDate, TERMS_KINDS, TERMS_STATUS_LABELS, type TermsType } from '@gachibook/shared';
 import { useQuery } from '@tanstack/react-query';
-import { Pressable, View } from 'react-native';
+import { useRef } from 'react';
+import { Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native';
 
 import { QueryView } from '@/components/list/QueryView';
 import { RichText } from '@/components/richText/RichText';
@@ -23,9 +24,18 @@ type TermsViewProps = {
 export function TermsView({ type, wantsUpcoming, onSelectKind, onSelectVersion }: TermsViewProps) {
   const path = `/api/terms/${type}`;
   const query = useQuery({ queryKey: [path], queryFn: () => apiFetch<Terms>(path) });
+  const kinds = useRef<ScrollViewInstance>(null);
   return (
     <>
-      <View accessibilityRole="tablist" accessibilityLabel="약관 종류" className="mb-3 flex-row flex-wrap gap-x-2 gap-y-3">
+      <ScrollView
+        ref={kinds}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        accessibilityRole="tablist"
+        accessibilityLabel="약관 종류"
+        className="-mx-4 -mt-1.5 mb-1.5 grow-0"
+        contentContainerClassName="gap-2 px-4 py-1.5"
+      >
         {TERMS_KINDS.map((kind) => {
           const selected = kind.type === type;
           return (
@@ -35,6 +45,12 @@ export function TermsView({ type, wantsUpcoming, onSelectKind, onSelectVersion }
               accessibilityLabel={kind.label}
               accessibilityState={{ selected }}
               onPress={() => onSelectKind(kind.slug)}
+              // 링크로 바로 열었을 때 고른 종류가 화면 밖에 있지 않게 함
+              onLayout={({ nativeEvent }) => {
+                if (selected) {
+                  kinds.current?.scrollTo({ x: Math.max(0, nativeEvent.layout.x - 16), animated: false });
+                }
+              }}
               // 보이는 높이 36px, 누르는 영역 48px (ui-design 8장)
               hitSlop={{ top: 6, bottom: 6 }}
               className={`min-h-9 justify-center rounded-pill border px-3.5 ${selected ? 'border-primary-fill bg-selected' : 'border-divider bg-background'}`}
@@ -43,7 +59,7 @@ export function TermsView({ type, wantsUpcoming, onSelectKind, onSelectVersion }
             </Pressable>
           );
         })}
-      </View>
+      </ScrollView>
       <QueryView query={query}>
         {({ current, upcoming }) => {
           const upcomingShown = wantsUpcoming && upcoming !== null;

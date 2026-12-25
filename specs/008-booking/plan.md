@@ -109,7 +109,7 @@ web/src/
 ├── app/(customer)/programs/[programId]/        # 고침: C-03의 "예약하기" 버튼
 ├── app/(customer)/programs/[programId]/book/   # C-04
 ├── app/(customer)/bookings/                    # C-05, C-06
-├── app/(customer)/me/                          # 고침: C-11의 탈퇴 창
+├── app/(customer)/me/edit/                     # 고침: C-18의 탈퇴 창
 ├── app/host/(center)/                          # 고침: 메뉴의 "예약"과 처리 대기 건수
 │   ├── bookings/                               # H-07, H-08
 │   ├── programs/                               # 고침: H-03~H-06의 예약 수와 잠금
@@ -121,7 +121,7 @@ mobile/src/
 ├── app/programs/[programId]/book               # C-04
 ├── app/(tabs)/bookings                         # C-05
 ├── app/bookings/[id]                           # C-06
-└── components/                                 # 예약 양식과 상세, 인원 고르기. 고침: C-11의 탈퇴 창
+└── components/                                 # 예약 양식과 상세, 인원 고르기. 고침: C-18의 탈퇴 창
 ```
 
 **Structure Decision**: 001의 기능별 패키지 구조를 따라 `booking` 패키지를 더한다. 전이와 자리 계산은 손님, 호스트, 작업, 006이 함께 부르므로 `core`에 모은다.

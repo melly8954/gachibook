@@ -193,8 +193,8 @@ description: "006 프로그램·일정 구현 작업 목록"
 - [ ] T063 [US1] A-14 `web/src/app/admin/(console)/categories/page.tsx`: 쓰는 수, 숨김 경고, 막힌 삭제. 삭제가 늘 되는 것으로 되어 있는 003의 `web/e2e/admin-inline-edit.spec.ts`와 `mockApi.ts`를 함께 고친다. 화면 참고: ui-design 8장 표, 시안 A-14(T061)
 - [ ] T064 [P] [US1] A-06 `web/src/app/admin/(console)/hosts/page.tsx`에 공개 프로그램 수를, A-07 `hosts/[memberId]/page.tsx`에 프로그램 목록과 정지 확인 창의 "공개 프로그램 N개가 비공개로 바뀝니다"를 더한다. A-11로 가는 링크는 두지 않는다. 화면 참고: ui-design 8·9장, 시안 A-06·A-07(contracts/screens.md 3장)
 - [ ] T065 [P] [US1] `web/src/components/error/ErrorPanel.tsx`가 더할 링크를 받게 하고 `Forbidden.tsx`가 호스트 센터에서만 C-14 링크를 넘긴다. 화면 참고: 시안 E-02(T062, 005 contracts/screens.md 2장)
-- [ ] T066 [P] [US1] 웹의 막힌 이유 안내: C-11 `web/src/app/(customer)/me/WithdrawDialog.tsx`와 H-09 `web/src/app/host/(center)/profile/ResignSection.tsx`에서 `PUBLIC_PROGRAM`이면 비공개로 바꾸라는 안내와 H-03 링크를 보인다. 화면 참고: ui-design 8장 확인 창
-- [ ] T067 [P] [US1] 앱 C-11의 탈퇴 확인 창(`mobile/src/components/member/`)에서 `MEMBER_WITHDRAWAL_BLOCKED`의 `PUBLIC_PROGRAM`이면 웹 호스트 센터에서 비공개로 바꾸라고 알린다. 화면 참고: 시안 C-11
+- [ ] T066 [P] [US1] 웹의 막힌 이유 안내: C-18 `web/src/app/(customer)/me/edit/WithdrawDialog.tsx`와 H-09 `web/src/app/host/(center)/profile/ResignSection.tsx`에서 `PUBLIC_PROGRAM`이면 비공개로 바꾸라는 안내와 H-03 링크를 보인다. 화면 참고: ui-design 8장 확인 창
+- [ ] T067 [P] [US1] 앱 C-18의 탈퇴 확인 창(`mobile/src/components/member/`)에서 `MEMBER_WITHDRAWAL_BLOCKED`의 `PUBLIC_PROGRAM`이면 웹 호스트 센터에서 비공개로 바꾸라고 알린다. 화면 참고: ui-design 8장 확인 창
 
 **Checkpoint**: T061과 T062가 통과하고 기존 e2e가 그대로 돈다. 바꾼 화면을 문서, 시안과 비교했다. 앱은 Android 실기기로 확인했다.
 

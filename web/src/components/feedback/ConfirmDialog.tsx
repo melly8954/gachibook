@@ -11,6 +11,8 @@ type ConfirmDialogProps = {
   children?: React.ReactNode;
   /** "확인"이 아니라 처리 이름. 예: 예약 취소 */
   confirmLabel: string;
+  /** 잃는 것이 없는 처리면 primary */
+  confirmVariant?: 'danger' | 'primary';
   closeLabel?: string;
   /** 처리 중. 창을 닫거나 다시 누를 수 없다 */
   pending?: boolean;
@@ -26,6 +28,7 @@ export function ConfirmDialog({
   title,
   children,
   confirmLabel,
+  confirmVariant = 'danger',
   closeLabel = '닫기',
   pending = false,
   confirmDisabled = false,
@@ -40,7 +43,7 @@ export function ConfirmDialog({
         <Button onClick={onClose} disabled={pending}>
           {closeLabel}
         </Button>
-        <Button variant="danger" onClick={onConfirm} disabled={confirmDisabled} loading={pending}>
+        <Button variant={confirmVariant} onClick={onConfirm} disabled={confirmDisabled} loading={pending}>
           {confirmLabel}
         </Button>
       </div>

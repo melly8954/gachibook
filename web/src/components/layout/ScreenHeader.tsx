@@ -1,36 +1,60 @@
 'use client';
 
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Settings } from 'lucide-react';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 
 import { AREAS } from '@/lib/area/area';
 
-import { isTabPath } from './customerTabs';
+import { isTabPath, SETTINGS_PATH } from './customerTabs';
+
+type ScreenHeaderProps = {
+  title?: string;
+  /** 휴대폰 폭에서 위쪽 바 없이 뒤로 가기만 둔다. 제목은 화면 낭독기에만 읽힌다 */
+  bare?: boolean;
+};
 
 /**
  * 손님 화면의 제목 (ui-design 6장)
  *
- * 휴대폰 폭에서는 위쪽 바, 넓은 화면에서는 본문 위의 큰 제목이다. 탭 화면이 아니면 휴대폰 폭에 뒤로 가기를 보인다.
+ * 휴대폰 폭에서는 위쪽 바, 넓은 화면에서는 본문 위의 큰 제목이다. 휴대폰 폭의 탭 화면에는 설정, 그 밖에는 뒤로 가기를 보인다.
  */
-export function ScreenHeader({ title }: { title?: string }) {
+export function ScreenHeader({ title, bare = false }: ScreenHeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const isTab = isTabPath(pathname);
   const goBack = () => (window.history.length > 1 ? router.back() : router.push(AREAS.customer.home));
   return (
     <div
-      className={`sticky top-0 z-10 -mx-4 mb-4 flex h-14 items-center border-b border-divider bg-background px-4 md:static md:mx-0 md:mb-6 md:h-auto md:border-0 md:px-0 ${title ? '' : 'md:hidden'}`}
+      className={`sticky top-0 z-10 -mx-4 mb-4 flex h-14 items-center bg-background px-1 md:static md:mx-0 md:mb-6 md:h-auto md:px-0 ${bare ? '' : 'max-md:border-b max-md:border-divider'} ${title ? '' : 'md:hidden'}`}
     >
-      {!isTabPath(pathname) && (
-        <button
-          type="button"
-          aria-label="뒤로 가기"
-          onClick={goBack}
-          className="-ml-3 flex size-12 items-center justify-center md:hidden"
+      {/* 한쪽에만 아이콘이 있어도 제목이 화면 가운데에 오게 양쪽 폭을 같게 둠 */}
+      <div className="size-12 shrink-0 md:hidden">
+        {!isTab && (
+          <button
+            type="button"
+            aria-label="뒤로 가기"
+            onClick={goBack}
+            className="flex size-12 items-center justify-center"
+          >
+            <ChevronLeft aria-hidden className="size-6" />
+          </button>
+        )}
+      </div>
+      {title && (
+        <h1
+          className={`text-title md:text-display ${bare ? 'max-md:sr-only' : 'max-md:min-w-0 max-md:flex-1 max-md:truncate max-md:text-center'}`}
         >
-          <ChevronLeft aria-hidden className="size-6" />
-        </button>
+          {title}
+        </h1>
       )}
-      {title && <h1 className="text-title md:text-display">{title}</h1>}
+      <div className="ml-auto size-12 shrink-0 md:hidden">
+        {isTab && (
+          <Link href={SETTINGS_PATH} aria-label="설정" className="flex size-12 items-center justify-center">
+            <Settings aria-hidden className="size-6" />
+          </Link>
+        )}
+      </div>
     </div>
   );
 }

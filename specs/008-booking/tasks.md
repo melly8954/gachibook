@@ -178,7 +178,7 @@ description: "008 예약 구현 작업 목록"
 - [ ] T048 [US1] 007의 C-03 `web/src/app/(customer)/programs/[programId]/page.tsx`에 "예약하기" 버튼을 더한다. 고른 일정은 `web/src/components/program/ScheduleList.tsx`가 알려 준다. 일정을 고르기 전에는 누를 수 없고, 고른 일정으로 C-04를 연다. 화면 참고: ui-design 6·8장, 시안 C-03·CW-03(T047, 007 research R13)
 - [ ] T049 [US1] C-05 `web/src/app/(customer)/bookings/page.tsx`: 탭 3개를 주소에 담고 `CursorList`로 잇는다. 001이 `web/src/components/layout/customerTabs.ts`에 임시로 둔 경로를 확정한다. 화면 참고: ui-design 6·8장, 시안 C-05·C-05e·CW-05·CW-05e(T045)
 - [ ] T050 [US3] C-06 `web/src/app/(customer)/bookings/[id]/page.tsx`, `BookingDetail.tsx`, `CancelDialog.tsx`, `ReducePeopleDialog.tsx`: 지도는 007의 `web/src/components/program/PlaceMap.tsx`에 `roadAddress`를 넘긴다. 취소 창에서 사유를 고르며 비워도 된다. 기타 글을 적던 창을 닫을 때는 이탈 경고를 띄운다(contracts/screens.md 4장). 인원 줄이기는 바뀔 금액과 다시 늘릴 수 없음을 알리고, `CONFLICT_MODIFIED`면 다시 읽는다. 화면 참고: ui-design 6·8·9장, 시안 C-06·C-06c·CW-06·CW-06c(T044, T046)
-- [ ] T051 [P] [US3] 웹 C-11의 탈퇴 창 `web/src/app/(customer)/me/WithdrawDialog.tsx`에 활성 예약(손님, 호스트) 때문에 탈퇴할 수 없다는 이유와 내 예약·호스트 센터로 가는 수단을 더한다(004 FR-004)
+- [ ] T051 [P] [US3] 웹 C-18의 탈퇴 창 `web/src/app/(customer)/me/edit/WithdrawDialog.tsx`에 활성 예약(손님, 호스트) 때문에 탈퇴할 수 없다는 이유와 내 예약·호스트 센터로 가는 수단을 더한다(004 FR-004)
 
 **Checkpoint**: T042~T044가 통과한다. C-04~C-06을 라이트·다크, 휴대폰 폭과 넓은 화면으로 문서, 시안과 비교했다([docs/ui/README.md](../../docs/ui/README.md)).
 
@@ -230,7 +230,7 @@ description: "008 예약 구현 작업 목록"
 - [ ] T064 [US1] 앱의 C-03 `mobile/src/app/programs/[programId].tsx`에 "예약하기" 버튼을 더한다. 동작은 T048과 같다. 화면 참고: ui-design 6·8장, 시안 C-03(T063)
 - [ ] T065 [US1] C-05 `mobile/src/app/(tabs)/bookings.tsx`: 탭 3개, `CursorList`, 다시 보일 때 새로 읽기(`useRefetchOnFocus`). 화면 참고: ui-design 6·8장, 시안 C-05·C-05e(T062)
 - [ ] T066 [US3] C-06 `mobile/src/app/bookings/[id].tsx`, `mobile/src/components/booking/BookingDetail.tsx`와 취소·인원 줄이기 창: 취소 창을 닫을 때의 이탈 경고까지 웹과 같고 지도는 007의 `mobile/src/components/program/PlaceMap.tsx`를 쓴다. 화면 참고: ui-design 6·8·9장, 시안 C-06·C-06c(T062, T065)
-- [ ] T067 [P] [US3] 앱 C-11의 탈퇴 확인 창(`mobile/src/components/member/`)에 활성 예약 이유를 더한다. 내용은 T051과 같다
+- [ ] T067 [P] [US3] 앱 C-18의 탈퇴 확인 창(`mobile/src/components/member/`)에 활성 예약 이유를 더한다. 내용은 T051과 같다
 
 **Checkpoint**: T061이 통과한다. Android 실기기에서 C-04~C-06을 라이트·다크로 문서, 시안과 비교했다.
 

@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { AppForm, NOT_SAVED } from '@/components/form/AppForm';
 import { TextField } from '@/components/form/fields';
+import { Centered } from '@/components/layout/Centered';
 import { Screen } from '@/components/layout/Screen';
 import { GuestOnly } from '@/components/member/GuestOnly';
 import { AppText } from '@/components/ui/AppText';
@@ -35,7 +36,7 @@ const toJson = (values: Values) => ({ ...values, remember: true });
 /** C-07 로그인 (004 FR-001, FR-004) */
 export default function LoginScreen() {
   return (
-    <Screen title="로그인">
+    <Screen bare title="로그인">
       <GuestOnly>
         <Login />
       </GuestOnly>
@@ -49,12 +50,14 @@ function Login() {
   const withNext = useWithNext();
   const [pending, setPending] = useState<Pending | null>(null);
   return (
-    <View className="gap-5">
-      <View className="pt-6">
-        <AppText variant="display" tone="primary">
+    <Centered>
+      <View className="pb-3">
+        <AppText variant="display" tone="primary" className="text-center">
           가치북
         </AppText>
-        <AppText tone="muted">같이 찾고, 가치 있게 예약해요</AppText>
+        <AppText tone="muted" className="text-center">
+          같이 찾고, 가치 있게 예약해요
+        </AppText>
       </View>
       <AppForm
         embedded
@@ -102,7 +105,7 @@ function Login() {
         </Button>
       </View>
       <WithdrawalCancelDialog pending={pending} onClose={() => setPending(null)} />
-    </View>
+    </Centered>
   );
 }
 
