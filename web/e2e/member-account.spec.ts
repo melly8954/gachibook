@@ -166,3 +166,24 @@ test('내 정보는 양식을 하나만 펼치고, 고치던 양식을 닫을 �
   await page.reload();
   await expect(page.getByRole('heading', { name: '로그인하고 예약을 관리해 보세요' })).toBeVisible();
 });
+
+test('내 정보를 고치는 동안 로그인이 끝나면 입력을 남기고, 고친 것이 없으면 로그인 화면에 머문다', async ({ page }) => {
+  await signUp(page);
+  await button(page, '이름·연락처 바꾸기').click();
+  const name = page.getByRole('textbox', { name: '이름' });
+  const before = await name.inputValue();
+  await name.fill('새이름');
+  await page.context().clearCookies();
+  await button(page, '저장').click();
+
+  const dialog = page.getByRole('dialog', { name: '로그인이 끝났어요' });
+  await dialog.getByRole('button', { name: '닫기' }).click();
+  await expect(page).toHaveURL('/me');
+  await expect(name).toHaveValue('새이름');
+
+  // 전에 받아 둔 회원 정보를 보고 원래 화면으로 되돌려 보내지 않는지 확인
+  await name.fill(before);
+  await button(page, '저장').click();
+  await expect(page.getByRole('textbox', { name: '이메일' })).toBeVisible();
+  await expect(page).toHaveURL('/login?next=%2Fme');
+});
