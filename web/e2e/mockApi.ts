@@ -16,6 +16,8 @@ export const fail = (status: number, code: string, extra: Record<string, unknown
 /** 최고 관리자로 관리자 콘솔에 로그인한 것처럼 답한다 */
 export async function mockOperatorLogin(page: Page) {
   await mockApi(page, '/api/admin/auth/session', ok({ stage: 'ACTIVE' }));
+  // 백오피스 메뉴가 콘솔의 모든 화면에서 부름
+  await mockApi(page, '/api/admin/host-reviews/pending-count', ok({ count: 0 }));
   await mockApi(
     page,
     '/api/admin/me',

@@ -8,6 +8,11 @@ export function Panel({ title, children }: { title: string; children: React.Reac
   );
 }
 
+/** 여러 줄이거나 길 수 있는 글. 줄바꿈을 그대로 보이고, 띄어쓰기가 없어도 상자를 넘지 않는다 */
+export function LongText({ children }: { children: string }) {
+  return <span className="wrap-anywhere whitespace-pre-line">{children}</span>;
+}
+
 /** 이름과 값을 나란히 보이는 목록 */
 export function Facts({ items }: { items: [label: string, value: React.ReactNode][] }) {
   return (

@@ -2,7 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 
-import { parseListParams, toListSearch, type ListParams, type ListSpec } from './listParams';
+import { changeFilters, parseListParams, toListSearch, type ListParams, type ListSpec } from './listParams';
 
 /**
  * 주소 쿼리에 담긴 관리 목록의 조건. 조건, 정렬, 크기를 바꾸면 첫 페이지부터 보인다 (001 FR-008, FR-018)
@@ -27,9 +27,8 @@ export function useListParams(spec: ListSpec) {
     setSort: (sort: string) => change(() => ({ sort })),
     /** 넘긴 조건만 바꾼다. 빈 값이면 그 조건을 뺀다 */
     setFilters: (filters: Record<string, string>) =>
-      change((current) => ({
-        filters: Object.fromEntries(Object.entries({ ...current.filters, ...filters }).filter(([, value]) => value)),
-      })),
+      change((current) => ({ filters: changeFilters(current.filters, filters, spec) })),
+    /** 처음 열었을 때의 조건으로 되돌린다 */
     resetFilters: () => change(() => ({ filters: {} })),
   };
 }

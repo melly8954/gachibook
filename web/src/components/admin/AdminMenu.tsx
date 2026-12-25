@@ -1,11 +1,20 @@
 import type { MenuGroup } from '@/components/layout/ManageFrame';
 import type { MyAccount } from '@/lib/admin/session';
 
+import { HostReviewCount } from './HostReviewCount';
+
 type GroupKey = MyAccount['menuGroups'][number];
 
 // 묶음의 순서는 ui-design 6장을 따름. 항목은 그 화면을 만드는 spec이 더함
 const GROUPS: (MenuGroup & { key: GroupKey })[] = [
-  { key: 'BACKOFFICE', label: '백오피스', items: [] },
+  {
+    key: 'BACKOFFICE',
+    label: '백오피스',
+    items: [
+      { href: '/admin/host-reviews', label: '입점 신청', count: <HostReviewCount /> },
+      { href: '/admin/hosts', label: '호스트' },
+    ],
+  },
   {
     key: 'CMS',
     label: 'CMS',

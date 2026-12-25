@@ -4,8 +4,8 @@
  * 상태 값은 그 상태를 만드는 spec이 채운다. 상태 전이 같은 업무 규칙은 서버에만 둔다.
  */
 export const STATUS_LABELS = {
-  // TODO: 입점 상태 이름 (specs/005-host-onboarding)
-  host: {},
+  hostReview: { PENDING: '심사 중', APPROVED: '승인', REJECTED: '반려' },
+  host: { ACTIVE: '활동 중', SUSPENDED: '활동 정지', RESIGNED: '그만둠' },
   // TODO: 프로그램 상태 이름 (specs/006-program-schedule)
   program: {},
   // TODO: 예약 상태 이름 (specs/008-booking)
