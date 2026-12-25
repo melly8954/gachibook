@@ -2,7 +2,10 @@ package com.gachibook.member.withdrawal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.gachibook.common.security.Role;
+import com.gachibook.host.profile.ProfileImageCleanupJob;
 import com.gachibook.support.HostApiTestBase;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,11 +13,18 @@ import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 
 class MemberPurgeJobTest extends HostApiTestBase {
 
     @Autowired
     MemberPurgeJob job;
+
+    @Autowired
+    ProfileImageCleanupJob imageCleanup;
+
+    @Value("${gachibook.storage.local-dir}")
+    Path files;
 
     @AfterEach
     void removeTrigger() {
@@ -32,7 +42,7 @@ class MemberPurgeJobTest extends HostApiTestBase {
         expectCreated(signUp(web, form));
         long id = expectOk(web.me()).get("id").asLong();
         resetToken(EMAIL);
-        hostData(web);
+        Path photo = hostData(web, id);
         expectOk(withdraw(web));
         expectError(login(web, EMAIL, "Wrong-pass-1"), 422, "LOGIN_FAILED");
 
@@ -47,13 +57,17 @@ class MemberPurgeJobTest extends HostApiTestBase {
         assertThat(jdbc.sql("select id from member where status = 'DELETED' and deleted_at is not null")
                 .query(Long.class).list()).containsExactly(id);
         for (String table : List.of("member_session", "password_reset", "terms_consent", "login_failure", "host",
-                "host_review", "host_name")) {
+                "host_review", "host_name", "host_suspension")) {
             assertThat(count(table)).as(table).isZero();
         }
+        imageCleanup.run();
+        assertThat(jdbc.sql("select count(*) from stored_image where uploader_type = 'MEMBER' and uploader_id = ?")
+                .param(id).query(Integer.class).single()).isZero();
+        assertThat(photo).doesNotExist();
     }
 
-    // 005 FR-008: 반려된 신청과 승인된 호스트
-    private void hostData(Web web) throws Exception {
+    // 005 FR-008: 반려된 신청, 승인된 호스트, 활동명 변경, 정지 이력, 프로필 사진. 사진의 위치를 돌려줌
+    private Path hostData(Web web, long id) throws Exception {
         Map<String, Object> form = businessForm("남궁지움 공방");
         form.put("phone", "010-9876-5432");
         form.put("businessName", "남궁지움 상회");
@@ -61,6 +75,16 @@ class MemberPurgeJobTest extends HostApiTestBase {
         rejected(lastReview(), "남궁지움 님, 소개를 더 적어 주세요.");
         expectCreated(web.post(APPLICATION, body(form)));
         approved(lastReview());
+        App app = new App();
+        expectOk(login(app, EMAIL, PASSWORD));
+        long image = uploaded(app, "PROFILE");
+        setProfileImage(app, image);
+        nameRequested(app, "남궁지움 새 공방");
+        expectNull(suspend(staff(Role.OPERATIONS), id, "남궁지움 님이 문의에 답하지 않음"));
+        Path photo = files.resolve(jdbc.sql("select storage_key from stored_image where id = ?").param(image)
+                .query(String.class).single());
+        assertThat(photo).exists();
+        return photo;
     }
 
     private long lastReview() {

@@ -32,6 +32,8 @@ class ImageUploadValidationTest extends ApiTestBase {
     @BeforeEach
     void host() {
         members.putMember(5, HostStatus.ACTIVE);
+        // 다른 테스트의 호스트가 프로필 사진으로 쓰고 있을 수 있음
+        jdbc.update("update host set profile_image_id = null");
         jdbc.update("delete from stored_image");
     }
 

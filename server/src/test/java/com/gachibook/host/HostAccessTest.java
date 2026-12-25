@@ -18,11 +18,13 @@ class HostAccessTest extends HostApiTestBase {
     private static List<Api> adminApis() {
         return List.of(new Api("GET", REVIEWS), new Api("GET", REVIEWS + "/pending-count"),
                 new Api("GET", REVIEWS + "/1"), new Api("POST", REVIEWS + "/1/approval"),
-                new Api("POST", REVIEWS + "/1/rejection"));
+                new Api("POST", REVIEWS + "/1/rejection"), new Api("GET", HOSTS), new Api("GET", HOSTS + "/1"),
+                new Api("POST", HOSTS + "/1/suspension"), new Api("POST", HOSTS + "/1/suspension-release"));
     }
 
     private static List<Api> hostApis() {
-        return List.of(new Api("GET", HOST_ME));
+        return List.of(new Api("GET", HOST_ME), new Api("GET", PROFILE), new Api("PUT", PROFILE),
+                new Api("PUT", NAME_REQUEST), new Api("GET", RESIGNATION), new Api("POST", RESIGNATION));
     }
 
     private static List<Api> memberApis() {
@@ -55,9 +57,12 @@ class HostAccessTest extends HostApiTestBase {
         expectError(call(loggedIn("b@example.com"), api), 403, "FORBIDDEN");
 
         App host = approvedHost(EMAIL, "흙과손");
-        assertThat(call(host, api).statusCode()).isEqualTo(200);
-        setHostStatus(EMAIL, "SUSPENDED");
-        assertThat(call(host, api).statusCode()).isEqualTo(200);
+        // 권한을 통과했는지만 봄. 처리 결과는 기능마다 따로 확인함
+        assertThat(call(host, api).statusCode()).isNotIn(401, 403);
+        // 앞의 요청이 그만두기면 되돌림
+        setHostStatus(EMAIL, "ACTIVE");
+        suspended(EMAIL);
+        assertThat(call(host, api).statusCode()).isNotIn(401, 403);
         setHostStatus(EMAIL, "RESIGNED");
         expectError(call(host, api), 403, "FORBIDDEN");
         assertThat(expectOk(host.me()).get("host").asBoolean()).isFalse();
@@ -66,7 +71,7 @@ class HostAccessTest extends HostApiTestBase {
     @Test
     void 정지된_호스트는_자기_상태를_본다() throws Exception {
         App host = approvedHost(EMAIL, "흙과손");
-        setHostStatus(EMAIL, "SUSPENDED");
+        suspended(EMAIL);
 
         assertThat(expectOk(host.get(HOST_ME)).get("status").asString()).isEqualTo("SUSPENDED");
         assertThat(expectOk(host.me()).get("host").asBoolean()).isTrue();
@@ -89,7 +94,11 @@ class HostAccessTest extends HostApiTestBase {
     }
 
     private java.net.http.HttpResponse<String> call(Client client, Api api) throws Exception {
-        return api.method().equals("GET") ? client.get(api.path())
-                : client.post(api.path(), body(businessForm("흙과손")));
+        String body = body(businessForm("흙과손"));
+        return switch (api.method()) {
+            case "GET" -> client.get(api.path());
+            case "PUT" -> client.put(api.path(), body);
+            default -> client.post(api.path(), body);
+        };
     }
 }

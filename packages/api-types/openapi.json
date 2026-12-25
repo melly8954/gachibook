@@ -149,7 +149,7 @@
       "ApiError" : {
         "properties" : {
           "code" : {
-            "enum" : [ "VALIDATION_FAILED", "BAD_REQUEST", "IMAGE_INVALID_TYPE", "IMAGE_TOO_LARGE_DIMENSION", "IMAGE_TOO_LARGE", "UNAUTHENTICATED", "FORBIDDEN", "CSRF_INVALID", "NOT_FOUND", "METHOD_NOT_ALLOWED", "UNSUPPORTED_MEDIA_TYPE", "CONFLICT_MODIFIED", "ALREADY_PROCESSED", "CATEGORY_NAME_DUPLICATED", "PRICE_RANGE_OVERLAPPED", "TERMS_UPCOMING_EXISTS", "TERMS_ALREADY_EFFECTIVE", "TERMS_OUTDATED", "LOGIN_FAILED", "LOGIN_BLOCKED", "MAIL_SEND_LIMITED", "SIGNUP_CODE_INVALID", "SIGNUP_EMAIL_TAKEN", "SIGNUP_VERIFICATION_EXPIRED", "SIGNUP_WITHDRAWAL_PENDING", "MEMBER_WITHDRAWAL_PENDING", "PASSWORD_RESET_LINK_INVALID", "OPERATOR_INACTIVE", "OPERATOR_TEMP_PASSWORD_EXPIRED", "OPERATOR_OTP_INVALID", "OPERATOR_SELF_CHANGE_DENIED", "HOST_NAME_TAKEN", "TEMPORARY_ERROR" ],
+            "enum" : [ "VALIDATION_FAILED", "BAD_REQUEST", "IMAGE_INVALID_TYPE", "IMAGE_TOO_LARGE_DIMENSION", "IMAGE_TOO_LARGE", "UNAUTHENTICATED", "FORBIDDEN", "CSRF_INVALID", "NOT_FOUND", "METHOD_NOT_ALLOWED", "UNSUPPORTED_MEDIA_TYPE", "CONFLICT_MODIFIED", "ALREADY_PROCESSED", "CATEGORY_NAME_DUPLICATED", "PRICE_RANGE_OVERLAPPED", "TERMS_UPCOMING_EXISTS", "TERMS_ALREADY_EFFECTIVE", "TERMS_OUTDATED", "LOGIN_FAILED", "LOGIN_BLOCKED", "MAIL_SEND_LIMITED", "SIGNUP_CODE_INVALID", "SIGNUP_EMAIL_TAKEN", "SIGNUP_VERIFICATION_EXPIRED", "SIGNUP_WITHDRAWAL_PENDING", "MEMBER_WITHDRAWAL_PENDING", "PASSWORD_RESET_LINK_INVALID", "OPERATOR_INACTIVE", "OPERATOR_TEMP_PASSWORD_EXPIRED", "OPERATOR_OTP_INVALID", "OPERATOR_SELF_CHANGE_DENIED", "HOST_NAME_TAKEN", "HOST_RESIGN_BLOCKED", "TEMPORARY_ERROR" ],
             "type" : "string"
           },
           "details" : {
@@ -317,6 +317,54 @@
         "required" : [ "data", "error", "success" ],
         "type" : "object"
       },
+      "ApiResultHostDetail" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/HostDetail"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultHostProfileView" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/HostProfileView"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultHostResignation" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/HostResignation"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
       "ApiResultHostReviewDetail" : {
         "properties" : {
           "data" : {
@@ -465,6 +513,22 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/PageResponseHostReviewSummary"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultPageResponseHostSummary" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PageResponseHostSummary"
           },
           "error" : {
             "type" : "null"
@@ -760,6 +824,72 @@
         "required" : [ "content", "rejectReason", "requestedAt", "state" ],
         "type" : "object"
       },
+      "HostDetail" : {
+        "properties" : {
+          "activityName" : {
+            "type" : "string"
+          },
+          "approvedAt" : {
+            "description" : "마지막으로 입점이 승인된 시각",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "businessName" : {
+            "description" : "상호. 개인이면 null",
+            "type" : [ "string", "null" ]
+          },
+          "businessNumber" : {
+            "description" : "숫자만. 개인이면 null",
+            "type" : [ "string", "null" ]
+          },
+          "intro" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "INDIVIDUAL", "BUSINESS" ],
+            "type" : "string"
+          },
+          "memberId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "memberName" : {
+            "type" : "string"
+          },
+          "nameHistory" : {
+            "description" : "승인된 활동명 변경. 최신순",
+            "items" : {
+              "$ref" : "#/components/schemas/NameHistoryItem"
+            },
+            "type" : "array"
+          },
+          "phone" : {
+            "description" : "숫자만",
+            "type" : "string"
+          },
+          "profileImage" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/UploadedImage"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "사진이 없으면 null"
+          },
+          "status" : {
+            "enum" : [ "ACTIVE", "SUSPENDED", "RESIGNED" ],
+            "type" : "string"
+          },
+          "suspensions" : {
+            "description" : "정지와 해제의 이력. 최신순",
+            "items" : {
+              "$ref" : "#/components/schemas/SuspensionItem"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "activityName", "approvedAt", "businessName", "businessNumber", "intro", "kind", "memberId", "memberName", "nameHistory", "phone", "profileImage", "status", "suspensions" ],
+        "type" : "object"
+      },
       "HostInfoForm" : {
         "properties" : {
           "activityName" : {
@@ -816,6 +946,102 @@
         "required" : [ "activityName", "businessName", "businessNumber", "intro", "kind", "phone" ],
         "type" : "object"
       },
+      "HostProfileForm" : {
+        "properties" : {
+          "businessName" : {
+            "description" : "상호. 사업자이면 필요하고 개인이면 무시한다",
+            "type" : [ "string", "null" ]
+          },
+          "businessNumber" : {
+            "description" : "사업자등록번호. 하이픈이 있어도 된다. 사업자이면 필요하고 개인이면 무시한다",
+            "type" : [ "string", "null" ]
+          },
+          "intro" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "INDIVIDUAL", "BUSINESS" ],
+            "type" : "string"
+          },
+          "phone" : {
+            "description" : "하이픈과 공백이 있어도 된다",
+            "type" : "string"
+          },
+          "profileImageId" : {
+            "description" : "PROFILE 용도로 올린 자기 사진. null이면 사진을 뺀다",
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "intro", "kind", "phone", "profileImageId", "version" ],
+        "type" : "object"
+      },
+      "HostProfileView" : {
+        "properties" : {
+          "activityName" : {
+            "type" : "string"
+          },
+          "businessName" : {
+            "description" : "상호. 개인이면 null",
+            "type" : [ "string", "null" ]
+          },
+          "businessNumber" : {
+            "description" : "숫자만. 개인이면 null",
+            "type" : [ "string", "null" ]
+          },
+          "intro" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "INDIVIDUAL", "BUSINESS" ],
+            "type" : "string"
+          },
+          "nameRequest" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/NameRequest"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "마지막 활동명 변경 요청. 없거나 승인되었으면 null"
+          },
+          "phone" : {
+            "description" : "숫자만",
+            "type" : "string"
+          },
+          "profileImage" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/UploadedImage"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "사진이 없으면 null"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "activityName", "businessName", "businessNumber", "intro", "kind", "nameRequest", "phone", "profileImage", "version" ],
+        "type" : "object"
+      },
+      "HostResignation" : {
+        "properties" : {
+          "blockedReasons" : {
+            "description" : "비어 있으면 그만둘 수 있다",
+            "items" : {
+              "enum" : [ "SUSPENDED" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "blockedReasons" ],
+        "type" : "object"
+      },
       "HostReviewApprovalForm" : {
         "properties" : {
           "version" : {
@@ -828,9 +1054,17 @@
       },
       "HostReviewDetail" : {
         "properties" : {
+          "activityName" : {
+            "description" : "요청한 활동명. NAME_CHANGE에만 있음",
+            "type" : [ "string", "null" ]
+          },
           "content" : {
-            "$ref" : "#/components/schemas/HostInfoView",
-            "description" : "신청한 호스트 정보"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/HostInfoView"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "신청한 호스트 정보. ONBOARDING에만 있음"
           },
           "id" : {
             "format" : "int64",
@@ -843,6 +1077,17 @@
           "memberName" : {
             "type" : "string"
           },
+          "nameHistory" : {
+            "description" : "승인된 활동명 변경. 최신순. NAME_CHANGE에만 있음",
+            "items" : {
+              "$ref" : "#/components/schemas/NameHistoryItem"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "previousActivityName" : {
+            "description" : "요청할 때의 활동명. NAME_CHANGE에만 있음",
+            "type" : [ "string", "null" ]
+          },
           "rejectReason" : {
             "description" : "반려하지 않았으면 null",
             "type" : [ "string", "null" ]
@@ -852,8 +1097,8 @@
             "type" : "string"
           },
           "returning" : {
-            "description" : "그만둔 호스트의 다시 입점인지 여부",
-            "type" : "boolean"
+            "description" : "그만둔 호스트의 다시 입점인지 여부. ONBOARDING에만 있음",
+            "type" : [ "boolean", "null" ]
           },
           "status" : {
             "enum" : [ "PENDING", "APPROVED", "REJECTED" ],
@@ -868,7 +1113,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "content", "id", "memberId", "memberName", "rejectReason", "requestedAt", "returning", "status", "type", "version" ],
+        "required" : [ "activityName", "content", "id", "memberId", "memberName", "nameHistory", "previousActivityName", "rejectReason", "requestedAt", "returning", "status", "type", "version" ],
         "type" : "object"
       },
       "HostReviewRejectionForm" : {
@@ -915,6 +1160,46 @@
           }
         },
         "required" : [ "activityName", "id", "memberName", "previousActivityName", "requestedAt", "status", "type" ],
+        "type" : "object"
+      },
+      "HostSummary" : {
+        "properties" : {
+          "activityName" : {
+            "type" : "string"
+          },
+          "approvedAt" : {
+            "description" : "마지막으로 입점이 승인된 시각",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "maskedPhone" : {
+            "description" : "가린 연락처",
+            "example" : "010-****-5678",
+            "type" : "string"
+          },
+          "memberId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "memberName" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "ACTIVE", "SUSPENDED", "RESIGNED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "activityName", "approvedAt", "maskedPhone", "memberId", "memberName", "status" ],
+        "type" : "object"
+      },
+      "HostSuspensionForm" : {
+        "properties" : {
+          "reason" : {
+            "description" : "호스트 센터에 그대로 보인다",
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
         "type" : "object"
       },
       "ImageUploadForm" : {
@@ -1045,9 +1330,17 @@
           "status" : {
             "enum" : [ "ACTIVE", "SUSPENDED" ],
             "type" : "string"
+          },
+          "suspension" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Suspension"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "정지 중일 때만 있음"
           }
         },
-        "required" : [ "activityName", "status" ],
+        "required" : [ "activityName", "status", "suspension" ],
         "type" : "object"
       },
       "MyInfo" : {
@@ -1107,6 +1400,56 @@
           }
         },
         "required" : [ "currentPassword", "newPassword" ],
+        "type" : "object"
+      },
+      "NameChangeForm" : {
+        "properties" : {
+          "activityName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "activityName" ],
+        "type" : "object"
+      },
+      "NameHistoryItem" : {
+        "properties" : {
+          "activityName" : {
+            "type" : "string"
+          },
+          "operatorName" : {
+            "description" : "승인한 운영자",
+            "type" : "string"
+          },
+          "previousActivityName" : {
+            "type" : "string"
+          },
+          "reviewedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "activityName", "operatorName", "previousActivityName", "reviewedAt" ],
+        "type" : "object"
+      },
+      "NameRequest" : {
+        "properties" : {
+          "activityName" : {
+            "type" : "string"
+          },
+          "rejectReason" : {
+            "description" : "REJECTED에만 있음",
+            "type" : [ "string", "null" ]
+          },
+          "requestedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PENDING", "REJECTED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "activityName", "rejectReason", "requestedAt", "status" ],
         "type" : "object"
       },
       "OperatorCreateForm" : {
@@ -1336,6 +1679,35 @@
           "items" : {
             "items" : {
               "$ref" : "#/components/schemas/HostReviewSummary"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "description" : "1부터 센다",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalElements", "totalPages" ],
+        "type" : "object"
+      },
+      "PageResponseHostSummary" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HostSummary"
             },
             "type" : "array"
           },
@@ -1662,6 +2034,40 @@
           }
         },
         "required" : [ "ageConfirmed", "email", "name", "password", "phone", "privacyConsentId", "termsOfServiceId", "verificationToken" ],
+        "type" : "object"
+      },
+      "Suspension" : {
+        "properties" : {
+          "reason" : {
+            "type" : "string"
+          },
+          "suspendedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason", "suspendedAt" ],
+        "type" : "object"
+      },
+      "SuspensionItem" : {
+        "properties" : {
+          "action" : {
+            "enum" : [ "SUSPENDED", "RELEASED" ],
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "operatorName" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "description" : "해제이면 null",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "action", "createdAt", "operatorName", "reason" ],
         "type" : "object"
       },
       "TempPassword" : {
@@ -2466,6 +2872,217 @@
           }
         },
         "tags" : [ "admin-host-review-controller" ]
+      }
+    },
+    "/api/admin/hosts" : {
+      "get" : {
+        "operationId" : "getHosts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "ACTIVE", "SUSPENDED", "RESIGNED" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "activityName",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "memberName",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "approvedFrom",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "approvedTo",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultPageResponseHostSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-host-controller" ]
+      }
+    },
+    "/api/admin/hosts/{memberId}" : {
+      "get" : {
+        "operationId" : "getHost",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "memberId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultHostDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-host-controller" ]
+      }
+    },
+    "/api/admin/hosts/{memberId}/suspension" : {
+      "post" : {
+        "operationId" : "suspendHost",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "memberId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HostSuspensionForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultVoid"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-host-controller" ]
+      }
+    },
+    "/api/admin/hosts/{memberId}/suspension-release" : {
+      "post" : {
+        "operationId" : "releaseHost",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "memberId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultVoid"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-host-controller" ]
       }
     },
     "/api/admin/images" : {
@@ -3730,6 +4347,44 @@
         "tags" : [ "category-controller" ]
       }
     },
+    "/api/host/activity-name-request" : {
+      "put" : {
+        "operationId" : "requestActivityName",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NameChangeForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultHostProfileView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "name-change-controller" ]
+      }
+    },
     "/api/host/images" : {
       "post" : {
         "operationId" : "uploadHostImage",
@@ -3793,6 +4448,124 @@
           }
         },
         "tags" : [ "host-center-controller" ]
+      }
+    },
+    "/api/host/profile" : {
+      "get" : {
+        "operationId" : "getHostProfile",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultHostProfileView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-profile-controller" ]
+      },
+      "put" : {
+        "operationId" : "updateHostProfile",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HostProfileForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultHostProfileView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-profile-controller" ]
+      }
+    },
+    "/api/host/resignation" : {
+      "get" : {
+        "operationId" : "getHostResignation",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultHostResignation"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-resignation-controller" ]
+      },
+      "post" : {
+        "operationId" : "resignHost",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultVoid"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-resignation-controller" ]
       }
     },
     "/api/me" : {

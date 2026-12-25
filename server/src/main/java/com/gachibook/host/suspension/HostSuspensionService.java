@@ -1,0 +1,53 @@
+package com.gachibook.host.suspension;
+
+import com.gachibook.common.persistence.AlreadyProcessedException;
+import com.gachibook.common.response.BusinessException;
+import com.gachibook.common.response.ErrorCode;
+import com.gachibook.host.profile.Host;
+import com.gachibook.host.profile.HostLock;
+import com.gachibook.host.profile.HostRepository;
+import com.gachibook.host.profile.HostStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 운영자의 활동 정지와 해제 (005 FR-003, research R5)
+ *
+ * <p>탈퇴 유예 중인 호스트도 처리한다. 호스트가 그사이 프로필을 고쳤다고 막히지 않게 버전은 받지 않는다.
+ * 006의 프로그램 비공개, 009의 알림, 012의 작업 기록을 같은 트랜잭션에 더할 수 있게 처리마다 메서드 하나로 끝낸다(host-api 5장).
+ */
+@Service
+@Transactional
+public class HostSuspensionService {
+
+    private final HostRepository hosts;
+    private final HostSuspensionRepository suspensions;
+    private final HostLock lock;
+
+    public HostSuspensionService(HostRepository hosts, HostSuspensionRepository suspensions, HostLock lock) {
+        this.hosts = hosts;
+        this.suspensions = suspensions;
+        this.lock = lock;
+    }
+
+    /** 활동 정지 */
+    public void suspend(long memberId, String reason, long operatorId) {
+        lockHost(memberId, HostStatus.ACTIVE).suspend();
+        suspensions.save(HostSuspension.suspended(memberId, reason, operatorId));
+    }
+
+    /** 정지 해제 */
+    public void release(long memberId, long operatorId) {
+        lockHost(memberId, HostStatus.SUSPENDED).release();
+        suspensions.save(HostSuspension.released(memberId, operatorId));
+    }
+
+    private Host lockHost(long memberId, HostStatus required) {
+        lock.lockExisting(memberId);
+        Host host = hosts.findForUpdate(memberId).orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+        if (host.getStatus() != required) {
+            throw new AlreadyProcessedException(host.getStatus());
+        }
+        return host;
+    }
+}

@@ -37,23 +37,27 @@ public class HostReviewService {
         this.clock = clock;
     }
 
-    /** 입점 승인. 신청한 내용으로 호스트를 만들거나 되돌리고, 더 쓰지 않는 이전 활동명을 푼다 */
+    /** 승인. 입점이면 신청한 내용으로 호스트를 만들거나 되돌리고, 활동명 변경이면 이름만 바꾼다. 더 쓰지 않는 이전 활동명은 푼다 */
     public void approve(long id, long version, long operatorId) {
         HostReview review = lockPending(id, version);
         Instant now = clock.instant();
         review.approve(operatorId, now);
-        Optional<Host> returning = hosts.findByMemberId(review.getMemberId());
-        if (returning.isEmpty()) {
+        Optional<Host> existing = hosts.findForUpdate(review.getMemberId());
+        if (existing.isEmpty()) {
             hosts.save(new Host(review.getMemberId(), review.getInfo(), now));
             return;
         }
-        Host host = returning.get();
+        Host host = existing.get();
         String previousName = host.getInfo().getActivityName();
-        host.onboard(review.getInfo(), now);
+        if (review.getType() == ReviewType.NAME_CHANGE) {
+            host.rename(review.getInfo().getActivityName());
+        } else {
+            host.onboard(review.getInfo(), now);
+        }
         names.release(review.getMemberId(), previousName, review.getInfo().getActivityName());
     }
 
-    /** 입점 반려. 보관한 프로필의 이름이 아니면 신청한 활동명을 푼다 */
+    /** 반려. 호스트의 지금 이름이 아니면 요청한 활동명을 푼다 */
     public void reject(long id, long version, String reason, long operatorId) {
         HostReview review = lockPending(id, version);
         review.reject(reason, operatorId, clock.instant());

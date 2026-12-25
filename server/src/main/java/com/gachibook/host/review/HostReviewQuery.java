@@ -2,25 +2,20 @@ package com.gachibook.host.review;
 
 import static com.gachibook.host.review.QHostReview.hostReview;
 import static com.gachibook.member.account.QMember.member;
+import static com.gachibook.operator.account.QOperatorAccount.operatorAccount;
 
 import com.gachibook.common.paging.PageQuery;
 import com.gachibook.common.paging.PageResponse;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
-import com.gachibook.common.time.ClockConfig;
-import com.gachibook.host.profile.ActivityName;
-import com.gachibook.member.account.MemberStatus;
+import com.gachibook.host.profile.HostConditions;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.Tuple;
-import com.querydsl.core.types.dsl.BooleanExpression;
-import com.querydsl.core.types.dsl.Expressions;
-import com.querydsl.core.types.dsl.StringExpression;
-import com.querydsl.core.types.dsl.StringPath;
+import com.querydsl.core.types.Projections;
 import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import java.time.Clock;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -86,13 +81,24 @@ public class HostReviewQuery {
         if (row == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND);
         }
-        return HostReviewDetail.of(row.get(hostReview), row.get(member.name));
+        HostReview review = row.get(hostReview);
+        return review.getType() == ReviewType.ONBOARDING ? HostReviewDetail.onboarding(review, row.get(member.name))
+                : HostReviewDetail.nameChange(review, row.get(member.name), nameHistory(review.getMemberId()));
     }
 
-    // 삭제 예정 시각이 지난 회원은 예약 작업이 지우기 전이어도 없는 것으로 봄 (004 research R8)
+    /** 회원의 승인된 활동명 변경. 최신순이다 (005 data-model 3장) */
+    public List<NameHistoryItem> nameHistory(long memberId) {
+        return queries.select(Projections.constructor(NameHistoryItem.class, hostReview.previousActivityName,
+                        hostReview.info.activityName, operatorAccount.name, hostReview.reviewedAt))
+                .from(hostReview).join(operatorAccount).on(operatorAccount.id.eq(hostReview.reviewedBy))
+                .where(hostReview.memberId.eq(memberId), hostReview.status.eq(ReviewStatus.APPROVED),
+                        hostReview.previousActivityName.ne(hostReview.info.activityName))
+                .orderBy(hostReview.reviewedAt.desc(), hostReview.id.desc()).fetch();
+    }
+
     private <T> JPAQuery<T> withMember(JPAQuery<T> query) {
-        return query.from(hostReview).join(member).on(member.id.eq(hostReview.memberId)
-                .and(member.status.eq(MemberStatus.ACTIVE).or(member.deletionScheduledAt.gt(clock.instant()))));
+        return query.from(hostReview).join(member)
+                .on(member.id.eq(hostReview.memberId).and(HostConditions.memberExists(clock.instant())));
     }
 
     private static BooleanBuilder where(Condition condition) {
@@ -107,28 +113,15 @@ public class HostReviewQuery {
             case ALL -> { }
         }
         if (condition.requestedFrom() != null) {
-            where.and(hostReview.requestedAt.goe(startOf(condition.requestedFrom())));
+            where.and(hostReview.requestedAt.goe(HostConditions.startOf(condition.requestedFrom())));
         }
         if (condition.requestedTo() != null) {
-            where.and(hostReview.requestedAt.lt(startOf(condition.requestedTo().plusDays(1))));
+            where.and(hostReview.requestedAt.lt(HostConditions.startOf(condition.requestedTo().plusDays(1))));
         }
         if (condition.activityName() != null && !condition.activityName().isBlank()) {
-            where.and(nameContains(ActivityName.keyOf(condition.activityName())));
+            where.and(HostConditions.nameContains(hostReview.info.activityName, condition.activityName())
+                    .or(HostConditions.nameContains(hostReview.previousActivityName, condition.activityName())));
         }
         return where;
-    }
-
-    private static Instant startOf(LocalDate date) {
-        return date.atStartOfDay(ClockConfig.KST).toInstant();
-    }
-
-    private static BooleanExpression nameContains(String key) {
-        return key(hostReview.info.activityName).contains(key)
-                .or(key(hostReview.previousActivityName).contains(key));
-    }
-
-    // 활동명 열은 정렬 때문에 "C" 규칙을 쓰는데, 이 규칙의 lower는 영문만 바꿔 서버의 비교용 값과 달라짐
-    private static StringExpression key(StringPath name) {
-        return Expressions.stringTemplate("lower(collate(replace({0}, ' ', '') as pg_unicode_fast))", name);
     }
 }

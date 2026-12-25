@@ -48,13 +48,16 @@ public class ActivityNameRegistry {
     /**
      * 더 쓰지 않는 이름 풀기
      *
-     * @param kept 계속 쓰는 이름. 비교용 값이 같으면 풀지 않는다. 없으면 null
+     * @param kept 계속 쓰는 이름들. 비교용 값이 같은 것이 있으면 풀지 않는다. 없는 이름은 null
      */
-    public void release(long memberId, String activityName, String kept) {
+    public void release(long memberId, String activityName, String... kept) {
         String key = ActivityName.keyOf(activityName);
-        if (kept == null || !key.equals(ActivityName.keyOf(kept))) {
-            names.deleteOwned(key, memberId);
+        for (String name : kept) {
+            if (name != null && key.equals(ActivityName.keyOf(name))) {
+                return;
+            }
         }
+        names.deleteOwned(key, memberId);
     }
 
     /** 회원의 이름을 모두 풀기 */

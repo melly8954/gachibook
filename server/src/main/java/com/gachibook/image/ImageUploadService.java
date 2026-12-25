@@ -15,12 +15,14 @@ public class ImageUploadService {
     private final FileStorage storage;
     private final StoredImageRepository images;
     private final ImageProperties properties;
+    private final UploadedImages views;
 
     public ImageUploadService(FileStorage storage, StoredImageRepository images,
-            ImageProperties properties) {
+            ImageProperties properties, UploadedImages views) {
         this.storage = storage;
         this.images = images;
         this.properties = properties;
+        this.views = views;
     }
 
     /** 사진 한 장의 검사와 저장. 조건을 어기면 아무것도 저장하지 않는다 (001 FR-021) */
@@ -39,6 +41,6 @@ public class ImageUploadService {
         storage.save(key, processed.content(), format.contentType());
         StoredImage image = images.save(new StoredImage(key, purpose, format.contentType(), processed.content().length,
                 processed.width(), processed.height(), uploader.type(), uploader.id()));
-        return new UploadedImage(image.getId(), storage.urlOf(key), image.getWidth(), image.getHeight());
+        return views.toView(image);
     }
 }

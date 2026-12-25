@@ -50,6 +50,18 @@ public class HostInfo {
         }
     }
 
+    /** 활동명만 있는 정보. 활동명 변경 요청이 쓴다 */
+    public static HostInfo nameOnly(String activityName) {
+        HostInfo info = new HostInfo();
+        info.activityName = ActivityName.normalize(activityName);
+        return info;
+    }
+
+    /** 활동명만 바꾼 정보 */
+    HostInfo withActivityName(String newName) {
+        return new HostInfo(kind, newName, intro, phone, businessName, businessNumber);
+    }
+
     public HostKind getKind() {
         return kind;
     }

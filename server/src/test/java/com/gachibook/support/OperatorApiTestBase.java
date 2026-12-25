@@ -46,7 +46,7 @@ public abstract class OperatorApiTestBase extends HttpTestBase {
     void clearOperators() {
         // OTP 시간 칸이 테스트 도중에 바뀌지 않게 고정
         time.setTo(Instant.parse("2026-12-24T03:00:00Z"));
-        jdbc.sql("truncate operator_account, operator_session, login_failure, host_review").update();
+        jdbc.sql("truncate operator_account, operator_session, login_failure, host_review, host_suspension").update();
     }
 
     /** 임시 비밀번호만 있는 새 계정 */
