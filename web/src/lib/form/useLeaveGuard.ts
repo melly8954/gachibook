@@ -1,13 +1,17 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { useUnsavedInput } from '@/lib/api/ApiProvider';
+
 /**
  * 저장하지 않은 입력이 있을 때 화면을 떠나는 것을 막고 묻는다 (001 FR-012)
  *
  * 링크, 뒤로 가기, 새로고침과 창 닫기를 막는다. 코드에서 부르는 `router.push`는 막지 않는다.
+ * 로그인이 끝났을 때의 이동은 ApiProvider가 막는다.
  */
 export function useLeaveGuard(dirty: boolean) {
   const router = useRouter();
+  useUnsavedInput(dirty);
   const [asking, setAsking] = useState(false);
   const leave = useRef<() => void>(() => undefined);
   const state = useRef({ dirty, leaving: false, hasExtraEntry: false });
