@@ -82,7 +82,7 @@ fi
 
 related="$(section '관련 작업')"
 spec_number=''
-if [[ "$HEAD_REF" =~ ^[a-z]+/([0-9]{3})- ]]; then spec_number="${BASH_REMATCH[1]}"; fi
+if [[ "$HEAD_REF" =~ ^[a-z]+/spec-([0-9]{3})- ]]; then spec_number="${BASH_REMATCH[1]}"; fi
 
 if grep -qE 'Refs: +specs/[0-9]{3}-[a-z0-9-]+' <<<"$related"; then
   pass "관련 작업의 Refs"

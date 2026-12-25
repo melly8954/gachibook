@@ -21,6 +21,7 @@
   `<type>(<scope>): `를 뺀 요약만 50자 이내, 끝에 마침표 없음.
   - 좋은 예: `feat(api): 예약 정원 초과 검사 추가`
   - 나쁜 예: `feat(api): 예약 정원 초과 검사를 추가했다` / `추가함` / `추가합니다`
+  - spec 번호를 적을 때는 PR 번호와 헷갈리지 않게 앞에 `spec`을 붙인다. 예: `docs(spec): spec 008 예약 plan과 작업 목록 추가`
 
 ### 2. 본문 (필요할 때)
 
@@ -56,11 +57,13 @@
 
 - develop에서 분기한다.
 - 영문 소문자, 숫자, 하이픈만 사용한다. 예: `fix/booking-capacity-check`
-- Spec Kit 기능은 문서 작업과 구현 작업을 브랜치로 나눈다.
-  - spec 문서(specify → clarify → plan → tasks): `docs/<spec 번호>-<이름>`
-    예: `specs/008-booking` → `docs/008-booking`
-  - 구현: `tasks.md`의 단위(사용자 시나리오 단계)마다 `<type>/<spec 번호>-<단위>`
-    예: `feat/008-customer-booking`, `feat/008-cancel-complete`
+- Spec Kit 기능은 문서 작업과 구현 작업을 브랜치로 나눈다. 브랜치 이름이 폴더 경로처럼 보이지 않게 spec 번호 앞에 `spec-`을 붙인다.
+  - spec 문서(specify부터 analyze까지): `docs/spec-<spec 번호>-<이름>`
+    예: `specs/008-booking` → `docs/spec-008-booking`
+    병합한 spec 문서를 나중에 고칠 때도 최신 develop에서 같은 이름으로 다시 만든다.
+  - 구현: `tasks.md`의 단위(사용자 시나리오 단계)마다 `<type>/spec-<spec 번호>-<단위>`
+    예: `feat/spec-008-customer-booking`, `feat/spec-008-cancel-complete`
+  - `tasks.md`에 `feat/008-app`처럼 `spec-` 없이 적힌 이름도 브랜치를 만들 때는 `spec-`을 붙인다.
   - 단위는 브랜치와 PR 하나로 끝낼 만큼의 작업 묶음이다. 기본은 사용자 시나리오 하나이고, 크면 나누고 작으면 묶는다.
     tasks를 만들 때 정해 사용자 확인을 받고, 단위별 브랜치와 포함하는 Phase를 `tasks.md`에 적는다.
   - 구현 브랜치는 해당 spec 문서가 develop에 병합된 뒤에 만든다.
