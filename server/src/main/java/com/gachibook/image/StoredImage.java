@@ -6,6 +6,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import java.time.Instant;
 
 /** 올린 사진 (001 data-model 3장) */
 @Entity
@@ -36,6 +37,9 @@ public class StoredImage extends RecordEntity {
 
     @Column(nullable = false)
     private long uploaderId;
+
+    // 기록 데이터는 고치지 않는다는 규칙의 예외. 적으면 다음 정리 때 바로 지운다 (005 data-model 6장)
+    private Instant deleteRequestedAt;
 
     protected StoredImage() {
     }

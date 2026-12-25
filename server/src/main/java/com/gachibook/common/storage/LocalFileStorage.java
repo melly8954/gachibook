@@ -32,6 +32,15 @@ class LocalFileStorage implements FileStorage {
     }
 
     @Override
+    public void delete(String key) {
+        try {
+            Files.deleteIfExists(properties.localDir().resolve(key));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    @Override
     public String urlOf(String key) {
         return properties.baseUrl() + LocalFileServingConfig.PATH + key;
     }

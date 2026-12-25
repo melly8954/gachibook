@@ -11,6 +11,9 @@ public interface FileStorage {
      */
     void save(String key, byte[] content, String contentType);
 
+    /** 파일 삭제. 없는 파일이어도 성공이다. 지우다 실패한 일을 다시 할 때 이미 지워졌을 수 있다 */
+    void delete(String key);
+
     /** 화면이 바로 열 수 있는 절대 주소 */
     String urlOf(String key);
 }

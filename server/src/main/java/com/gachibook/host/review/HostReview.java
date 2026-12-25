@@ -64,6 +64,19 @@ public class HostReview extends MutableEntity {
         return review;
     }
 
+    /** 활동명 변경 요청 */
+    static HostReview nameChange(long memberId, HostInfo nameOnly, String currentName, Instant now) {
+        HostReview review = onboarding(memberId, nameOnly, currentName, now);
+        review.type = ReviewType.NAME_CHANGE;
+        return review;
+    }
+
+    /** 심사 중인 활동명 변경을 새 이름으로 다시 요청. 심사 순서도 뒤로 간다 (005 research R4) */
+    void requestAgain(HostInfo nameOnly, Instant now) {
+        this.info = nameOnly;
+        this.requestedAt = now;
+    }
+
     void approve(long operatorId, Instant now) {
         finish(ReviewStatus.APPROVED, operatorId, now);
     }

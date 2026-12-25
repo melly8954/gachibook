@@ -23,7 +23,7 @@ public record HostInfoForm(
         @HostPhone.Valid String phone,
         @Schema(description = "상호. 사업자이면 필요하고 개인이면 무시한다", types = {"string", "null"}) String businessName,
         @Schema(description = "사업자등록번호. 하이픈이 있어도 된다. 사업자이면 필요하고 개인이면 무시한다",
-                types = {"string", "null"}) String businessNumber) {
+                types = {"string", "null"}) String businessNumber) implements BusinessFields {
 
     /** 사업자이면 상호와 사업자등록번호가 있는지 확인 */
     @Target(ElementType.TYPE)
@@ -38,10 +38,10 @@ public record HostInfoForm(
         Class<? extends Payload>[] payload() default {};
     }
 
-    public static class BusinessInfoChecker implements ConstraintValidator<BusinessInfo, HostInfoForm> {
+    public static class BusinessInfoChecker implements ConstraintValidator<BusinessInfo, BusinessFields> {
 
         @Override
-        public boolean isValid(HostInfoForm form, ConstraintValidatorContext context) {
+        public boolean isValid(BusinessFields form, ConstraintValidatorContext context) {
             if (form.kind() != HostKind.BUSINESS) {
                 return true;
             }

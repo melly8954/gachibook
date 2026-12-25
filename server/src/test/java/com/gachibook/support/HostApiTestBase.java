@@ -13,6 +13,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -26,6 +27,11 @@ public abstract class HostApiTestBase extends MemberApiTestBase {
     protected static final String APPLICATION = "/api/me/host-application";
     protected static final String HOST_ME = "/api/host/me";
     protected static final String REVIEWS = "/api/admin/host-reviews";
+    protected static final String PROFILE = "/api/host/profile";
+    protected static final String NAME_REQUEST = "/api/host/activity-name-request";
+    protected static final String RESIGNATION = "/api/host/resignation";
+    protected static final String IMAGES = "/api/host/images";
+    protected static final String HOSTS = "/api/admin/hosts";
 
     @Autowired
     protected OperatorAccountRepository operators;
@@ -36,7 +42,7 @@ public abstract class HostApiTestBase extends MemberApiTestBase {
     // 호스트 관련 테이블은 회원과 함께 비워짐
     @BeforeEach
     void clearOperators() {
-        jdbc.sql("truncate operator_account, operator_session, host_review").update();
+        jdbc.sql("truncate operator_account, operator_session, host_review, host_suspension").update();
     }
 
     /** 가입하고 로그인한 회원 */
@@ -106,6 +112,58 @@ public abstract class HostApiTestBase extends MemberApiTestBase {
     protected void expectNull(HttpResponse<String> response) {
         JsonNode data = expectOk(response);
         assertThat(data.isNull()).isTrue();
+    }
+
+    protected HttpResponse<String> requestName(Client client, String activityName) throws Exception {
+        return client.put(NAME_REQUEST, body(Map.of("activityName", activityName)));
+    }
+
+    /** 활동명 변경을 요청하고 심사 요청의 ID를 돌려줌 */
+    protected long nameRequested(Client client, String activityName) throws Exception {
+        expectOk(requestName(client, activityName));
+        return jdbc.sql("select max(id) from host_review").query(Long.class).single();
+    }
+
+    protected HttpResponse<String> suspend(Staff staff, long memberId, String reason) throws Exception {
+        return staff.post(HOSTS + "/" + memberId + "/suspension", reason == null ? "{}" : body(Map.of("reason", reason)));
+    }
+
+    protected HttpResponse<String> release(Staff staff, long memberId) throws Exception {
+        return staff.post(HOSTS + "/" + memberId + "/suspension-release", null);
+    }
+
+    /** 활동을 정지당한 상태로 바꿈 */
+    protected void suspended(String email) throws Exception {
+        expectNull(suspend(staff(Role.OPERATIONS), memberId(email), "문의에 답하지 않음"));
+    }
+
+    protected HttpResponse<String> resign(Client client) throws Exception {
+        return client.post(RESIGNATION, "{}");
+    }
+
+    /** 사진을 올리고 그 ID를 돌려줌 */
+    protected long uploaded(App app, String purpose) throws Exception {
+        return expectCreated(sendFile(IMAGES, purpose, TestImages.encode("jpeg", 40, 20),
+                request -> request.header("Authorization", "Bearer " + app.accessToken()))).get("imageId").asLong();
+    }
+
+    /** 지금 프로필을 그대로 담은 수정 요청. 칸을 바꿔 쓴다 */
+    protected Map<String, Object> profileForm(Client client) throws Exception {
+        JsonNode profile = expectOk(client.get(PROFILE));
+        Map<String, Object> form = new LinkedHashMap<>();
+        for (String field : List.of("kind", "intro", "phone", "businessName", "businessNumber")) {
+            form.put(field, profile.get(field).isNull() ? null : profile.get(field).asString());
+        }
+        JsonNode image = profile.get("profileImage");
+        form.put("profileImageId", image.isNull() ? null : image.get("imageId").asLong());
+        form.put("version", profile.get("version").asLong());
+        return form;
+    }
+
+    protected void setProfileImage(Client client, Long imageId) throws Exception {
+        Map<String, Object> form = profileForm(client);
+        form.put("profileImageId", imageId);
+        expectOk(client.put(PROFILE, body(form)));
     }
 
     protected void setHostStatus(String email, String status) {
