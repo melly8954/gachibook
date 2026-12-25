@@ -22,8 +22,10 @@ export function QueryView<T>({ query, loading = <Skeleton />, fresh = false, chi
   const { copy } = useArea();
   const { data, error, isFetchedAfterMount, refetch } = query;
   const usable = data !== undefined && (!fresh || isFetchedAfterMount);
+  const kind = error && errorKind(error);
 
-  if (error && (!usable || errorKind(error) !== 'temporary')) {
+  // 로그인이 끝난 오류는 ApiProvider가 안내하므로, 입력하던 양식이 사라지지 않게 받아 둔 내용을 그대로 둠 (001 FR-009)
+  if (error && (!usable || (kind !== 'temporary' && kind !== 'login'))) {
     return <ErrorScreen error={error} onRetry={() => void refetch()} />;
   }
   if (!usable) {
@@ -31,7 +33,7 @@ export function QueryView<T>({ query, loading = <Skeleton />, fresh = false, chi
   }
   return (
     <>
-      {error && (
+      {kind === 'temporary' && (
         <div role="alert" className="mb-4 flex items-center justify-between gap-3 rounded-control bg-surface px-4 py-2">
           {copy.staleData}
           <Button onClick={() => void refetch()} loading={query.isFetching}>

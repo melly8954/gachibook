@@ -2,7 +2,13 @@ import { POLITE_COPY } from '@gachibook/shared';
 
 import type { Area } from './area';
 
-const formal: typeof POLITE_COPY = {
+const polite = {
+  ...POLITE_COPY,
+  loginExpiredTitle: '로그인이 끝났어요',
+  loginExpiredBody: '쓰던 내용은 이 화면에 그대로 있어요. 새 탭에서 로그인하고 돌아와 다시 저장해 주세요.',
+};
+
+const formal: typeof polite = {
   notFoundTitle: '페이지를 찾을 수 없습니다',
   notFoundBody: '주소가 바뀌었거나 없는 페이지입니다.',
   forbiddenTitle: '권한이 없는 메뉴입니다',
@@ -22,7 +28,9 @@ const formal: typeof POLITE_COPY = {
   imageCount: (max) => `사진은 ${max}장까지 올릴 수 있습니다.`,
   imageFailed: '사진을 올리지 못했습니다. 다시 고르십시오.',
   imageRejected: '올리지 못한 사진이 있습니다.',
+  loginExpiredTitle: '로그인이 끝났습니다',
+  loginExpiredBody: '입력한 내용은 이 화면에 그대로 있습니다. 새 탭에서 로그인하고 돌아와 다시 저장하십시오.',
 };
 
 /** 공통 부품의 문구. 관리자 콘솔은 합니다체, 나머지는 해요체 (ui-design 9장) */
-export const copyOf = (area: Area) => (area === 'admin' ? formal : POLITE_COPY);
+export const copyOf = (area: Area) => (area === 'admin' ? formal : polite);

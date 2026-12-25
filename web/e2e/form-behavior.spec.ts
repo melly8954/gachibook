@@ -147,3 +147,48 @@ test('저장에 실패하면 닫을 때까지 안내가 남고 입력도 남는�
   await expect(alert).toBeHidden();
   await expect(title(page)).toHaveValue('새 제목');
 });
+
+test.describe('쓰는 동안 로그인이 끝남', () => {
+  const expired = fail(401, 'UNAUTHENTICATED');
+  const expiredDialog = (page: Page) => page.getByRole('dialog', { name: '로그인이 끝났습니다' });
+
+  test('저장할 때 알게 되면 입력을 남기고 안내하며, 새 탭에서 로그인한 뒤 저장할 수 있다', async ({ page }) => {
+    const saved = { title: '새 제목', memo: '메모', version: 1 };
+    await mockApi(page, API, ok({ title: '처음 제목', memo: '메모', version: 0 }), expired, ok(saved));
+    await mockApi(page, '/api/admin/auth/refresh', expired);
+    await openForm(page);
+    await title(page).fill('새 제목');
+    await page.getByRole('button', { name: '저장' }).click();
+
+    const newTab = page.waitForEvent('popup');
+    await expiredDialog(page).getByRole('link', { name: '새 탭에서 로그인' }).click();
+    await expect(await newTab).toHaveURL(/\/admin(\/login)?$/);
+    await expect(expiredDialog(page)).toBeHidden();
+    await expect(page).toHaveURL(FORM);
+    await expect(title(page)).toHaveValue('새 제목');
+
+    await page.getByRole('button', { name: '저장' }).click();
+    await expect(page.getByRole('status').getByText('저장했습니다.')).toBeVisible();
+  });
+
+  for (const edited of [true, false]) {
+    test(`오래 두었을 때 고친 것이 ${edited ? '있으면 남아서 안내한다' : '없으면 로그인 화면으로 보낸다'}`, async ({ page }) => {
+      await page.clock.install();
+      await mockApi(page, API, ok({ title: '처음 제목', memo: '', version: 0 }));
+      await openForm(page);
+      if (edited) {
+        await title(page).fill('쓰던 제목');
+      }
+      await mockApi(page, '/api/admin/auth/session', expired);
+      await page.clock.runFor(31 * 60_000);
+
+      if (edited) {
+        await expect(expiredDialog(page)).toBeVisible();
+        await expect(title(page)).toHaveValue('쓰던 제목');
+        await expect(page).toHaveURL(FORM);
+      } else {
+        await expect(page).toHaveURL(/\/admin\/login\?next=/);
+      }
+    });
+  }
+});
