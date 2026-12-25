@@ -37,7 +37,7 @@ git은 원래 `.git/hooks/`의 훅을 실행한다. 이 저장소가 `.githooks/
 | `check-commit.sh` | `commit-msg` | `check-commit` | 커밋 제목 형식, 제목과 본문 사이 빈 줄 |
 | `check-branch.sh` | `pre-push` | `check-branch` | 브랜치 이름. 훅은 main·develop 직접 push도 막는다 |
 | `check-pr.sh` | 없음 | `check-pr` | 병합 방향, PR 제목과 본문 |
-| `check-migration.sh` | 없음 | `check-migration` | 마이그레이션 번호, 병합된 마이그레이션의 변경 |
+| `check-migration.sh` | 없음 | `check-migration` | 마이그레이션 번호(develop의 마지막 번호부터 1씩 이어지는지), 병합된 마이그레이션의 변경 |
 
 - 여러 스크립트가 함께 쓰는 type·scope 목록과 제목 형식은 `scripts/git-rules.sh`에 있다.
 - PR 검사는 `.github/workflows/git-checks.yml`이 develop·main으로 가는 PR에서 실행한다. 제목이나 본문만 고쳐도 다시 실행한다.
@@ -50,7 +50,7 @@ git은 원래 `.git/hooks/`의 훅을 실행한다. 이 저장소가 `.githooks/
 | 구분 | 기준 | 항목 |
 |---|---|---|
 | 실패 | 기계로 판정할 수 있고, 어기면 되돌리기 어렵거나 기록이 어긋난다 | 비밀 정보, 커밋·PR 제목 형식, 브랜치 이름, 병합 방향, PR 본문 필수 항목, e2e 판단, 마이그레이션 번호와 병합된 파일의 변경 |
-| 경고 | 기계로 판정할 수 있지만 예외가 있다 | 제목의 spec 번호 앞에 `spec`이 없음, spec 번호가 있는 브랜치인데 관련 작업이 "없음", develop에 해당 spec의 `tasks.md`가 없음, constitution에 Sync Impact Report 주석이 남음, PR 본문에 안내문이 남음, 마이그레이션 번호를 건너뜀 |
+| 경고 | 기계로 판정할 수 있지만 예외가 있다 | 제목의 spec 번호 앞에 `spec`이 없음, spec 번호가 있는 브랜치인데 관련 작업이 "없음", develop에 해당 spec의 `tasks.md`가 없음, constitution에 Sync Impact Report 주석이 남음, PR 본문에 안내문이 남음 |
 | 사람 | 뜻을 읽어야 한다 | 요약이 명사형인지, 커밋 하나에 변경 하나인지, 본문이 충실한지, e2e 판단이 맞는지 |
 
 ## 4. e2e 판단

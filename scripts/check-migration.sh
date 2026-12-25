@@ -25,7 +25,7 @@ while IFS= read -r file; do
   if (( version > max )); then max=$version; fi
 done <<< "$base_files"
 
-added=()
+count=0
 declare -A owner=()
 while IFS=$'\t' read -r status file; do
   name="${file##*/}"
@@ -44,16 +44,17 @@ while IFS=$'\t' read -r status file; do
     echo "    한쪽 번호를 바꿈" >&2
   else
     owner[$version]="$name"
-    added+=("$version")
+    count=$((count + 1))
   fi
 done <<< "$changes"
 
-if (( errors == 0 )); then
-  for version in "${added[@]}"; do
-    if (( version > max + ${#added[@]} )); then
-      warn "마이그레이션 번호를 건너뜀(대상 브랜치의 마지막 번호 V$max): ${owner[$version]}. $FIX"
-    fi
-  done
-  pass "마이그레이션: 새 파일 ${#added[@]}개, 대상 브랜치의 마지막 번호 V$max"
-fi
+# 새 번호는 대상 브랜치의 마지막 번호 다음부터 빈틈없이 이어져야 함
+for (( next = max + 1; next <= max + count; next++ )); do
+  if (( errors == 0 )) && [[ -z "${owner[$next]:-}" ]]; then
+    error "마이그레이션 번호를 건너뜀: 대상 브랜치의 마지막 번호가 V$max인데 V$next 파일이 없음"
+    echo "    $FIX" >&2
+  fi
+done
+
+if (( errors == 0 )); then pass "마이그레이션: 새 파일 ${count}개, 대상 브랜치의 마지막 번호 V$max"; fi
 finish
