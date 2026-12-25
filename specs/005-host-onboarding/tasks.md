@@ -128,19 +128,19 @@ description: "005 호스트 입점·프로필 구현 작업 목록"
 
 ### Tests for 단위 C ⚠️
 
-- [ ] T040 [P] [US1] 메뉴 건수 테스트 `web/src/components/admin/HostReviewCount.test.tsx`: 처리한 뒤와 화면을 옮길 때 다시 읽는다. 0이면 숫자가 없다. 백오피스 묶음이 없는 운영자는 건수를 부르지 않는다(FR-002)
-- [ ] T041 [P] [US1] 심사 목록 조건 테스트 `web/src/app/admin/(console)/host-reviews/page.test.tsx`: 주소에 상태가 없으면 "상태: 심사 중"이 적용 중으로 보이고, 해제하면 `status=ALL`, 전체 초기화는 처음 모습이다(contracts/screens.md 2장, 001 FR-019)
+- [X] T040 [P] [US1] 메뉴 건수 테스트 `web/src/components/admin/HostReviewCount.test.tsx`: 처리한 뒤와 화면을 옮길 때 다시 읽는다. 0이면 숫자가 없다. 백오피스 묶음이 없는 운영자는 건수를 부르지 않는다(FR-002)
+- [X] T041 [P] [US1] 심사 목록 조건 테스트 `web/src/app/admin/(console)/host-reviews/page.test.tsx`: 주소에 상태가 없으면 "상태: 심사 중"이 적용 중으로 보이고, 해제하면 `status=ALL`, 전체 초기화는 처음 모습이다(contracts/screens.md 2장, 001 FR-019)
 
 ### Implementation for 단위 C
 
-- [ ] T042 [US1] 상태 이름을 `packages/shared/src/status/labels.ts`에 더한다: 심사(심사 중, 승인, 반려)와 호스트(활동 중, 활동 정지, 그만둠). 색은 `web/src/components/display/hostStatusTone.ts`에 두고 ui-design 2장 "입점 상태 색"을 따른다(001 FR-014)
-- [ ] T043 [P] [US1] 지역 번호 표시 테스트를 `packages/shared/src/format/phone.test.ts`에 먼저 더하고 `phone.ts`를 고친다: `021234567`은 `02-123-4567`, `0212345678`은 `02-1234-5678`, `0311234567`은 `031-123-4567`, `07012345678`은 `070-1234-5678`. 004의 휴대폰 표시는 그대로다(research R10)
-- [ ] T044 [US1] 메뉴 옆 숫자를 `web/src/components/layout/ManageFrame.tsx`의 메뉴 항목에 더하고, `web/src/components/admin/HostReviewCount.tsx`를 만들어 `AdminMenu.tsx`의 백오피스에 "입점 신청"과 "호스트"를 더한다. 화면 참고: ui-design 6장, 시안 A-04(T040)
-- [ ] T045 [P] [US1] 사유 입력 창 `web/src/components/feedback/ReasonDialog.tsx`: 001의 확인 창에 사유 칸(필수, 500자)을 더한다. 대상과 결과를 알리고 처리 버튼은 처리 이름의 위험 버튼이다. 화면 참고: ui-design 8장 확인 창
-- [ ] T046 [US1] A-04 `web/src/app/admin/(console)/host-reviews/page.tsx`: 조건과 표시 항목은 spec A-04, 활동명 변경은 "현재 → 요청". 화면 참고: ui-design 8장 표, 시안 A-04(차이는 contracts/screens.md 3장)(T041, T042, T044)
-- [ ] T047 [US1] A-05 `web/src/app/admin/(console)/host-reviews/[id]/page.tsx`: 신청 내용, 다시 입점 표시, 활동명 변경 이력, 승인, 반려. 처리한 뒤 상세와 대기 건수를 다시 읽는다. `CONFLICT_MODIFIED`와 `ALREADY_PROCESSED`는 contracts/screens.md 2장대로 한다. 화면 참고: ui-design 8·9장, 시안 A-05(T043, T045, T046)
-- [ ] T048 [P] [US1] A-06 `web/src/app/admin/(console)/hosts/page.tsx`: 조건과 표시 항목은 spec A-06. 공개 프로그램 수는 두지 않는다. 화면 참고: ui-design 8장 표, 시안 A-06(T042, T044)
-- [ ] T049 [US1] A-07 `web/src/app/admin/(console)/hosts/[memberId]/page.tsx`: 프로필, 정지·해제 이력, 활동명 변경 이력, 정지(사유), 해제. 프로그램 목록과 회원 상세 링크는 두지 않는다. 화면 참고: ui-design 8·9장, 시안 A-07(T043, T045, T048)
+- [X] T042 [US1] 상태 이름을 `packages/shared/src/status/labels.ts`에 더한다: 심사(심사 중, 승인, 반려)와 호스트(활동 중, 활동 정지, 그만둠). 색은 `web/src/components/display/hostStatusTone.ts`에 두고 ui-design 2장 "입점 상태 색"을 따른다(001 FR-014)
+- [X] T043 [P] [US1] 지역 번호 표시 테스트를 `packages/shared/src/format/phone.test.ts`에 먼저 더하고 `phone.ts`를 고친다: `021234567`은 `02-123-4567`, `0212345678`은 `02-1234-5678`, `0311234567`은 `031-123-4567`, `07012345678`은 `070-1234-5678`. 004의 휴대폰 표시는 그대로다(research R10)
+- [X] T044 [US1] 메뉴 옆 숫자를 `web/src/components/layout/ManageFrame.tsx`의 메뉴 항목에 더하고, `web/src/components/admin/HostReviewCount.tsx`를 만들어 `AdminMenu.tsx`의 백오피스에 "입점 신청"과 "호스트"를 더한다. 화면 참고: ui-design 6장, 시안 A-04(T040)
+- [X] T045 [P] [US1] 사유 입력 창 `web/src/components/feedback/ReasonDialog.tsx`: 001의 확인 창에 사유 칸(필수, 500자)을 더한다. 대상과 결과를 알리고 처리 버튼은 처리 이름의 위험 버튼이다. 화면 참고: ui-design 8장 확인 창
+- [X] T046 [US1] A-04 `web/src/app/admin/(console)/host-reviews/page.tsx`: 조건과 표시 항목은 spec A-04, 활동명 변경은 "현재 → 요청". 화면 참고: ui-design 8장 표, 시안 A-04(차이는 contracts/screens.md 3장)(T041, T042, T044)
+- [X] T047 [US1] A-05 `web/src/app/admin/(console)/host-reviews/[id]/page.tsx`: 신청 내용, 다시 입점 표시, 활동명 변경 이력, 승인, 반려. 처리한 뒤 상세와 대기 건수를 다시 읽는다. `CONFLICT_MODIFIED`와 `ALREADY_PROCESSED`는 contracts/screens.md 2장대로 한다. 화면 참고: ui-design 8·9장, 시안 A-05(T043, T045, T046)
+- [X] T048 [P] [US1] A-06 `web/src/app/admin/(console)/hosts/page.tsx`: 조건과 표시 항목은 spec A-06. 공개 프로그램 수는 두지 않는다. 화면 참고: ui-design 8장 표, 시안 A-06(T042, T044)
+- [X] T049 [US1] A-07 `web/src/app/admin/(console)/hosts/[memberId]/page.tsx`: 프로필, 정지·해제 이력, 활동명 변경 이력, 정지(사유), 해제. 프로그램 목록과 회원 상세 링크는 두지 않는다. 화면 참고: ui-design 8·9장, 시안 A-07(T043, T045, T048)
 
 **Checkpoint**: T040, T041, T043이 통과한다. A-04~A-07을 문서, 시안과 비교했다([docs/ui/README.md](../../docs/ui/README.md)).
 

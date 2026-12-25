@@ -2,6 +2,7 @@ export { errorKind, type ErrorKind } from './api/errorKind';
 export { asFieldError, FORM_TOP, retryAfterSeconds } from './api/asFieldError';
 export { ApiClientError, parseResponse } from './api/parseResponse';
 export { POLITE_COPY } from './copy/politeCopy';
+export { formatBusinessNumber } from './format/businessNumber';
 export { formatAdminDate, formatDate, kstDateAfter } from './format/date';
 export { formatAdminDateTime, formatDateTime } from './format/dateTime';
 export { formatMoney } from './format/money';

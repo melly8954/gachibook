@@ -7,7 +7,15 @@ export type SortOption = {
 };
 
 /** 관리 목록이 받는 조건과 정렬. 첫 번째 정렬이 기본이다 */
-export type ListSpec = { filters: readonly string[]; sorts: readonly [SortOption, ...SortOption[]] };
+export type ListSpec = {
+  filters: readonly string[];
+  sorts: readonly [SortOption, ...SortOption[]];
+  /** 처음 열 때 이미 적용된 조건. 해제하면 주소와 API에 `ALL`을 적는다 (예: 005 A-04의 "심사 중") */
+  defaults?: Readonly<Record<string, string>>;
+};
+
+/** 처음부터 적용된 조건을 해제했다는 값 */
+export const ALL = 'ALL';
 
 export type ListParams = { page: number; size: number; sort: string; filters: Record<string, string> };
 
@@ -15,7 +23,7 @@ export type ListParams = { page: number; size: number; sort: string; filters: Re
 export function parseListParams(query: URLSearchParams, spec: ListSpec): ListParams {
   const page = Number(query.get('page'));
   const filters = spec.filters.flatMap((name) => {
-    const value = query.get(name);
+    const value = query.get(name) || spec.defaults?.[name];
     return value ? [[name, value]] : [];
   });
   return {
@@ -28,7 +36,7 @@ export function parseListParams(query: URLSearchParams, spec: ListSpec): ListPar
 
 /** 목록 조건을 주소 쿼리로 바꾼다. 기본값은 적지 않는다 */
 export function toListSearch({ page, size, sort, filters }: ListParams, spec: ListSpec): string {
-  const query = new URLSearchParams(filters);
+  const query = new URLSearchParams(Object.entries(filters).filter(([name, value]) => value !== spec.defaults?.[name]));
   if (sort !== spec.sorts[0].value) {
     query.set('sort', sort);
   }
@@ -40,6 +48,23 @@ export function toListSearch({ page, size, sort, filters }: ListParams, spec: Li
   }
   return query.toString();
 }
+
+/** 조건을 바꾼다. 빈 값이면 그 조건을 뺀다 */
+export function changeFilters(current: ListParams['filters'], changes: ListParams['filters'], spec: ListSpec) {
+  const entries = Object.entries({ ...current, ...changes }).map(([name, value]) => [
+    name,
+    value || (spec.defaults?.[name] ? ALL : ''),
+  ]);
+  return Object.fromEntries(entries.filter(([, value]) => value)) as ListParams['filters'];
+}
+
+/** 조건 칸에 보일 값. 해제한 조건은 비어 있다 */
+export const filterValue = ({ filters }: ListParams, name: string, spec: ListSpec): string =>
+  spec.defaults?.[name] && filters[name] === ALL ? '' : (filters[name] ?? '');
+
+/** 처음 열었을 때의 조건 그대로인지 여부 */
+export const isInitialFilters = ({ filters }: ListParams, { defaults = {} }: ListSpec): boolean =>
+  Object.keys({ ...defaults, ...filters }).every((name) => filters[name] === defaults[name]);
 
 /** 관리 목록 API에 보낼 쿼리 (001 api-common 3장) */
 export const toApiQuery = ({ page, size, sort, filters }: ListParams): string =>

@@ -5,8 +5,8 @@ import { usePathname } from 'next/navigation';
 
 import { useArea } from '@/lib/area/AreaProvider';
 
-/** 왼쪽 메뉴의 묶음. 항목은 그 화면을 만드는 spec이 더한다 */
-export type MenuGroup = { label?: string; items: { href: string; label: string }[] };
+/** 왼쪽 메뉴의 묶음. 항목은 그 화면을 만드는 spec이 더한다. `count`는 이름 오른쪽 끝의 처리 대기 건수다 */
+export type MenuGroup = { label?: string; items: { href: string; label: string; count?: React.ReactNode }[] };
 
 type ManageFrameProps = {
   /** 없으면 메뉴 자리를 두지 않는다 */
@@ -38,7 +38,7 @@ export function ManageFrame({ menu, topRight, children }: ManageFrameProps) {
             {menu.map((group, index) => (
               <div key={group.label ?? index} className="mb-3">
                 {group.label && <p className="px-3 py-2 text-admin-label text-text-muted">{group.label}</p>}
-                {group.items.map(({ href, label }) => (
+                {group.items.map(({ href, label, count }) => (
                   <Link
                     key={href}
                     href={href}
@@ -46,6 +46,7 @@ export function ManageFrame({ menu, topRight, children }: ManageFrameProps) {
                     className="flex h-10 items-center rounded-admin-control px-3 aria-[current]:bg-selected aria-[current]:font-bold aria-[current]:text-selected-text"
                   >
                     {label}
+                    {count}
                   </Link>
                 ))}
               </div>

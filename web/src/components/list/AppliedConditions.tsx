@@ -13,7 +13,8 @@ export type AppliedCondition = {
 
 type AppliedConditionsProps = {
   conditions: AppliedCondition[];
-  onReset: () => void;
+  /** 없으면 처음 조건 그대로라 초기화 버튼을 두지 않는다 */
+  onReset?: () => void;
   totalElements: number;
   sortLabel: string;
   /** 정렬 바꾸기 */
@@ -38,7 +39,7 @@ export function AppliedConditions({ conditions, onReset, totalElements, sortLabe
             <X aria-hidden className="size-4" />
           </button>
         ))}
-        {conditions.length > 0 && (
+        {onReset && (
           <Button variant="text" onClick={onReset}>
             조건 초기화
           </Button>

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { parseListParams, toListSearch, type ListSpec } from './listParams';
+import { changeFilters, filterValue, isInitialFilters, parseListParams, toListSearch, type ListSpec } from './listParams';
 
 const SPEC: ListSpec = {
   filters: ['keyword', 'status'],
@@ -25,4 +25,18 @@ it('주소와 목록 조건을 오가도 같다', () => {
 it('손으로 고친 이상한 값은 기본값으로 바꾼다', () => {
   const params = parseListParams(new URLSearchParams('page=0&size=15&sort=password,asc&keyword=&other=1'), SPEC);
   expect(params).toEqual({ page: 1, size: 10, sort: 'createdAt,desc', filters: {} });
+});
+
+it('처음부터 적용된 조건은 주소에 적지 않고, 해제하면 ALL을 적는다', () => {
+  const spec: ListSpec = { ...SPEC, defaults: { status: 'PENDING' } };
+  const first = parseListParams(new URLSearchParams(), spec);
+  expect(first.filters).toEqual({ status: 'PENDING' });
+  expect(toListSearch(first, spec)).toBe('');
+  expect(isInitialFilters(first, spec)).toBe(true);
+
+  const all = { ...first, filters: changeFilters(first.filters, { status: '' }, spec) };
+  expect(toListSearch(all, spec)).toBe('status=ALL');
+  expect(filterValue(all, 'status', spec)).toBe('');
+  expect(isInitialFilters(all, spec)).toBe(false);
+  expect(parseListParams(new URLSearchParams('status=ALL'), spec)).toEqual(all);
 });

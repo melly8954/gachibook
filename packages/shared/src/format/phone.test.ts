@@ -11,3 +11,15 @@ describe('연락처 표시 (004 research R10)', () => {
     expect(formatPhone(stored)).toBe(expected);
   });
 });
+
+describe('지역 번호와 070 표시 (005 research R10)', () => {
+  it.each([
+    ['021234567', '02-123-4567'],
+    ['0212345678', '02-1234-5678'],
+    ['0311234567', '031-123-4567'],
+    ['03112345678', '031-1234-5678'],
+    ['07012345678', '070-1234-5678'],
+  ])('%s → %s', (stored, expected) => {
+    expect(formatPhone(stored)).toBe(expected);
+  });
+});

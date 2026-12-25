@@ -4,7 +4,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
 import { Select } from '@/components/form/Select';
-import { PAGE_SIZES } from '@/lib/list/listParams';
+import { filterValue, isInitialFilters, PAGE_SIZES } from '@/lib/list/listParams';
 import type { ListParamsControl } from '@/lib/list/useListParams';
 
 import { AppliedConditions } from './AppliedConditions';
@@ -39,7 +39,7 @@ export function PagedList<T>({ caption, control, filters, query, columns, rowKey
   });
 
   const conditions = filters.flatMap(({ name, label, options }) => {
-    const value = params.filters[name];
+    const value = filterValue(params, name, spec);
     if (!value) {
       return [];
     }
@@ -55,7 +55,7 @@ export function PagedList<T>({ caption, control, filters, query, columns, rowKey
           <>
             <AppliedConditions
               conditions={conditions}
-              onReset={resetFilters}
+              onReset={isInitialFilters(params, spec) ? undefined : resetFilters}
               totalElements={result.totalElements}
               sortLabel={spec.sorts.find(({ value }) => value === params.sort)?.label ?? ''}
             >
