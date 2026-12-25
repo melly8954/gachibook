@@ -69,6 +69,7 @@
 - `roles`: `["SUPER_ADMIN"]`이거나, `OPERATIONS`와 `CONTENT` 중 하나 이상이다. 그 밖의 조합은 400 `VALIDATION_FAILED`(`field: "roles"`)다.
 - 이미 비활성인 계정의 비활성화, 이미 활성인 계정의 재활성화, OTP를 등록하지 않은 계정의 OTP 초기화는 409 `ALREADY_PROCESSED`다.
   `currentStatus`는 차례로 `INACTIVE`, `ACTIVE`, `OTP_NOT_ENROLLED`다.
+- 비활성 계정의 비밀번호와 OTP 등록도 초기화할 수 있다. 계정은 비활성으로 남고, 임시 비밀번호의 기한은 초기화한 때부터 센다.
 
 임시 비밀번호 응답(이 응답에서만 볼 수 있다):
 
