@@ -19,6 +19,7 @@ const RESIGNATION_API = '/api/host/resignation';
 /** 그만둘 수 없는 이유 (005 host-api 5장) */
 const BLOCK_REASONS: Record<HostResignation['blockedReasons'][number], string> = {
   SUSPENDED: '활동 정지 중에는 그만둘 수 없어요.',
+  PUBLIC_PROGRAM: '공개 중인 프로그램이 있으면 그만둘 수 없어요. 먼저 비공개로 바꿔 주세요.',
 };
 
 /** 호스트 그만두기 (005 FR-008) */

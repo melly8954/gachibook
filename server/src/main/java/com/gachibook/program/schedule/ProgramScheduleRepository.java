@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface ProgramScheduleRepository extends JpaRepository<ProgramSchedule, Long> {
@@ -23,4 +24,11 @@ public interface ProgramScheduleRepository extends JpaRepository<ProgramSchedule
     /** 회차까지 한 번에 읽기 */
     @Query("select s from ProgramSchedule s join fetch s.sessions where s.id in :ids")
     List<ProgramSchedule> findWithSessions(Collection<Long> ids);
+
+    /** 호스트의 모든 일정 삭제. 회차는 DB가 함께 지운다 */
+    @Modifying
+    @Query(value = """
+            delete from program_schedule
+             where program_id in (select id from program where host_member_id = :memberId)""", nativeQuery = true)
+    void deleteByHostMemberId(long memberId);
 }

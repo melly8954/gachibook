@@ -30,7 +30,8 @@ public record HostDetail(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "정지와 해제의 이력. 최신순")
         List<SuspensionItem> suspensions,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "승인된 활동명 변경. 최신순")
-        List<NameHistoryItem> nameHistory) {
+        List<NameHistoryItem> nameHistory,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "공개한 프로그램 수") long publicProgramCount) {
 
     public record SuspensionItem(
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) SuspensionAction action,
@@ -41,11 +42,12 @@ public record HostDetail(
     }
 
     static HostDetail of(Host host, String memberName, UploadedImage profileImage, List<SuspensionItem> suspensions,
-            List<NameHistoryItem> nameHistory) {
+            List<NameHistoryItem> nameHistory, long publicProgramCount) {
         HostInfo info = host.getInfo();
         return new HostDetail(host.getMemberId(), memberName, host.getStatus(), host.getApprovedAt(), info.getKind(),
                 info.getActivityName(), info.getIntro(), info.getPhone(), info.getBusinessName(),
-                info.getBusinessNumber(), profileImage, suspensions, nameHistory);
+                info.getBusinessNumber(), profileImage, suspensions, nameHistory,
+                publicProgramCount);
     }
 
     // 개인정보가 로그에 남지 않게 함 (012 FR-005)

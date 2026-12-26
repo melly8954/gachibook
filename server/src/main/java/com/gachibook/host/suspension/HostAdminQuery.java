@@ -4,6 +4,7 @@ import static com.gachibook.host.profile.QHost.host;
 import static com.gachibook.host.suspension.QHostSuspension.hostSuspension;
 import static com.gachibook.member.account.QMember.member;
 import static com.gachibook.operator.account.QOperatorAccount.operatorAccount;
+import static com.gachibook.program.QProgram.program;
 
 import com.gachibook.common.paging.PageQuery;
 import com.gachibook.common.paging.PageResponse;
@@ -15,9 +16,14 @@ import com.gachibook.host.profile.HostStatus;
 import com.gachibook.host.review.HostReviewQuery;
 import com.gachibook.host.suspension.HostDetail.SuspensionItem;
 import com.gachibook.image.UploadedImages;
+import com.gachibook.program.HostProgramItem;
+import com.gachibook.program.ProgramStatus;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.Tuple;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.ComparableExpressionBase;
+import com.querydsl.jpa.JPAExpressions;
+import com.querydsl.jpa.JPQLSubQuery;
 import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
@@ -39,6 +45,10 @@ public class HostAdminQuery {
 
     private static final String ACTIVITY_NAME = "activityName";
     private static final String APPROVED_AT = "approvedAt";
+
+    // 행마다 따로 조회하지 않게 호스트와 한 번에 읽음 (006 research R13)
+    private static final JPQLSubQuery<Long> PUBLIC_PROGRAMS = JPAExpressions.select(program.count()).from(program)
+            .where(program.hostMemberId.eq(host.memberId), program.status.eq(ProgramStatus.PUBLIC));
 
     /**
      * 목록의 조건. 모두 생략할 수 있다. 날짜는 한국 시각이고 양 끝을 포함한다
@@ -69,23 +79,39 @@ public class HostAdminQuery {
         ComparableExpressionBase<?> sorted = order.getProperty().equals(APPROVED_AT) ? host.approvedAt
                 : host.info.activityName;
         BooleanBuilder where = where(condition);
-        List<HostSummary> items = withMember(queries.select(host, member.name)).where(where)
+        List<HostSummary> items = withMember(queries.select(host, member.name, PUBLIC_PROGRAMS)).where(where)
                 .orderBy(order.isAscending() ? sorted.asc() : sorted.desc(), host.id.asc())
                 .offset(pageable.getOffset()).limit(pageable.getPageSize())
-                .fetch().stream().map(row -> HostSummary.of(row.get(host), row.get(member.name))).toList();
+                .fetch().stream().map(row -> HostSummary.of(row.get(host), row.get(member.name), row.get(PUBLIC_PROGRAMS))).toList();
         Long total = withMember(queries.select(host.count())).where(where).fetchOne();
         return PageResponse.from(new PageImpl<>(items, pageable, total == null ? 0 : total));
     }
 
     /** 호스트 상세 */
     public HostDetail get(long memberId) {
-        Tuple row = withMember(queries.select(host, member.name)).where(host.memberId.eq(memberId)).fetchOne();
+        Tuple row = withMember(queries.select(host, member.name, PUBLIC_PROGRAMS)).where(host.memberId.eq(memberId))
+                .fetchOne();
         if (row == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND);
         }
         Host found = row.get(host);
         return HostDetail.of(found, row.get(member.name), images.find(found.getProfileImageId()),
-                suspensions(memberId), reviews.nameHistory(memberId));
+                suspensions(memberId), reviews.nameHistory(memberId), row.get(PUBLIC_PROGRAMS));
+    }
+
+    /** 호스트의 프로그램 한 쪽. 삭제 표시된 것은 빼고 등록일 최신순이다 (006 research R13) */
+    public PageResponse<HostProgramItem> findPrograms(long memberId, PageQuery page) {
+        Pageable pageable = page.toPageable(Set.of(), Sort.unsorted());
+        if (withMember(queries.selectOne()).where(host.memberId.eq(memberId)).fetchFirst() == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND);
+        }
+        BooleanExpression where = program.hostMemberId.eq(memberId).and(program.deletedAt.isNull());
+        List<HostProgramItem> items = queries.selectFrom(program).where(where)
+                .orderBy(program.createdAt.desc(), program.id.desc())
+                .offset(pageable.getOffset()).limit(pageable.getPageSize())
+                .fetch().stream().map(HostProgramItem::of).toList();
+        Long total = queries.select(program.count()).from(program).where(where).fetchOne();
+        return PageResponse.from(new PageImpl<>(items, pageable, total == null ? 0 : total));
     }
 
     private List<SuspensionItem> suspensions(long memberId) {
