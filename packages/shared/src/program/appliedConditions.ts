@@ -1,11 +1,15 @@
-import { formatDate, formatPriceRange, PROGRAM_LABELS } from '@gachibook/shared';
 import type { components } from '@gachibook/api-types';
 
-import type { AppliedCondition } from '@/components/list/AppliedConditions';
+import { formatDate } from '../format/date';
+import { formatPriceRange } from '../format/priceRange';
+import { PROGRAM_LABELS } from '../status/labels';
 
 import type { ProgramConditions } from './searchParams';
 
 type Schemas = components['schemas'];
+
+/** 목록 위에 보일 조건 하나 */
+type AppliedCondition = { label: string; onRemove: () => void };
 
 /** 이름을 찾을 목록. 아직 받지 못한 목록의 조건은 이름을 알 수 없어 빼 둔다 */
 type Names = {

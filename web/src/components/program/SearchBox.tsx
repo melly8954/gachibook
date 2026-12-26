@@ -1,13 +1,12 @@
 'use client';
 
-import { addRecentSearch, normalizeSearch, removeRecentSearch } from '@gachibook/shared';
+import { addRecentSearch, KEYWORD_MAX_LENGTH, normalizeSearch, removeRecentSearch } from '@gachibook/shared';
 import { Search, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 import { controlClass } from '@/components/form/fieldStyle';
 import { Button } from '@/components/ui/Button';
 import { readRecentSearches, saveRecentSearches } from '@/lib/program/recentSearchStore';
-import { KEYWORD_MAX_LENGTH } from '@/lib/program/searchParams';
 
 type SearchBoxProps = { keyword: string; onSearch: (keyword: string) => void };
 

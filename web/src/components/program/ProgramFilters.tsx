@@ -1,7 +1,15 @@
 'use client';
 
 import type { components } from '@gachibook/api-types';
-import { formatPriceRange, kstDateAfter, PROGRAM_LABELS, quickDateRange, type QuickDate } from '@gachibook/shared';
+import {
+  formatPriceRange,
+  kstDateAfter,
+  PROGRAM_LABELS,
+  PROGRAM_LEVELS,
+  QUICK_DATES,
+  quickDateRange,
+  type ProgramConditions,
+} from '@gachibook/shared';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 
@@ -9,7 +17,6 @@ import { controlClass } from '@/components/form/fieldStyle';
 import { Select } from '@/components/form/Select';
 import { filterChipClass, FilterMenu } from '@/components/list/FilterMenu';
 import { QueryView } from '@/components/list/QueryView';
-import { PROGRAM_LEVELS, type ProgramConditions } from '@/lib/program/searchParams';
 
 type Schemas = components['schemas'];
 
@@ -19,12 +26,6 @@ export type FilterOptions = {
   regions: UseQueryResult<Schemas['ProgramRegionList']>;
   priceRanges: UseQueryResult<Schemas['PublicPriceRangeList']>;
 };
-
-export const QUICK_DATES: { value: QuickDate; label: string }[] = [
-  { value: 'today', label: '오늘' },
-  { value: 'weekend', label: '이번 주말' },
-  { value: 'nextWeek', label: '다음 주' },
-];
 
 type ProgramFiltersProps = {
   conditions: ProgramConditions;
