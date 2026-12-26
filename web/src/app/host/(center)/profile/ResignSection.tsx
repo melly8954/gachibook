@@ -3,6 +3,7 @@
 import type { components } from '@gachibook/api-types';
 import { ApiClientError } from '@gachibook/shared';
 import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -11,6 +12,7 @@ import { QueryView } from '@/components/list/QueryView';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { useActionError } from '@/lib/api/useActionError';
+import { PROGRAMS_PATH } from '@/lib/host/programs';
 
 type HostResignation = components['schemas']['HostResignation'];
 
@@ -64,7 +66,14 @@ function Resign({ blockedReasons, onBlocked }: HostResignation & { onBlocked: ()
       {blockedReasons.length > 0 && (
         <ul className="font-bold">
           {blockedReasons.map((reason) => (
-            <li key={reason}>{BLOCK_REASONS[reason]}</li>
+            <li key={reason}>
+              {BLOCK_REASONS[reason]}{' '}
+              {reason === 'PUBLIC_PROGRAM' && (
+                <Link href={PROGRAMS_PATH} className="text-primary underline">
+                  프로그램 목록 보기
+                </Link>
+              )}
+            </li>
           ))}
         </ul>
       )}

@@ -386,6 +386,28 @@ describe('C-18 회원 정보 수정', () => {
     expect(sentTo('PUT /api/me')).toEqual([{ name: '박가치', phone: '010-1234-5678', version: 0 }]);
   });
 
+  it('006: 공개 프로그램이 있어 탈퇴할 수 없으면 웹 호스트 센터에서 비공개로 바꾸라고 알린다', async () => {
+    answers['POST /api/me/withdrawal'] = () =>
+      fail(422, 'MEMBER_WITHDRAWAL_BLOCKED', '지금은 탈퇴할 수 없어요.', { reasons: ['PUBLIC_PROGRAM'] });
+    await open('/me/edit');
+    await screen.findByText('김가치');
+    await press('회원 탈퇴');
+    const pressLast = () => {
+      const buttons = screen.getAllByRole('button', { name: '회원 탈퇴' });
+      return fireEvent.press(buttons[buttons.length - 1]);
+    };
+    await pressLast();
+    await screen.findByText(/2027년 1월 1일.*개인정보를 삭제해요/);
+    await type("계속하려면 '탈퇴하겠습니다'를 입력해 주세요", '탈퇴하겠습니다');
+    await pressLast();
+
+    expect(await screen.findByText(/PC 웹의 호스트 센터에서 먼저 비공개로 바꿔 주세요/)).toBeTruthy();
+    expect(await readTokens()).not.toBeNull();
+    await press('닫기');
+    expect(screen.queryByText(/먼저 비공개로 바꿔 주세요/)).toBeNull();
+    expect(screen.getByText('김가치')).toBeTruthy();
+  });
+
   it('004 FR-004: 문구를 입력해야 탈퇴하고, 삭제 예정 시각을 알린 뒤 홈으로 간다', async () => {
     const app = await open('/me/edit');
     await screen.findByText('김가치');

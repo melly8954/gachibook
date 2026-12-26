@@ -7,7 +7,7 @@ const API = '/api/admin/categories';
 const RANGES = '/admin/price-ranges';
 const RANGES_API = '/api/admin/price-ranges';
 
-type Category = { id: number; name: string; icon: string; hidden: boolean; version: number };
+type Category = { id: number; name: string; icon: string; hidden: boolean; programCount: number; publicProgramCount: number; version: number };
 type Item = { id: number; version: number };
 
 const category = (id: number, name: string, extra: Partial<Category> = {}): Category => ({
@@ -15,6 +15,8 @@ const category = (id: number, name: string, extra: Partial<Category> = {}): Cate
   name,
   icon: 'AMPHORA',
   hidden: false,
+  programCount: 0,
+  publicProgramCount: 0,
   version: 0,
   ...extra,
 });
@@ -159,6 +161,17 @@ test.describe('카테고리 관리', () => {
     await row(page, '원예').getByRole('button', { name: '삭제' }).click();
     await expect(names(page)).toHaveText(['공예', '요리']);
     expect(sent).toEqual(['PUT {"name":"원예","icon":"AMPHORA","hidden":true,"version":0}', 'DELETE ?version=1']);
+  });
+
+  test('쓰는 프로그램이 있으면 숨길 때 영향을 보이고 삭제는 막는다', async ({ page }) => {
+    const used = category(2, '요리', { programCount: 5, publicProgramCount: 2 });
+    await mockApi(page, API, ok({ items: [THREE[0], used, THREE[2]] }));
+    await mockApi(page, `${API}/2`, ok({ ...used, hidden: true, version: 1 }));
+    await page.goto(CATEGORIES);
+    await expect(row(page, '요리').getByRole('button', { name: '삭제' })).toBeDisabled();
+    await expect(row(page, '공예').getByRole('button', { name: '삭제' })).toBeEnabled();
+    await page.getByRole('switch', { name: '요리 숨김' }).click();
+    await expect(row(page, '요리')).toContainText('공개 프로그램 2개가 손님에게 안 보이게 됩니다.');
   });
 
   test('비어 있으면 이유와 추가 버튼을 보인다', async ({ page }) => {
