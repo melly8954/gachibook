@@ -47,6 +47,7 @@ const HOST = {
   status: 'ACTIVE',
   approvedAt: '2026-12-15T16:00:00Z',
   profileImage: null,
+  publicProgramCount: 2,
   suspensions: [] as unknown[],
   nameHistory: NAME_CHANGE.nameHistory,
 };
@@ -166,11 +167,20 @@ test('호스트를 정지하면 사유와 이력이 보이고, 해제할 수 있
     host = { ...host, status: suspend ? 'SUSPENDED' : 'ACTIVE', suspensions: [item, ...host.suspensions] };
     return ok(null);
   });
+  const program = (id: number, title: string, status: string) => ({ id, title, status, createdAt: '2026-12-20T01:00:00Z' });
+  const programs = (status: string) => paged([program(1, '원데이 클래스', status), program(2, '정규반', status)]);
+  await mockApi(page, '/api/admin/hosts/3/programs', programs('PUBLIC'));
   await page.goto(HOSTS);
-  await expect(page.getByRole('row').filter({ hasText: '02-****-5678' })).toContainText('2026-12-16');
+  const listed = page.getByRole('row').filter({ hasText: '02-****-5678' });
+  await expect(listed).toContainText('2026-12-16');
+  await expect(listed).toContainText('2개');
   await page.getByRole('link', { name: '흙과손' }).click();
+  const programRow = page.getByRole('region', { name: '프로그램' }).getByRole('row').filter({ hasText: '정규반' });
+  await expect(programRow).toContainText('공개');
 
+  await mockApi(page, '/api/admin/hosts/3/programs', programs('PRIVATE'));
   await button(page, '활동 정지').click();
+  await expect(dialog(page).getByText('공개 프로그램 2개가 비공개로 바뀝니다.')).toBeVisible();
   await dialog(page).getByLabel('정지 사유').fill('예약 손님의 연락 두절 신고');
   await dialog(page).getByRole('button', { name: '활동 정지' }).click();
   await expect(dialog(page)).toBeHidden();
@@ -182,6 +192,7 @@ test('호스트를 정지하면 사유와 이력이 보이고, 해제할 수 있
   await dialog(page).getByRole('button', { name: '활동 정지' }).click();
 
   await expect(page.getByText('활동 정지 중입니다.')).toBeVisible();
+  await expect(programRow).toContainText('비공개');
   await expect(page.getByText('사유: 예약 손님의 연락 두절 신고')).toBeVisible();
   await button(page, '정지 해제').click();
   await expect(page.getByText('활동 정지를 해제했습니다.')).toBeVisible();

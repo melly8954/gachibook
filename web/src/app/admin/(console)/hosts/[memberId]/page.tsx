@@ -2,25 +2,35 @@
 
 import type { components } from '@gachibook/api-types';
 import { formatAdminDateTime, STATUS_LABELS } from '@gachibook/shared';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { CircleAlert, UserRound } from 'lucide-react';
 import { useParams } from 'next/navigation';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 
 import { HostBadge, hostInfoFacts, NameHistory } from '@/components/admin/hostParts';
 import { Facts, LongText, Panel } from '@/components/admin/Panel';
 import { Photo } from '@/components/display/Photo';
+import { PROGRAM_TONES } from '@/components/display/programStatusTone';
+import { StatusBadge } from '@/components/display/StatusBadge';
 import { ReasonDialog } from '@/components/feedback/ReasonDialog';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { DataTable } from '@/components/list/DataTable';
+import { EmptyState } from '@/components/list/EmptyState';
+import { PagedList, type PagedResult } from '@/components/list/PagedList';
 import { QueryView } from '@/components/list/QueryView';
 import { Button } from '@/components/ui/Button';
 import { useProcess } from '@/lib/api/useProcess';
 import { apiFetch } from '@/lib/api/client';
+import { toApiQuery, type ListSpec } from '@/lib/list/listParams';
+import { useListParams } from '@/lib/list/useListParams';
 
 type HostDetail = components['schemas']['HostDetail'];
+type HostProgram = components['schemas']['HostProgramItem'];
 
 const ACTION_LABELS = { SUSPENDED: '정지', RELEASED: '해제' };
+const PROGRAMS_SPEC: ListSpec = { filters: [], sorts: [{ value: 'createdAt,desc', label: '등록일 최신순' }] };
+
+const programsApi = (api: string) => `${api}/programs`;
 
 /** A-07 호스트 상세 (005 FR-003, FR-006) */
 export default function Page() {
@@ -36,8 +46,11 @@ export default function Page() {
 
 function Host({ api, host }: { api: string; host: HostDetail }) {
   const [suspending, setSuspending] = useState(false);
-  const { run, pending } = useProcess<'suspension' | 'release'>({ reload: [api], statusLabels: STATUS_LABELS.host });
-  const { activityName, memberName, status, suspensions } = host;
+  const { run, pending } = useProcess<'suspension' | 'release'>({
+    reload: [api, programsApi(api)],
+    statusLabels: STATUS_LABELS.host,
+  });
+  const { activityName, memberName, status, suspensions, publicProgramCount } = host;
   // 이력은 최신순이라 정지 중이면 맨 앞이 지금의 정지
   const suspension = status === 'SUSPENDED' ? suspensions[0] : undefined;
 
@@ -100,6 +113,14 @@ function Host({ api, host }: { api: string; host: HostDetail }) {
             </div>
           </div>
         </Panel>
+        <section aria-labelledby="host-programs">
+          <h2 id="host-programs" className="text-admin-title">
+            프로그램
+          </h2>
+          <Suspense>
+            <HostPrograms api={programsApi(api)} />
+          </Suspense>
+        </section>
         <Panel title="정지·해제 이력">
           {suspensions.length === 0 ? (
             <p className="text-text-muted">정지한 적이 없습니다.</p>
@@ -139,11 +160,45 @@ function Host({ api, host }: { api: string; host: HostDetail }) {
         <p className="font-bold text-text">
           <LongText>{`${activityName} (${memberName})`}</LongText>
         </p>
+        {publicProgramCount > 0 && (
+          <p className="font-bold text-text">
+            {`공개 프로그램 ${publicProgramCount.toLocaleString('ko-KR')}개가 비공개로 바뀝니다.`}
+          </p>
+        )}
         <p>
-          공개 프로그램이 비공개로 바뀌고, 프로그램 등록·공개와 일정 추가를 할 수 없습니다. 기존 예약의 처리와 일정 취소는 할 수
+          프로그램 등록·공개와 일정 추가를 할 수 없습니다. 기존 예약의 처리와 일정 취소는 할 수
           있습니다. 사유는 호스트 센터에 보입니다.
         </p>
       </ReasonDialog>
     </>
+  );
+}
+
+function HostPrograms({ api }: { api: string }) {
+  const control = useListParams(PROGRAMS_SPEC);
+  const search = toApiQuery(control.params);
+  const query = useQuery({
+    queryKey: [api, search],
+    queryFn: () => apiFetch<PagedResult<HostProgram>>(`${api}?${search}`),
+    placeholderData: keepPreviousData,
+  });
+  return (
+    <PagedList
+      caption="프로그램"
+      control={control}
+      query={query}
+      filters={[]}
+      rowKey={({ id }) => id}
+      columns={[
+        { key: 'title', header: '제목', text: ({ title }) => title },
+        {
+          key: 'status',
+          header: '상태',
+          render: ({ status }) => <StatusBadge tone={PROGRAM_TONES[status]} label={STATUS_LABELS.program[status]} />,
+        },
+        { key: 'createdAt', header: '등록일', render: ({ createdAt }) => formatAdminDateTime(createdAt).split(' ')[0] },
+      ]}
+      empty={<EmptyState message="등록한 프로그램이 없습니다." />}
+    />
   );
 }

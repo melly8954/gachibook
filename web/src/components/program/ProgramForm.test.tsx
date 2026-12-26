@@ -3,7 +3,7 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { ProgramForm } from './ProgramForm';
-import { renderInHostCenter, stubDialog, stubServer } from './testing';
+import { renderInHostCenter, stubDialog, stubServer } from '@/lib/testing';
 
 type ProgramDetail = components['schemas']['ProgramDetail'];
 

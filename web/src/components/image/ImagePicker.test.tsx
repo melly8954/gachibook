@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 
-import { renderInHostCenter } from '@/components/program/testing';
+import { renderInHostCenter } from '@/lib/testing';
 
 import { ImagePicker, type UploadedImage } from './ImagePicker';
 

@@ -1,7 +1,8 @@
-import { errorKind, type ApiClientError } from '@gachibook/shared';
+import { ApiClientError, errorKind } from '@gachibook/shared';
 import { useState } from 'react';
 
 import { isConflict } from '@/components/feedback/ConflictNotice';
+import { useToast } from '@/components/feedback/Toast';
 import { useActionError } from '@/lib/api/useActionError';
 
 export const NEW_ROW = 'new';
@@ -18,10 +19,15 @@ export function useInlineEdit(reload: () => Promise<unknown>) {
   const [editing, setEditing] = useState<number | typeof NEW_ROW | null>(null);
   const [pending, setPending] = useState(false);
   const [conflict, setConflict] = useState<ApiClientError | null>(null);
+  const toast = useToast();
   const showActionError = useActionError();
 
-  /** 행의 양식을 거치지 않는 처리. 실패하면 이유를 알리고 false를 돌려준다 */
-  const run = async (action: () => Promise<void>): Promise<boolean> => {
+  /**
+   * 행의 양식을 거치지 않는 처리. 실패하면 이유를 알리고 false를 돌려준다
+   *
+   * @param staleMessages 목록이 옛 내용이라 거절된 오류의 코드와 안내. 알린 뒤 목록을 다시 받는다
+   */
+  const run = async (action: () => Promise<void>, staleMessages: Record<string, string> = {}): Promise<boolean> => {
     setPending(true);
     try {
       await action();
@@ -31,9 +37,14 @@ export function useInlineEdit(reload: () => Promise<unknown>) {
       if (isConflict(error)) {
         setConflict(error);
       } else {
-        showActionError(error);
-        if (errorKind(error) === 'notFound') {
-          // 다른 운영자가 이미 지운 항목이 목록에 남지 않게 함. 이것도 실패하면 목록이 스스로 알림
+        const staleMessage = error instanceof ApiClientError && error.code ? staleMessages[error.code] : undefined;
+        if (staleMessage) {
+          toast.error(staleMessage);
+        } else {
+          showActionError(error);
+        }
+        if (staleMessage || errorKind(error) === 'notFound') {
+          // 다른 운영자가 이미 지운 항목처럼 옛 내용이 목록에 남지 않게 함. 이것도 실패하면 목록이 스스로 알림
           await reload().catch(() => undefined);
         }
       }

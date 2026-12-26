@@ -8,7 +8,7 @@
 
 | 설정 | 값 |
 |---|---|
-| `gachibook.address.type` | `local`과 `test`는 `sample`, `dev`와 `prod`는 `juso`. `local`에서 실제 검색을 확인할 때만 `juso`로 바꾼다 |
+| `gachibook.address.type` | `local`, `dev`, `prod`는 `juso`, `test`와 e2e 서버는 `sample`. 승인키가 없는 PC에서는 `.env`에 `GACHIBOOK_ADDRESS_TYPE=sample`을 넣는다 |
 | `JUSO_API_KEY` | `juso`일 때만 필요하다. `.env`에 두고 커밋하지 않는다. `.env.example`에는 이름만 적는다 |
 
 `sample`에서 찾을 수 있는 주소는 구현한 클래스에 적혀 있다.
@@ -66,7 +66,7 @@
 | 앱 C-18에서 공개 프로그램이 있는 호스트의 탈퇴 안내 | contracts/screens.md 2장 | Android 실기기 |
 | 처음부터 공개까지 단회형 10분, 과정형(회차 4개) 15분 안 | SC-001 | 직접 등록하며 시간을 잰다 |
 | 문서, 시안과 비교 | docs/ui/README.md | 웹 |
-| 실제 주소 검색 | R7 | `juso`로 띄우고 승인키로 직접 확인 |
+| 실제 주소 검색 | R7 | 개발 서버에서 승인키로 직접 확인 |
 
 ## 4. 다른 spec을 만들 때 확인하는 것
 

@@ -66,6 +66,12 @@ function HostList() {
         // 011 FR-004: 서버가 가려서 주는 값 그대로
         { key: 'phone', header: '연락처', render: ({ maskedPhone }) => maskedPhone },
         { key: 'status', header: '상태', render: ({ status }) => <HostBadge status={status} /> },
+        {
+          key: 'programs',
+          header: '공개 프로그램',
+          align: 'right',
+          render: ({ publicProgramCount }) => `${publicProgramCount.toLocaleString('ko-KR')}개`,
+        },
         { key: 'approvedAt', header: '승인일', render: ({ approvedAt }) => formatAdminDateTime(approvedAt).split(' ')[0] },
       ]}
       empty={<EmptyState message="조건에 맞는 호스트가 없습니다." />}

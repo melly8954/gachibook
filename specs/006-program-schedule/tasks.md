@@ -32,7 +32,7 @@ description: "006 프로그램·일정 구현 작업 목록"
 **구현 브랜치**: `feat/006-server-program` (Phase 1~3을 함께. 005 단위 A가 develop에 병합된 뒤 시작한다)
 
 - [X] T001 시험(research R7): 사용자가 받은 행정안전부 승인키로 실제 API를 불러 요청 주소, 응답 항목 이름(우편번호, 행정구역코드, 시도명, 시군구명), 승인키의 유효 기간, 호출 한도를 확인한다. 고른 도로명주소 전체로 다시 검색해 같은 결과가 첫 페이지에 나오는지를 건물 번호의 앞부분만 같은 주소(1과 10), 괄호 속 참고 항목, 지하, 특수문자, 세종, 시·군·구가 두 단계인 주소로 본다. 결과를 `specs/006-program-schedule/research.md` R7에 적는다. 조건이 맞지 않으면 T006을 멈추고 사용자와 업체를 다시 정한다. 승인키는 문서와 커밋에 남기지 않는다
-- [X] T002 설정을 더한다: `server/src/main/resources/application-local.yml`에 `gachibook.address.type: sample`, `application-dev.yml`과 `application-prod.yml`에 `juso`. 공통 `application.yml`에는 기본값을 두지 않는다. 테스트 설정은 `sample`이다. `JUSO_API_KEY`를 환경 변수로 받고 `.env.example`에는 이름만 적는다(quickstart 1장)
+- [X] T002 설정을 더한다: `server/src/main/resources/application-local.yml`에 `gachibook.address.type: sample`(단위 E에서 `juso`로 바꿈, research R7), `application-dev.yml`과 `application-prod.yml`에 `juso`. 공통 `application.yml`에는 기본값을 두지 않는다. 테스트 설정은 `sample`이다. `JUSO_API_KEY`를 환경 변수로 받고 `.env.example`에는 이름만 적는다(quickstart 1장)
 - [X] T003 `{main}common/response/ErrorCode.java`에 `HOST_SUSPENDED`, `PROGRAM_OPERATOR_HIDDEN`, `PROGRAM_DELETE_BLOCKED`, `CATEGORY_IN_USE`(모두 422)를 더한다. 호스트용은 해요체, 관리자용 문구 칸도 채운다. 일정 코드는 단위 B, `MEMBER_WITHDRAWAL_BLOCKED`는 단위 C가 더한다(contracts/program-api.md 5장)
 
 ---
@@ -185,16 +185,16 @@ description: "006 프로그램·일정 구현 작업 목록"
 
 ### Tests for 단위 E ⚠️
 
-- [ ] T061 [P] [US1] A-14 테스트 `web/src/app/admin/(console)/categories/page.test.tsx`: 숨김을 켜면 "공개 프로그램 N개가 손님에게 안 보이게 됩니다", 0개면 없음. 쓰는 프로그램이 있으면 삭제를 누를 수 없고 숨김만 할 수 있다고 알린다. `CATEGORY_IN_USE`면 알리고 다시 읽는다(003 FR-001, 003 시나리오 2)
-- [ ] T062 [P] [US1] E-02 테스트 `web/src/components/error/Forbidden.test.tsx`: 호스트 센터에서만 C-14로 가는 "입점 신청 상태 보기"가 보인다(시나리오 5)
+- [X] T061 [P] [US1] A-14 테스트 `web/src/app/admin/(console)/categories/page.test.tsx`: 숨김을 켜면 "공개 프로그램 N개가 손님에게 안 보이게 됩니다", 0개면 없음. 쓰는 프로그램이 있으면 삭제를 누를 수 없고 숨김만 할 수 있다고 알린다. `CATEGORY_IN_USE`면 알리고 다시 읽는다(003 FR-001, 003 시나리오 2)
+- [X] T062 [P] [US1] E-02 테스트 `web/src/components/error/Forbidden.test.tsx`: 호스트 센터에서만 C-14로 가는 "입점 신청 상태 보기"가 보인다(시나리오 5)
 
 ### Implementation for 단위 E
 
-- [ ] T063 [US1] A-14 `web/src/app/admin/(console)/categories/page.tsx`: 쓰는 수, 숨김 경고, 막힌 삭제. 삭제가 늘 되는 것으로 되어 있는 003의 `web/e2e/admin-inline-edit.spec.ts`와 `mockApi.ts`를 함께 고친다. 화면 참고: ui-design 8장 표, 시안 A-14(T061)
-- [ ] T064 [P] [US1] A-06 `web/src/app/admin/(console)/hosts/page.tsx`에 공개 프로그램 수를, A-07 `hosts/[memberId]/page.tsx`에 프로그램 목록과 정지 확인 창의 "공개 프로그램 N개가 비공개로 바뀝니다"를 더한다. A-11로 가는 링크는 두지 않는다. 화면 참고: ui-design 8·9장, 시안 A-06·A-07(contracts/screens.md 3장)
-- [ ] T065 [P] [US1] `web/src/components/error/ErrorPanel.tsx`가 더할 링크를 받게 하고 `Forbidden.tsx`가 호스트 센터에서만 C-14 링크를 넘긴다. 화면 참고: 시안 E-02(T062, 005 contracts/screens.md 2장)
-- [ ] T066 [P] [US1] 웹의 막힌 이유 안내: C-18 `web/src/app/(customer)/me/edit/WithdrawDialog.tsx`와 H-09 `web/src/app/host/(center)/profile/ResignSection.tsx`에서 `PUBLIC_PROGRAM`이면 비공개로 바꾸라는 안내와 H-03 링크를 보인다. 화면 참고: ui-design 8장 확인 창
-- [ ] T067 [P] [US1] 앱 C-18의 탈퇴 확인 창(`mobile/src/components/member/`)에서 `MEMBER_WITHDRAWAL_BLOCKED`의 `PUBLIC_PROGRAM`이면 웹 호스트 센터에서 비공개로 바꾸라고 알린다. 화면 참고: ui-design 8장 확인 창
+- [X] T063 [US1] A-14 `web/src/app/admin/(console)/categories/page.tsx`: 쓰는 수, 숨김 경고, 막힌 삭제. 삭제가 늘 되는 것으로 되어 있는 003의 `web/e2e/admin-inline-edit.spec.ts`와 `mockApi.ts`를 함께 고친다. 화면 참고: ui-design 8장 표, 시안 A-14(T061)
+- [X] T064 [P] [US1] A-06 `web/src/app/admin/(console)/hosts/page.tsx`에 공개 프로그램 수를, A-07 `hosts/[memberId]/page.tsx`에 프로그램 목록과 정지 확인 창의 "공개 프로그램 N개가 비공개로 바뀝니다"를 더한다. A-11로 가는 링크는 두지 않는다. 화면 참고: ui-design 8·9장, 시안 A-06·A-07(contracts/screens.md 3장)
+- [X] T065 [P] [US1] `web/src/components/error/ErrorPanel.tsx`가 더할 링크를 받게 하고 `Forbidden.tsx`가 호스트 센터에서만 C-14 링크를 넘긴다. 화면 참고: 시안 E-02(T062, 005 contracts/screens.md 2장)
+- [X] T066 [P] [US1] 웹의 막힌 이유 안내: C-18 `web/src/app/(customer)/me/edit/WithdrawDialog.tsx`와 H-09 `web/src/app/host/(center)/profile/ResignSection.tsx`에서 `PUBLIC_PROGRAM`이면 비공개로 바꾸라는 안내와 H-03 링크를 보인다. 화면 참고: ui-design 8장 확인 창
+- [X] T067 [P] [US1] 앱 C-18의 탈퇴 확인 창(`mobile/src/components/member/`)에서 `MEMBER_WITHDRAWAL_BLOCKED`의 `PUBLIC_PROGRAM`이면 웹 호스트 센터에서 비공개로 바꾸라고 알린다. 화면 참고: ui-design 8장 확인 창
 
 **Checkpoint**: T061과 T062가 통과하고 기존 e2e가 그대로 돈다. 바꾼 화면을 문서, 시안과 비교했다. 앱은 Android 실기기로 확인했다.
 
@@ -204,8 +204,9 @@ description: "006 프로그램·일정 구현 작업 목록"
 
 **Purpose**: 전체를 quickstart로 확인하고 문서를 맞춘다.
 
-- [ ] T068 [quickstart.md](quickstart.md) 2·3장의 모든 행이 테스트나 직접 확인에 있는지 대조하고, 빠진 것이 있으면 더한다. 4장의 행은 그 spec으로 넘긴다고 PR에 적는다
-- [ ] T069 `local` 서버로 처음부터 공개까지 직접 등록하며 단회형 10분, 과정형(회차 4개) 15분 안인지 잰다(SC-001). `juso`로 띄워 실제 주소 검색을 확인하고 서버 로그에 승인키가 없는지 본다. 다른 점이 있으면 `specs/006-program-schedule/quickstart.md`를 고친다
+- [X] T068 [quickstart.md](quickstart.md) 2·3장의 모든 행이 테스트나 직접 확인에 있는지 대조하고, 빠진 것이 있으면 더한다. 4장의 행은 그 spec으로 넘긴다고 PR에 적는다
+- [X] T069 `local` 서버로 처음부터 공개까지 직접 등록하며 단회형 10분, 과정형(회차 4개) 15분 안인지 잰다(SC-001). `juso`로 띄워 실제 주소 검색을 확인하고 서버 로그에 승인키가 없는지 본다. 다른 점이 있으면 `specs/006-program-schedule/quickstart.md`를 고친다
+  - 2026-12-27 확인: 사람이 직접 등록해 단회형은 10분, 과정형(회차 4개)은 15분 안에 공개했다. 실제 주소 검색이 되고 서버 로그에 승인키가 없다
 
 ---
 
