@@ -27,6 +27,7 @@ cd server; .\gradlew.bat bootRun
 ```
 
 - 처음 한 번은 저장소 루트의 `.env.example`을 `.env`로 복사한다. `JWT_SECRET`과 `OTP_ENCRYPTION_KEY`가 비어 있으면 서버가 뜨지 않는다([002 quickstart](../002-operator-account/quickstart.md) 1장).
+  주소 검색의 승인키도 넣거나 예시 주소로 바꾼다([006 quickstart](../006-program-schedule/quickstart.md) 1장).
   `bootRun`은 `local` 프로필로 뜨고 `.env`를 읽는다([research.md](research.md) R16).
 
 ```powershell

@@ -153,8 +153,11 @@ function Sessions({ type, durationMinutes }: Pick<ScheduleFormProps, 'type' | 'd
         <div>
           <Button
             disabled={fields.length >= MAX_SESSIONS}
-            // 같은 시각에 되풀이하는 과정이 많아 앞 회차의 시각을 채워 둠
-            onClick={() => append({ date: '', time: getValues('sessions').at(-1)?.time ?? '' })}
+            // 같은 시각에 되풀이하는 과정이 많아 앞 회차의 시각을 채워 둠.
+            // 새 칸으로 포커스를 옮기면, 이어서 누를 때 빈 칸의 오류가 나타나 버튼이 밀리고 클릭이 사라진다
+            onClick={() =>
+              append({ date: '', time: getValues('sessions').at(-1)?.time ?? '' }, { shouldFocus: false })
+            }
           >
             <Plus aria-hidden className="size-4" />
             회차 추가

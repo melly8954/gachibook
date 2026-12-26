@@ -3,7 +3,7 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { ScheduleForm, toCopiedValues, toScheduleValues } from './ScheduleForm';
-import { renderInHostCenter } from './testing';
+import { renderInHostCenter } from '@/lib/testing';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 
@@ -52,6 +52,17 @@ it('과정형은 회차 2개부터 시작해 더하고 뺀다', () => {
   expect(values(/날짜$/)).toHaveLength(3);
   fireEvent.click(remove());
   expect(values(/날짜$/)).toEqual(['2027-01-20', '']);
+});
+
+it('회차를 더해도 빈 칸으로 옮겨 가지 않아 이어서 더할 수 있다', () => {
+  open({});
+  const add = screen.getByRole('button', { name: '회차 추가' });
+  add.focus();
+  fireEvent.click(add);
+  expect(document.activeElement).toBe(add);
+  fireEvent.click(add);
+  expect(values(/날짜$/)).toHaveLength(4);
+  expect(screen.queryByText('시작 일시를 입력해 주세요.')).toBeNull();
 });
 
 it('소요 시간으로 계산한 끝 시각을 회차마다 보인다', () => {

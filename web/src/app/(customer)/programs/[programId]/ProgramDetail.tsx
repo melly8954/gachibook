@@ -22,7 +22,6 @@ import { QueryView } from '@/components/list/QueryView';
 import { PlaceMap } from '@/components/program/PlaceMap';
 import { ProgramPhotos } from '@/components/program/ProgramPhotos';
 import { ScheduleList } from '@/components/program/ScheduleList';
-import { ButtonLink } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 
 type Schemas = components['schemas'];
@@ -47,9 +46,7 @@ function Unavailable({ categoryId }: { categoryId: number | null }) {
       icon={EyeOff}
       title="지금은 볼 수 없는 프로그램이에요"
       body="다른 프로그램을 찾아보세요."
-      action={
-        categoryId !== null && <ButtonLink href={`/programs?categoryId=${categoryId}`}>같은 카테고리 보기</ButtonLink>
-      }
+      link={categoryId === null ? undefined : { href: `/programs?categoryId=${categoryId}`, label: '같은 카테고리 보기' }}
     />
   );
 }
