@@ -32,7 +32,7 @@ description: "006 프로그램·일정 구현 작업 목록"
 **구현 브랜치**: `feat/006-server-program` (Phase 1~3을 함께. 005 단위 A가 develop에 병합된 뒤 시작한다)
 
 - [X] T001 시험(research R7): 사용자가 받은 행정안전부 승인키로 실제 API를 불러 요청 주소, 응답 항목 이름(우편번호, 행정구역코드, 시도명, 시군구명), 승인키의 유효 기간, 호출 한도를 확인한다. 고른 도로명주소 전체로 다시 검색해 같은 결과가 첫 페이지에 나오는지를 건물 번호의 앞부분만 같은 주소(1과 10), 괄호 속 참고 항목, 지하, 특수문자, 세종, 시·군·구가 두 단계인 주소로 본다. 결과를 `specs/006-program-schedule/research.md` R7에 적는다. 조건이 맞지 않으면 T006을 멈추고 사용자와 업체를 다시 정한다. 승인키는 문서와 커밋에 남기지 않는다
-- [X] T002 설정을 더한다: `server/src/main/resources/application-local.yml`에 `gachibook.address.type: sample`, `application-dev.yml`과 `application-prod.yml`에 `juso`. 공통 `application.yml`에는 기본값을 두지 않는다. 테스트 설정은 `sample`이다. `JUSO_API_KEY`를 환경 변수로 받고 `.env.example`에는 이름만 적는다(quickstart 1장)
+- [X] T002 설정을 더한다: `server/src/main/resources/application-local.yml`에 `gachibook.address.type: sample`(단위 E에서 `juso`로 바꿈, research R7), `application-dev.yml`과 `application-prod.yml`에 `juso`. 공통 `application.yml`에는 기본값을 두지 않는다. 테스트 설정은 `sample`이다. `JUSO_API_KEY`를 환경 변수로 받고 `.env.example`에는 이름만 적는다(quickstart 1장)
 - [X] T003 `{main}common/response/ErrorCode.java`에 `HOST_SUSPENDED`, `PROGRAM_OPERATOR_HIDDEN`, `PROGRAM_DELETE_BLOCKED`, `CATEGORY_IN_USE`(모두 422)를 더한다. 호스트용은 해요체, 관리자용 문구 칸도 채운다. 일정 코드는 단위 B, `MEMBER_WITHDRAWAL_BLOCKED`는 단위 C가 더한다(contracts/program-api.md 5장)
 
 ---
