@@ -178,7 +178,7 @@ description: "007 프로그램 탐색 구현 작업 목록"
 
 **Purpose**: 전체를 quickstart로 확인하고 문서를 맞춘다.
 
-- [ ] T058 quickstart 2장과 3장을 처음부터 실행하고 결과가 다르면 고친다. 카카오톡으로 보낸 링크의 미리보기는 배포한 뒤에 확인할 것으로 `specs/007-program-search/quickstart.md`에 남긴다
+- [X] T058 quickstart 2장과 3장을 처음부터 실행하고 결과가 다르면 고친다. 카카오톡으로 보낸 링크의 미리보기는 배포한 뒤에 확인할 것으로 `specs/007-program-search/quickstart.md`에 남긴다
 - [X] T059 [P] 구현하며 바뀐 이름과 결정을 `specs/007-program-search/`의 문서에 맞춘다. 008과 010이 붙을 곳(contracts/program-search-api.md 5장)의 실제 클래스 이름을 적는다
 
 ---
