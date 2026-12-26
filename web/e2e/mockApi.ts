@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 
 type MockResponse = { status: number; json: unknown };
 
@@ -37,7 +37,7 @@ export const mockHostLogin = (page: Page) =>
   mockApi(page, '/api/host/me', ok({ activityName: '흙과손', status: 'ACTIVE', suspension: null }));
 
 /** 화면이 부르는 API 하나의 응답을 흉내 낸다. 부를 때마다 다음 응답을 주고, 마지막 응답은 되풀이한다 */
-export async function mockApi(page: Page, path: string, ...responses: MockResponse[]) {
+export async function mockApi(page: Page | BrowserContext, path: string, ...responses: MockResponse[]) {
   let calls = 0;
   await page.route(
     (url) => url.pathname === path,
