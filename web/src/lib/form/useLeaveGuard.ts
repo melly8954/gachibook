@@ -2,6 +2,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useUnsavedInput } from '@/lib/api/ApiProvider';
+import { useArea } from '@/lib/area/AreaProvider';
 
 /**
  * 저장하지 않은 입력이 있을 때 화면을 떠나는 것을 막고 묻는다 (001 FR-012)
@@ -11,6 +12,7 @@ import { useUnsavedInput } from '@/lib/api/ApiProvider';
  */
 export function useLeaveGuard(dirty: boolean) {
   const router = useRouter();
+  const { home } = useArea();
   useUnsavedInput(dirty);
   const [asking, setAsking] = useState(false);
   const leave = useRef<() => void>(() => undefined);
@@ -43,17 +45,28 @@ export function useLeaveGuard(dirty: boolean) {
       }
     };
 
+    // 쌓아 둔 기록에서 막 돌아온 때에만 부름. 앱이나 공유 링크로 바로 열린 화면은 기록이 이 화면과 쌓아 둔 것
+    // 둘뿐이라, 더 뒤로 가도 움직이지 않으므로 첫 화면으로 보냄
+    const goBack = () => {
+      if (window.history.length > 2) {
+        window.history.back();
+      } else {
+        // popstate 안에서 바로 옮기면 뒤이어 도는 Next.js의 화면 복원이 이동을 덮음
+        setTimeout(() => router.replace(home));
+      }
+    };
+
     const onPopState = () => {
       if (!current.hasExtraEntry || current.leaving) {
         return;
       }
       current.hasExtraEntry = false;
       if (current.dirty) {
-        ask(() => window.history.back());
+        ask(goBack);
       } else {
         // 저장을 마친 뒤에는 쌓아 둔 기록을 건너뜀
         current.leaving = true;
-        window.history.back();
+        goBack();
       }
     };
 
@@ -96,7 +109,7 @@ export function useLeaveGuard(dirty: boolean) {
       window.removeEventListener('popstate', onPopState);
       document.removeEventListener('click', onClick, { capture: true });
     };
-  }, [router]);
+  }, [router, home]);
 
   const confirm = useCallback((go: () => void) => {
     if (state.current.dirty) {

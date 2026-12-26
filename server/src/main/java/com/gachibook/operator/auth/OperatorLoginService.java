@@ -1,5 +1,6 @@
 package com.gachibook.operator.auth;
 
+import com.gachibook.common.login.LocalFixedCode;
 import com.gachibook.common.login.LoginEmail;
 import com.gachibook.common.login.LoginFailureLimiter;
 import com.gachibook.common.login.LoginRejectedException;
@@ -28,6 +29,9 @@ public class OperatorLoginService {
     record OtpEnrollment(String otpauthUri, String manualKey) {
     }
 
+    // 고정 코드로 등록해도 이어서 인증 앱의 코드를 쓸 수 있게 가장 앞 칸으로 적음
+    private static final long FIXED_CODE_STEP = 0;
+
     private final OperatorAccountRepository accounts;
     private final OperatorSessionService sessions;
     private final OperatorPasswordChanger passwordChanger;
@@ -35,11 +39,12 @@ public class OperatorLoginService {
     private final LoginFailureLimiter limiter;
     private final TotpService totp;
     private final OtpSecretCipher cipher;
+    private final LocalFixedCode fixedCode;
     private final Clock clock;
 
     public OperatorLoginService(OperatorAccountRepository accounts, OperatorSessionService sessions,
             OperatorPasswordChanger passwordChanger, PasswordVerifier passwords, LoginFailureLimiter limiter,
-            TotpService totp, OtpSecretCipher cipher, Clock clock) {
+            TotpService totp, OtpSecretCipher cipher, LocalFixedCode fixedCode, Clock clock) {
         this.accounts = accounts;
         this.sessions = sessions;
         this.passwordChanger = passwordChanger;
@@ -47,6 +52,7 @@ public class OperatorLoginService {
         this.limiter = limiter;
         this.totp = totp;
         this.cipher = cipher;
+        this.fixedCode = fixedCode;
         this.clock = clock;
     }
 
@@ -74,7 +80,7 @@ public class OperatorLoginService {
         Login login = sessions.require(refreshToken, LoginStage.OTP_REQUIRED);
         OperatorAccount account = login.account();
         limiter.begin(PrincipalType.OPERATOR, account.getEmail());
-        boolean verified = totp
+        boolean verified = fixedCode.matches(code) || totp
                 .findStep(cipher.decrypt(account.getOtpSecret()), code, clock.instant(), account.getOtpLastUsedStep())
                 .filter(step -> accounts.useOtpStep(account.getId(), account.getSessionEpoch(), step) == 1)
                 .isPresent();
@@ -105,7 +111,8 @@ public class OperatorLoginService {
         Login login = sessions.require(refreshToken, LoginStage.OTP_ENROLLMENT_REQUIRED);
         byte[] pending = login.session().getPendingOtpSecret();
         long step = Optional.ofNullable(pending)
-                .flatMap(secret -> totp.findStep(cipher.decrypt(secret), code, clock.instant(), null))
+                .flatMap(secret -> fixedCode.matches(code) ? Optional.of(FIXED_CODE_STEP)
+                        : totp.findStep(cipher.decrypt(secret), code, clock.instant(), null))
                 .orElseThrow(() -> new LoginRejectedException(ErrorCode.OPERATOR_OTP_INVALID));
         login.account().enrollOtp(pending, step);
         login.session().verifyOtp();
