@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { fail, mockApi, mockOperatorLogin, ok } from './mockApi';
+import { fail, mockApi, mockHostLogin, mockOperatorLogin, ok } from './mockApi';
 
 const AREAS = [
   { name: '손님 웹', base: '', api: '/api', home: '/', homeLabel: '홈으로', forbidden: '볼 수 없는 화면이에요', frame: '가치북' },
@@ -8,7 +8,10 @@ const AREAS = [
   { name: '관리자 콘솔', base: '/admin', api: '/api/admin', home: '/admin', homeLabel: '대시보드로', forbidden: '권한이 없는 메뉴입니다', frame: '가치북 관리자 콘솔' },
 ];
 
-test.beforeEach(({ page }) => mockOperatorLogin(page));
+test.beforeEach(async ({ page }) => {
+  await mockOperatorLogin(page);
+  await mockHostLogin(page);
+});
 
 for (const area of AREAS) {
   test.describe(area.name, () => {

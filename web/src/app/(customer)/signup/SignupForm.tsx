@@ -126,7 +126,7 @@ export function SignupForm() {
                   throw error;
               }
             }
-            enter();
+            await enter();
           }}
         >
           <FormHeading

@@ -14,6 +14,7 @@ import { MemberOnly } from '@/components/member/MemberOnly';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { useActionError } from '@/lib/api/useActionError';
+import { AREAS } from '@/lib/area/area';
 import { forgetMember, type MyInfo } from '@/lib/member/session';
 
 /** C-11 내 정보 (004 FR-001, FR-003) */
@@ -26,7 +27,10 @@ export default function Page() {
       <MemberOnly leaving={leaving}>
         {(member) => (
           <div className="flex flex-col gap-8 max-md:flex-1 max-md:justify-between">
-            <ProfileLink member={member} />
+            <div className="flex flex-col gap-8">
+              <ProfileLink member={member} />
+              <HostLink host={member.host} />
+            </div>
             <Logout onLeave={() => setLeaving(true)} />
           </div>
         )}
@@ -52,6 +56,22 @@ function ProfileLink({ member }: { member: MyInfo }) {
       </span>
       <ChevronRight aria-hidden className="size-5 shrink-0 text-text-muted" />
     </Link>
+  );
+}
+
+/** 호스트이면 호스트 센터, 아니면 입점 신청으로 가는 줄 (005 FR-004) */
+function HostLink({ host }: { host: boolean }) {
+  return (
+    <section>
+      <h2 className="text-subtitle">호스트</h2>
+      <Link
+        href={host ? AREAS.host.home : '/me/host-application'}
+        className="flex min-h-14 items-center justify-between gap-3 border-b border-divider"
+      >
+        {host ? '호스트 센터' : '호스트 입점 신청'}
+        <ChevronRight aria-hidden className="size-5 text-text-muted" />
+      </Link>
+    </section>
   );
 }
 

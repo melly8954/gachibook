@@ -1,0 +1,65 @@
+'use client';
+
+import { errorKind } from '@gachibook/shared';
+import { useQuery } from '@tanstack/react-query';
+import { createContext, useContext } from 'react';
+
+import { ErrorScreen } from '@/components/error/ErrorScreen';
+import { Forbidden } from '@/components/error/Forbidden';
+import { ManageFrame, type MenuGroup } from '@/components/layout/ManageFrame';
+import { Skeleton } from '@/components/list/Skeleton';
+import { ButtonLink } from '@/components/ui/Button';
+import { AREAS } from '@/lib/area/area';
+import { HOST_QUERY_KEY, readHost, type MyHost } from '@/lib/host/session';
+
+import { SuspensionNotice } from './SuspensionNotice';
+
+const MENU: MenuGroup[] = [
+  {
+    items: [
+      { href: '/host', label: '첫 화면' },
+      { href: '/host/profile', label: '호스트 프로필' },
+    ],
+  },
+];
+
+const HostContext = createContext<MyHost | null>(null);
+
+/** 호스트 센터를 보고 있는 호스트. 확인하기 전이면 null이다 */
+export const useMyHost = () => useContext(HostContext);
+
+/** 메뉴와 호스트 확인이 있는 호스트 센터의 뼈대 (005 screens 1·2장) */
+export function HostCenter({ children }: { children: React.ReactNode }) {
+  const { data, error, isFetchedAfterMount, refetch } = useQuery({ queryKey: HOST_QUERY_KEY, queryFn: readHost });
+  // 로그아웃한 뒤 뒤로 가기로 돌아왔을 때 전에 받아 둔 이름이 보이지 않게 함
+  const host = isFetchedAfterMount ? data : undefined;
+
+  return (
+    <ManageFrame
+      menu={MENU}
+      topRight={
+        <>
+          {host && <p className="font-bold">{host.activityName}</p>}
+          <ButtonLink href={AREAS.customer.home} variant="text">
+            손님 화면으로
+          </ButtonLink>
+        </>
+      }
+    >
+      {host === null && <Forbidden />}
+      {host === undefined &&
+        (error && errorKind(error) !== 'login' ? (
+          <ErrorScreen error={error} onRetry={() => void refetch()} />
+        ) : (
+          <Skeleton />
+        ))}
+      {host?.suspension && <SuspensionNotice suspension={host.suspension} />}
+      {/* 없는 주소가 404로 응답하고 화면의 데이터도 함께 불러오게, 확인하는 동안에도 가려 둔 채 그림 */}
+      {host !== null && (
+        <div hidden={!host}>
+          <HostContext value={host ?? null}>{children}</HostContext>
+        </div>
+      )}
+    </ManageFrame>
+  );
+}

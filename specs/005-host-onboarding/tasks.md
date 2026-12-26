@@ -156,19 +156,19 @@ description: "005 호스트 입점·프로필 구현 작업 목록"
 
 ### Tests for 단위 D ⚠️
 
-- [ ] T050 [P] [US1] C-14 테스트 `web/src/app/(customer)/me/host-application/HostApplication.test.tsx`: 여섯 상태의 모습, 사업자를 고를 때만 상호와 사업자등록번호 칸, 반려와 그만둠의 채워진 양식, `HOST_NAME_TAKEN`은 활동명 칸 아래, `ALREADY_PROCESSED`면 상태를 다시 읽음(spec C-14)
-- [ ] T051 [US1] Playwright `web/e2e/host-onboarding.spec.ts`: C-14 신청 → A-04 → A-05 반려 → 다시 신청 → 승인 → 호스트 센터. H-01에서 호스트는 `next`로, 호스트가 아닌 회원은 C-14로. 호스트가 아닌 회원이 로그인한 채 `/host`를 열면 E-02. 정지 → H-02와 H-09에 정지 안내 → 해제. 002 T046과 004 T053의 실제 서버 환경을 쓰고 테스트마다 다른 이메일과 활동명을 쓴다(quickstart 2장)
+- [X] T050 [P] [US1] C-14 테스트 `web/src/app/(customer)/me/host-application/HostApplication.test.tsx`: 여섯 상태의 모습, 사업자를 고를 때만 상호와 사업자등록번호 칸, 반려와 그만둠의 채워진 양식, `HOST_NAME_TAKEN`은 활동명 칸 아래, `ALREADY_PROCESSED`면 상태를 다시 읽음(spec C-14)
+- [X] T051 [US1] Playwright `web/e2e/host-onboarding.spec.ts`: C-14 신청 → A-04 → A-05 반려 → 다시 신청 → 승인 → 호스트 센터. H-01에서 호스트는 `next`로, 호스트가 아닌 회원은 C-14로. 호스트가 아닌 회원이 로그인한 채 `/host`를 열면 E-02. 정지 → H-02와 H-09에 정지 안내 → 해제. 002 T046과 004 T053의 실제 서버 환경을 쓰고 테스트마다 다른 이메일과 활동명을 쓴다(quickstart 2장)
 
 ### Implementation for 단위 D
 
-- [ ] T052 [US1] 호스트 센터의 뼈대를 `web/src/app/host/(center)/layout.tsx`로 옮긴다. `web/src/app/host/`의 첫 화면, `[...rest]`, `not-found.tsx`, `error.tsx`와 001의 e2e 화면도 함께 옮겨 E-01이 메뉴 안에 보이게 한다. 상단 바에 활동명을, 본문 맨 위에 정지 안내 `web/src/components/host/SuspensionNotice.tsx`(사유와 할 수 있는 일)를 둔다. 메뉴에 "호스트 프로필"을 더한다. `GET /api/host/me`가 403이면(호스트가 아닌 회원, 그만둔 호스트) 본문 대신 E-02를 보인다. `/host`를 여는 001의 e2e를 로그인 확인에 맞춘다. 화면 참고: ui-design 6장, 시안 H-02(contracts/screens.md 1·2장)
-- [ ] T053 [US1] H-01 `web/src/app/host/login/page.tsx`: 004 C-07의 양식과 탈퇴 철회 창을 `web/src/app/(customer)/login/page.tsx`에서 `web/src/components/member/LoginForm.tsx`로 빼서 함께 쓴다. 지금은 `web/src/lib/member/useEnter.ts`와 `web/src/components/member/GuestOnly.tsx`가 손님 웹의 주소로만 보내므로, 보낼 곳을 화면이 정할 수 있게 고친다. C-07의 동작은 그대로이고 004의 웹 테스트가 통과한다. "로그인 유지", 재설정 링크, 연속 실패, 탈퇴 철회도 같다. 성공했거나 이미 로그인했으면 `GET /api/me`의 `host`로 `next`·`/host` 또는 C-14로 보낸다. 화면 참고: ui-design 8·9장, 시안 H-01(T052)
-- [ ] T054 [P] [US1] H-02 `web/src/app/host/(center)/page.tsx`: 요약 영역의 자리만 둔다. 화면 참고: 시안 H-02(처리할 예약과 최근 공지는 만들지 않는다)(FR-007, T052)
-- [ ] T055 [US1] C-14 `web/src/app/(customer)/me/host-application/page.tsx`, `HostApplicationForm.tsx`: 상태별 모습, 연락처가 확정 예약 손님에게 보인다는 안내, 이탈 경고. 휴대폰 폭에서는 주 버튼을 화면 아래에 고정한다. 호스트 정보 칸은 `web/src/components/host/HostInfoFields.tsx`로 만들어 H-09와 함께 쓴다. 화면 참고: ui-design 2·5·6·8·9장, 시안 C-14·C-14s·C-14a·CW-14·CW-14s·CW-14a(T050)
-- [ ] T056 [US1] H-09 `web/src/app/host/(center)/profile/page.tsx`, `NameChangeForm.tsx`: 프로필 저장(동시 수정 안내), `ImagePicker`(`PROFILE`, 1장), 활동명 변경 요청과 심사 중·반려 표시. 알림 설정은 두지 않는다(009). 화면 참고: ui-design 6·8장, 시안 H-09(T052, T055)
-- [ ] T057 [US1] H-09의 그만두기 `web/src/app/host/(center)/profile/ResignSection.tsx`: 막는 이유를 보이고 버튼을 막는다. 확인 창에 보관되는 것과 다시 입점하는 방법을 알린다. 성공하면 C-14로 보낸다. 화면 참고: ui-design 8장 확인 창, 시안 H-09(T056, research R8)
-- [ ] T058 [P] [US1] 웹 C-11 `web/src/app/(customer)/me/page.tsx`에 `host`가 참이면 "호스트 센터", 아니면 "호스트 입점 신청" 줄을 더한다. 화면 참고: 시안 CW-11·CW-11h(contracts/screens.md 2장)
-- [ ] T059 [P] [US1] 앱 C-11 `mobile/src/app/(tabs)/me.tsx`에 입점 신청은 웹에서 할 수 있다는 안내 한 줄을 더한다. 누르는 동작은 없다. 004 단위 D가 병합된 뒤에 한다. 화면 참고: 시안 C-11(research R13)
+- [X] T052 [US1] 호스트 센터의 뼈대를 `web/src/app/host/(center)/layout.tsx`로 옮긴다. `web/src/app/host/`의 첫 화면, `[...rest]`, `not-found.tsx`, `error.tsx`와 001의 e2e 화면도 함께 옮겨 E-01이 메뉴 안에 보이게 한다. 상단 바에 활동명을, 본문 맨 위에 정지 안내 `web/src/components/host/SuspensionNotice.tsx`(사유와 할 수 있는 일)를 둔다. 메뉴에 "호스트 프로필"을 더한다. `GET /api/host/me`가 403이면(호스트가 아닌 회원, 그만둔 호스트) 본문 대신 E-02를 보인다. `/host`를 여는 001의 e2e를 로그인 확인에 맞춘다. 화면 참고: ui-design 6장, 시안 H-02(contracts/screens.md 1·2장)
+- [X] T053 [US1] H-01 `web/src/app/host/login/page.tsx`: 004 C-07의 양식과 탈퇴 철회 창을 `web/src/app/(customer)/login/page.tsx`에서 `web/src/components/member/LoginForm.tsx`로 빼서 함께 쓴다. 지금은 `web/src/lib/member/useEnter.ts`와 `web/src/components/member/GuestOnly.tsx`가 손님 웹의 주소로만 보내므로, 보낼 곳을 화면이 정할 수 있게 고친다. C-07의 동작은 그대로이고 004의 웹 테스트가 통과한다. "로그인 유지", 재설정 링크, 연속 실패, 탈퇴 철회도 같다. 성공했거나 이미 로그인했으면 `GET /api/me`의 `host`로 `next`·`/host` 또는 C-14로 보낸다. 화면 참고: ui-design 8·9장, 시안 H-01(T052)
+- [X] T054 [P] [US1] H-02 `web/src/app/host/(center)/page.tsx`: 요약 영역의 자리만 둔다. 화면 참고: 시안 H-02(처리할 예약과 최근 공지는 만들지 않는다)(FR-007, T052)
+- [X] T055 [US1] C-14 `web/src/app/(customer)/me/host-application/page.tsx`, `HostApplicationForm.tsx`: 상태별 모습, 연락처가 확정 예약 손님에게 보인다는 안내, 이탈 경고. 휴대폰 폭에서는 주 버튼을 화면 아래에 고정한다. 호스트 정보 칸은 `web/src/components/host/HostInfoFields.tsx`로 만들어 H-09와 함께 쓴다. 화면 참고: ui-design 2·5·6·8·9장, 시안 C-14·C-14s·C-14a·CW-14·CW-14s·CW-14a(T050)
+- [X] T056 [US1] H-09 `web/src/app/host/(center)/profile/page.tsx`, `NameChangeForm.tsx`: 프로필 저장(동시 수정 안내), `ImagePicker`(`PROFILE`, 1장), 활동명 변경 요청과 심사 중·반려 표시. 알림 설정은 두지 않는다(009). 화면 참고: ui-design 6·8장, 시안 H-09(T052, T055)
+- [X] T057 [US1] H-09의 그만두기 `web/src/app/host/(center)/profile/ResignSection.tsx`: 막는 이유를 보이고 버튼을 막는다. 확인 창에 보관되는 것과 다시 입점하는 방법을 알린다. 성공하면 C-14로 보낸다. 화면 참고: ui-design 8장 확인 창, 시안 H-09(T056, research R8)
+- [X] T058 [P] [US1] 웹 C-11 `web/src/app/(customer)/me/page.tsx`에 `host`가 참이면 "호스트 센터", 아니면 "호스트 입점 신청" 줄을 더한다. 화면 참고: 시안 CW-11·CW-11h(contracts/screens.md 2장)
+- [X] T059 [P] [US1] 앱 C-11 `mobile/src/app/(tabs)/me.tsx`에 입점 신청은 웹에서 할 수 있다는 안내 한 줄을 더한다. 누르는 동작은 없다. 004 단위 D가 병합된 뒤에 한다. 화면 참고: 시안 C-11(research R13)
 
 **Checkpoint**: T050과 T051이 통과한다. C-14는 라이트·다크, 휴대폰 폭과 넓은 화면으로, H-01·H-02·H-09는 라이트로 문서, 시안과 비교했다.
 
@@ -179,7 +179,7 @@ description: "005 호스트 입점·프로필 구현 작업 목록"
 **Purpose**: 전체를 quickstart로 확인하고 문서를 맞춘다.
 
 - [ ] T060 [quickstart.md](quickstart.md) 1·2장의 모든 행이 테스트나 직접 확인에 있는지 대조하고, 빠진 것이 있으면 더한다. 앱의 안내는 Android 실기기로 본다. 3장의 행은 그 spec으로 넘긴다고 PR에 적는다
-- [ ] T061 `local` 서버로 신청부터 그만두고 다시 입점하기까지 해 보며 서버 로그에 연락처와 사업자 정보가 없는지 확인하고, 다른 점이 있으면 `specs/005-host-onboarding/quickstart.md`를 고친다(plan Constraints)
+- [X] T061 `local` 서버로 신청부터 그만두고 다시 입점하기까지 해 보며 서버 로그에 연락처와 사업자 정보가 없는지 확인하고, 다른 점이 있으면 `specs/005-host-onboarding/quickstart.md`를 고친다(plan Constraints)
 
 ---
 

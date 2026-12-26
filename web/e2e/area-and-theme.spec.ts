@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { fail, mockApi } from './mockApi';
+import { fail, mockApi, mockHostLogin } from './mockApi';
 
 const background = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 const LIGHT = 'rgb(255, 255, 255)';
@@ -13,10 +13,11 @@ test.describe('로그인 입구', () => {
   // 회원 로그인으로 관리자 API를 부르면 서버가 401로 답한다 (001 api-common 1장)
   for (const [area, api, login, heading] of [
     ['/admin', '/api/admin', '/admin/login', '로그인'],
-    ['/host', '/api/host', '/host/login', '호스트 센터 로그인'],
+    ['/host', '/api/host', '/host/login', '로그인'],
     ['', '/api', '/login', '로그인'],
   ]) {
     test(`${area || '/'} 화면에서 401이면 ${login}으로 원래 주소를 담아 보낸다`, async ({ page }) => {
+      await mockHostLogin(page);
       await mockApi(page, `${api}/e2e/data`, fail(401, 'UNAUTHENTICATED'));
       await page.goto(`${area}/e2e/data?people=2`);
 
@@ -31,6 +32,7 @@ test.describe('로그인 입구', () => {
   });
 
   test('손님 웹과 호스트 센터에는 관리자 콘솔 링크가 없다', async ({ page }) => {
+    await mockHostLogin(page);
     for (const path of ['/', '/login', '/host', '/host/login']) {
       await page.goto(path);
       await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);

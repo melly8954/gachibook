@@ -7,6 +7,10 @@ import { API_ORIGIN, API_PORT, BOOTSTRAP_ADMIN, SERVER_LOG, STOP_PORT } from './
 const PORT = 3100;
 
 const GRADLE = process.platform === 'win32' ? '.\\gradlew.bat' : './gradlew';
+const CHROME = { ...devices['Desktop Chrome'], channel: process.env.E2E_CHANNEL };
+const OPERATOR_FIRST_LOGIN = 'operator-first-login.spec.ts';
+const HOST_ONBOARDING = 'host-onboarding.spec.ts';
+
 const randomKey = () => randomBytes(32).toString('base64');
 
 // 대부분의 테스트는 서버 응답을 흉내 낸다. 흉내 내지 않은 요청은 빈 DB로 띄운 실제 서버로 간다 (002 T046)
@@ -22,9 +26,12 @@ export default defineConfig({
   },
   projects: [
     // channel은 PC에 설치된 브라우저로 돌릴 때 사용 (예: msedge)
-    { name: 'chromium', use: { ...devices['Desktop Chrome'], channel: process.env.E2E_CHANNEL } },
+    { name: 'chromium', use: CHROME, testIgnore: [OPERATOR_FIRST_LOGIN, HOST_ONBOARDING] },
+    // 최초 운영자 계정은 한 번만 처음 로그인할 수 있어, 그 로그인을 남긴 뒤에 입점 테스트가 이어 씀 (005 T051)
+    { name: 'operator', use: CHROME, testMatch: OPERATOR_FIRST_LOGIN },
+    { name: 'host-onboarding', use: CHROME, testMatch: HOST_ONBOARDING, dependencies: ['operator'] },
     // 아이폰 손님의 Safari 확인용. 관리자 콘솔은 Chrome과 Edge만 지원하므로 전용 테스트를 뺌 (001 research R1)
-    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: ['admin-*.spec.ts', 'operator-*.spec.ts'] },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: ['admin-*.spec.ts', OPERATOR_FIRST_LOGIN, HOST_ONBOARDING] },
   ],
   globalTeardown: './e2e/stopServer.ts',
   webServer: [
