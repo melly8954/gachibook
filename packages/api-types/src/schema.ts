@@ -724,6 +724,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/booking-form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getBookingForm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMyBookings"];
+        put?: never;
+        post: operations["requestBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMyBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings/{id}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelMyBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings/{id}/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["reduceMyBookingPeople"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/categories": {
         parameters: {
             query?: never;
@@ -766,6 +846,166 @@ export interface paths {
         get: operations["searchAddresses"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getHostBookings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/bookings/confirmations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmBookings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/bookings/filter-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getBookingFilterOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/bookings/pending-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPendingBookingCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/bookings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getHostBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/bookings/{id}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelHostBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/bookings/{id}/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/bookings/{id}/no-show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["markBookingNoShow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/bookings/{id}/no-show-withdrawal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["withdrawBookingNoShow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/bookings/{id}/rejection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rejectBooking"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1218,7 +1458,7 @@ export interface components {
         };
         ApiError: {
             /** @enum {string} */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_BLOCKED" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "HOST_RESIGN_BLOCKED" | "HOST_SUSPENDED" | "PROGRAM_OPERATOR_HIDDEN" | "PROGRAM_DELETE_BLOCKED" | "SCHEDULE_PROGRAM_INCOMPLETE" | "SCHEDULE_ALREADY_STARTED" | "PROGRAM_UNAVAILABLE" | "CATEGORY_IN_USE" | "TEMPORARY_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_BLOCKED" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "HOST_RESIGN_BLOCKED" | "HOST_SUSPENDED" | "PROGRAM_OPERATOR_HIDDEN" | "PROGRAM_DELETE_BLOCKED" | "SCHEDULE_PROGRAM_INCOMPLETE" | "SCHEDULE_ALREADY_STARTED" | "PROGRAM_UNAVAILABLE" | "CATEGORY_IN_USE" | "BOOKING_OWN_PROGRAM" | "BOOKING_DUPLICATED" | "BOOKING_UNAVAILABLE" | "BOOKING_PRICE_CHANGED" | "BOOKING_PEOPLE_LIMIT_EXCEEDED" | "BOOKING_CAPACITY_EXCEEDED" | "BOOKING_DEADLINE_PASSED" | "TEMPORARY_ERROR";
             /** @description 코드별 추가 값. 없으면 null */
             details: {
                 [key: string]: unknown;
@@ -1265,6 +1505,30 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultBookingFilterOptions: {
+            data: components["schemas"]["BookingFilterOptions"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultBookingFormView: {
+            data: components["schemas"]["BookingFormView"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultBulkConfirmResult: {
+            data: components["schemas"]["BulkConfirmResult"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultCursorResponseMyBookingItem: {
+            data: components["schemas"]["CursorResponseMyBookingItem"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultCursorResponseProgramCard: {
             data: components["schemas"]["CursorResponseProgramCard"];
             error: null;
@@ -1285,6 +1549,12 @@ export interface components {
         };
         ApiResultHostApplicationView: {
             data: components["schemas"]["HostApplicationView"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultHostBookingDetail: {
+            data: components["schemas"]["HostBookingDetail"];
             error: null;
             /** @constant */
             success: true;
@@ -1331,6 +1601,12 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultMyBookingDetail: {
+            data: components["schemas"]["MyBookingDetail"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultMyHost: {
             data: components["schemas"]["MyHost"];
             error: null;
@@ -1363,6 +1639,12 @@ export interface components {
         };
         ApiResultPageResponseAdminTermsSummary: {
             data: components["schemas"]["PageResponseAdminTermsSummary"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultPageResponseHostBookingItem: {
+            data: components["schemas"]["PageResponseHostBookingItem"];
             error: null;
             /** @constant */
             success: true;
@@ -1405,6 +1687,12 @@ export interface components {
         };
         ApiResultPasswordResetRequested: {
             data: components["schemas"]["PasswordResetRequested"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultPendingBookingCount: {
+            data: components["schemas"]["PendingBookingCount"];
             error: null;
             /** @constant */
             success: true;
@@ -1481,6 +1769,118 @@ export interface components {
             /** @constant */
             success: true;
         };
+        BookedHost: {
+            activityName: string;
+            /** @description 숫자만 */
+            phone: string;
+        };
+        BookedProgram: {
+            coverImageUrl: string | null;
+            deleted: boolean;
+            /** Format: int64 */
+            id: number;
+            /** @description 준비물 */
+            materials: string | null;
+            title: string;
+        };
+        BookingCancelForm: {
+            /** @enum {string|null} */
+            reasonCode?: "SCHEDULE_CHANGE" | "PERSONAL" | "OTHER_PROGRAM" | "OTHER" | null;
+            /** @description OTHER일 때만 100자까지. 비우면 없는 것으로 본다 */
+            reasonText?: string | null;
+        };
+        BookingFilterOptions: {
+            /** @description 제목 순 */
+            programs: components["schemas"]["BookingProgramOption"][];
+            /** @description 고른 프로그램의 일정. 첫 회차 최신순 */
+            schedules: components["schemas"]["BookingScheduleOption"][];
+        };
+        BookingFormView: {
+            /** @description 거짓이면 확정된 뒤에는 취소할 수 없다 */
+            cancellableAfterConfirm: boolean;
+            /** @enum {string} */
+            confirmMode: "AUTO" | "APPROVAL";
+            coverImageUrl: string;
+            detailAddress: string | null;
+            /**
+             * Format: date-time
+             * @description 확정된 뒤 손님이 취소할 수 있는 기한
+             */
+            guestCancelDueAt: string;
+            hostActivityName: string;
+            /** Format: int32 */
+            maxPartySize: number;
+            /** Format: int64 */
+            programId: number;
+            programTitle: string;
+            /** Format: int32 */
+            remainingSeats: number;
+            roadAddress: string;
+            /** Format: int64 */
+            scheduleId: number;
+            /**
+             * Format: int32
+             * @description 1회 최대 인원과 잔여석 중 작은 값
+             */
+            selectableMaxPeople: number;
+            /** @description 시간 순서 */
+            sessionStartAts: string[];
+            /** Format: int32 */
+            unitPrice: number;
+        };
+        BookingPeopleForm: {
+            /**
+             * Format: int32
+             * @description 지금 인원보다 적어야 한다
+             */
+            people: number;
+            /** Format: int64 */
+            version: number;
+        };
+        BookingProgramOption: {
+            deleted: boolean;
+            /** Format: int64 */
+            id: number;
+            title: string;
+        };
+        BookingReasonView: {
+            /** @enum {string|null} */
+            code: "SCHEDULE_CHANGE" | "PERSONAL" | "OTHER_PROGRAM" | "OTHER" | "EXPIRED" | null;
+            text: string | null;
+        };
+        BookingRequestForm: {
+            /** Format: int32 */
+            people: number;
+            /** Format: int64 */
+            scheduleId: number;
+            /**
+             * Format: int32
+             * @description 화면에서 본 1인당 가격. 지금 가격과 다르면 거절한다
+             */
+            unitPrice: number;
+        };
+        BookingScheduleOption: {
+            cancelled: boolean;
+            /** Format: date-time */
+            firstSessionStartAt: string;
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            sessionCount: number;
+        };
+        BulkConfirmForm: {
+            /** @description 겹친 ID는 하나로 본다 */
+            bookingIds: number[];
+        };
+        BulkConfirmResult: {
+            /** Format: int32 */
+            confirmedCount: number;
+            /**
+             * Format: int32
+             * @description 그사이 처리할 수 없게 되었거나 자기 예약이 아닌 건수
+             */
+            skippedCount: number;
+        };
         CardSchedule: {
             /** Format: date-time */
             firstStartAt: string;
@@ -1501,6 +1901,16 @@ export interface components {
             name: string;
             /** Format: int64 */
             version: number;
+        };
+        CursorResponseMyBookingItem: {
+            items: components["schemas"]["MyBookingItem"][];
+            /** @description null이면 더 없음 */
+            nextCursor: string | null;
+            /**
+             * Format: int64
+             * @description 첫 응답에만 값이 있고 다음 응답에서는 null
+             */
+            totalElements: number | null;
         };
         CursorResponseProgramCard: {
             items: components["schemas"]["ProgramCard"][];
@@ -1559,6 +1969,100 @@ export interface components {
             requestedAt: string | null;
             /** @enum {string} */
             state: "NONE" | "PENDING" | "REJECTED" | "APPROVED" | "SUSPENDED" | "RESIGNED";
+        };
+        HostBookingDetail: {
+            /** @description 지금 할 수 있는 동작 */
+            availableActions: ("CONFIRM" | "REJECT" | "CANCEL" | "MARK_NO_SHOW" | "WITHDRAW_NO_SHOW")[];
+            bookingNumber: string;
+            /** Format: int64 */
+            estimatedAmount: number;
+            /** @description 탈퇴해 개인정보가 지워졌으면 null */
+            guestName: string | null;
+            /** @description 숫자만. 탈퇴해 개인정보가 지워졌으면 null */
+            guestPhone: string | null;
+            /**
+             * Format: date-time
+             * @description 호스트 취소 기한. 신청됨과 확정됨에만 있음
+             */
+            hostCancelDueAt: string | null;
+            /** Format: int64 */
+            id: number;
+            /**
+             * Format: int32
+             * @description 신청한 인원
+             */
+            initialPeople: number;
+            /**
+             * Format: date-time
+             * @description 상태나 인원이 마지막으로 바뀐 시각
+             */
+            lastChangedAt: string;
+            /**
+             * Format: date-time
+             * @description 노쇼 표시 기한. 완료에만 있음
+             */
+            noShowDueAt: string | null;
+            /**
+             * Format: date-time
+             * @description 노쇼 철회 기한. 노쇼에만 있음
+             */
+            noShowWithdrawDueAt: string | null;
+            /** Format: int32 */
+            people: number;
+            program: components["schemas"]["HostedProgram"];
+            /** @description 거절되거나 취소된 사유. 없으면 null */
+            reason: components["schemas"]["BookingReasonView"] | null;
+            /**
+             * Format: date-time
+             * @description 자동 거절 기한. 신청됨에만 있음
+             */
+            rejectDueAt: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            /** @description 시간 순서 */
+            sessionStartAts: string[];
+            /** @enum {string} */
+            status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELLED_BY_GUEST" | "CANCELLED_BY_HOST" | "COMPLETED" | "NO_SHOW";
+            /**
+             * Format: int32
+             * @description 신청 당시 1인당 가격
+             */
+            unitPrice: number;
+            /** Format: int64 */
+            version: number;
+        };
+        HostBookingItem: {
+            bookingNumber: string;
+            /** @description 지금 확정할 수 있는지 */
+            confirmable: boolean;
+            /** Format: date-time */
+            firstSessionStartAt: string;
+            /** @description 탈퇴해 개인정보가 지워졌으면 null */
+            guestName: string | null;
+            /** @description 숫자만. 탈퇴해 개인정보가 지워졌으면 null */
+            guestPhone: string | null;
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            people: number;
+            programTitle: string;
+            /**
+             * Format: date-time
+             * @description 자동 거절 기한. 신청됨에만 있음
+             */
+            rejectDueAt: string | null;
+            /** @description 자동 거절까지 24시간 이내인 신청됨 */
+            rejectDueSoon: boolean;
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: int32 */
+            sessionCount: number;
+            /** @enum {string} */
+            status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELLED_BY_GUEST" | "CANCELLED_BY_HOST" | "COMPLETED" | "NO_SHOW";
+        };
+        HostBookingReasonForm: {
+            /** @description 손님에게 그대로 보인다 */
+            reason: string;
         };
         HostDetail: {
             activityName: string;
@@ -1744,6 +2248,13 @@ export interface components {
             /** @description 호스트 센터에 그대로 보인다 */
             reason: string;
         };
+        HostedProgram: {
+            coverImageUrl: string | null;
+            deleted: boolean;
+            /** Format: int64 */
+            id: number;
+            title: string;
+        };
         ImageUploadForm: {
             /** Format: binary */
             file: string;
@@ -1783,6 +2294,64 @@ export interface components {
             name: string;
             otpEnrolled: boolean;
             roles: ("CUSTOMER" | "HOST" | "SUPER_ADMIN" | "OPERATIONS" | "CONTENT")[];
+        };
+        MyBookingDetail: {
+            /** @description 지금 할 수 있는 동작 */
+            availableActions: ("CANCEL" | "REDUCE_PEOPLE")[];
+            bookingNumber: string;
+            detailAddress: string | null;
+            /** Format: int64 */
+            estimatedAmount: number;
+            /**
+             * Format: date-time
+             * @description 취소와 인원 줄이기 기한. 신청됨과 확정됨에만 있음
+             */
+            guestCancelDueAt: string | null;
+            /** @description 확정됨에만 있음 */
+            host: components["schemas"]["BookedHost"] | null;
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            people: number;
+            program: components["schemas"]["BookedProgram"];
+            /** @description 거절되거나 취소된 사유. 없으면 null */
+            reason: components["schemas"]["BookingReasonView"] | null;
+            /**
+             * Format: date-time
+             * @description 자동 거절 기한. 신청됨에만 있음
+             */
+            rejectDueAt: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            roadAddress: string | null;
+            /** @description 시간 순서 */
+            sessionStartAts: string[];
+            /** @enum {string} */
+            status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELLED_BY_GUEST" | "CANCELLED_BY_HOST" | "COMPLETED" | "NO_SHOW";
+            /**
+             * Format: int32
+             * @description 신청 당시 1인당 가격
+             */
+            unitPrice: number;
+            /** Format: int64 */
+            version: number;
+        };
+        MyBookingItem: {
+            bookingNumber: string;
+            /** @description 사진이 지워졌으면 null */
+            coverImageUrl: string | null;
+            /** Format: date-time */
+            firstSessionStartAt: string;
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            people: number;
+            programDeleted: boolean;
+            programTitle: string;
+            /** Format: int32 */
+            sessionCount: number;
+            /** @enum {string} */
+            status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELLED_BY_GUEST" | "CANCELLED_BY_HOST" | "COMPLETED" | "NO_SHOW";
         };
         MyHost: {
             activityName: string;
@@ -1938,6 +2507,20 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
+        PageResponseHostBookingItem: {
+            items: components["schemas"]["HostBookingItem"][];
+            /**
+             * Format: int32
+             * @description 1부터 센다
+             */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
         PageResponseHostProgramItem: {
             items: components["schemas"]["HostProgramItem"][];
             /**
@@ -2045,6 +2628,13 @@ export interface components {
         PasswordResetVerifyForm: {
             /** @description 메일 링크의 토큰 */
             token: string;
+        };
+        PendingBookingCount: {
+            /**
+             * Format: int64
+             * @description 신청됨 건수
+             */
+            count: number;
         };
         PendingCount: {
             /** Format: int64 */
@@ -4237,6 +4827,203 @@ export interface operations {
             };
         };
     };
+    getBookingForm: {
+        parameters: {
+            query: {
+                scheduleId: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultBookingFormView"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getMyBookings: {
+        parameters: {
+            query?: {
+                tab?: "UPCOMING" | "PAST" | "CLOSED";
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultCursorResponseMyBookingItem"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    requestBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingRequestForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultMyBookingDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getMyBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultMyBookingDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    cancelMyBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingCancelForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultMyBookingDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    reduceMyBookingPeople: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingPeopleForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultMyBookingDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     getCategories: {
         parameters: {
             query?: never;
@@ -4319,6 +5106,333 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultPageResponseAddressItem"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getHostBookings: {
+        parameters: {
+            query?: {
+                programId?: number;
+                scheduleId?: number;
+                status?: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELLED_BY_GUEST" | "CANCELLED_BY_HOST" | "COMPLETED" | "NO_SHOW";
+                dateBasis?: "FIRST_SESSION" | "REQUESTED";
+                from?: string;
+                to?: string;
+                q?: string;
+                page?: number;
+                size?: number;
+                sort?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponseHostBookingItem"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    confirmBookings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkConfirmForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultBulkConfirmResult"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getBookingFilterOptions: {
+        parameters: {
+            query?: {
+                programId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultBookingFilterOptions"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getPendingBookingCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPendingBookingCount"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getHostBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultHostBookingDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    cancelHostBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostBookingReasonForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultHostBookingDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    confirmBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultHostBookingDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    markBookingNoShow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultHostBookingDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    withdrawBookingNoShow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultHostBookingDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    rejectBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostBookingReasonForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultHostBookingDetail"];
                 };
             };
             /** @description 실패 */

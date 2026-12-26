@@ -1,10 +1,12 @@
 package com.gachibook.program.schedule;
 
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
@@ -14,6 +16,14 @@ public interface ProgramScheduleRepository extends JpaRepository<ProgramSchedule
     boolean existsByProgramId(long programId);
 
     Optional<ProgramSchedule> findByIdAndProgramId(long id, long programId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from ProgramSchedule s where s.id = :id")
+    Optional<ProgramSchedule> findForUpdate(long id);
+
+    /** 엔티티로 읽으면 이어서 잠근 뒤에도 옛 값이 보이므로 값만 읽는다 */
+    @Query("select s.programId from ProgramSchedule s where s.id = :id")
+    Optional<Long> findProgramId(long id);
 
     /** 취소되지 않았고 마지막 회차가 시작되지 않은 일정 */
     @Query("""
