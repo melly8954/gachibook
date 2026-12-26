@@ -175,7 +175,7 @@
       "ApiError" : {
         "properties" : {
           "code" : {
-            "enum" : [ "VALIDATION_FAILED", "BAD_REQUEST", "IMAGE_INVALID_TYPE", "IMAGE_TOO_LARGE_DIMENSION", "IMAGE_TOO_LARGE", "UNAUTHENTICATED", "FORBIDDEN", "CSRF_INVALID", "NOT_FOUND", "METHOD_NOT_ALLOWED", "UNSUPPORTED_MEDIA_TYPE", "CONFLICT_MODIFIED", "ALREADY_PROCESSED", "CATEGORY_NAME_DUPLICATED", "PRICE_RANGE_OVERLAPPED", "TERMS_UPCOMING_EXISTS", "TERMS_ALREADY_EFFECTIVE", "TERMS_OUTDATED", "LOGIN_FAILED", "LOGIN_BLOCKED", "MAIL_SEND_LIMITED", "SIGNUP_CODE_INVALID", "SIGNUP_EMAIL_TAKEN", "SIGNUP_VERIFICATION_EXPIRED", "SIGNUP_WITHDRAWAL_PENDING", "MEMBER_WITHDRAWAL_PENDING", "MEMBER_WITHDRAWAL_BLOCKED", "PASSWORD_RESET_LINK_INVALID", "OPERATOR_INACTIVE", "OPERATOR_TEMP_PASSWORD_EXPIRED", "OPERATOR_OTP_INVALID", "OPERATOR_SELF_CHANGE_DENIED", "HOST_NAME_TAKEN", "HOST_RESIGN_BLOCKED", "HOST_SUSPENDED", "PROGRAM_OPERATOR_HIDDEN", "PROGRAM_DELETE_BLOCKED", "SCHEDULE_PROGRAM_INCOMPLETE", "SCHEDULE_ALREADY_STARTED", "PROGRAM_UNAVAILABLE", "CATEGORY_IN_USE", "TEMPORARY_ERROR" ],
+            "enum" : [ "VALIDATION_FAILED", "BAD_REQUEST", "IMAGE_INVALID_TYPE", "IMAGE_TOO_LARGE_DIMENSION", "IMAGE_TOO_LARGE", "UNAUTHENTICATED", "FORBIDDEN", "CSRF_INVALID", "NOT_FOUND", "METHOD_NOT_ALLOWED", "UNSUPPORTED_MEDIA_TYPE", "CONFLICT_MODIFIED", "ALREADY_PROCESSED", "CATEGORY_NAME_DUPLICATED", "PRICE_RANGE_OVERLAPPED", "TERMS_UPCOMING_EXISTS", "TERMS_ALREADY_EFFECTIVE", "TERMS_OUTDATED", "LOGIN_FAILED", "LOGIN_BLOCKED", "MAIL_SEND_LIMITED", "SIGNUP_CODE_INVALID", "SIGNUP_EMAIL_TAKEN", "SIGNUP_VERIFICATION_EXPIRED", "SIGNUP_WITHDRAWAL_PENDING", "MEMBER_WITHDRAWAL_PENDING", "MEMBER_WITHDRAWAL_BLOCKED", "PASSWORD_RESET_LINK_INVALID", "OPERATOR_INACTIVE", "OPERATOR_TEMP_PASSWORD_EXPIRED", "OPERATOR_OTP_INVALID", "OPERATOR_SELF_CHANGE_DENIED", "HOST_NAME_TAKEN", "HOST_RESIGN_BLOCKED", "HOST_SUSPENDED", "PROGRAM_OPERATOR_HIDDEN", "PROGRAM_DELETE_BLOCKED", "SCHEDULE_PROGRAM_INCOMPLETE", "SCHEDULE_ALREADY_STARTED", "PROGRAM_UNAVAILABLE", "CATEGORY_IN_USE", "BOOKING_OWN_PROGRAM", "BOOKING_DUPLICATED", "BOOKING_UNAVAILABLE", "BOOKING_PRICE_CHANGED", "BOOKING_PEOPLE_LIMIT_EXCEEDED", "BOOKING_CAPACITY_EXCEEDED", "BOOKING_DEADLINE_PASSED", "TEMPORARY_ERROR" ],
             "type" : "string"
           },
           "details" : {
@@ -295,6 +295,70 @@
         "required" : [ "data", "error", "success" ],
         "type" : "object"
       },
+      "ApiResultBookingFilterOptions" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/BookingFilterOptions"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultBookingFormView" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/BookingFormView"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultBulkConfirmResult" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/BulkConfirmResult"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultCursorResponseMyBookingItem" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/CursorResponseMyBookingItem"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
       "ApiResultCursorResponseProgramCard" : {
         "properties" : {
           "data" : {
@@ -347,6 +411,22 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/HostApplicationView"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultHostBookingDetail" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/HostBookingDetail"
           },
           "error" : {
             "type" : "null"
@@ -471,6 +551,22 @@
         "required" : [ "data", "error", "success" ],
         "type" : "object"
       },
+      "ApiResultMyBookingDetail" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/MyBookingDetail"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
       "ApiResultMyHost" : {
         "properties" : {
           "data" : {
@@ -555,6 +651,22 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/PageResponseAdminTermsSummary"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultPageResponseHostBookingItem" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PageResponseHostBookingItem"
           },
           "error" : {
             "type" : "null"
@@ -667,6 +779,22 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/PasswordResetRequested"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultPendingBookingCount" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PendingBookingCount"
           },
           "error" : {
             "type" : "null"
@@ -871,6 +999,259 @@
         "required" : [ "data", "error", "success" ],
         "type" : "object"
       },
+      "BookedHost" : {
+        "properties" : {
+          "activityName" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "description" : "숫자만",
+            "type" : "string"
+          }
+        },
+        "required" : [ "activityName", "phone" ],
+        "type" : "object"
+      },
+      "BookedProgram" : {
+        "properties" : {
+          "coverImageUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "deleted" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "materials" : {
+            "description" : "준비물",
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "coverImageUrl", "deleted", "id", "materials", "title" ],
+        "type" : "object"
+      },
+      "BookingCancelForm" : {
+        "properties" : {
+          "reasonCode" : {
+            "enum" : [ "SCHEDULE_CHANGE", "PERSONAL", "OTHER_PROGRAM", "OTHER" ],
+            "type" : [ "string", "null" ]
+          },
+          "reasonText" : {
+            "description" : "OTHER일 때만 100자까지. 비우면 없는 것으로 본다",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "BookingFilterOptions" : {
+        "properties" : {
+          "programs" : {
+            "description" : "제목 순",
+            "items" : {
+              "$ref" : "#/components/schemas/BookingProgramOption"
+            },
+            "type" : "array"
+          },
+          "schedules" : {
+            "description" : "고른 프로그램의 일정. 첫 회차 최신순",
+            "items" : {
+              "$ref" : "#/components/schemas/BookingScheduleOption"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "programs", "schedules" ],
+        "type" : "object"
+      },
+      "BookingFormView" : {
+        "properties" : {
+          "cancellableAfterConfirm" : {
+            "description" : "거짓이면 확정된 뒤에는 취소할 수 없다",
+            "type" : "boolean"
+          },
+          "confirmMode" : {
+            "enum" : [ "AUTO", "APPROVAL" ],
+            "type" : "string"
+          },
+          "coverImageUrl" : {
+            "type" : "string"
+          },
+          "detailAddress" : {
+            "type" : [ "string", "null" ]
+          },
+          "guestCancelDueAt" : {
+            "description" : "확정된 뒤 손님이 취소할 수 있는 기한",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "hostActivityName" : {
+            "type" : "string"
+          },
+          "maxPartySize" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "programId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "programTitle" : {
+            "type" : "string"
+          },
+          "remainingSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "roadAddress" : {
+            "type" : "string"
+          },
+          "scheduleId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "selectableMaxPeople" : {
+            "description" : "1회 최대 인원과 잔여석 중 작은 값",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sessionStartAts" : {
+            "description" : "시간 순서",
+            "items" : {
+              "format" : "date-time",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "unitPrice" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "cancellableAfterConfirm", "confirmMode", "coverImageUrl", "detailAddress", "guestCancelDueAt", "hostActivityName", "maxPartySize", "programId", "programTitle", "remainingSeats", "roadAddress", "scheduleId", "selectableMaxPeople", "sessionStartAts", "unitPrice" ],
+        "type" : "object"
+      },
+      "BookingPeopleForm" : {
+        "properties" : {
+          "people" : {
+            "description" : "지금 인원보다 적어야 한다",
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "people", "version" ],
+        "type" : "object"
+      },
+      "BookingProgramOption" : {
+        "properties" : {
+          "deleted" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "deleted", "id", "title" ],
+        "type" : "object"
+      },
+      "BookingReasonView" : {
+        "properties" : {
+          "code" : {
+            "enum" : [ "SCHEDULE_CHANGE", "PERSONAL", "OTHER_PROGRAM", "OTHER", "EXPIRED" ],
+            "type" : [ "string", "null" ]
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "code", "text" ],
+        "type" : "object"
+      },
+      "BookingRequestForm" : {
+        "properties" : {
+          "people" : {
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "scheduleId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "unitPrice" : {
+            "description" : "화면에서 본 1인당 가격. 지금 가격과 다르면 거절한다",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "people", "scheduleId", "unitPrice" ],
+        "type" : "object"
+      },
+      "BookingScheduleOption" : {
+        "properties" : {
+          "cancelled" : {
+            "type" : "boolean"
+          },
+          "firstSessionStartAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sessionCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "cancelled", "firstSessionStartAt", "id", "sessionCount" ],
+        "type" : "object"
+      },
+      "BulkConfirmForm" : {
+        "properties" : {
+          "bookingIds" : {
+            "description" : "겹친 ID는 하나로 본다",
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "maxItems" : 50,
+            "minItems" : 1,
+            "type" : "array"
+          }
+        },
+        "required" : [ "bookingIds" ],
+        "type" : "object"
+      },
+      "BulkConfirmResult" : {
+        "properties" : {
+          "confirmedCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "skippedCount" : {
+            "description" : "그사이 처리할 수 없게 되었거나 자기 예약이 아닌 건수",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "confirmedCount", "skippedCount" ],
+        "type" : "object"
+      },
       "CardSchedule" : {
         "properties" : {
           "firstStartAt" : {
@@ -924,6 +1305,27 @@
           }
         },
         "required" : [ "hidden", "icon", "name", "version" ],
+        "type" : "object"
+      },
+      "CursorResponseMyBookingItem" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MyBookingItem"
+            },
+            "type" : "array"
+          },
+          "nextCursor" : {
+            "description" : "null이면 더 없음",
+            "type" : [ "string", "null" ]
+          },
+          "totalElements" : {
+            "description" : "첫 응답에만 값이 있고 다음 응답에서는 null",
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "items", "nextCursor", "totalElements" ],
         "type" : "object"
       },
       "CursorResponseProgramCard" : {
@@ -1046,6 +1448,176 @@
           }
         },
         "required" : [ "content", "rejectReason", "requestedAt", "state" ],
+        "type" : "object"
+      },
+      "HostBookingDetail" : {
+        "properties" : {
+          "availableActions" : {
+            "description" : "지금 할 수 있는 동작",
+            "items" : {
+              "enum" : [ "CONFIRM", "REJECT", "CANCEL", "MARK_NO_SHOW", "WITHDRAW_NO_SHOW" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "bookingNumber" : {
+            "type" : "string"
+          },
+          "estimatedAmount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "guestName" : {
+            "description" : "탈퇴해 개인정보가 지워졌으면 null",
+            "type" : [ "string", "null" ]
+          },
+          "guestPhone" : {
+            "description" : "숫자만. 탈퇴해 개인정보가 지워졌으면 null",
+            "type" : [ "string", "null" ]
+          },
+          "hostCancelDueAt" : {
+            "description" : "호스트 취소 기한. 신청됨과 확정됨에만 있음",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "initialPeople" : {
+            "description" : "신청한 인원",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lastChangedAt" : {
+            "description" : "상태나 인원이 마지막으로 바뀐 시각",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "noShowDueAt" : {
+            "description" : "노쇼 표시 기한. 완료에만 있음",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "noShowWithdrawDueAt" : {
+            "description" : "노쇼 철회 기한. 노쇼에만 있음",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "people" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "program" : {
+            "$ref" : "#/components/schemas/HostedProgram"
+          },
+          "reason" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/BookingReasonView"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "거절되거나 취소된 사유. 없으면 null"
+          },
+          "rejectDueAt" : {
+            "description" : "자동 거절 기한. 신청됨에만 있음",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "requestedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "sessionStartAts" : {
+            "description" : "시간 순서",
+            "items" : {
+              "format" : "date-time",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "status" : {
+            "enum" : [ "REQUESTED", "CONFIRMED", "REJECTED", "CANCELLED_BY_GUEST", "CANCELLED_BY_HOST", "COMPLETED", "NO_SHOW" ],
+            "type" : "string"
+          },
+          "unitPrice" : {
+            "description" : "신청 당시 1인당 가격",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "availableActions", "bookingNumber", "estimatedAmount", "guestName", "guestPhone", "hostCancelDueAt", "id", "initialPeople", "lastChangedAt", "noShowDueAt", "noShowWithdrawDueAt", "people", "program", "reason", "rejectDueAt", "requestedAt", "sessionStartAts", "status", "unitPrice", "version" ],
+        "type" : "object"
+      },
+      "HostBookingItem" : {
+        "properties" : {
+          "bookingNumber" : {
+            "type" : "string"
+          },
+          "confirmable" : {
+            "description" : "지금 확정할 수 있는지",
+            "type" : "boolean"
+          },
+          "firstSessionStartAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "guestName" : {
+            "description" : "탈퇴해 개인정보가 지워졌으면 null",
+            "type" : [ "string", "null" ]
+          },
+          "guestPhone" : {
+            "description" : "숫자만. 탈퇴해 개인정보가 지워졌으면 null",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "people" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "programTitle" : {
+            "type" : "string"
+          },
+          "rejectDueAt" : {
+            "description" : "자동 거절 기한. 신청됨에만 있음",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "rejectDueSoon" : {
+            "description" : "자동 거절까지 24시간 이내인 신청됨",
+            "type" : "boolean"
+          },
+          "requestedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "sessionCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "REQUESTED", "CONFIRMED", "REJECTED", "CANCELLED_BY_GUEST", "CANCELLED_BY_HOST", "COMPLETED", "NO_SHOW" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "bookingNumber", "confirmable", "firstSessionStartAt", "guestName", "guestPhone", "id", "people", "programTitle", "rejectDueAt", "rejectDueSoon", "requestedAt", "sessionCount", "status" ],
+        "type" : "object"
+      },
+      "HostBookingReasonForm" : {
+        "properties" : {
+          "reason" : {
+            "description" : "손님에게 그대로 보인다",
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
         "type" : "object"
       },
       "HostDetail" : {
@@ -1457,6 +2029,25 @@
         "required" : [ "reason" ],
         "type" : "object"
       },
+      "HostedProgram" : {
+        "properties" : {
+          "coverImageUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "deleted" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "coverImageUrl", "deleted", "id", "title" ],
+        "type" : "object"
+      },
       "ImageUploadForm" : {
         "properties" : {
           "file" : {
@@ -1575,6 +2166,134 @@
           }
         },
         "required" : [ "email", "id", "menuGroups", "name", "otpEnrolled", "roles" ],
+        "type" : "object"
+      },
+      "MyBookingDetail" : {
+        "properties" : {
+          "availableActions" : {
+            "description" : "지금 할 수 있는 동작",
+            "items" : {
+              "enum" : [ "CANCEL", "REDUCE_PEOPLE" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "bookingNumber" : {
+            "type" : "string"
+          },
+          "detailAddress" : {
+            "type" : [ "string", "null" ]
+          },
+          "estimatedAmount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "guestCancelDueAt" : {
+            "description" : "취소와 인원 줄이기 기한. 신청됨과 확정됨에만 있음",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "host" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/BookedHost"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "확정됨에만 있음"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "people" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "program" : {
+            "$ref" : "#/components/schemas/BookedProgram"
+          },
+          "reason" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/BookingReasonView"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "거절되거나 취소된 사유. 없으면 null"
+          },
+          "rejectDueAt" : {
+            "description" : "자동 거절 기한. 신청됨에만 있음",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "requestedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "roadAddress" : {
+            "type" : [ "string", "null" ]
+          },
+          "sessionStartAts" : {
+            "description" : "시간 순서",
+            "items" : {
+              "format" : "date-time",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "status" : {
+            "enum" : [ "REQUESTED", "CONFIRMED", "REJECTED", "CANCELLED_BY_GUEST", "CANCELLED_BY_HOST", "COMPLETED", "NO_SHOW" ],
+            "type" : "string"
+          },
+          "unitPrice" : {
+            "description" : "신청 당시 1인당 가격",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "availableActions", "bookingNumber", "detailAddress", "estimatedAmount", "guestCancelDueAt", "host", "id", "people", "program", "reason", "rejectDueAt", "requestedAt", "roadAddress", "sessionStartAts", "status", "unitPrice", "version" ],
+        "type" : "object"
+      },
+      "MyBookingItem" : {
+        "properties" : {
+          "bookingNumber" : {
+            "type" : "string"
+          },
+          "coverImageUrl" : {
+            "description" : "사진이 지워졌으면 null",
+            "type" : [ "string", "null" ]
+          },
+          "firstSessionStartAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "people" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "programDeleted" : {
+            "type" : "boolean"
+          },
+          "programTitle" : {
+            "type" : "string"
+          },
+          "sessionCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "REQUESTED", "CONFIRMED", "REJECTED", "CANCELLED_BY_GUEST", "CANCELLED_BY_HOST", "COMPLETED", "NO_SHOW" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "bookingNumber", "coverImageUrl", "firstSessionStartAt", "id", "people", "programDeleted", "programTitle", "sessionCount", "status" ],
         "type" : "object"
       },
       "MyHost" : {
@@ -1958,6 +2677,35 @@
         "required" : [ "items", "page", "size", "totalElements", "totalPages" ],
         "type" : "object"
       },
+      "PageResponseHostBookingItem" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HostBookingItem"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "description" : "1부터 센다",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalElements", "totalPages" ],
+        "type" : "object"
+      },
       "PageResponseHostProgramItem" : {
         "properties" : {
           "items" : {
@@ -2192,6 +2940,17 @@
           }
         },
         "required" : [ "token" ],
+        "type" : "object"
+      },
+      "PendingBookingCount" : {
+        "properties" : {
+          "count" : {
+            "description" : "신청됨 건수",
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "count" ],
         "type" : "object"
       },
       "PendingCount" : {
@@ -5343,6 +6102,255 @@
         "tags" : [ "member-auth-controller" ]
       }
     },
+    "/api/booking-form" : {
+      "get" : {
+        "operationId" : "getBookingForm",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "scheduleId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultBookingFormView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "booking-controller" ]
+      }
+    },
+    "/api/bookings" : {
+      "get" : {
+        "operationId" : "getMyBookings",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "tab",
+          "required" : false,
+          "schema" : {
+            "default" : "UPCOMING",
+            "enum" : [ "UPCOMING", "PAST", "CLOSED" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultCursorResponseMyBookingItem"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "booking-controller" ]
+      },
+      "post" : {
+        "operationId" : "requestBooking",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookingRequestForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultMyBookingDetail"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "booking-controller" ]
+      }
+    },
+    "/api/bookings/{id}" : {
+      "get" : {
+        "operationId" : "getMyBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultMyBookingDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "booking-controller" ]
+      }
+    },
+    "/api/bookings/{id}/cancellation" : {
+      "post" : {
+        "operationId" : "cancelMyBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookingCancelForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultMyBookingDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "booking-controller" ]
+      }
+    },
+    "/api/bookings/{id}/people" : {
+      "put" : {
+        "operationId" : "reduceMyBookingPeople",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookingPeopleForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultMyBookingDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "booking-controller" ]
+      }
+    },
     "/api/categories" : {
       "get" : {
         "operationId" : "getCategories",
@@ -5456,6 +6464,458 @@
           }
         },
         "tags" : [ "host-address-controller" ]
+      }
+    },
+    "/api/host/bookings" : {
+      "get" : {
+        "operationId" : "getHostBookings",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "programId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "scheduleId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "REQUESTED", "CONFIRMED", "REJECTED", "CANCELLED_BY_GUEST", "CANCELLED_BY_HOST", "COMPLETED", "NO_SHOW" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "dateBasis",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "FIRST_SESSION", "REQUESTED" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultPageResponseHostBookingItem"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-booking-controller" ]
+      }
+    },
+    "/api/host/bookings/confirmations" : {
+      "post" : {
+        "operationId" : "confirmBookings",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BulkConfirmForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultBulkConfirmResult"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-booking-controller" ]
+      }
+    },
+    "/api/host/bookings/filter-options" : {
+      "get" : {
+        "operationId" : "getBookingFilterOptions",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "programId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultBookingFilterOptions"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-booking-controller" ]
+      }
+    },
+    "/api/host/bookings/pending-count" : {
+      "get" : {
+        "operationId" : "getPendingBookingCount",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultPendingBookingCount"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-booking-controller" ]
+      }
+    },
+    "/api/host/bookings/{id}" : {
+      "get" : {
+        "operationId" : "getHostBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultHostBookingDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-booking-controller" ]
+      }
+    },
+    "/api/host/bookings/{id}/cancellation" : {
+      "post" : {
+        "operationId" : "cancelHostBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HostBookingReasonForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultHostBookingDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-booking-controller" ]
+      }
+    },
+    "/api/host/bookings/{id}/confirmation" : {
+      "post" : {
+        "operationId" : "confirmBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultHostBookingDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-booking-controller" ]
+      }
+    },
+    "/api/host/bookings/{id}/no-show" : {
+      "post" : {
+        "operationId" : "markBookingNoShow",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultHostBookingDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-booking-controller" ]
+      }
+    },
+    "/api/host/bookings/{id}/no-show-withdrawal" : {
+      "post" : {
+        "operationId" : "withdrawBookingNoShow",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultHostBookingDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-booking-controller" ]
+      }
+    },
+    "/api/host/bookings/{id}/rejection" : {
+      "post" : {
+        "operationId" : "rejectBooking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HostBookingReasonForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultHostBookingDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-booking-controller" ]
       }
     },
     "/api/host/images" : {

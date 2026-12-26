@@ -31,7 +31,7 @@ public record ScheduleView(Status status, int remainingSeats, List<Badge> badges
     }
 
     /** 예약 마감 시각. 이 시각이 되면 신청할 수 없다 */
-    static Instant closeAt(Instant firstStartAt, int closeHours) {
+    public static Instant closeAt(Instant firstStartAt, int closeHours) {
         return firstStartAt.minus(Duration.ofHours(closeHours));
     }
 

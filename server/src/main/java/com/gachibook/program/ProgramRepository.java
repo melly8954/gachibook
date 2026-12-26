@@ -18,6 +18,11 @@ public interface ProgramRepository extends JpaRepository<Program, Long> {
     @Query("select p from Program p where p.id = :id and p.hostMemberId = :memberId and p.deletedAt is null")
     Optional<Program> findOwnedForUpdate(long id, long memberId);
 
+    /** 공개 상태와 내용이 바뀌지 않게만 하는 잠금. 다른 공유 잠금과는 서로 기다리지 않는다 (008 research R2) */
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("select p from Program p where p.id = :id")
+    Optional<Program> findForShare(long id);
+
     boolean existsByIdAndHostMemberIdAndDeletedAtIsNull(long id, long memberId);
 
     boolean existsByHostMemberIdAndStatus(long memberId, ProgramStatus status);
@@ -48,6 +53,10 @@ public interface ProgramRepository extends JpaRepository<Program, Long> {
                and not exists (select 1 from Program p join p.images used where used.imageId = i.id)
              order by i.id""")
     List<Long> findUnusedImageIds(Instant uploadedBefore);
+
+    /** 엔티티로 읽으면 이어서 잠근 뒤에도 옛 값이 보이므로 값만 읽는다 */
+    @Query("select p.hostMemberId from Program p where p.id = :id")
+    Optional<Long> findHostMemberId(long id);
 
     /** 프로그램의 카테고리. 엔티티로 읽으면 이어서 잠근 뒤에도 옛 값이 보이므로 값만 읽는다 */
     @Query("select p.content.categoryId from Program p where p.id = :id")
