@@ -51,6 +51,10 @@ public class CookieBrowser {
         return call("PUT", path, body);
     }
 
+    public HttpResponse<String> delete(String path) throws Exception {
+        return call("DELETE", path, null);
+    }
+
     private HttpResponse<String> call(String method, String path, String body) throws Exception {
         HttpResponse<String> response = http.send(method, path, request -> {
             String cookie = cookies.values().stream().filter(c -> covers(c.getPath(), path))

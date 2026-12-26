@@ -1,5 +1,6 @@
 package com.gachibook.common.response;
 
+import com.gachibook.common.address.AddressSearchException;
 import com.gachibook.common.mail.MailSendException;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.servlet.RequestDispatcher;
@@ -73,6 +74,7 @@ final class ApiErrorResponses {
             case TypeMismatchException t -> of(ErrorCode.BAD_REQUEST);
             case ErrorResponse r -> ofStatus(r.getStatusCode(), r.getHeaders(), e);
             case MailSendException m -> unavailable(e);
+            case AddressSearchException a -> unavailable(e);
             case CannotCreateTransactionException c -> unavailable(e);
             case DataAccessResourceFailureException d -> unavailable(e);
             // 버전 비교를 통과한 뒤 저장이 겹친 경우 (001 FR-022). 일시 장애의 하위 예외라 먼저 판단해야 함

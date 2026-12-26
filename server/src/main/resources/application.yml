@@ -49,6 +49,9 @@ springdoc:
     enabled: false
 
 gachibook:
+  address:
+    # 찾는 방법(type)은 환경마다 정한다. 기본값을 두면 운영에서 예시 주소로 찾을 수 있다 (006 research R7)
+    juso-api-key: ${JUSO_API_KEY:}
   image:
     # 올리는 사진 한 장의 최대 용량 (001 FR-021). 요청 전체의 한도도 이 값으로 계산한다.
     # 아래 두 값보다 작아야 한다: server.tomcat.max-swallow-size, web/next.config의 proxyClientMaxBodySize
