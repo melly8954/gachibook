@@ -22,6 +22,7 @@
   tasks와 구현 사이의 `/speckit-analyze`도 constitution "개발 절차"가 원천이다.
 - 화면이 있는 기능의 plan, tasks, 구현은 [docs/ui/README.md](docs/ui/README.md)의 "문서, 시안, 화면 코드의 관계"를 따른다.
 - Claude는 PR을 만들 때와 병합하기 전에 [docs/git-checks.md](docs/git-checks.md)의 "e2e 판단"을 따른다.
+- Claude는 전체 테스트를 PC에서 돌리지 않고 PR 검사에 맡긴다. [docs/git-checks.md](docs/git-checks.md)의 "코드 검사"를 따른다.
 - Claude는 PR을 병합한 뒤와 브랜치를 정리할 때 [docs/git-convention.md](docs/git-convention.md)의 "6. 워크트리"에 따라
   지울 때가 된 워크트리가 있는지 확인하고, 있으면 사용자에게 알린다.
 - Claude는 `tasks.md`의 체크 표시를 바꾼 커밋을 만들면 [docs/git-checks.md](docs/git-checks.md)의 "진척도 보기"에 따라 진척도를 알린다.
