@@ -3,6 +3,7 @@ import { render } from '@testing-library/react';
 import { vi } from 'vitest';
 
 import { ToastProvider } from '@/components/feedback/Toast';
+import type { Area } from '@/lib/area/area';
 import { AreaProvider } from '@/lib/area/AreaProvider';
 
 type Sent = { method: string; path: string; body: unknown };
@@ -20,15 +21,16 @@ export function stubServer(...replies: Reply[]): Sent[] {
   return sent;
 }
 
-/** 호스트 센터의 화면처럼 그린다 */
-export const renderInHostCenter = (children: React.ReactNode) =>
+/** 그 영역의 화면처럼 그린다 */
+export const renderInArea = (area: Area, children: React.ReactNode) =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <AreaProvider area="host">
+      <AreaProvider area={area}>
         <ToastProvider>{children}</ToastProvider>
       </AreaProvider>
     </QueryClientProvider>,
   );
+export const renderInHostCenter = (children: React.ReactNode) => renderInArea('host', children);
 
 /** jsdom에 없는 확인 창 기능 */
 export function stubDialog() {

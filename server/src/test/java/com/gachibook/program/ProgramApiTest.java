@@ -163,6 +163,16 @@ class ProgramApiTest extends ProgramApiTestBase {
     }
 
     @Test
+    void 비공개로_바꿔도_예정된_일정은_그대로다() throws Exception {
+        App host = host();
+        long id = published(host, fullForm());
+        newSchedule(id, Duration.ofDays(1), Duration.ofDays(2));
+
+        assertThat(expectOk(unpublish(host, id)).get("hasSchedule").asBoolean()).isTrue();
+        assertThat(expectOk(publish(host, id)).get("guestVisibility").asString()).isEqualTo("VISIBLE");
+    }
+
+    @Test
     void 이미_처리한_것은_지금_상태를_알린다() throws Exception {
         App host = host();
         long id = created(host, fullForm());

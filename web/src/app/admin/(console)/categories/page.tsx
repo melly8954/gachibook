@@ -4,6 +4,7 @@ import type { components } from '@gachibook/api-types';
 import { asFieldError } from '@gachibook/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
+import { useId } from 'react';
 import { z } from 'zod';
 
 import { CATEGORY_ICONS, CategoryIcon, categoryBackground } from '@/components/category/CategoryIcon';
@@ -53,6 +54,7 @@ export default function Page() {
 
 function CategoryManager() {
   const toast = useToast();
+  const deleteRuleId = useId();
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: [API], queryFn: () => apiFetch<CategoryList>(API) });
   const reload = async () => (await query.refetch({ throwOnError: true })).data as CategoryList;
@@ -100,7 +102,7 @@ function CategoryManager() {
       await apiFetch(`${API}/${id}?version=${version}`, { method: 'DELETE' });
       setItems((items) => items.filter((item) => item.id !== id));
       toast.success('카테고리를 삭제했습니다.');
-    });
+    }, { CATEGORY_IN_USE: '프로그램이 쓰고 있는 카테고리라 삭제할 수 없습니다. 숨김만 할 수 있습니다.' });
 
   const reorder = (items: Category[]) =>
     inline.run(async () => {
@@ -176,13 +178,26 @@ function CategoryManager() {
                         key: 'hidden',
                         header: '숨김',
                         render: (item) => (
-                          <Switch
-                            checked={item.hidden}
-                            label={`${item.name} 숨김`}
-                            disabled={inline.busy}
-                            onChange={(hidden) => void toggleHidden(item, hidden)}
-                          />
+                          <span className="flex items-center gap-2">
+                            <Switch
+                              checked={item.hidden}
+                              label={`${item.name} 숨김`}
+                              disabled={inline.busy}
+                              onChange={(hidden) => void toggleHidden(item, hidden)}
+                            />
+                            {item.hidden && item.publicProgramCount > 0 && (
+                              <span className="text-admin-caption text-warning">
+                                {`공개 프로그램 ${item.publicProgramCount.toLocaleString('ko-KR')}개가 손님에게 안 보이게 됩니다.`}
+                              </span>
+                            )}
+                          </span>
                         ),
+                      },
+                      {
+                        key: 'programs',
+                        header: '사용 프로그램',
+                        align: 'right',
+                        render: ({ programCount }) => `${programCount.toLocaleString('ko-KR')}개`,
                       },
                       {
                         key: 'actions',
@@ -191,6 +206,8 @@ function CategoryManager() {
                           <RowActions
                             id={item.id}
                             disabled={inline.busy}
+                            // 003 FR-001: 쓰는 프로그램이 있으면 숨김만 할 수 있음
+                            deleteBlockedBy={item.programCount > 0 ? deleteRuleId : undefined}
                             onEdit={() => inline.edit(item.id)}
                             onDelete={() => void remove(item)}
                           />
@@ -201,7 +218,8 @@ function CategoryManager() {
                 )}
               </div>
               <p className="text-admin-caption text-text-muted">
-                손님 화면의 카테고리 색은 표시 순서에 따라 정해집니다. 숨긴 카테고리는 손님에게 보이지 않습니다.
+                손님 화면의 카테고리 색은 표시 순서에 따라 정해집니다. 숨긴 카테고리는 손님에게 보이지 않습니다.{' '}
+                <span id={deleteRuleId}>프로그램이 쓰고 있는 카테고리는 숨길 수 있지만 삭제할 수 없습니다.</span>
               </p>
             </div>
           );
