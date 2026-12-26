@@ -98,17 +98,17 @@ description: "007 프로그램 탐색 구현 작업 목록"
 
 ### Tests for 단위 C ⚠️
 
-- [ ] T027 [P] [US1] 공통 함수 테스트를 먼저 쓴다: `packages/shared/src/format/dateRange.test.ts`(월요일, 토요일, 일요일, 연말의 "오늘", "이번 주말", "다음 주"), `packages/shared/src/program/recentSearches.test.ts`(맨 앞으로 옮기기, 공백 정리, 10개 제한, 하나·모두 지우기, 읽을 수 없는 값), `packages/shared/src/program/duration.test.ts`("50분", "2시간", "2시간 30분")(research R10, R11, contracts/screens.md 5장)
-- [ ] T028 [P] [US1] 목록 부품 테스트 `web/src/components/list/CursorList.test.tsx`: 두 쪽에 같은 항목이 있으면 한 번만 보이고, 첫 쪽이 비어도 다음이 있으면 빈 안내 대신 이어 부른다(research R2, R4)
-- [ ] T029 [P] [US1] 주소의 조건 테스트 `web/src/lib/program/searchParams.test.ts`: 여러 값, 기본값 빼기, 받을 수 없는 값 빼기, 다른 시·도를 고르면 시·군·구 비우기, 목록에 없는 카테고리·가격 구간·지역 빼기, 초기화는 정렬을 남김(contracts/screens.md 2장)
+- [X] T027 [P] [US1] 공통 함수 테스트를 먼저 쓴다: `packages/shared/src/format/dateRange.test.ts`(월요일, 토요일, 일요일, 연말의 "오늘", "이번 주말", "다음 주"), `packages/shared/src/program/recentSearches.test.ts`(맨 앞으로 옮기기, 공백 정리, 10개 제한, 하나·모두 지우기, 읽을 수 없는 값), `packages/shared/src/program/duration.test.ts`("50분", "2시간", "2시간 30분")(research R10, R11, contracts/screens.md 5장)
+- [X] T028 [P] [US1] 목록 부품 테스트 `web/src/components/list/CursorList.test.tsx`: 두 쪽에 같은 항목이 있으면 한 번만 보이고, 첫 쪽이 비어도 다음이 있으면 빈 안내 대신 이어 부른다(research R2, R4)
+- [X] T029 [P] [US1] 주소의 조건 테스트 `web/src/lib/program/searchParams.test.ts`: 여러 값, 기본값 빼기, 받을 수 없는 값 빼기, 다른 시·도를 고르면 시·군·구 비우기, 목록에 없는 카테고리·가격 구간·지역 빼기, 초기화는 정렬을 남김(contracts/screens.md 2장)
 - [ ] T030 [US1] Playwright `web/e2e/program-search.spec.ts`: 006 T052의 흐름으로 만든 프로그램으로 검색 → 필터(조건 표시, 하나씩 해제, 초기화) → 정렬 → 결과 없음. 조건 위의 결과 건수와 현재 정렬이 맞고, 아래로 내린 뒤 조건이나 정렬을 바꾸면 처음부터 보인다. 두 브라우저가 같은 DB에서 함께 돌므로 제목에 테스트마다 다른 낱말을 넣는다. 최근 검색어 다시 검색과 지우기. 조건을 바꾼 뒤 다른 화면에 다녀오면 조건과 보던 자리가 남는다. 저장이 막힌 브라우저에서도 검색은 된다(001 FR-008, FR-018, FR-019, quickstart 3장)
 
 ### Implementation for 단위 C
 
-- [ ] T031 [P] [US1] `packages/shared`에 `format/dateRange.ts`, `program/recentSearches.ts`(넣기·지우기 규칙만), `program/duration.ts`, `program/categoryOrder.ts`(카테고리 번호로 순서 찾기, 없으면 0. 색을 고르는 것은 이미 있는 `Photo`의 `categoryOrder`가 한다)를 만들고 `index.ts`에 내보낸다. 임박·마감 표시 이름을 `status/labels.ts`에 더한다. 난이도, 유형, 일정 상태의 이름은 006 T053이 더한 것을 쓴다(T027, 001 FR-014)
-- [ ] T032 [US1] `web/src/components/list/CursorList.tsx`를 고친다: `itemKey`로 겹친 것을 빼고, 다음 쪽이 없을 때만 빈 안내를 보인다. 001의 e2e 화면은 그대로 돌아야 한다(T028)
+- [X] T031 [P] [US1] `packages/shared`에 `format/dateRange.ts`, `program/recentSearches.ts`(넣기·지우기 규칙만), `program/duration.ts`, `program/categoryOrder.ts`(카테고리 번호로 순서 찾기, 없으면 0. 색을 고르는 것은 이미 있는 `Photo`의 `categoryOrder`가 한다)를 만들고 `index.ts`에 내보낸다. 임박·마감 표시 이름을 `status/labels.ts`에 더한다. 난이도, 유형, 일정 상태의 이름은 006 T053이 더한 것을 쓴다(T027, 001 FR-014)
+- [X] T032 [US1] `web/src/components/list/CursorList.tsx`를 고친다: `itemKey`로 겹친 것을 빼고, 다음 쪽이 없을 때만 빈 안내를 보인다. 001의 e2e 화면은 그대로 돌아야 한다(T028)
 - [ ] T033 [P] [US1] 카드 `web/src/components/program/ProgramCard.tsx`: 대표 사진(없으면 카테고리 색과 아이콘), 왼쪽 위 배지, 카테고리 · 지역, 난이도 · 소요 시간, 가격(006의 가격 함수), 일시와 "외 N개". 화면 참고: ui-design 8장, 시안 C-02(차이는 contracts/screens.md 4장)(T031)
-- [ ] T034 [P] [US1] 검색창과 최근 검색어 `web/src/components/program/SearchBox.tsx`와 `web/src/lib/program/recentSearchStore.ts`(`localStorage`의 `gb_recent_searches`, 막히면 빈 목록). 고르면 바로 검색하고, 하나도 없으면 목록을 띄우지 않는다. 화면 참고: ui-design 8장 "입력 칸", 시안 C-02, CW-02(T031, FR-004)
+- [X] T034 [P] [US1] 검색창과 최근 검색어 `web/src/components/program/SearchBox.tsx`와 `web/src/lib/program/recentSearchStore.ts`(`localStorage`의 `gb_recent_searches`, 막히면 빈 목록). 고르면 바로 검색하고, 하나도 없으면 목록을 띄우지 않는다. 화면 참고: ui-design 8장 "입력 칸", 시안 C-02, CW-02(T031, FR-004)
 - [ ] T035 [US1] 조건 `web/src/lib/program/searchParams.ts`와 `web/src/components/program/ProgramFilters.tsx`: 카테고리, 날짜(빠른 선택과 기간), 지역, 예약 가능한 것만, 난이도, 가격대. 화면 참고: ui-design 8장 "필터 고르기"(T029, T031)
 - [ ] T036 [US1] C-02 `web/src/app/(customer)/programs/page.tsx`: 조건이 담긴 주소를 `CursorList`의 `key`로 주고, 조건을 바꿀 때는 방문 기록을 쌓지 않고 목록의 처음부터 보인다. 목록 위에 적용 중인 조건, 현재 정렬, 결과 건수를 둔다(001 FR-018, FR-019). `customerTabs.ts`의 007 TODO를 지운다. 화면 참고: ui-design 5장·8장, 시안 C-02, C-02b, CW-02, CW-02b(T030, T032~T035, research R10)
 

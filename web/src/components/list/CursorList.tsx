@@ -41,12 +41,14 @@ export function CursorList<T>({ query, itemKey, renderItem, header, empty }: Cur
   if (!data) {
     return error ? <ErrorScreen error={error} onRetry={() => void refetch()} /> : <Skeleton />;
   }
-  const items = data.pages.flatMap((page) => page.items);
+  // 이어 부르는 사이에 자리가 바뀐 항목은 두 쪽에 들 수 있음 (007 research R4)
+  const items = [...new Map(data.pages.flatMap((page) => page.items).map((item) => [itemKey(item), item])).values()];
   return (
     <>
       {header?.(data.pages[0].totalElements ?? 0)}
+      {/* 다음 쪽이 있어도 앞 쪽이 빌 수 있어 끝까지 불러온 뒤에만 비었다고 안내 (007 research R2) */}
       {items.length === 0 ? (
-        empty
+        !hasNextPage && empty
       ) : (
         <ul className="grid gap-4 md:grid-cols-2 md:gap-6">
           {items.map((item) => (

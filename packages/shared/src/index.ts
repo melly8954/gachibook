@@ -4,10 +4,20 @@ export { ApiClientError, parseResponse } from './api/parseResponse';
 export { POLITE_COPY } from './copy/politeCopy';
 export { formatBusinessNumber } from './format/businessNumber';
 export { formatAdminDate, formatDate, kstDateAfter } from './format/date';
+export { quickDateRange, type QuickDate } from './format/dateRange';
 export { formatAdminDateTime, formatDateTime } from './format/dateTime';
 export { formatMoney } from './format/money';
 export { formatPhone } from './format/phone';
 export { formatPriceRange } from './format/priceRange';
+export { categoryOrder } from './program/categoryOrder';
+export { formatDuration } from './program/duration';
+export {
+  addRecentSearch,
+  normalizeSearch,
+  parseRecentSearches,
+  RECENT_SEARCHES_KEY,
+  removeRecentSearch,
+} from './program/recentSearches';
 export { STATUS_LABELS } from './status/labels';
 export { IMAGE_RULES } from './image/rules';
 export { parseRichText } from './richText/parseRichText';
