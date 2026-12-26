@@ -1,12 +1,12 @@
 package com.gachibook.member.passwordreset;
 
+import com.gachibook.common.login.LocalFixedCode;
 import com.gachibook.common.login.SecretTokens;
 import com.gachibook.common.mail.MailSendException;
 import com.gachibook.common.mail.MailSender;
 import com.gachibook.member.account.MemberRepository;
 import jakarta.annotation.PreDestroy;
 import java.time.Clock;
-import java.time.Instant;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,16 +36,19 @@ class PasswordResetSender {
     private final MemberRepository members;
     private final MailSender mails;
     private final TransactionTemplate transaction;
+    private final LocalFixedCode fixedCode;
     private final Clock clock;
     private final String webBaseUrl;
     private final ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
 
     PasswordResetSender(PasswordResetRepository resets, MemberRepository members, MailSender mails,
-            TransactionTemplate transaction, Clock clock, @Value("${gachibook.web-base-url}") String webBaseUrl) {
+            TransactionTemplate transaction, LocalFixedCode fixedCode, Clock clock,
+            @Value("${gachibook.web-base-url}") String webBaseUrl) {
         this.resets = resets;
         this.members = members;
         this.mails = mails;
         this.transaction = transaction;
+        this.fixedCode = fixedCode;
         this.clock = clock;
         this.webBaseUrl = webBaseUrl;
         executor.setThreadNamePrefix("password-reset-");
@@ -81,9 +84,11 @@ class PasswordResetSender {
 
     private Optional<String> createToken(String email) {
         return members.findByEmailForUpdate(email).filter(member -> member.exists(clock.instant())).map(member -> {
-            String token = SecretTokens.generate();
-            Instant expiresAt = clock.instant().plus(PasswordReset.LIFETIME);
-            resets.replace(member.getId(), SecretTokens.hash(token), expiresAt);
+            String token = fixedCode.orElse(SecretTokens::generate);
+            byte[] tokenHash = SecretTokens.hash(token);
+            // 고정 코드는 앞서 요청한 다른 회원의 것과 같으므로 마지막 요청만 남김 (004 research R5)
+            resets.deleteByTokenHash(tokenHash);
+            resets.replace(member.getId(), tokenHash, clock.instant().plus(PasswordReset.LIFETIME));
             return token;
         });
     }

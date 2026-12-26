@@ -23,6 +23,22 @@ import { LeaveWarning } from './LeaveScope';
 /** 저장하지 못했지만 화면이 직접 안내했다는 표시. `onSubmit`이 돌려주면 양식은 저장 전 상태로 남는다 */
 export const NOT_SAVED = Symbol('NOT_SAVED');
 
+/**
+ * 저장한 값을 양식에 반영한다. 저장하는 동안 더 고친 내용이 있으면 남겨 두고 저장 전으로 본다
+ *
+ * @param submitted 저장하기 직전의 `snapshot(form)`
+ */
+export function applySaved<T extends FieldValues>(form: UseFormReturn<T, unknown, T>, saved: T, submitted: string) {
+  const editedMeanwhile = snapshot(form) !== submitted;
+  form.reset(saved, { keepValues: editedMeanwhile });
+  if (editedMeanwhile && 'version' in saved) {
+    // 다음 저장이 방금 한 자기 저장과 부딪쳐 거절되지 않게 함
+    form.setValue('version' as Path<T>, saved.version as never);
+  }
+}
+
+export const snapshot = <T extends FieldValues>(form: UseFormReturn<T, unknown, T>) => JSON.stringify(form.getValues());
+
 type AppFormProps<T extends FieldValues> = {
   schema: ZodType<T, T>;
   /** 모든 칸의 처음 값. 빠진 칸은 서버 오류를 그 칸에 보이지 못한다 */
@@ -63,15 +79,13 @@ export function AppForm<T extends FieldValues>({
   const submit = async (values: T, element: HTMLFormElement) => {
     setFormErrors([]);
     setConflict(null);
-    const submitted = JSON.stringify(form.getValues());
+    const submitted = snapshot(form);
     try {
       const saved = await onSubmit(values, form);
       if (saved === NOT_SAVED) {
         return;
       }
-      // 저장하는 동안 더 고친 내용이 있으면 남겨 두고 저장 전으로 봄
-      const editedMeanwhile = JSON.stringify(form.getValues()) !== submitted;
-      form.reset(saved ?? values, { keepValues: editedMeanwhile });
+      applySaved(form, saved ?? values, submitted);
     } catch (error) {
       if (isConflict(error)) {
         setConflict(error);

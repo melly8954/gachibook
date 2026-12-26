@@ -42,9 +42,20 @@ export function Button({ variant = 'secondary', loading = false, className, chil
   );
 }
 
-type ButtonLinkProps = React.ComponentProps<typeof Link> & { variant?: Variant };
+type ButtonLinkProps = React.ComponentProps<typeof Link> & {
+  variant?: Variant;
+  /** 지금은 갈 수 없음. 링크 대신 누를 수 없는 버튼을 보인다 */
+  disabled?: boolean;
+};
 
-export function ButtonLink({ variant = 'secondary', className, ...props }: ButtonLinkProps) {
+export function ButtonLink({ variant = 'secondary', disabled = false, className, ...props }: ButtonLinkProps) {
   const { isManage } = useArea();
+  if (disabled) {
+    return (
+      <Button variant={variant} className={className} disabled>
+        {props.children}
+      </Button>
+    );
+  }
   return <Link {...props} className={buttonClass(isManage, variant, className)} />;
 }

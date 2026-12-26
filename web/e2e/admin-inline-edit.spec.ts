@@ -318,6 +318,28 @@ test.describe('가격 구간 관리', () => {
     expect(body).toEqual({ lowerBound: 50000, upperBound: null, version: 0 });
   });
 
+  test('금액은 넣는 대로 쉼표가 붙고, 중간을 고쳐도 커서가 그 자리에 남는다', async ({ page }) => {
+    await mockApi(page, RANGES_API, ok(LIST));
+    await page.goto(RANGES);
+    await row(page, '3만 원 이상').getByRole('button', { name: '수정' }).click();
+    await lower(page).fill('');
+    await lower(page).pressSequentially('0a4500원0');
+    await expect(lower(page)).toHaveValue('45,000');
+
+    // 45,|000에서 쉼표 앞으로 간 뒤 숫자를 이어 넣고 지움
+    await lower(page).press('Home');
+    await lower(page).press('ArrowRight');
+    await lower(page).pressSequentially('12');
+    await expect(lower(page)).toHaveValue('4,125,000');
+    await lower(page).press('Backspace');
+    await lower(page).press('Backspace');
+    await expect(lower(page)).toHaveValue('45,000');
+    await lower(page).press('Delete');
+    await lower(page).press('Delete');
+    await lower(page).press('Delete');
+    await expect(lower(page)).toHaveValue('400');
+  });
+
   test('상한이 하한보다 크지 않으면 칸 아래에, 겹치면 고치던 행에 보인다', async ({ page }) => {
     await mockApi(page, RANGES_API, ok(LIST));
     await mockApi(page, `${RANGES_API}/2`, fail(422, 'PRICE_RANGE_OVERLAPPED', { message: '다른 가격 구간과 겹칩니다.' }));
@@ -330,6 +352,6 @@ test.describe('가격 구간 관리', () => {
     await upper(page).fill('40000');
     await page.getByRole('button', { name: '저장' }).click();
     await expect(page.getByRole('row').getByRole('alert').getByText('다른 가격 구간과 겹칩니다.')).toBeVisible();
-    await expect(upper(page)).toHaveValue('40000');
+    await expect(upper(page)).toHaveValue('40,000');
   });
 });

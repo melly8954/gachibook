@@ -168,7 +168,7 @@ description: "005 호스트 입점·프로필 구현 작업 목록"
 - [X] T056 [US1] H-09 `web/src/app/host/(center)/profile/page.tsx`, `NameChangeForm.tsx`: 프로필 저장(동시 수정 안내), `ImagePicker`(`PROFILE`, 1장), 활동명 변경 요청과 심사 중·반려 표시. 알림 설정은 두지 않는다(009). 화면 참고: ui-design 6·8장, 시안 H-09(T052, T055)
 - [X] T057 [US1] H-09의 그만두기 `web/src/app/host/(center)/profile/ResignSection.tsx`: 막는 이유를 보이고 버튼을 막는다. 확인 창에 보관되는 것과 다시 입점하는 방법을 알린다. 성공하면 C-14로 보낸다. 화면 참고: ui-design 8장 확인 창, 시안 H-09(T056, research R8)
 - [X] T058 [P] [US1] 웹 C-11 `web/src/app/(customer)/me/page.tsx`에 `host`가 참이면 "호스트 센터", 아니면 "호스트 입점 신청" 줄을 더한다. 화면 참고: 시안 CW-11·CW-11h(contracts/screens.md 2장)
-- [X] T059 [P] [US1] 앱 C-11 `mobile/src/app/(tabs)/me.tsx`에 입점 신청은 웹에서 할 수 있다는 안내 한 줄을 더한다. 누르는 동작은 없다. 004 단위 D가 병합된 뒤에 한다. 화면 참고: 시안 C-11(research R13)
+- [X] T059 [P] [US1] 앱 C-11 `mobile/src/app/(tabs)/me.tsx`에 웹의 C-14를 휴대폰 브라우저로 여는 줄을 더한다. 호스트이면 호스트 센터는 PC 웹에서 쓸 수 있다고 알린다. 004 단위 D가 병합된 뒤에 한다. 화면 참고: 시안 C-11(research R13)
 
 **Checkpoint**: T050과 T051이 통과한다. C-14는 라이트·다크, 휴대폰 폭과 넓은 화면으로, H-01·H-02·H-09는 라이트로 문서, 시안과 비교했다.
 
@@ -178,7 +178,7 @@ description: "005 호스트 입점·프로필 구현 작업 목록"
 
 **Purpose**: 전체를 quickstart로 확인하고 문서를 맞춘다.
 
-- [ ] T060 [quickstart.md](quickstart.md) 1·2장의 모든 행이 테스트나 직접 확인에 있는지 대조하고, 빠진 것이 있으면 더한다. 앱의 안내는 Android 실기기로 본다. 3장의 행은 그 spec으로 넘긴다고 PR에 적는다
+- [X] T060 [quickstart.md](quickstart.md) 1·2장의 모든 행이 테스트나 직접 확인에 있는지 대조하고, 빠진 것이 있으면 더한다. 앱의 안내는 Android 실기기로 본다. 3장의 행은 그 spec으로 넘긴다고 PR에 적는다
 - [X] T061 `local` 서버로 신청부터 그만두고 다시 입점하기까지 해 보며 서버 로그에 연락처와 사업자 정보가 없는지 확인하고, 다른 점이 있으면 `specs/005-host-onboarding/quickstart.md`를 고친다(plan Constraints)
 
 ---

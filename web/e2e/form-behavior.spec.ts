@@ -64,6 +64,49 @@ test.describe('이탈 경고', () => {
   });
 });
 
+test.describe('앱이나 공유 링크로 바로 열려 이전 화면이 없을 때', () => {
+  const APPLICATION = '/api/me/host-application';
+  const NONE = { state: 'NONE', content: null, requestedAt: null, rejectReason: null };
+  const back = (page: Page) => page.getByRole('button', { name: '뒤로 가기' });
+
+  /** 방문 기록이 없는 새 창에서 입점 신청을 열어 채운다 */
+  async function openDirectly(opener: Page) {
+    const context = opener.context();
+    await mockApi(context, '/api/me', ok({ id: 1, email: 'gachi@example.com', name: '김가치', phone: '01012345678', host: false, version: 0 }));
+    await opener.goto('/login');
+    const opened = context.waitForEvent('page');
+    await opener.evaluate(() => void window.open('/me/host-application', '_blank', 'noopener'));
+    const page = await opened;
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('textbox', { name: '활동명' }).fill('흙과손');
+    await page.getByRole('textbox', { name: '소개' }).fill('도자기 공방이에요.');
+    await page.getByRole('textbox', { name: '연락처' }).fill('02-123-4567');
+    return page;
+  }
+
+  test('저장한 뒤 뒤로 가면 첫 화면으로 간다', async ({ page: opener }) => {
+    const pending = { ...NONE, state: 'PENDING', requestedAt: '2026-12-20T01:12:00Z' };
+    await mockApi(opener.context(), APPLICATION, ok(NONE), ok(pending));
+    const page = await openDirectly(opener);
+    await page.getByRole('button', { name: '신청하기' }).click();
+    await expect(page.getByRole('heading', { name: '심사 중이에요' })).toBeVisible();
+    await back(page).click();
+    await expect(page).toHaveURL('/');
+  });
+
+  test('저장하지 않았으면 묻고, 나가면 첫 화면으로 간다', async ({ page: opener }) => {
+    await mockApi(opener.context(), APPLICATION, ok(NONE));
+    const page = await openDirectly(opener);
+    await back(page).click();
+    const dialog = page.getByRole('dialog', { name: '이 화면에서 나갈까요?' });
+    await dialog.getByRole('button', { name: '머무르기' }).click();
+    await expect(page.getByRole('textbox', { name: '활동명' })).toHaveValue('흙과손');
+    await back(page).click();
+    await dialog.getByRole('button', { name: '나가기' }).click();
+    await expect(page).toHaveURL('/');
+  });
+});
+
 test('칸을 벗어나면 오류를 보이고, 제출하면 첫 오류 칸으로 간다', async ({ page }) => {
   await mockApi(page, API, ok({ title: '처음 제목', memo: '', version: 0 }));
   await openForm(page);

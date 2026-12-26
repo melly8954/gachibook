@@ -6,6 +6,7 @@ import com.gachibook.common.response.ApiResult;
 import com.gachibook.common.security.AuthenticatedPrincipal;
 import com.gachibook.common.security.BackofficeOnly;
 import com.gachibook.host.profile.TextLength;
+import com.gachibook.program.HostProgramItem;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
@@ -15,10 +16,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 호스트의 조회와 정지 API (005 A-06, A-07, host-api 3장)
+ * 호스트의 조회와 정지 API (005 A-06, A-07, host-api 3장, 006 program-api 4장)
  *
  * <p>처리 API는 내용을 돌려주지 않는다. 개인정보 원본을 주는 곳을 상세 조회로 좁혀 012의 접근 기록이 빠지지 않게 한다.
  */
@@ -52,6 +54,13 @@ public class AdminHostController {
     @GetMapping("/{memberId}")
     ApiResult<HostDetail> getHost(@PathVariable long memberId) {
         return ApiResult.ok(query.get(memberId));
+    }
+
+    /** 호스트의 프로그램 목록 조회. 등록일 최신순이다 */
+    @GetMapping("/{memberId}/programs")
+    ApiResult<PageResponse<HostProgramItem>> getProgramsOfHost(@PathVariable long memberId,
+            @RequestParam(required = false) Integer page, @RequestParam(required = false) Integer size) {
+        return ApiResult.ok(query.findPrograms(memberId, new PageQuery(page, size, null)));
     }
 
     /** 활동 정지 */

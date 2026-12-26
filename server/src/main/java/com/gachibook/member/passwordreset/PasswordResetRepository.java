@@ -33,6 +33,10 @@ public interface PasswordResetRepository extends JpaRepository<PasswordReset, Lo
     @Query("delete from PasswordReset r where r.memberId = :memberId")
     void deleteByMemberId(long memberId);
 
+    @Modifying
+    @Query("delete from PasswordReset r where r.tokenHash = :tokenHash")
+    void deleteByTokenHash(byte[] tokenHash);
+
     /** 기한이 지난 링크 정리. 다른 요청이 쓰는 행은 건너뛴다 (004 research R9) */
     @Transactional
     @Modifying

@@ -120,10 +120,10 @@ function PriceRangeManager() {
     >
       <div className="flex gap-4">
         <div className="w-60">
-          <TextField name="lowerBound" label="하한" required inputMode="numeric" hint="이 금액부터" autoFocus />
+          <TextField name="lowerBound" label="하한" required format="amount" hint="이 금액부터" autoFocus />
         </div>
         <div className="w-60">
-          <TextField name="upperBound" label="상한" inputMode="numeric" hint="이 금액 미만. 비우면 상한이 없습니다." />
+          <TextField name="upperBound" label="상한" format="amount" hint="이 금액 미만. 비우면 상한이 없습니다." />
         </div>
       </div>
       <div className="flex gap-1.5">

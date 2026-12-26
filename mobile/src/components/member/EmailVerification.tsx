@@ -27,7 +27,6 @@ export type EmailStatus = {
 
 export const NOT_VERIFIED: EmailStatus = { token: null };
 
-const CODE_LENGTH = 6;
 
 const clock = (seconds: number) =>
   [Math.floor(seconds / 60), seconds % 60].map((part) => String(part).padStart(2, '0')).join(':');
@@ -179,9 +178,8 @@ export function EmailVerification({
         <TextField
           name="code"
           label="인증 코드"
-          keyboardType="number-pad"
+          format="code"
           autoComplete="one-time-code"
-          maxLength={CODE_LENGTH}
           required
           error={codeError}
           hint={codeSeconds > 0 ? `남은 시간 ${clock(codeSeconds)}` : '시간이 지났어요. 코드를 다시 받아 주세요.'}

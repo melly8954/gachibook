@@ -1,0 +1,253 @@
+'use client';
+
+import { formatAdminDateTime, STATUS_LABELS } from '@gachibook/shared';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useParams } from 'next/navigation';
+import { Suspense, useState } from 'react';
+
+import { SCHEDULE_TONES } from '@/components/display/programStatusTone';
+import { StatusBadge } from '@/components/display/StatusBadge';
+import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
+import { ConflictNotice } from '@/components/feedback/ConflictNotice';
+import { ReasonDialog } from '@/components/feedback/ReasonDialog';
+import { useMyHost } from '@/components/host/HostCenter';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { EmptyState } from '@/components/list/EmptyState';
+import { PagedList, type PagedResult } from '@/components/list/PagedList';
+import { QueryView } from '@/components/list/QueryView';
+import { Tabs } from '@/components/list/Tabs';
+import { CapacityDialog } from '@/components/program/CapacityDialog';
+import { canAddSchedule, IncompleteProgram } from '@/components/program/IncompleteProgram';
+import { Button, ButtonLink } from '@/components/ui/Button';
+import { apiFetch } from '@/lib/api/client';
+import { useProcess } from '@/lib/api/useProcess';
+import {
+  programApi,
+  schedulesApi,
+  schedulesPath,
+  scheduleStatus,
+  type ProgramDetail,
+  type ScheduleDetail,
+} from '@/lib/host/programs';
+import type { ListSpec } from '@/lib/list/listParams';
+import { useListParams } from '@/lib/list/useListParams';
+
+const TABS = { UPCOMING: '예정', PAST: '지난', CANCELLED: '취소' };
+type Tab = keyof typeof TABS;
+
+// 정렬은 탭마다 서버가 정함 (006 research R5)
+const SORT_LABELS: Record<Tab, string> = {
+  UPCOMING: '첫 회차 가까운 순',
+  PAST: '마지막 회차 최신순',
+  CANCELLED: '취소일 최신순',
+};
+const EMPTY: Record<Tab, string> = {
+  UPCOMING: '예정된 일정이 없어요.',
+  PAST: '지난 일정이 없어요.',
+  CANCELLED: '취소한 일정이 없어요.',
+};
+const SPEC: ListSpec = { filters: ['tab'], sorts: [{ value: '', label: '' }] };
+
+/** H-05 일정 목록 (006 FR-006, FR-007) */
+export default function Page() {
+  const { id } = useParams<{ id: string }>();
+  const api = programApi(id);
+  const query = useQuery({ queryKey: [api], queryFn: () => apiFetch<ProgramDetail>(api) });
+  return (
+    <QueryView query={query} fresh>
+      {(program) => (
+        <>
+          <PageHeader title="일정" crumb={`프로그램 › ${program.title}`} actions={<NewScheduleLink program={program} />} />
+          <Suspense>
+            <ScheduleList program={program} />
+          </Suspense>
+        </>
+      )}
+    </QueryView>
+  );
+}
+
+// 005 FR-003: 정지 중에는 일정을 더할 수 없음
+const useSuspended = () => Boolean(useMyHost()?.suspension);
+
+function NewScheduleLink({ program }: { program: ProgramDetail }) {
+  const suspended = useSuspended();
+  return canAddSchedule(program) ? (
+    <ButtonLink href={`${schedulesPath(program.id)}/new`} variant="primary" disabled={suspended}>
+      일정 등록
+    </ButtonLink>
+  ) : null;
+}
+
+const firstStart = ({ sessions }: ScheduleDetail) => formatAdminDateTime(sessions[0].startAt);
+
+type Action = 'capacity' | 'cancel' | 'delete';
+
+function ScheduleList({ program }: { program: ProgramDetail }) {
+  const suspended = useSuspended();
+  const control = useListParams(SPEC);
+  const { page, size, filters } = control.params;
+  const tab = filters.tab in TABS ? (filters.tab as Tab) : 'UPCOMING';
+  const api = schedulesApi(program.id);
+  const search = new URLSearchParams({ tab, page: String(page), size: String(size) }).toString();
+  const query = useQuery({
+    queryKey: [api, search],
+    queryFn: () => apiFetch<PagedResult<ScheduleDetail>>(`${api}?${search}`),
+    // 탭을 바꿨을 때 다른 탭의 일정을 보이지 않음
+    placeholderData: (previous, previousQuery) =>
+      String(previousQuery?.queryKey[1]).startsWith(`tab=${tab}&`) ? keepPreviousData(previous) : undefined,
+  });
+  const [schedule, setSchedule] = useState<ScheduleDetail | null>(null);
+  const [action, setAction] = useState<Action | null>(null);
+  const { run, pending, conflict, reloadLatest } = useProcess<Action>({
+    reload: [api],
+    statusLabels: STATUS_LABELS.schedule,
+    staleCodes: ['SCHEDULE_ALREADY_STARTED'],
+  });
+  // 창만 닫고 일정은 남겨, 실패한 뒤 다시 열면 쓰던 취소 사유가 있게 함
+  const close = () => setAction(null);
+
+  const process = async (path: string, done: string, request: Parameters<typeof run>[3]) => {
+    if (action && schedule && (await run(action, `${api}/${schedule.id}${path}`, done, request))) {
+      setSchedule(null);
+    }
+    close();
+  };
+
+  return (
+    <>
+      <Tabs
+        label="일정 상태"
+        tabs={TABS}
+        current={tab}
+        onChange={(next) => control.setFilters({ tab: next === 'UPCOMING' ? '' : next })}
+      />
+      {conflict && (
+        <div className="mb-4">
+          <ConflictNotice
+            error={conflict}
+            modified={{ title: '그사이 일정이 바뀌었어요.', body: '최신 내용을 확인한 뒤 다시 시도해 주세요.' }}
+            loading={pending === 'reload'}
+            onReload={() => void reloadLatest()}
+          />
+        </div>
+      )}
+      <PagedList
+        caption={`${TABS[tab]} 일정`}
+        control={{ ...control, spec: { ...SPEC, sorts: [{ value: '', label: SORT_LABELS[tab] }] } }}
+        query={query}
+        filters={[]}
+        rowKey={({ id }) => id}
+        columns={[
+          { key: 'start', header: program.type === 'COURSE' ? '첫 회차 일시' : '회차 일시', render: firstStart },
+          ...(program.type === 'COURSE'
+            ? [{ key: 'sessions', header: '회차', render: ({ sessions }: ScheduleDetail) => `${sessions.length}회차` }]
+            : []),
+          {
+            key: 'capacity',
+            header: '정원',
+            align: 'right',
+            render: ({ capacity }) => `${capacity.toLocaleString('ko-KR')}명`,
+          },
+          {
+            key: 'status',
+            header: '상태',
+            render: (row) => {
+              const status = scheduleStatus(row);
+              return <StatusBadge tone={SCHEDULE_TONES[status]} label={STATUS_LABELS.schedule[status]} />;
+            },
+          },
+          {
+            key: 'actions',
+            header: '관리',
+            render: (row) => {
+              const act = (next: Action) => () => {
+                setSchedule(row);
+                setAction(next);
+              };
+              const busy = pending !== null;
+              return (
+                <span className="flex gap-1.5">
+                  {/* 006 FR-006, FR-007: 첫 회차가 시작됐거나 취소된 일정은 고치거나 취소할 수 없음 */}
+                  {row.status === 'UPCOMING' && !row.started && (
+                    <>
+                      <ButtonLink href={`${schedulesPath(program.id)}/${row.id}`}>수정</ButtonLink>
+                      <Button disabled={busy} onClick={act('capacity')}>
+                        정원 변경
+                      </Button>
+                      <Button disabled={busy} onClick={act('cancel')}>
+                        일정 취소
+                      </Button>
+                    </>
+                  )}
+                  <ButtonLink href={`${schedulesPath(program.id)}/new?copyFrom=${row.id}`} disabled={suspended}>
+                    복사
+                  </ButtonLink>
+                  <Button disabled={busy} onClick={act('delete')}>
+                    삭제
+                  </Button>
+                </span>
+              );
+            },
+          },
+        ]}
+        empty={
+          tab === 'UPCOMING' && !canAddSchedule(program) ? (
+            <IncompleteProgram program={program} />
+          ) : (
+            <EmptyState
+              message={EMPTY[tab]}
+              action={tab === 'UPCOMING' ? <NewScheduleLink program={program} /> : undefined}
+            />
+          )
+        }
+      />
+      {schedule && (
+        <>
+          <CapacityDialog
+            key={`capacity-${schedule.id}-${schedule.version}`}
+            open={action === 'capacity'}
+            scheduleName={firstStart(schedule)}
+            capacity={schedule.capacity}
+            pending={pending === 'capacity'}
+            onConfirm={(capacity) =>
+              void process('/capacity', '정원을 바꿨어요.', {
+                method: 'PUT',
+                json: { capacity, version: schedule.version },
+              })
+            }
+            onClose={close}
+          />
+          <ReasonDialog
+            key={`cancel-${schedule.id}-${schedule.version}`}
+            open={action === 'cancel'}
+            title="일정을 취소할까요?"
+            reasonLabel="취소 사유"
+            confirmLabel="일정 취소"
+            pending={pending === 'cancel'}
+            onConfirm={(reason) =>
+              void process('/cancellation', '일정을 취소했어요.', { json: { reason, version: schedule.version } })
+            }
+            onClose={close}
+          >
+            <p className="font-bold text-text">{firstStart(schedule)}</p>
+            <p>취소하면 되돌릴 수 없어요. 사유는 예약한 손님에게 그대로 보여요.</p>
+          </ReasonDialog>
+          <ConfirmDialog
+            open={action === 'delete'}
+            title="일정을 삭제할까요?"
+            confirmLabel="일정 삭제"
+            pending={pending === 'delete'}
+            onConfirm={() =>
+              void process(`?version=${schedule.version}`, '일정을 삭제했어요.', { method: 'DELETE' })
+            }
+            onClose={close}
+          >
+            <p className="font-bold text-text">{firstStart(schedule)}</p>
+            <p>삭제하면 되돌릴 수 없어요.</p>
+          </ConfirmDialog>
+        </>
+      )}
+    </>
+  );
+}

@@ -149,6 +149,7 @@ export function SignupForm() {
             name="phone"
             label="연락처"
             type="tel"
+            format="phone"
             autoComplete="tel"
             placeholder={PHONE_PLACEHOLDER}
             required

@@ -15,7 +15,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { DataTable } from '@/components/list/DataTable';
 import { QueryView } from '@/components/list/QueryView';
 import { Button } from '@/components/ui/Button';
-import { useProcess } from '@/lib/admin/useProcess';
+import { useProcess } from '@/lib/api/useProcess';
 import { apiFetch } from '@/lib/api/client';
 
 type HostDetail = components['schemas']['HostDetail'];
@@ -130,7 +130,7 @@ function Host({ api, host }: { api: string; host: HostDetail }) {
         confirmLabel="활동 정지"
         pending={pending === 'suspension'}
         onConfirm={(reason) =>
-          void run('suspension', `${api}/suspension`, '호스트의 활동을 정지했습니다.', { reason }).finally(() =>
+          void run('suspension', `${api}/suspension`, '호스트의 활동을 정지했습니다.', { json: { reason } }).finally(() =>
             setSuspending(false),
           )
         }

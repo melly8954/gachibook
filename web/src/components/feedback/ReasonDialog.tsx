@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { TextAreaField } from '@/components/form/fields';
 import { Button } from '@/components/ui/Button';
 import { useUnsavedInput } from '@/lib/api/ApiProvider';
+import { useArea } from '@/lib/area/AreaProvider';
 
 import { Dialog } from './Dialog';
 
@@ -29,7 +30,7 @@ type ReasonDialogProps = {
 };
 
 /**
- * 사유를 받는 확인 창 (005 FR-002, FR-003, 001 FR-010)
+ * 사유를 받는 확인 창 (005 FR-002, FR-003, 006 FR-007, 001 FR-010)
  *
  * 처리에 실패해 창이 닫혀도 다시 열면 쓰던 사유가 남아 있다. 처리한 뒤에는 부르는 쪽이 `key`를 바꿔 비운다.
  */
@@ -43,12 +44,13 @@ export function ReasonDialog({
   onConfirm,
   onClose,
 }: ReasonDialogProps) {
+  const { copy } = useArea();
   const schema = useMemo(() => {
-    const message = `${reasonLabel}는 1~${REASON_MAX_LENGTH}자로 입력하십시오.`;
+    const message = copy.reasonLength(reasonLabel, REASON_MAX_LENGTH);
     // 서버와 같이 글자 단위로 셈
     const fits = (reason: string) => reason.length > 0 && [...reason].length <= REASON_MAX_LENGTH;
     return z.object({ reason: z.string().trim().refine(fits, message) });
-  }, [reasonLabel]);
+  }, [reasonLabel, copy]);
   // 칸을 벗어날 때 검사하면 오류 문구가 생기며 버튼이 밀려 누르지 못하므로, 처리 버튼을 누를 때 검사
   const form = useForm({ resolver: zodResolver(schema), defaultValues: { reason: '' } });
   useUnsavedInput(form.formState.isDirty);
@@ -58,7 +60,7 @@ export function ReasonDialog({
       <FormProvider {...form}>
         <form noValidate onSubmit={(event) => void form.handleSubmit(({ reason }) => onConfirm(reason))(event)}>
           <div className="mt-2 mb-4 text-text-muted">{children}</div>
-          <TextAreaField name="reason" label={reasonLabel} required hint={`${REASON_MAX_LENGTH}자까지 쓸 수 있습니다.`} />
+          <TextAreaField name="reason" label={reasonLabel} required hint={copy.reasonHint(REASON_MAX_LENGTH)} />
           <div className="mt-5 flex justify-end gap-2">
             <Button onClick={onClose} disabled={pending}>
               닫기

@@ -43,7 +43,7 @@ class AdminHostApiTest extends HostApiTestBase {
                 .containsExactly("031-****-4567", "02-****-4567", "070-****-5678", "010-****-5678");
         JsonNode item = list.at("/items/1");
         assertThat(item.propertyNames()).containsExactlyInAnyOrder("memberId", "activityName", "memberName",
-                "maskedPhone", "status", "approvedAt");
+                "maskedPhone", "status", "approvedAt", "publicProgramCount");
         assertThat(item.get("memberId").asLong()).isEqualTo(memberId("a@example.com"));
         assertThat(item.get("memberName").asString()).isEqualTo("박바다");
         assertThat(item.get("status").asString()).isEqualTo("ACTIVE");
@@ -105,7 +105,7 @@ class AdminHostApiTest extends HostApiTestBase {
 
         assertThat(detail.propertyNames()).containsExactlyInAnyOrder("memberId", "memberName", "status", "approvedAt",
                 "kind", "activityName", "intro", "phone", "businessName", "businessNumber", "profileImage",
-                "suspensions", "nameHistory");
+                "suspensions", "nameHistory", "publicProgramCount");
         assertThat(detail.get("memberId").asLong()).isEqualTo(id);
         assertThat(detail.get("memberName").asString()).isEqualTo("김가치");
         assertThat(detail.get("activityName").asString()).isEqualTo("셋째이름");

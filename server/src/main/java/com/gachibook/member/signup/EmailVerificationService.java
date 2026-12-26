@@ -1,5 +1,6 @@
 package com.gachibook.member.signup;
 
+import com.gachibook.common.login.LocalFixedCode;
 import com.gachibook.common.login.LoginEmail;
 import com.gachibook.common.login.SecretTokens;
 import com.gachibook.common.mail.MailSendException;
@@ -28,18 +29,20 @@ public class EmailVerificationService {
     private final MailSendLimiter limiter;
     private final MailSender mails;
     private final PasswordEncoder encoder;
+    private final LocalFixedCode fixedCode;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
     public EmailVerificationService(EmailVerificationRepository verifications, MemberRepository members,
             MemberPurgeService purges, MailSendLimiter limiter, MailSender mails, PasswordEncoder encoder,
-            Clock clock) {
+            LocalFixedCode fixedCode, Clock clock) {
         this.verifications = verifications;
         this.members = members;
         this.purges = purges;
         this.limiter = limiter;
         this.mails = mails;
         this.encoder = encoder;
+        this.fixedCode = fixedCode;
         this.clock = clock;
     }
 
@@ -53,7 +56,7 @@ public class EmailVerificationService {
     long sendCode(String rawEmail) {
         String email = LoginEmail.normalize(rawEmail);
         Reservation reservation = limiter.reserve(MailPurpose.SIGNUP, email);
-        String code = "%06d".formatted(random.nextInt(CODE_BOUND));
+        String code = fixedCode.orElse(() -> "%06d".formatted(random.nextInt(CODE_BOUND)));
         // 응답이 늦어 실패로 본 메일이 도착해도 쓸 수 있게 보내기 전에 저장
         verifications.replaceCode(email, encoder.encode(code), clock.instant().plus(EmailVerification.CODE_LIFETIME));
         try {

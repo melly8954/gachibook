@@ -23,7 +23,7 @@ $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create
 
 1. 환경 변수를 넣고 서버와 웹을 띄운다.
 2. `http://localhost:3000/admin/login`에서 최초 계정으로 로그인한다.
-3. 비밀번호를 바꾸고, 휴대폰의 인증 앱으로 QR 코드를 읽어 첫 코드를 넣는다.
+3. 비밀번호를 바꾸고, 휴대폰의 인증 앱으로 QR 코드를 읽어 첫 코드를 넣는다. 개발 PC에서는 QR 코드를 읽지 않고 `000000`을 넣어도 된다([001 research](../001-common-foundation/research.md) R16).
 4. 관리자 콘솔이 열리면 `.env`에서 `BOOTSTRAP_ADMIN_*` 값을 지운다.
 
 ## 3. 자동 테스트

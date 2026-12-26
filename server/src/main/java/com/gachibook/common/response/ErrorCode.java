@@ -62,6 +62,7 @@ public enum ErrorCode {
             "탈퇴 처리 중인 계정이 있는 이메일입니다. 로그인하면 탈퇴를 철회할 수 있습니다."),
     MEMBER_WITHDRAWAL_PENDING(HttpStatus.UNPROCESSABLE_CONTENT, "탈퇴 처리 중인 계정이에요. 탈퇴를 철회하면 다시 쓸 수 있어요.",
             "탈퇴 처리 중인 계정입니다. 탈퇴를 철회하면 다시 쓸 수 있습니다."),
+    MEMBER_WITHDRAWAL_BLOCKED(HttpStatus.UNPROCESSABLE_CONTENT, "지금은 탈퇴할 수 없어요.", "지금은 탈퇴할 수 없습니다."),
     PASSWORD_RESET_LINK_INVALID(HttpStatus.UNPROCESSABLE_CONTENT,
             "링크가 만료되었거나 이미 쓰였어요. 재설정 메일을 다시 요청해 주세요.",
             "링크가 만료되었거나 이미 쓰였습니다. 재설정 메일을 다시 요청해 주십시오."),
