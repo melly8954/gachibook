@@ -5,6 +5,7 @@ export { POLITE_COPY } from './copy/politeCopy';
 export { formatBusinessNumber } from './format/businessNumber';
 export { formatAdminDate, formatDate, kstDateAfter } from './format/date';
 export { formatAdminDateTime, formatDateTime } from './format/dateTime';
+export { formatEdit, formatInput, type InputFormat } from './format/formatInput';
 export { formatMoney } from './format/money';
 export { formatPhone } from './format/phone';
 export { formatPrice } from './format/price';

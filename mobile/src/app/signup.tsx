@@ -183,7 +183,7 @@ function Signup() {
       <TextField
         name="phone"
         label="연락처"
-        keyboardType="phone-pad"
+        format="phone"
         autoComplete="tel"
         placeholder={PHONE_PLACEHOLDER}
         required
