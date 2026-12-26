@@ -130,8 +130,8 @@ description: "007 프로그램 탐색 구현 작업 목록"
 
 - [X] T038 [P] [US1] 회차 표기 테스트 `packages/shared/src/program/sessions.test.ts`: 단회형, "4회 · 1/4·1/11·1/18·1/25 오후 2:00", 시각이 다른 회차, 올해가 아닌 회차, 해가 바뀌는 회차(contracts/screens.md 5장)
 - [X] T039 [P] [US1] 지도 테스트 `web/src/components/program/PlaceMap.test.tsx`: `none`, 스크립트 실패, 주소를 못 찾음, 10초 초과에서 지도 자리가 없고 주소는 보인다(research R7). 화면에 들어오기 전에는 불러오지 않는다(시나리오 5, FR-002)
-- [ ] T040 [US1] Playwright `web/e2e/program-detail.spec.ts`: 목록 → 상세 → 뒤로(조건과 자리 유지). 마감된 일정은 고를 수 없고, 5개를 넘으면 "더 보기", 일정이 없으면 안내. 볼 수 없는 프로그램의 안내와 "같은 카테고리 보기", 없는 번호와 숫자가 아닌 주소는 E-01. 링크 복사와 실패 안내. 제목은 T030처럼 테스트마다 다르게 한다(시나리오 4, contracts/screens.md 3장)
-- [ ] T041 [US1] Playwright `web/e2e/program-preview.spec.ts`: `facebookexternalhit`와 T037에서 확인한 카카오톡 수집기 이름으로 받은 첫 HTML의 `<head>`에 제목, 800px 사진의 절대 주소, "45,000원 · 마포구"가 있다. 0원은 "무료". 볼 수 없는 프로그램은 기본 미리보기이고 프로그램 제목이 없다. 서버가 3초 안에 답하지 않거나 실패하는 경우는 실제 서버로 만들 수 없으므로 `web/src/lib/program/fetchPreview.test.ts`에서 확인한다(FR-003, research R12)
+- [X] T040 [US1] Playwright `web/e2e/program-detail.spec.ts`: 목록 → 상세 → 뒤로(조건과 자리 유지). 마감된 일정은 고를 수 없고, 5개를 넘으면 "더 보기", 일정이 없으면 안내. 볼 수 없는 프로그램의 안내와 "같은 카테고리 보기", 없는 번호와 숫자가 아닌 주소는 E-01. 링크 복사와 실패 안내. 제목은 T030처럼 테스트마다 다르게 한다(시나리오 4, contracts/screens.md 3장)
+- [X] T041 [US1] Playwright `web/e2e/program-preview.spec.ts`: `facebookexternalhit`와 T037에서 확인한 카카오톡 수집기 이름으로 받은 첫 HTML의 `<head>`에 제목, 800px 사진의 절대 주소, "45,000원 · 마포구"가 있다. 0원은 "무료". 볼 수 없는 프로그램은 기본 미리보기이고 프로그램 제목이 없다. 서버가 3초 안에 답하지 않거나 실패하는 경우는 실제 서버로 만들 수 없으므로 `web/src/lib/program/fetchPreview.test.ts`에서 확인한다(FR-003, research R12)
 
 ### Implementation for 단위 D
 
