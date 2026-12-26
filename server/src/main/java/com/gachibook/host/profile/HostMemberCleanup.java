@@ -3,6 +3,7 @@ package com.gachibook.host.profile;
 import com.gachibook.host.review.ActivityNameRegistry;
 import com.gachibook.host.review.HostReviewRepository;
 import com.gachibook.host.suspension.HostSuspensionRepository;
+import com.gachibook.image.ImagePurpose;
 import com.gachibook.image.StoredImageRepository;
 import java.time.Clock;
 import org.springframework.stereotype.Component;
@@ -45,7 +46,7 @@ public class HostMemberCleanup {
         reviews.deleteByMemberId(memberId);
         suspensions.deleteByMemberId(memberId);
         hosts.deleteByMemberId(memberId);
-        images.requestProfileDeletion(memberId, clock.instant());
+        images.requestDeletion(memberId, ImagePurpose.PROFILE, clock.instant());
         names.releaseAll(memberId);
     }
 }

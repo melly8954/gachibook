@@ -7,6 +7,7 @@ import com.gachibook.member.account.Member;
 import com.gachibook.member.account.MemberRepository;
 import com.gachibook.member.auth.MemberSessionService;
 import com.gachibook.member.passwordreset.PasswordResetRepository;
+import com.gachibook.program.ProgramHostEvents;
 import com.gachibook.terms.TermsConsentService;
 import java.time.Clock;
 import java.time.Instant;
@@ -25,16 +26,19 @@ public class MemberPurgeService {
     private final TermsConsentService consents;
     private final LoginFailureLimiter limiter;
     private final HostMemberCleanup hostCleanup;
+    private final ProgramHostEvents programs;
     private final Clock clock;
 
     public MemberPurgeService(MemberRepository members, MemberSessionService sessions, PasswordResetRepository resets,
-            TermsConsentService consents, LoginFailureLimiter limiter, HostMemberCleanup hostCleanup, Clock clock) {
+            TermsConsentService consents, LoginFailureLimiter limiter, HostMemberCleanup hostCleanup,
+            ProgramHostEvents programs, Clock clock) {
         this.members = members;
         this.sessions = sessions;
         this.resets = resets;
         this.consents = consents;
         this.limiter = limiter;
         this.hostCleanup = hostCleanup;
+        this.programs = programs;
         this.clock = clock;
     }
 
@@ -62,6 +66,7 @@ public class MemberPurgeService {
         resets.deleteByMemberId(memberId);
         consents.deleteAll(memberId);
         hostCleanup.deleteAll(memberId);
+        programs.deleteAll(memberId);
         due.get().erase(now);
         // 같은 이메일로 이어서 가입할 수 있게 비운 이메일을 먼저 반영
         members.flush();

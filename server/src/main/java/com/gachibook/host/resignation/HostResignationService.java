@@ -7,6 +7,7 @@ import com.gachibook.host.profile.HostLock;
 import com.gachibook.host.profile.HostMemberCleanup;
 import com.gachibook.host.profile.HostRepository;
 import com.gachibook.host.profile.HostStatus;
+import com.gachibook.program.ProgramHostEvents;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -21,11 +22,14 @@ public class HostResignationService {
 
     private final HostRepository hosts;
     private final HostMemberCleanup cleanup;
+    private final ProgramHostEvents programs;
     private final HostLock lock;
 
-    public HostResignationService(HostRepository hosts, HostMemberCleanup cleanup, HostLock lock) {
+    public HostResignationService(HostRepository hosts, HostMemberCleanup cleanup, ProgramHostEvents programs,
+            HostLock lock) {
         this.hosts = hosts;
         this.cleanup = cleanup;
+        this.programs = programs;
         this.lock = lock;
     }
 
@@ -48,10 +52,13 @@ public class HostResignationService {
         host.resign();
     }
 
-    private static List<ResignBlockReason> blockReasons(Host host) {
+    private List<ResignBlockReason> blockReasons(Host host) {
         List<ResignBlockReason> reasons = new ArrayList<>();
         if (host.getStatus() == HostStatus.SUSPENDED) {
             reasons.add(ResignBlockReason.SUSPENDED);
+        }
+        if (programs.hasPublic(host.getMemberId())) {
+            reasons.add(ResignBlockReason.PUBLIC_PROGRAM);
         }
         return reasons;
     }

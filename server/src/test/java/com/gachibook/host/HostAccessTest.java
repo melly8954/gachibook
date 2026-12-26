@@ -19,6 +19,7 @@ class HostAccessTest extends HostApiTestBase {
         return List.of(new Api("GET", REVIEWS), new Api("GET", REVIEWS + "/pending-count"),
                 new Api("GET", REVIEWS + "/1"), new Api("POST", REVIEWS + "/1/approval"),
                 new Api("POST", REVIEWS + "/1/rejection"), new Api("GET", HOSTS), new Api("GET", HOSTS + "/1"),
+                new Api("GET", HOSTS + "/1/programs"),
                 new Api("POST", HOSTS + "/1/suspension"), new Api("POST", HOSTS + "/1/suspension-release"));
     }
 

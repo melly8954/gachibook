@@ -15,10 +15,11 @@ public record HostSummary(
         String maskedPhone,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) HostStatus status,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "마지막으로 입점이 승인된 시각")
-        Instant approvedAt) {
+        Instant approvedAt,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "공개한 프로그램 수") long publicProgramCount) {
 
-    static HostSummary of(Host host, String memberName) {
+    static HostSummary of(Host host, String memberName, long publicProgramCount) {
         return new HostSummary(host.getMemberId(), host.getInfo().getActivityName(), memberName,
-                PhoneMask.mask(host.getInfo().getPhone()), host.getStatus(), host.getApprovedAt());
+                PhoneMask.mask(host.getInfo().getPhone()), host.getStatus(), host.getApprovedAt(), publicProgramCount);
     }
 }
