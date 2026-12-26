@@ -107,10 +107,10 @@ description: "007 프로그램 탐색 구현 작업 목록"
 
 - [X] T031 [P] [US1] `packages/shared`에 `format/dateRange.ts`, `program/recentSearches.ts`(넣기·지우기 규칙만), `program/duration.ts`, `program/categoryOrder.ts`(카테고리 번호로 순서 찾기, 없으면 0. 색을 고르는 것은 이미 있는 `Photo`의 `categoryOrder`가 한다)를 만들고 `index.ts`에 내보낸다. 임박·마감 표시 이름을 `status/labels.ts`에 더한다. 난이도, 유형, 일정 상태의 이름은 006 T053이 더한 것을 쓴다(T027, 001 FR-014)
 - [X] T032 [US1] `web/src/components/list/CursorList.tsx`를 고친다: `itemKey`로 겹친 것을 빼고, 다음 쪽이 없을 때만 빈 안내를 보인다. 001의 e2e 화면은 그대로 돌아야 한다(T028)
-- [ ] T033 [P] [US1] 카드 `web/src/components/program/ProgramCard.tsx`: 대표 사진(없으면 카테고리 색과 아이콘), 왼쪽 위 배지, 카테고리 · 지역, 난이도 · 소요 시간, 가격(006의 가격 함수), 일시와 "외 N개". 화면 참고: ui-design 8장, 시안 C-02(차이는 contracts/screens.md 4장)(T031)
+- [X] T033 [P] [US1] 카드 `web/src/components/program/ProgramCard.tsx`: 대표 사진(없으면 카테고리 색과 아이콘), 왼쪽 위 배지, 카테고리 · 지역, 난이도 · 소요 시간, 가격(006의 가격 함수), 일시와 "외 N개". 화면 참고: ui-design 8장, 시안 C-02(차이는 contracts/screens.md 4장)(T031)
 - [X] T034 [P] [US1] 검색창과 최근 검색어 `web/src/components/program/SearchBox.tsx`와 `web/src/lib/program/recentSearchStore.ts`(`localStorage`의 `gb_recent_searches`, 막히면 빈 목록). 고르면 바로 검색하고, 하나도 없으면 목록을 띄우지 않는다. 화면 참고: ui-design 8장 "입력 칸", 시안 C-02, CW-02(T031, FR-004)
-- [ ] T035 [US1] 조건 `web/src/lib/program/searchParams.ts`와 `web/src/components/program/ProgramFilters.tsx`: 카테고리, 날짜(빠른 선택과 기간), 지역, 예약 가능한 것만, 난이도, 가격대. 화면 참고: ui-design 8장 "필터 고르기"(T029, T031)
-- [ ] T036 [US1] C-02 `web/src/app/(customer)/programs/page.tsx`: 조건이 담긴 주소를 `CursorList`의 `key`로 주고, 조건을 바꿀 때는 방문 기록을 쌓지 않고 목록의 처음부터 보인다. 목록 위에 적용 중인 조건, 현재 정렬, 결과 건수를 둔다(001 FR-018, FR-019). `customerTabs.ts`의 007 TODO를 지운다. 화면 참고: ui-design 5장·8장, 시안 C-02, C-02b, CW-02, CW-02b(T030, T032~T035, research R10)
+- [X] T035 [US1] 조건 `web/src/lib/program/searchParams.ts`와 `web/src/components/program/ProgramFilters.tsx`: 카테고리, 날짜(빠른 선택과 기간), 지역, 예약 가능한 것만, 난이도, 가격대. 화면 참고: ui-design 8장 "필터 고르기"(T029, T031)
+- [X] T036 [US1] C-02 `web/src/app/(customer)/programs/page.tsx`: 조건이 담긴 주소를 `CursorList`의 `key`로 주고, 조건을 바꿀 때는 방문 기록을 쌓지 않고 목록의 처음부터 보인다. 목록 위에 적용 중인 조건, 현재 정렬, 결과 건수를 둔다(001 FR-018, FR-019). `customerTabs.ts`의 007 TODO를 지운다. 화면 참고: ui-design 5장·8장, 시안 C-02, C-02b, CW-02, CW-02b(T030, T032~T035, research R10)
 
 **Checkpoint**: T027~T030과 기존 e2e가 통과한다. C-02를 라이트·다크, 휴대폰 폭·넓은 화면으로 문서, 시안과 비교했다([docs/ui/README.md](../../docs/ui/README.md)).
 
