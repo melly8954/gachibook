@@ -197,7 +197,7 @@ function CodeForm({ path, submitLabel, onStep }: StepProps & { path: string; sub
         }
       }}
     >
-      <TextField name="code" label="인증 코드" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus />
+      <TextField name="code" label="인증 코드" format="code" autoComplete="one-time-code" autoFocus />
       <SubmitButton>{submitLabel}</SubmitButton>
     </AppForm>
   );

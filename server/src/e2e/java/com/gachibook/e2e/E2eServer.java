@@ -22,6 +22,8 @@ public final class E2eServer {
         System.setProperty("spring.datasource.url", postgres.getJdbcUrl("postgres", "postgres"));
         System.setProperty("spring.datasource.username", "postgres");
         System.setProperty("spring.datasource.password", "postgres");
+        // 실제 인증 코드와 링크로 확인하도록 개발 PC의 고정 코드를 끔 (001 research R16)
+        System.setProperty("gachibook.login.fixed-code", "");
         stopOnRequest(Integer.parseInt(System.getenv("E2E_STOP_PORT")));
         GachibookApplication.main(args);
     }

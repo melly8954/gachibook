@@ -1,40 +1,7 @@
-import { randomUUID } from 'node:crypto';
+import { expect, test } from '@playwright/test';
 
-import { expect, test, type Browser, type Page } from '@playwright/test';
-
-import { button, logIn, PASSWORD, signUp } from './members';
-import { ADMIN_LOGIN } from './realServer';
-
-const APPLICATION = '/me/host-application';
-
-/** 다른 테스트와 겹치지 않는 활동명 */
-const newActivityName = () => `공방 ${randomUUID().slice(0, 8)}`;
-
-/** 처음 로그인을 마친 최고 관리자의 화면 */
-const openAdmin = async (browser: Browser) => (await browser.newContext({ storageState: ADMIN_LOGIN })).newPage();
-
-/** 입점 신청 양식을 채워 신청한다 */
-async function apply(page: Page, activityName: string) {
-  await page.goto(APPLICATION);
-  await page.getByRole('textbox', { name: '활동명' }).fill(activityName);
-  await page.getByRole('textbox', { name: '소개' }).fill('도자기 공방이에요.');
-  await page.getByRole('textbox', { name: '연락처' }).fill('02-123-4567');
-  await button(page, '신청하기').click();
-  await expect(page.getByRole('heading', { name: '심사 중이에요' })).toBeVisible();
-}
-
-/** 심사 목록에서 그 활동명의 신청을 연다 */
-async function openReview(admin: Page, activityName: string) {
-  await admin.goto(`/admin/host-reviews?activityName=${encodeURIComponent(activityName)}`);
-  await admin.getByRole('link', { name: activityName, exact: true }).click();
-  await expect(admin.getByRole('heading', { name: '입점 신청 상세' })).toBeVisible();
-}
-
-async function approve(admin: Page, activityName: string) {
-  await openReview(admin, activityName);
-  await button(admin, '승인').click();
-  await expect(admin.getByText('입점 신청을 승인했습니다.')).toBeVisible();
-}
+import { apply, APPLICATION, approve, newActivityName, openAdmin, openReview } from './hosts';
+import { button, logIn, PASSWORD, pngFile, signUp } from './members';
 
 test('신청, 반려, 다시 신청, 승인을 거쳐 다시 로그인하지 않고 호스트 센터에 들어간다', async ({ page, browser }) => {
   test.setTimeout(90_000);
@@ -145,16 +112,7 @@ test('정지하면 모든 화면에 안내가 보이고, 해제하면 프로필�
   await expect(intro).toHaveValue('고친 소개예요.');
   await page.getByRole('link', { name: '첫 화면' }).click();
   await page.getByRole('dialog', { name: '이 화면에서 나갈까요?' }).getByRole('button', { name: '머무르기' }).click();
-  const picture = await page.evaluate(() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 40;
-    canvas.height = 40;
-    canvas.getContext('2d')?.fillRect(0, 0, 40, 40);
-    return canvas.toDataURL('image/png').split(',')[1];
-  });
-  await page
-    .getByLabel('사진 추가')
-    .setInputFiles({ name: '프로필.png', mimeType: 'image/png', buffer: Buffer.from(picture, 'base64') });
+  await page.getByLabel('사진 추가').setInputFiles(await pngFile(page, '프로필.png'));
   await expect(page.getByRole('img', { name: '올린 사진' })).toBeVisible();
   await button(page, '저장').click();
   await expect(page.getByText('프로필을 저장했어요.')).toBeVisible();

@@ -6,8 +6,6 @@
 export const STATUS_LABELS = {
   hostReview: { PENDING: '심사 중', APPROVED: '승인', REJECTED: '반려' },
   host: { ACTIVE: '활동 중', SUSPENDED: '활동 정지', RESIGNED: '그만둠' },
-  // TODO: 프로그램 상태 이름 (specs/006-program-schedule)
-  program: {},
   // 손님의 프로그램 카드에 다는 임박·마감 표시 (007 "프로그램 카드")
   scheduleBadge: {
     SEATS_LOW: '정원 마감 임박',
@@ -15,8 +13,18 @@ export const STATUS_LABELS = {
     SOLD_OUT: '정원 마감',
     CLOSED: '예약 마감',
   },
+  program: { DRAFT: '작성 중', PUBLIC: '공개', PRIVATE: '비공개', OPERATOR_HIDDEN: '운영자 비공개' },
+  // 예약 마감은 API의 상태 값이 아니라 예정 일정의 bookingClosed로 정함 (006 research R5)
+  schedule: { UPCOMING: '예정', BOOKING_CLOSED: '예약 마감', ENDED: '종료', CANCELLED: '취소' },
   // TODO: 예약 상태 이름 (specs/008-booking)
   booking: {},
   operator: { ACTIVE: '활성', INACTIVE: '비활성' },
   operatorOtp: { OTP_ENROLLED: '등록됨', OTP_NOT_ENROLLED: '미등록' },
+} as const satisfies Record<string, Record<string, string>>;
+
+/** 프로그램의 유형, 난이도, 확정 방식 이름 (006 FR-001~FR-003) */
+export const PROGRAM_LABELS = {
+  type: { SINGLE: '단회형', COURSE: '과정형' },
+  level: { INTRO: '입문', BEGINNER: '초급', INTERMEDIATE: '중급', ADVANCED: '고급' },
+  confirmMode: { AUTO: '자동 확정', APPROVAL: '호스트 승인' },
 } as const satisfies Record<string, Record<string, string>>;

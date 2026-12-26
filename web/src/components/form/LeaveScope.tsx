@@ -7,6 +7,7 @@ import { useArea } from '@/lib/area/AreaProvider';
 import { useLeaveGuard } from '@/lib/form/useLeaveGuard';
 
 const LeaveScopeContext = createContext<((form: string, dirty: boolean) => void) | null>(null);
+const ReplaceContext = createContext<(url: string) => void>(() => undefined);
 const ConfirmLeaveContext = createContext<(go: () => void) => void>((go) => go());
 
 /**
@@ -15,6 +16,9 @@ const ConfirmLeaveContext = createContext<(go: () => void) => void>((go) => go()
  * 저장하지 않은 입력이 있으면 물은 뒤에, 없으면 바로 넘겨받은 일을 한다.
  */
 export const useConfirmLeave = () => useContext(ConfirmLeaveContext);
+
+/** LeaveScope 안에서 저장을 마치고 다른 화면으로 옮기는 함수. 뒤로 가기는 이 화면의 앞 화면으로 간다 */
+export const useReplaceAfterSave = () => useContext(ReplaceContext);
 
 /**
  * 양식이 열렸다 닫히는 화면의 이탈 경고 (001 FR-012)
@@ -36,7 +40,9 @@ export function LeaveScope({ children }: { children: React.ReactNode }) {
   const guard = useLeaveGuard(dirtyForms.length > 0);
   return (
     <LeaveScopeContext value={report}>
-      <ConfirmLeaveContext value={guard.confirm}>{children}</ConfirmLeaveContext>
+      <ConfirmLeaveContext value={guard.confirm}>
+        <ReplaceContext value={guard.replaceWith}>{children}</ReplaceContext>
+      </ConfirmLeaveContext>
       <LeaveDialog guard={guard} />
     </LeaveScopeContext>
   );

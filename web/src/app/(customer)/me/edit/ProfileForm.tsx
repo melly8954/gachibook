@@ -41,7 +41,7 @@ export function ProfileForm({ member, onSaved }: { member: MyInfo; onSaved: () =
       }}
     >
       <TextField name="name" label="이름" autoComplete="name" required />
-      <TextField name="phone" label="연락처" type="tel" autoComplete="tel" placeholder={PHONE_PLACEHOLDER} required />
+      <TextField name="phone" label="연락처" type="tel" format="phone" autoComplete="tel" placeholder={PHONE_PLACEHOLDER} required />
       <SubmitButton>저장</SubmitButton>
     </AppForm>
   );

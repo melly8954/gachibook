@@ -5,12 +5,24 @@ export { BOOKING_POLICY } from './copy/bookingPolicy';
 export { POLITE_COPY } from './copy/politeCopy';
 export { formatBusinessNumber } from './format/businessNumber';
 export { formatAdminDate, formatDate, kstDateAfter } from './format/date';
+export { quickDateRange, type QuickDate } from './format/dateRange';
 export { formatAdminDateTime, formatDateTime } from './format/dateTime';
+export { formatEdit, formatInput, type InputFormat } from './format/formatInput';
 export { formatMoney } from './format/money';
 export { formatPhone } from './format/phone';
+export { formatPrice } from './format/price';
 export { formatPriceRange } from './format/priceRange';
 export { formatSessions } from './program/sessions';
-export { STATUS_LABELS } from './status/labels';
+export { categoryOrder } from './program/categoryOrder';
+export { formatDuration } from './program/duration';
+export {
+  addRecentSearch,
+  normalizeSearch,
+  parseRecentSearches,
+  RECENT_SEARCHES_KEY,
+  removeRecentSearch,
+} from './program/recentSearches';
+export { PROGRAM_LABELS, STATUS_LABELS } from './status/labels';
 export { IMAGE_RULES } from './image/rules';
 export { parseRichText } from './richText/parseRichText';
 export type { RichAlign, RichBlock, RichInline, RichText } from './richText/types';

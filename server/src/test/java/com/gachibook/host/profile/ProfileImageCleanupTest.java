@@ -2,6 +2,7 @@ package com.gachibook.host.profile;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.gachibook.image.ImageCleanupJob;
 import com.gachibook.member.withdrawal.MemberPurgeJob;
 import com.gachibook.support.ConcurrentRequests;
 import com.gachibook.support.ConcurrentRequests.Sql;
@@ -25,7 +26,7 @@ import org.springframework.beans.factory.annotation.Value;
 class ProfileImageCleanupTest extends HostApiTestBase {
 
     @Autowired
-    ProfileImageCleanupJob job;
+    ImageCleanupJob job;
 
     @Autowired
     MemberPurgeJob purges;
@@ -55,21 +56,19 @@ class ProfileImageCleanupTest extends HostApiTestBase {
         long unsaved = uploaded(host, "PROFILE");
         long used = uploaded(host, "PROFILE");
         setProfileImage(host, used);
-        long program = uploaded(host, "PROGRAM");
         Path replacedFile = file(replaced);
         Path unsavedFile = file(unsaved);
 
         time.advance(Duration.ofHours(24).minusSeconds(1));
         job.run();
-        assertThat(images()).containsExactly(replaced, unsaved, used, program);
+        assertThat(images()).containsExactly(replaced, unsaved, used);
 
         time.advance(Duration.ofSeconds(1));
         job.run();
-        assertThat(images()).containsExactly(used, program);
+        assertThat(images()).containsExactly(used);
         assertThat(replacedFile).doesNotExist();
         assertThat(unsavedFile).doesNotExist();
         assertThat(file(used)).exists();
-        assertThat(file(program)).exists();
     }
 
     @Test

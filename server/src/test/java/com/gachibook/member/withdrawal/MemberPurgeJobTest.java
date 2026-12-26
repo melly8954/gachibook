@@ -3,9 +3,10 @@ package com.gachibook.member.withdrawal;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.gachibook.common.security.Role;
-import com.gachibook.host.profile.ProfileImageCleanupJob;
-import com.gachibook.support.HostApiTestBase;
+import com.gachibook.image.ImageCleanupJob;
+import com.gachibook.support.ProgramApiTestBase;
 import java.nio.file.Path;
+import java.sql.Timestamp;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,13 +16,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
-class MemberPurgeJobTest extends HostApiTestBase {
+class MemberPurgeJobTest extends ProgramApiTestBase {
 
     @Autowired
     MemberPurgeJob job;
 
     @Autowired
-    ProfileImageCleanupJob imageCleanup;
+    ImageCleanupJob imageCleanup;
 
     @Value("${gachibook.storage.local-dir}")
     Path files;
@@ -42,7 +43,7 @@ class MemberPurgeJobTest extends HostApiTestBase {
         expectCreated(signUp(web, form));
         long id = expectOk(web.me()).get("id").asLong();
         resetToken(EMAIL);
-        Path photo = hostData(web, id);
+        List<Path> photos = hostData(web, id);
         expectOk(withdraw(web));
         expectError(login(web, EMAIL, "Wrong-pass-1"), 422, "LOGIN_FAILED");
 
@@ -57,17 +58,50 @@ class MemberPurgeJobTest extends HostApiTestBase {
         assertThat(jdbc.sql("select id from member where status = 'DELETED' and deleted_at is not null")
                 .query(Long.class).list()).containsExactly(id);
         for (String table : List.of("member_session", "password_reset", "terms_consent", "login_failure", "host",
-                "host_review", "host_name", "host_suspension")) {
+                "host_review", "host_name", "host_suspension", "program", "program_image", "program_schedule",
+                "schedule_session")) {
             assertThat(count(table)).as(table).isZero();
         }
         imageCleanup.run();
         assertThat(jdbc.sql("select count(*) from stored_image where uploader_type = 'MEMBER' and uploader_id = ?")
                 .param(id).query(Integer.class).single()).isZero();
-        assertThat(photo).doesNotExist();
+        assertThat(photos).allSatisfy(photo -> assertThat(photo).doesNotExist());
     }
 
-    // 005 FR-008: 반려된 신청, 승인된 호스트, 활동명 변경, 정지 이력, 프로필 사진. 사진의 위치를 돌려줌
-    private Path hostData(Web web, long id) throws Exception {
+    // 006 research R9
+    @Test
+    void 프로그램_데이터는_탈퇴한_호스트의_것만_지운다() throws Exception {
+        App leaving = host();
+        long image = uploaded(leaving, "PROGRAM");
+        Path photo = file(image);
+        long unattached = uploaded(leaving, "PROGRAM");
+        newSchedule(created(leaving, with(titleOnly(), "imageIds", List.of(image))), Duration.ofDays(1));
+        App other = approvedHost("b@example.com", "나무와손");
+        long othersImage = uploaded(other, "PROGRAM");
+        long others = created(other, with(titleOnly(), "imageIds", List.of(othersImage)));
+        newSchedule(others, Duration.ofDays(1));
+        expectOk(withdraw(leaving));
+        time.advance(Duration.ofDays(7));
+        // 올린 지 24시간이 지나지 않은 사진도 지울 표시로 바로 지워짐
+        jdbc.sql("update stored_image set created_at = ? where id in (?, ?)").param(Timestamp.from(time.instant()))
+                .param(image).param(unattached).update();
+
+        job.run();
+        imageCleanup.run();
+
+        assertThat(jdbc.sql("select id from program").query(Long.class).list()).containsExactly(others);
+        for (String table : List.of("program_image", "program_schedule", "schedule_session")) {
+            assertThat(count(table)).as(table).isEqualTo(1);
+        }
+        assertThat(jdbc.sql("select id from stored_image where id in (?, ?, ?)").param(image).param(unattached)
+                .param(othersImage).query(Long.class).list()).containsExactly(othersImage);
+        assertThat(photo).doesNotExist();
+        assertThat(file(othersImage)).exists();
+    }
+
+    // 005 FR-008: 반려된 신청, 승인된 호스트, 활동명 변경, 정지 이력, 프로필 사진. 006 FR-010: 프로그램, 일정, 사진.
+    // 사진의 위치를 돌려줌
+    private List<Path> hostData(Web web, long id) throws Exception {
         Map<String, Object> form = businessForm("남궁지움 공방");
         form.put("phone", "010-9876-5432");
         form.put("businessName", "남궁지움 상회");
@@ -80,11 +114,31 @@ class MemberPurgeJobTest extends HostApiTestBase {
         long image = uploaded(app, "PROFILE");
         setProfileImage(app, image);
         nameRequested(app, "남궁지움 새 공방");
+        long programImage = uploaded(app, "PROGRAM");
+        programData(app, programImage);
         expectNull(suspend(staff(Role.OPERATIONS), id, "남궁지움 님이 문의에 답하지 않음"));
-        Path photo = files.resolve(jdbc.sql("select storage_key from stored_image where id = ?").param(image)
+        List<Path> photos = List.of(file(image), file(programImage));
+        assertThat(photos).allSatisfy(photo -> assertThat(photo).exists());
+        return photos;
+    }
+
+    // 공개했던 프로그램과 취소한 일정, 삭제 표시된 프로그램
+    private void programData(App app, long image) throws Exception {
+        Map<String, Object> form = with(fullForm(), "imageIds", List.of(image));
+        for (String field : List.of("title", "intro", "detailAddress", "inclusions", "materials")) {
+            form.put(field, "남궁지움 " + field);
+        }
+        long program = published(app, form);
+        long schedule = newSchedule(program, Duration.ofDays(1), Duration.ofDays(2)).getId();
+        expectOk(cancelSchedule(app, program, schedule, "남궁지움의 사정", 0));
+        long deleted = published(app, form);
+        expectOk(unpublish(app, deleted));
+        expectNull(delete(app, deleted));
+    }
+
+    private Path file(long image) {
+        return files.resolve(jdbc.sql("select storage_key from stored_image where id = ?").param(image)
                 .query(String.class).single());
-        assertThat(photo).exists();
-        return photo;
     }
 
     private long lastReview() {

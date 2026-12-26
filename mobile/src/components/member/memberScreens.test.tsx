@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { AppState, Linking } from 'react-native';
 
 import TabsLayout from '@/app/(tabs)/_layout';
 import BookingsScreen from '@/app/(tabs)/bookings';
@@ -16,7 +17,7 @@ import { ApiProvider } from '@/lib/api/ApiProvider';
 import { clearTokens, readTokens, saveTokens } from '@/lib/member/tokenStore';
 
 const TOKENS = { accessToken: 'access', refreshToken: 'refresh' };
-const MEMBER = { id: 1, email: 'gachi@example.com', name: '김가치', phone: '01012345678', version: 0 };
+const MEMBER = { id: 1, email: 'gachi@example.com', name: '김가치', phone: '01012345678', host: false, version: 0 };
 const DELETION = '2027-01-01T03:00:00Z';
 
 const ok = (data: unknown) => ({ status: 200, json: async () => ({ success: true, data, error: null }) });
@@ -282,12 +283,66 @@ describe('001 FR-023: 로그인 전', () => {
     expect(await screen.findByText('홈 내용')).toBeTruthy();
   });
 
-  it('005 C-14: 호스트 입점 신청은 웹에서 할 수 있다고 알리기만 한다', async () => {
-    await saveTokens(TOKENS);
-    await open('/me');
-    expect(await screen.findByText('호스트 입점 신청은 가치북 웹에서 할 수 있어요.')).toBeTruthy();
-    expect(screen.queryByRole('link', { name: /입점 신청/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /입점 신청/ })).toBeNull();
+  describe('005 C-14: 호스트 안내', () => {
+    const application = (state: string, more = {}) => () =>
+      ok({ state, content: null, requestedAt: null, rejectReason: null, ...more });
+    const APPLICATION = 'GET /api/me/host-application';
+
+    beforeEach(() => saveTokens(TOKENS));
+
+    it('입점 신청을 웹 브라우저로 연다', async () => {
+      const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValueOnce().mockRejectedValueOnce(new Error());
+      answers[APPLICATION] = application('NONE');
+      await open('/me');
+      const link = await screen.findByRole('link', { name: /호스트 입점 신청/ });
+      await fireEvent.press(link);
+      // 로그인 정보를 주소에 싣지 않는다
+      expect(openURL).toHaveBeenCalledWith('http://localhost:3000/me/host-application');
+      expect(screen.queryByText('웹 브라우저를 열지 못했어요.')).toBeNull();
+
+      await fireEvent.press(link);
+      expect(await screen.findByText('웹 브라우저를 열지 못했어요.')).toBeTruthy();
+      openURL.mockRestore();
+    });
+
+    it('브라우저에서 신청하고 앱으로 돌아오면 심사 중으로 바뀐다', async () => {
+      // 테스트 환경의 AppState는 이미 가짜라, 등록된 함수를 직접 부름
+      const listen = jest.mocked(AppState.addEventListener).mockClear();
+      answers[APPLICATION] = application('NONE');
+      await open('/me');
+      expect(await screen.findByText('웹 브라우저에서 열려요')).toBeTruthy();
+
+      answers[APPLICATION] = application('PENDING', { requestedAt: '2026-12-20T01:12:00Z' });
+      await act(async () => listen.mock.calls.forEach(([, listener]) => listener('active')));
+      expect(await screen.findByText('심사 중')).toBeTruthy();
+      expect(screen.getByText(/12월 20일.*에 신청했어요\./)).toBeTruthy();
+    });
+
+    it('반려되면 사유를 보이고 다시 신청하러 갈 수 있다', async () => {
+      answers[APPLICATION] = application('REJECTED', { rejectReason: '소개를 더 적어 주세요.' });
+      await open('/me');
+      expect(await screen.findByText('사유: 소개를 더 적어 주세요.')).toBeTruthy();
+      expect(screen.getByText('반려')).toBeTruthy();
+      expect(screen.getByRole('link', { name: /호스트 입점 신청/ })).toBeTruthy();
+    });
+
+    it.each([
+      ['APPROVED', '활동 중', '호스트 센터는 PC 웹에서 쓸 수 있어요.'],
+      ['SUSPENDED', '활동 정지', '정지 사유는 PC 웹의 호스트 센터에서 볼 수 있어요.'],
+    ])('%s이면 호스트 센터를 PC 웹에서 쓴다고 알리기만 한다', async (state, label, guide) => {
+      answers[APPLICATION] = application(state);
+      await open('/me');
+      expect(await screen.findByText(guide)).toBeTruthy();
+      expect(screen.getByText(label)).toBeTruthy();
+      expect(screen.queryByRole('link', { name: /호스트/ })).toBeNull();
+    });
+
+    it('상태를 받지 못해도 입점 신청으로 갈 수 있다', async () => {
+      answers[APPLICATION] = () => fail(503, 'SERVICE_UNAVAILABLE');
+      await open('/me');
+      expect(await screen.findByText('김가치')).toBeTruthy();
+      expect(screen.getByRole('link', { name: /호스트 입점 신청/ })).toBeTruthy();
+    });
   });
 
   it('004 C-17: 톱니바퀴로 설정을 열어 화면 모드와 약관을 본다', async () => {
@@ -358,7 +413,7 @@ describe('C-18 회원 정보 수정', () => {
   });
 
   describe('001 FR-009: 고치던 중 로그인이 만료되면', () => {
-    const OTHER = { id: 2, email: 'other@example.com', name: '이다른', phone: '01099998888', version: 0 };
+    const OTHER = { id: 2, email: 'other@example.com', name: '이다른', phone: '01099998888', host: false, version: 0 };
 
     /** 이름을 고치고 저장하다 만료되어 로그인 화면이 열린 상태 */
     const expireWhileEditing = async () => {

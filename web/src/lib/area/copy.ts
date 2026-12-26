@@ -6,6 +6,8 @@ const polite = {
   ...POLITE_COPY,
   loginExpiredTitle: '로그인이 끝났어요',
   loginExpiredBody: '쓰던 내용은 이 화면에 그대로 있어요. 새 탭에서 로그인하고 돌아와 다시 저장해 주세요.',
+  reasonLength: (label: string, max: number) => `${label}는 1~${max}자로 입력해 주세요.`,
+  reasonHint: (max: number) => `${max}자까지 쓸 수 있어요.`,
 };
 
 const formal: typeof polite = {
@@ -30,6 +32,8 @@ const formal: typeof polite = {
   imageRejected: '올리지 못한 사진이 있습니다.',
   loginExpiredTitle: '로그인이 끝났습니다',
   loginExpiredBody: '입력한 내용은 이 화면에 그대로 있습니다. 새 탭에서 로그인하고 돌아와 다시 저장하십시오.',
+  reasonLength: (label, max) => `${label}는 1~${max}자로 입력하십시오.`,
+  reasonHint: (max) => `${max}자까지 쓸 수 있습니다.`,
 };
 
 /** 공통 부품의 문구. 관리자 콘솔은 합니다체, 나머지는 해요체 (ui-design 9장) */

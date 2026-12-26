@@ -18,6 +18,8 @@ gachibook:
   login:
     # 개발 PC는 HTTP로 접속
     cookie-secure: false
+    # 가입 인증 코드, 관리자 OTP 코드, 재설정 링크의 토큰. 다른 환경에 넣으면 서버가 뜨지 않음 (001 research R16)
+    fixed-code: "000000"
   mail:
     # 메일을 보내지 않고 서버 로그에 남김
     type: log
