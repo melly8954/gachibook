@@ -1,12 +1,12 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useState } from 'react';
 
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { useArea } from '@/lib/area/AreaProvider';
 import { useLeaveGuard } from '@/lib/form/useLeaveGuard';
 
-const LeaveScopeContext = createContext<((dirty: boolean) => void) | null>(null);
+const LeaveScopeContext = createContext<((form: string, dirty: boolean) => void) | null>(null);
 const ConfirmLeaveContext = createContext<(go: () => void) => void>((go) => go());
 
 /**
@@ -23,10 +23,19 @@ export const useConfirmLeave = () => useContext(ConfirmLeaveContext);
  * 그만큼 막히므로, 이 부품으로 화면을 감싸 경고를 한 번만 둔다.
  */
 export function LeaveScope({ children }: { children: React.ReactNode }) {
-  const [dirty, setDirty] = useState(false);
-  const guard = useLeaveGuard(dirty);
+  // 화면에 양식이 여럿일 수 있어 양식마다 따로 셈
+  const [dirtyForms, setDirtyForms] = useState<readonly string[]>([]);
+  const report = useCallback((form: string, dirty: boolean) => {
+    setDirtyForms((forms) => {
+      if (forms.includes(form) === dirty) {
+        return forms;
+      }
+      return dirty ? [...forms, form] : forms.filter((other) => other !== form);
+    });
+  }, []);
+  const guard = useLeaveGuard(dirtyForms.length > 0);
   return (
-    <LeaveScopeContext value={setDirty}>
+    <LeaveScopeContext value={report}>
       <ConfirmLeaveContext value={guard.confirm}>{children}</ConfirmLeaveContext>
       <LeaveDialog guard={guard} />
     </LeaveScopeContext>
@@ -36,10 +45,11 @@ export function LeaveScope({ children }: { children: React.ReactNode }) {
 /** 양식의 이탈 경고. LeaveScope 안이면 저장하지 않은 입력이 있는지만 알린다 */
 export function LeaveWarning({ dirty }: { dirty: boolean }) {
   const report = useContext(LeaveScopeContext);
+  const form = useId();
   useEffect(() => {
-    report?.(dirty);
-    return () => report?.(false);
-  }, [report, dirty]);
+    report?.(form, dirty);
+    return () => report?.(form, false);
+  }, [report, form, dirty]);
   return report ? null : <OwnLeaveWarning dirty={dirty} />;
 }
 

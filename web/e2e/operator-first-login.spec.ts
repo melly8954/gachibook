@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
-import { BOOTSTRAP_ADMIN } from './realServer';
+import { ADMIN_LOGIN, BOOTSTRAP_ADMIN } from './realServer';
 import { Authenticator } from './totp';
 
 // 최초 계정의 처음 로그인은 서버를 새로 띄워야 되돌아가므로 다시 시도하지 않음
@@ -62,7 +62,7 @@ test('겸직 계정을 만들고, 그 계정이 처음 로그인을 마치면 �
   await expect(page.getByRole('heading', { name: BOTH.name })).toBeVisible();
   await expect(page.getByText(tempPassword)).toHaveCount(0);
 
-  adminLogin = await page.context().storageState();
+  adminLogin = await page.context().storageState({ path: ADMIN_LOGIN });
 
   const context = await browser.newContext();
   const both = await context.newPage();

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { fail, mockApi, mockOperatorLogin, ok } from './mockApi';
+import { fail, mockApi, mockHostLogin, mockOperatorLogin, ok } from './mockApi';
 
 test.describe('손님 목록', () => {
   test.beforeEach(async ({ page }) => {
@@ -113,6 +113,7 @@ test('표의 긴 글은 줄이고 초점을 두면 전체를 보이며, 넓은 �
 });
 
 test('여러 장 중 조건을 어긴 사진만 이유와 함께 거절한다', async ({ page }) => {
+  await mockHostLogin(page);
   await page.goto('/host/e2e/images');
   const photo = await page.evaluate(async () => {
     const canvas = document.createElement('canvas');

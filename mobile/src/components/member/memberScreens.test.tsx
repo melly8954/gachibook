@@ -282,6 +282,14 @@ describe('001 FR-023: 로그인 전', () => {
     expect(await screen.findByText('홈 내용')).toBeTruthy();
   });
 
+  it('005 C-14: 호스트 입점 신청은 웹에서 할 수 있다고 알리기만 한다', async () => {
+    await saveTokens(TOKENS);
+    await open('/me');
+    expect(await screen.findByText('호스트 입점 신청은 가치북 웹에서 할 수 있어요.')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /입점 신청/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /입점 신청/ })).toBeNull();
+  });
+
   it('004 C-17: 톱니바퀴로 설정을 열어 화면 모드와 약관을 본다', async () => {
     const app = await open('/');
     await screen.findByText('홈 내용');
