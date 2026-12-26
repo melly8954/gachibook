@@ -136,7 +136,7 @@ description: "007 프로그램 탐색 구현 작업 목록"
 ### Implementation for 단위 D
 
 - [X] T042 [P] [US1] `packages/shared/src/program/sessions.ts`(회차 표기)와 `packages/shared/src/copy/bookingPolicy.ts`(취소 규정과 현장 결제 안내)를 만들어 내보낸다. 문구는 008 FR-006과 001의 해요체를 따르고 008의 C-04가 함께 쓴다(T038, research R13)
-- [ ] T043 [US1] 웹 설정: `web/next.config.ts`에 `/embed/map`의 `frame-ancestors 'none'`을 더하고, 웹이 `WEB_BASE_URL`(기본 `http://localhost:3000`, 서버와 같은 이름)을 읽게 한다. `web/playwright.config.ts`의 웹 서버에도 넣는다. `NEXT_PUBLIC_MAP_PROVIDER`(기본 `none`), `NEXT_PUBLIC_KAKAO_MAP_KEY`의 이름을 `.env.example`에 적는다. `allowedDevOrigins`와 `htmlLimitedBots`는 T037과 T041에서 필요할 때만 더한다. 뒤의 것은 기본 이름도 함께 적는다(quickstart 1장)
+- [ ] T043 [US1] 웹 설정: `web/next.config.ts`에 `/embed/map`의 `frame-ancestors 'none'`을 더하고, 웹이 `WEB_BASE_URL`(기본 `http://localhost:3000`, 서버와 같은 이름)을 읽게 한다. `web/playwright.config.ts`의 웹 서버에도 넣는다. `WEB_BASE_URL`, `NEXT_PUBLIC_MAP_PROVIDER`(기본 `none`), `NEXT_PUBLIC_KAKAO_MAP_KEY`의 이름은 `web/.env.example`에 적는다(웹은 루트 `.env`를 읽지 않는다). 값이 비어 있어도 기본값을 쓴다. `allowedDevOrigins`와 `htmlLimitedBots`는 T037과 T041에서 필요할 때만 더한다. 뒤의 것은 기본 이름도 함께 적는다(quickstart 1장)
 - [ ] T044 [US1] 지도 `web/src/lib/map/MapProvider.ts`(요소와 도로명주소를 받아 그리거나 실패를 알림), `kakaoMap.ts`, `noMap.ts`와 `web/src/components/program/PlaceMap.tsx`: 끌기와 확대는 끄고 상세 주소는 보내지 않는다. 좌표를 저장하지 않는다. 008의 C-06이 같은 부품을 쓴다(T037, T039, T043, constitution V)
 - [ ] T045 [US1] 지도 전용 화면 `web/src/app/embed/layout.tsx`와 `web/src/app/embed/map/page.tsx`: 메뉴 없이 지도만 그린다. 주소는 200자까지 받고 글자로 보이지 않는다. 다 그림과 실패를 웹뷰에 알리고 `none`이면 바로 실패를 알린다(T044, research R7)
 - [X] T046 [P] [US1] 사진 넘겨 보기 `web/src/components/program/ProgramPhotos.tsx`: 최대 10장, 키보드로도 넘긴다. 화면 참고: ui-design 4·8장, 시안 C-03, CW-03
