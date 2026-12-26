@@ -92,6 +92,10 @@ public class ProgramSchedule extends MutableEntity {
         return !firstStartAt.isAfter(now);
     }
 
+    public long getProgramId() {
+        return programId;
+    }
+
     public int getCapacity() {
         return capacity;
     }
@@ -102,6 +106,10 @@ public class ProgramSchedule extends MutableEntity {
 
     public Instant getFirstStartAt() {
         return firstStartAt;
+    }
+
+    public Instant getLastStartAt() {
+        return lastStartAt;
     }
 
     public Instant getCancelledAt() {

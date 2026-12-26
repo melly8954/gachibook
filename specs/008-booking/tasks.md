@@ -29,9 +29,9 @@ description: "008 예약 구현 작업 목록"
 
 **Purpose**: 오류 코드를 더한다. 새 의존성과 환경 변수는 없다.
 
-**구현 브랜치**: `feat/008-server-booking` (Phase 1~5를 함께)
+**구현 브랜치**: `feat/spec-008-server-booking` (Phase 1~5를 함께)
 
-- [ ] T001 `{main}common/response/ErrorCode.java`에 contracts/booking-api.md 4장의 `BOOKING_*` 코드 일곱 개(모두 422)를 손님·호스트용 해요체 문구로 더한다. 관리자용 문구 칸도 채운다. `SCHEDULE_HAS_BOOKING`은 단위 B가 더한다
+- [X] T001 `{main}common/response/ErrorCode.java`에 contracts/booking-api.md 4장의 `BOOKING_*` 코드 일곱 개(모두 422)를 손님·호스트용 해요체 문구로 더한다. 관리자용 문구 칸도 채운다. `SCHEDULE_HAS_BOOKING`은 단위 B가 더한다
 
 ---
 
@@ -39,13 +39,13 @@ description: "008 예약 구현 작업 목록"
 
 **Purpose**: 예약 테이블, 상태 전이, 기한, 자리 계산, 테스트 기반을 만든다.
 
-- [ ] T002 마이그레이션 `server/src/main/resources/db/migration/V<다음>__booking.sql`: data-model 1·3장의 `booking`, `booking_history`, 시퀀스 `booking_number_seq`("1부터 9999까지 돌아간다", `CYCLE`)를 만든다. 열은 문서 그대로다: `booking_number` `varchar(13)` "겹칠 수 없다", `status` `varchar(20)`, `people` "1 이상, `initial_people` 이하", `unit_price` `integer` "0 이상", `estimated_amount` `bigint` "늘 `unit_price * people`", `kind`·`actor` `varchar(10)`, `reason_code` `varchar(20)`, `reason_text` `varchar(500)`. 인원, 금액(`bigint`로 바꿔 곱한다), "`REQUESTED`이면 `reject_due_at`이 있다"를 CHECK로 막고, 활성 예약의 부분 유일 인덱스를 포함해 1장의 인덱스를 둔다. PostgreSQL은 외래 키로 가리키는 테이블을 함께 비우지 않으면 `truncate`를 거절하므로, 같은 커밋에서 `member`나 `program_schedule`을 비우는 테스트의 `truncate` 목록(`{test}support/MemberApiTestBase.java`, `{test}category/CategoryTestBase.java` 등) 모두에 `booking`, `booking_history`를 더한다. `delete`로 비우는 `{test}terms/TermsConsentServiceTest.java`와 `{test}image/ImageUploadValidationTest.java`도 남은 예약 때문에 실패하지 않게 예약 테이블을 먼저 비운다
-- [ ] T003 [P] 기한 테스트 `{test}booking/core/BookingDeadlinesTest.java`를 먼저 쓰고 `{main}booking/core/BookingDeadlines.java`를 만든다. research R6 표의 일곱 줄을 계산하고, 기한 직전은 되고 기한 정각부터는 지난 것으로 본다. 48시간이 먼저인 것과 첫 회차가 먼저인 것을 모두 본다
-- [ ] T004 [P] 전이 테스트 `{test}booking/core/BookingTransitionTest.java`를 먼저 쓴다: 일곱 상태마다 모든 처리를 시도해 data-model 2장의 전이만 되고, 나머지는 `ALREADY_PROCESSED`와 현재 상태이며 아무것도 바뀌지 않는다. 상태는 맞지만 기한이 지나면 `BOOKING_DEADLINE_PASSED`와 기한이다(FR-007, SC-003)
-- [ ] T005 엔티티와 저장소 `{main}booking/core/Booking.java`, `BookingStatus.java`, `BookingHistory.java`, `BookingActor.java`, `BookingReason.java`, `BookingRepository.java`, `BookingHistoryRepository.java`. `Booking`은 `MutableEntity`, `BookingHistory`는 `RecordEntity`를 상속한다. 상태는 `Booking`의 메서드로만 바뀐다(T002, T003, T004, research R5)
-- [ ] T006 `{main}booking/core/BookingSeats.java`(일정의 활성 예약 인원 합과 잔여석. 일정 여러 개를 한 번에 읽는 조회 포함)와 `BookingLock.java`(research R2의 순서로 잠그기. 먼저 ID만 읽고, 잠근 뒤 엔티티와 시각을 읽는다)를 만든다(T005)
-- [ ] T007 `{main}booking/core/BookingNumberGenerator.java`와 `{test}booking/core/BookingNumberTest.java`: `B-261225-0042` 모양, 날짜는 신청한 날의 KST. 자정 앞뒤와 시퀀스 9999 다음의 0001을 확인한다(T002, FR-011, research R8)
-- [ ] T008 테스트 기반 `{test}support/BookingApiTestBase.java`: 006의 `ProgramApiTestBase` 위에 자동 확정·호스트 승인, 단회형·과정형 일정과 상태별 예약을 만드는 도우미를 둔다. 예약 테이블은 T002에서 고친 기반이 비우므로 따로 비우지 않는다(T002, T005)
+- [X] T002 마이그레이션 `server/src/main/resources/db/migration/V<다음>__booking.sql`: data-model 1·3장의 `booking`, `booking_history`, 시퀀스 `booking_number_seq`("1부터 9999까지 돌아간다", `CYCLE`)를 만든다. 열은 문서 그대로다: `booking_number` `varchar(13)` "겹칠 수 없다", `status` `varchar(20)`, `people` "1 이상, `initial_people` 이하", `unit_price` `integer` "0 이상", `estimated_amount` `bigint` "늘 `unit_price * people`", `kind`·`actor` `varchar(10)`, `reason_code` `varchar(20)`, `reason_text` `varchar(500)`. 인원, 금액(`bigint`로 바꿔 곱한다), "`REQUESTED`이면 `reject_due_at`이 있다"를 CHECK로 막고, 활성 예약의 부분 유일 인덱스를 포함해 1장의 인덱스를 둔다. PostgreSQL은 외래 키로 가리키는 테이블을 함께 비우지 않으면 `truncate`를 거절하므로, 같은 커밋에서 `member`나 `program_schedule`을 비우는 테스트의 `truncate` 목록(`{test}support/MemberApiTestBase.java`, `{test}category/CategoryTestBase.java` 등) 모두에 `booking`, `booking_history`를 더한다. `delete`로 비우는 `{test}terms/TermsConsentServiceTest.java`와 `{test}image/ImageUploadValidationTest.java`도 남은 예약 때문에 실패하지 않게 예약 테이블을 먼저 비운다
+- [X] T003 [P] 기한 테스트 `{test}booking/core/BookingDeadlinesTest.java`를 먼저 쓰고 `{main}booking/core/BookingDeadlines.java`를 만든다. research R6 표의 일곱 줄을 계산하고, 기한 직전은 되고 기한 정각부터는 지난 것으로 본다. 48시간이 먼저인 것과 첫 회차가 먼저인 것을 모두 본다
+- [X] T004 [P] 전이 테스트 `{test}booking/core/BookingTransitionTest.java`를 먼저 쓴다: 일곱 상태마다 모든 처리를 시도해 data-model 2장의 전이만 되고, 나머지는 `ALREADY_PROCESSED`와 현재 상태이며 아무것도 바뀌지 않는다. 상태는 맞지만 기한이 지나면 `BOOKING_DEADLINE_PASSED`와 기한이다(FR-007, SC-003)
+- [X] T005 엔티티와 저장소 `{main}booking/core/Booking.java`, `BookingStatus.java`, `BookingHistory.java`, `BookingActor.java`, `BookingReason.java`, `BookingRepository.java`, `BookingHistoryRepository.java`. `Booking`은 `MutableEntity`, `BookingHistory`는 `RecordEntity`를 상속한다. 상태는 `Booking`의 메서드로만 바뀐다(T002, T003, T004, research R5)
+- [X] T006 `{main}booking/core/BookingSeats.java`(일정의 활성 예약 인원 합과 잔여석. 일정 여러 개를 한 번에 읽는 조회 포함)와 `BookingLock.java`(research R2의 순서로 잠그기. 먼저 ID만 읽고, 잠근 뒤 엔티티와 시각을 읽는다)를 만든다(T005)
+- [X] T007 `{main}booking/core/BookingNumberGenerator.java`와 `{test}booking/core/BookingNumberTest.java`: `B-261225-0042` 모양, 날짜는 신청한 날의 KST. 자정 앞뒤와 시퀀스 9999 다음의 0001을 확인한다(T002, FR-011, research R8)
+- [X] T008 테스트 기반 `{test}support/BookingApiTestBase.java`: 006의 `ProgramApiTestBase` 위에 자동 확정·호스트 승인, 단회형·과정형 일정과 상태별 예약을 만드는 도우미를 둔다. 예약 테이블은 T002에서 고친 기반이 비우므로 따로 비우지 않는다(T002, T005)
 
 **Checkpoint**: T003, T004, T007과 기존 서버 테스트가 모두 통과하고 서버가 `local`로 뜬다.
 
@@ -57,21 +57,21 @@ description: "008 예약 구현 작업 목록"
 
 **Independent Test**: 준비된 공개 프로그램에 손님이 신청하면 자동 확정은 `CONFIRMED`, 승인 방식은 `REQUESTED`이고 `GET /api/bookings`에 나온다.
 
-**구현 브랜치**: `feat/008-server-booking`
+**구현 브랜치**: `feat/spec-008-server-booking`
 
 ### Tests for US1 (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T009 [P] [US1] 신청 테스트 `{test}booking/guest/BookingRequestApiTest.java`: quickstart 1장의 "신청", "인원", "활성 예약은 하나", "신청할 수 없는 일정", "가격 기록"(인원 줄이기 제외) 행. research R3의 순서대로 처음 걸린 이유를 답하고, `GET /api/booking-form`도 같은 코드로 답한다
-- [ ] T010 [P] [US1] 정원 동시 신청 테스트 `{test}booking/guest/BookingCapacityConcurrencyTest.java`: 정원 10인 일정에 손님 30명이 1~3명씩 동시에 신청해도 활성 인원의 합이 10 이하. 잔여석 1에 두 명이면 하나만 성공. 같은 손님의 동시 두 번은 하나만 생기고 다른 하나는 `BOOKING_DUPLICATED`와 먼저 생긴 예약의 ID(FR-002, FR-003, SC-002)
-- [ ] T011 [P] [US1] 손님 조회 테스트 `{test}booking/guest/MyBookingApiTest.java`: 탭마다 15건, 같은 첫 회차 시각, 이어 부르는 사이의 새 예약(quickstart "손님 목록"). 상세의 항목이 contracts/booking-api.md 1장과 같고, `host`는 확정됨일 때만 있다. 남의 예약은 404. 삭제 표시된 프로그램은 `deleted`가 참(FR-011, 005 FR-005, 006 FR-010)
-- [ ] T012 [P] [US1] 권한 테스트 `{test}booking/BookingAccessTest.java`: 손님 API 전부에 로그인하지 않은 요청과 운영자는 401. 뒤의 Phase는 API를 만들기 전에 이 테스트의 목록에 먼저 더한다. T019와 T024가 그 일을 한다(시나리오 1-4, 001 SC-001)
+- [X] T009 [P] [US1] 신청 테스트 `{test}booking/guest/BookingRequestApiTest.java`: quickstart 1장의 "신청", "인원", "활성 예약은 하나", "신청할 수 없는 일정", "가격 기록"(인원 줄이기 제외) 행. research R3의 순서대로 처음 걸린 이유를 답하고, `GET /api/booking-form`도 같은 코드로 답한다
+- [X] T010 [P] [US1] 정원 동시 신청 테스트 `{test}booking/guest/BookingCapacityConcurrencyTest.java`: 정원 10인 일정에 손님 30명이 1~3명씩 동시에 신청해도 활성 인원의 합이 10 이하. 잔여석 1에 두 명이면 하나만 성공. 같은 손님의 동시 두 번은 하나만 생기고 다른 하나는 `BOOKING_DUPLICATED`와 먼저 생긴 예약의 ID(FR-002, FR-003, SC-002)
+- [X] T011 [P] [US1] 손님 조회 테스트 `{test}booking/guest/MyBookingApiTest.java`: 탭마다 15건, 같은 첫 회차 시각, 이어 부르는 사이의 새 예약(quickstart "손님 목록"). 상세의 항목이 contracts/booking-api.md 1장과 같고, `host`는 확정됨일 때만 있다. 남의 예약은 404. 삭제 표시된 프로그램은 `deleted`가 참(FR-011, 005 FR-005, 006 FR-010)
+- [X] T012 [P] [US1] 권한 테스트 `{test}booking/BookingAccessTest.java`: 손님 API 전부에 로그인하지 않은 요청과 운영자는 401. 뒤의 Phase는 API를 만들기 전에 이 테스트의 목록에 먼저 더한다. T019와 T024가 그 일을 한다(시나리오 1-4, 001 SC-001)
 
 ### Implementation for US1
 
-- [ ] T013 [US1] 신청 조건 `{main}booking/guest/BookingEligibility.java`: research R3의 1~6번을 순서대로 확인하는 코드를 하나만 둔다. 손님에게 보이는지는 006의 `{main}program/GuestVisibility.java`에서 일정 조건을 뺀 부분을 쓴다(T006, T009)
-- [ ] T014 [US1] 신청 `{main}booking/guest/BookingRequestService.java`: R2의 순서로 잠그고, 조건을 확인하고, 예약과 이력 한 줄을 저장한다. 확정 방식에 따라 `CONFIRMED`나 `REQUESTED`와 자동 거절 기한을 적는다. 유일 제약 위반(`ConstraintViolations`)도 `BOOKING_DUPLICATED`로 답한다(T007, T010, T013, FR-004, FR-013)
-- [ ] T015 [US1] 손님 조회 `{main}booking/guest/MyBookingQuery.java`(QueryDSL, 탭별 커서는 research R12)와 `MyBookingDetail.java`. 사유는 마지막 상태 이력에서 읽고 `availableActions`를 계산한다. 비워진 사진, 주소, 준비물은 `null`이다(T011)
-- [ ] T016 [US1] `{main}booking/guest/BookingController.java`에 `GET /api/booking-form`, `POST /api/bookings`, `GET /api/bookings`, `GET /api/bookings/{id}`를 만든다(T012, T014, T015)
+- [X] T013 [US1] 신청 조건 `{main}booking/guest/BookingEligibility.java`: research R3의 1~6번을 순서대로 확인하는 코드를 하나만 둔다. 손님에게 보이는지는 006의 `{main}program/GuestVisibility.java`에서 일정 조건을 뺀 부분을 쓴다(T006, T009)
+- [X] T014 [US1] 신청 `{main}booking/guest/BookingRequestService.java`: R2의 순서로 잠그고, 조건을 확인하고, 예약과 이력 한 줄을 저장한다. 확정 방식에 따라 `CONFIRMED`나 `REQUESTED`와 자동 거절 기한을 적는다. 유일 제약 위반(`ConstraintViolations`)도 `BOOKING_DUPLICATED`로 답한다(T007, T010, T013, FR-004, FR-013)
+- [X] T015 [US1] 손님 조회 `{main}booking/guest/MyBookingQuery.java`(QueryDSL, 탭별 커서는 research R12)와 `MyBookingDetail.java`. 사유는 마지막 상태 이력에서 읽고 `availableActions`를 계산한다. 비워진 사진, 주소, 준비물은 `null`이다(T011)
+- [X] T016 [US1] `{main}booking/guest/BookingController.java`에 `GET /api/booking-form`, `POST /api/bookings`, `GET /api/bookings`, `GET /api/bookings/{id}`를 만든다(T012, T014, T015)
 
 **Checkpoint**: T009~T012가 통과한다.
 
@@ -83,20 +83,20 @@ description: "008 예약 구현 작업 목록"
 
 **Independent Test**: 호스트가 신청을 확정하면 손님 상세가 `CONFIRMED`이고, 다른 호스트에게는 404다.
 
-**구현 브랜치**: `feat/008-server-booking`
+**구현 브랜치**: `feat/spec-008-server-booking`
 
 ### Tests for US2 (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T017 [P] [US2] 처리 테스트 `{test}booking/host/HostBookingActionTest.java`: quickstart 1장의 "확정과 거절", "호스트 취소", "노쇼" 행. 사유는 "앞뒤 공백을 빼고 1~500자". 정지된 호스트도 모두 할 수 있다(FR-004, FR-010, FR-014, 005 FR-003)
-- [ ] T018 [P] [US2] 여러 건 확정 테스트 `{test}booking/host/BookingBulkConfirmTest.java`: quickstart "여러 건 확정" 행. 한 건이 실패해도 나머지는 확정된다(FR-004, research R11)
-- [ ] T019 [P] [US2] 호스트 조회 테스트 `{test}booking/host/HostBookingListTest.java`: quickstart "호스트 목록", "예약자 정보", "소유 범위"(손님이 남의 예약을 처리하는 것은 T024) 행. 기간이 있는데 `dateBasis`가 없으면 400. 처리 대기 건수, `rejectDueSoon`과 `confirmable`, `filter-options`(삭제한 프로그램 포함, 남의 `programId`면 빈 `schedules`)를 확인한다. 같은 예약의 번호가 손님과 호스트 응답에서 같다. `{test}booking/BookingAccessTest.java`에 호스트 API 전부를 더한다. 로그인하지 않으면 401, 호스트가 아닌 회원은 403이다(FR-011, FR-012)
+- [X] T017 [P] [US2] 처리 테스트 `{test}booking/host/HostBookingActionTest.java`: quickstart 1장의 "확정과 거절", "호스트 취소", "노쇼" 행. 사유는 "앞뒤 공백을 빼고 1~500자". 정지된 호스트도 모두 할 수 있다(FR-004, FR-010, FR-014, 005 FR-003)
+- [X] T018 [P] [US2] 여러 건 확정 테스트 `{test}booking/host/BookingBulkConfirmTest.java`: quickstart "여러 건 확정" 행. 한 건이 실패해도 나머지는 확정된다(FR-004, research R11)
+- [X] T019 [P] [US2] 호스트 조회 테스트 `{test}booking/host/HostBookingListTest.java`: quickstart "호스트 목록", "예약자 정보", "소유 범위"(손님이 남의 예약을 처리하는 것은 T024) 행. 기간이 있는데 `dateBasis`가 없으면 400. 처리 대기 건수, `rejectDueSoon`과 `confirmable`, `filter-options`(삭제한 프로그램 포함, 남의 `programId`면 빈 `schedules`)를 확인한다. 같은 예약의 번호가 손님과 호스트 응답에서 같다. `{test}booking/BookingAccessTest.java`에 호스트 API 전부를 더한다. 로그인하지 않으면 401, 호스트가 아닌 회원은 403이다(FR-011, FR-012)
 
 ### Implementation for US2
 
-- [ ] T020 [US2] 처리 `{main}booking/host/HostBookingService.java`: 확정, 거절, 취소, 노쇼 표시와 철회. 예약 한 건을 바꾸는 공개 메서드 하나가 트랜잭션 하나이고 이력을 함께 남긴다. 확정은 프로그램을 공유 잠금한다(T006, T017, research R2, R5)
-- [ ] T021 [US2] 여러 건 확정 `{main}booking/host/BookingBulkConfirmService.java`: 겹친 ID를 빼고 ID 순서로 T020의 확정을 한 건씩 부른다. 1~50개만 받고 확정한 수와 건너뛴 수를 준다(T018, T020)
-- [ ] T022 [US2] 호스트 조회 `{main}booking/host/HostBookingQuery.java`(QueryDSL)와 `HostBookingDetail.java`: 목록, 처리 대기 건수, 고를 프로그램과 일정, 상세. 검색어와 기본 정렬은 research R11을 따른다(T019)
-- [ ] T023 [US2] `{main}booking/host/HostBookingController.java`에 contracts/booking-api.md 2장의 API 10개를 만든다(T019, T021, T022)
+- [X] T020 [US2] 처리 `{main}booking/host/HostBookingService.java`: 확정, 거절, 취소, 노쇼 표시와 철회. 예약 한 건을 바꾸는 공개 메서드 하나가 트랜잭션 하나이고 이력을 함께 남긴다. 확정은 프로그램을 공유 잠금한다(T006, T017, research R2, R5)
+- [X] T021 [US2] 여러 건 확정 `{main}booking/host/BookingBulkConfirmService.java`: 겹친 ID를 빼고 ID 순서로 T020의 확정을 한 건씩 부른다. 1~50개만 받고 확정한 수와 건너뛴 수를 준다(T018, T020)
+- [X] T022 [US2] 호스트 조회 `{main}booking/host/HostBookingQuery.java`(QueryDSL)와 `HostBookingDetail.java`: 목록, 처리 대기 건수, 고를 프로그램과 일정, 상세. 검색어와 기본 정렬은 research R11을 따른다(T019)
+- [X] T023 [US2] `{main}booking/host/HostBookingController.java`에 contracts/booking-api.md 2장의 API 10개를 만든다(T019, T021, T022)
 
 **Checkpoint**: T017~T019가 통과한다.
 
@@ -108,19 +108,19 @@ description: "008 예약 구현 작업 목록"
 
 **Independent Test**: 취소하면 잔여석이 늘고, 시계를 기한으로 옮겨 작업을 부르면 신청됨은 거절되고 확정됨은 완료된다.
 
-**구현 브랜치**: `feat/008-server-booking`
+**구현 브랜치**: `feat/spec-008-server-booking`
 
 ### Tests for US3 (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T024 [P] [US3] 손님 취소와 인원 줄이기 테스트 `{test}booking/guest/BookingChangeApiTest.java`: quickstart 1장의 "손님 취소", "동시에 취소", "인원 줄이기", "이력" 행과 "가격 기록"의 인원 줄이기. 기타 글은 "앞뒤 공백을 빼고 100자까지"이고 `OTHER`가 아닌데 글이 있으면 400. 남의 예약의 취소와 인원 줄이기는 404이고 아무것도 바뀌지 않는다. `{test}booking/BookingAccessTest.java`에 두 API를 더한다(FR-006, FR-015, SC-004)
-- [ ] T025 [P] [US3] 작업 테스트 `{test}booking/job/BookingScheduleJobTest.java`: quickstart 1장의 "자동 거절", "완료", "작업의 실패와 겹침" 행. 작업은 직접 부른다(FR-005, FR-008, research R7)
-- [ ] T026 [P] [US3] 신청과 취소가 겹치는 테스트 `{test}booking/guest/BookingCancelConcurrencyTest.java`: 정원이 찬 일정에서 취소와 신청이 동시에 와도 정원을 넘지 않고 교착이 없다(FR-009, research R1)
+- [X] T024 [P] [US3] 손님 취소와 인원 줄이기 테스트 `{test}booking/guest/BookingChangeApiTest.java`: quickstart 1장의 "손님 취소", "동시에 취소", "인원 줄이기", "이력" 행과 "가격 기록"의 인원 줄이기. 기타 글은 "앞뒤 공백을 빼고 100자까지"이고 `OTHER`가 아닌데 글이 있으면 400. 남의 예약의 취소와 인원 줄이기는 404이고 아무것도 바뀌지 않는다. `{test}booking/BookingAccessTest.java`에 두 API를 더한다(FR-006, FR-015, SC-004)
+- [X] T025 [P] [US3] 작업 테스트 `{test}booking/job/BookingScheduleJobTest.java`: quickstart 1장의 "자동 거절", "완료", "작업의 실패와 겹침" 행. 작업은 직접 부른다(FR-005, FR-008, research R7)
+- [X] T026 [P] [US3] 신청과 취소가 겹치는 테스트 `{test}booking/guest/BookingCancelConcurrencyTest.java`: 정원이 찬 일정에서 취소와 신청이 동시에 와도 정원을 넘지 않고 교착이 없다(FR-009, research R1)
 
 ### Implementation for US3
 
-- [ ] T027 [US3] `{main}booking/guest/BookingChangeService.java`에 취소와 인원 줄이기를 만들고 `BookingController.java`에 API 2개를 더한다. 인원 줄이기는 상태, 기한, `version`, 인원 순서로 확인하고 저장된 가격으로 금액을 다시 계산한다(T024, T026, research R5)
-- [ ] T028 [US3] `{main}booking/job/BookingAutoTransition.java`(한 건을 잠그고 다시 확인해 바꾸는 메서드. 잠긴 행은 건너뛴다)와 `BookingScheduleJob.java`: 10분마다 ShedLock으로 한 번만 돈다. 주기는 `server/src/main/resources/application.yml`의 설정값이다. 실패하면 예약 ID만 로그에 남긴다(T025, research R7)
-- [ ] T029 [US3] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다. 새 API가 contracts/booking-api.md의 16개와 같은지 확인한다
+- [X] T027 [US3] `{main}booking/guest/BookingChangeService.java`에 취소와 인원 줄이기를 만들고 `BookingController.java`에 API 2개를 더한다. 인원 줄이기는 상태, 기한, `version`, 인원 순서로 확인하고 저장된 가격으로 금액을 다시 계산한다(T024, T026, research R5)
+- [X] T028 [US3] `{main}booking/job/BookingAutoTransition.java`(한 건을 잠그고 다시 확인해 바꾸는 메서드. 잠긴 행은 건너뛴다)와 `BookingScheduleJob.java`: 10분마다 ShedLock으로 한 번만 돈다. 주기는 `server/src/main/resources/application.yml`의 설정값이다. 실패하면 예약 ID만 로그에 남긴다(T025, research R7)
+- [X] T029 [US3] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다. 새 API가 contracts/booking-api.md의 16개와 같은지 확인한다
 
 **Checkpoint**: T024~T026과 기존 서버 테스트가 모두 통과한다. 화면 없이 신청부터 완료까지 API로 된다.
 
@@ -132,7 +132,7 @@ description: "008 예약 구현 작업 목록"
 
 **Independent Test**: 예약이 있는 일정을 취소하면 활성 예약이 모두 호스트 취소가 되고, C-02·C-03 API의 잔여석이 예약에 따라 바뀐다.
 
-**구현 브랜치**: `feat/008-server-links`
+**구현 브랜치**: `feat/spec-008-server-links`
 
 ### Tests for 단위 B (먼저 쓰고 실패를 확인한다) ⚠️
 
@@ -162,7 +162,7 @@ description: "008 예약 구현 작업 목록"
 
 **Independent Test**: 자동 확정 프로그램에 신청해 C-06에서 확정됨을 보고, 인원을 줄인 뒤 취소한다.
 
-**구현 브랜치**: `feat/008-web-guest`
+**구현 브랜치**: `feat/spec-008-web-guest`
 
 ### Tests for 단위 C ⚠️
 
@@ -190,7 +190,7 @@ description: "008 예약 구현 작업 목록"
 
 **Independent Test**: 처리 대기 두 건을 골라 확정하고, 다른 한 건을 사유를 적어 거절한다.
 
-**구현 브랜치**: `feat/008-web-host`
+**구현 브랜치**: `feat/spec-008-web-host`
 
 ### Tests for 단위 D ⚠️
 
@@ -217,7 +217,7 @@ description: "008 예약 구현 작업 목록"
 
 **Independent Test**: 웹에서 신청한 예약이 앱에 같은 상태로 보이고, 앱에서 취소하면 웹에도 취소로 보인다.
 
-**구현 브랜치**: `feat/008-app` (Phase 9와 10을 함께)
+**구현 브랜치**: `feat/spec-008-app` (Phase 9와 10을 함께)
 
 ### Tests for 단위 E ⚠️
 
@@ -252,11 +252,11 @@ description: "008 예약 구현 작업 목록"
 
 | 단위 | 브랜치 | 포함 | 시작 조건 |
 |---|---|---|---|
-| A 서버 예약 | `feat/008-server-booking` | Phase 1~5 (T001~T029) | 006 단위 B, 005 단위 B 병합 |
-| B 서버 연결 | `feat/008-server-links` | Phase 6 (T030~T041) | 단위 A, 006 단위 C, 007 단위 B 병합 |
-| C 손님 웹 | `feat/008-web-guest` | Phase 7 (T042~T051) | 단위 B, 006 단위 E, 007 단위 D 병합 |
-| D 호스트 센터 | `feat/008-web-host` | Phase 8 (T052~T060) | 단위 C 병합 |
-| E 앱과 마무리 | `feat/008-app` | Phase 9~10 (T061~T070) | 단위 D, 004 단위 D, 007 단위 E 병합 |
+| A 서버 예약 | `feat/spec-008-server-booking` | Phase 1~5 (T001~T029) | 006 단위 B, 005 단위 B 병합 |
+| B 서버 연결 | `feat/spec-008-server-links` | Phase 6 (T030~T041) | 단위 A, 006 단위 C, 007 단위 B 병합 |
+| C 손님 웹 | `feat/spec-008-web-guest` | Phase 7 (T042~T051) | 단위 B, 006 단위 E, 007 단위 D 병합 |
+| D 호스트 센터 | `feat/spec-008-web-host` | Phase 8 (T052~T060) | 단위 C 병합 |
+| E 앱과 마무리 | `feat/spec-008-app` | Phase 9~10 (T061~T070) | 단위 D, 004 단위 D, 007 단위 E 병합 |
 
 - 단위 나누기는 2026-12-25에 사용자가 확인했다.
 - 단위는 A → B → C → D → E 순서로 진행한다. 구현 브랜치는 이 문서가 develop에 병합된 뒤 만든다.
