@@ -34,7 +34,7 @@ public final class GuestVisibility {
     }
 
     /** {@code QProgramSchedule.programSchedule}이 그 프로그램의 예약 가능한 일정인지. 마감이 지났거나 정원이 찬 것도 포함한다 */
-    static BooleanExpression isUpcoming(Instant now) {
+    public static BooleanExpression isUpcoming(Instant now) {
         return programSchedule.programId.eq(program.id).and(programSchedule.cancelledAt.isNull())
                 .and(programSchedule.firstStartAt.gt(now));
     }
