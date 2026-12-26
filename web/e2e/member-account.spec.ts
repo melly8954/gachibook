@@ -1,48 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { newEmail, resetLink, signupCode } from './mailbox';
+import { newEmail, resetLink } from './mailbox';
+import { button, fillSignup, logIn, PASSWORD, signUp } from './members';
 
-const PASSWORD = 'Gachi-e2e-1!';
 const NEW_PASSWORD = 'Gachi-e2e-2!';
-
-const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-
-/** 가입 화면을 채우고 가입한다 */
-async function fillSignup(page: Page, email: string) {
-  await page.getByRole('textbox', { name: '이메일' }).fill(email);
-  await button(page, '코드 받기').click();
-  await page.getByRole('textbox', { name: '인증 코드' }).fill(await signupCode(email));
-  await expect(page.getByText('이메일을 인증했어요.')).toBeVisible();
-  await page.getByLabel(/^비밀번호(?! 확인)/).fill(PASSWORD);
-  await page.getByLabel(/^비밀번호 확인/).fill(PASSWORD);
-  await page.getByRole('textbox', { name: '이름' }).fill('김가치');
-  await page.getByRole('textbox', { name: '연락처' }).fill('010-1234-5678');
-  await expect(button(page, '가입하기')).toBeDisabled();
-  for (const name of ['만 14세 이상이에요', '이용약관 동의', '개인정보 수집·이용 동의']) {
-    await page.getByRole('checkbox', { name }).check();
-  }
-  await button(page, '가입하기').click();
-}
-
-async function signUp(page: Page): Promise<string> {
-  const email = newEmail();
-  await page.goto('/signup?next=%2Fme');
-  await fillSignup(page, email);
-  await expect(page).toHaveURL('/me');
-  await expect(page.getByText(email)).toBeVisible();
-  return email;
-}
 
 /** 회원 정보 수정(C-18)을 연다 */
 async function openEdit(page: Page) {
   await page.getByRole('link', { name: /김가치/ }).click();
   await expect(page).toHaveURL('/me/edit');
-}
-
-async function logIn(page: Page, email: string, password: string) {
-  await page.getByRole('textbox', { name: '이메일' }).fill(email);
-  await page.getByLabel('비밀번호').fill(password);
-  await button(page, '로그인').click();
 }
 
 test('로그인이 필요한 화면에서 로그인 화면을 거쳐 가입하면 원래 화면으로 돌아온다', async ({ page }) => {

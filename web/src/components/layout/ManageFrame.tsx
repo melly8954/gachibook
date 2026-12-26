@@ -18,11 +18,9 @@ type ManageFrameProps = {
 
 /** 호스트 센터와 관리자 콘솔의 뼈대. 데스크톱 전용이라 1280px보다 좁으면 가로로 스크롤한다 (ui-design 5·6장) */
 export function ManageFrame({ menu, topRight, children }: ManageFrameProps) {
-  const { name, home, login } = useArea();
+  const { name, home } = useArea();
   const pathname = usePathname();
   const isCurrent = (href: string) => pathname === href || (href !== home && pathname.startsWith(`${href}/`));
-
-  const isLogin = pathname === login;
   return (
     <div className="flex min-h-screen min-w-[1280px] flex-col">
       <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-divider bg-background px-6">
@@ -30,10 +28,10 @@ export function ManageFrame({ menu, topRight, children }: ManageFrameProps) {
           <span aria-hidden className="size-6 rounded-admin-control bg-primary-fill" />
           <span>{name}</span>
         </div>
-        {!isLogin && <div className="flex items-center gap-4">{topRight}</div>}
+        <div className="flex items-center gap-4">{topRight}</div>
       </header>
       <div className="flex flex-1">
-        {!isLogin && menu && (
+        {menu && (
           <nav aria-label={`${name} 메뉴`} className="w-[220px] shrink-0 border-r border-divider bg-background p-3 pt-4">
             {menu.map((group, index) => (
               <div key={group.label ?? index} className="mb-3">
