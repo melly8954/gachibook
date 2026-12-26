@@ -12,6 +12,8 @@ type ScreenHeaderProps = {
   title?: string;
   /** 휴대폰 폭에서 위쪽 바 없이 뒤로 가기만 둔다. 제목은 화면 낭독기에만 읽힌다 */
   bare?: boolean;
+  /** 휴대폰 폭의 하위 화면에서 위쪽 바 오른쪽에 두는 아이콘 버튼 */
+  action?: React.ReactNode;
 };
 
 /**
@@ -19,7 +21,7 @@ type ScreenHeaderProps = {
  *
  * 휴대폰 폭에서는 위쪽 바, 넓은 화면에서는 본문 위의 큰 제목이다. 휴대폰 폭의 탭 화면에는 설정, 그 밖에는 뒤로 가기를 보인다.
  */
-export function ScreenHeader({ title, bare = false }: ScreenHeaderProps) {
+export function ScreenHeader({ title, bare = false, action }: ScreenHeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const isTab = isTabPath(pathname);
@@ -49,10 +51,12 @@ export function ScreenHeader({ title, bare = false }: ScreenHeaderProps) {
         </h1>
       )}
       <div className="ml-auto size-12 shrink-0 md:hidden">
-        {isTab && (
+        {isTab ? (
           <Link href={SETTINGS_PATH} aria-label="설정" className="flex size-12 items-center justify-center">
             <Settings aria-hidden className="size-6" />
           </Link>
+        ) : (
+          action
         )}
       </div>
     </div>
