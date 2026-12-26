@@ -101,7 +101,7 @@ description: "007 프로그램 탐색 구현 작업 목록"
 - [X] T027 [P] [US1] 공통 함수 테스트를 먼저 쓴다: `packages/shared/src/format/dateRange.test.ts`(월요일, 토요일, 일요일, 연말의 "오늘", "이번 주말", "다음 주"), `packages/shared/src/program/recentSearches.test.ts`(맨 앞으로 옮기기, 공백 정리, 10개 제한, 하나·모두 지우기, 읽을 수 없는 값), `packages/shared/src/program/duration.test.ts`("50분", "2시간", "2시간 30분")(research R10, R11, contracts/screens.md 5장)
 - [X] T028 [P] [US1] 목록 부품 테스트 `web/src/components/list/CursorList.test.tsx`: 두 쪽에 같은 항목이 있으면 한 번만 보이고, 첫 쪽이 비어도 다음이 있으면 빈 안내 대신 이어 부른다(research R2, R4)
 - [X] T029 [P] [US1] 주소의 조건 테스트 `web/src/lib/program/searchParams.test.ts`: 여러 값, 기본값 빼기, 받을 수 없는 값 빼기, 다른 시·도를 고르면 시·군·구 비우기, 목록에 없는 카테고리·가격 구간·지역 빼기, 초기화는 정렬을 남김(contracts/screens.md 2장)
-- [ ] T030 [US1] Playwright `web/e2e/program-search.spec.ts`: 006 T052의 흐름으로 만든 프로그램으로 검색 → 필터(조건 표시, 하나씩 해제, 초기화) → 정렬 → 결과 없음. 조건 위의 결과 건수와 현재 정렬이 맞고, 아래로 내린 뒤 조건이나 정렬을 바꾸면 처음부터 보인다. 두 브라우저가 같은 DB에서 함께 돌므로 제목에 테스트마다 다른 낱말을 넣는다. 최근 검색어 다시 검색과 지우기. 조건을 바꾼 뒤 다른 화면에 다녀오면 조건과 보던 자리가 남는다. 저장이 막힌 브라우저에서도 검색은 된다(001 FR-008, FR-018, FR-019, quickstart 3장)
+- [X] T030 [US1] Playwright `web/e2e/program-search.spec.ts`: 006 T052의 흐름으로 만든 프로그램으로 검색 → 필터(조건 표시, 하나씩 해제, 초기화) → 정렬 → 결과 없음. 조건 위의 결과 건수와 현재 정렬이 맞고, 아래로 내린 뒤 조건이나 정렬을 바꾸면 처음부터 보인다. 두 브라우저가 같은 DB에서 함께 돌므로 제목에 테스트마다 다른 낱말을 넣는다. 최근 검색어 다시 검색과 지우기. 조건을 바꾼 뒤 다른 화면에 다녀오면 조건과 보던 자리가 남는다. 저장이 막힌 브라우저에서도 검색은 된다(001 FR-008, FR-018, FR-019, quickstart 3장)
 
 ### Implementation for 단위 C
 
