@@ -3,6 +3,8 @@ package com.gachibook.host.profile;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.gachibook.support.HostApiTestBase;
+import com.gachibook.support.TestImages;
+import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -93,6 +95,21 @@ class HostProfileApiTest extends HostApiTestBase {
 
         setProfileImage(host, null);
         assertThat(expectOk(host.get(PROFILE)).get("profileImage").isNull()).isTrue();
+    }
+
+    @Test
+    void 사진은_줄인_것의_주소와_크기로_준다() throws Exception {
+        JsonNode uploaded = expectCreated(sendFile("/api/host/images", "PROFILE", TestImages.encode("png", 2000, 1333),
+                request -> request.header("Authorization", "Bearer " + host.accessToken())));
+        setProfileImage(host, uploaded.get("imageId").asLong());
+
+        JsonNode attached = expectOk(host.get(PROFILE)).get("profileImage");
+        String url = attached.get("url").asString();
+        BufferedImage file = TestImages.decode(getFile(url).body());
+
+        assertThat(url).isEqualTo(uploaded.get("url").asString().replace(".png", "-800.jpg"));
+        assertThat(file.getWidth()).isEqualTo(800).isEqualTo(attached.get("width").asInt());
+        assertThat(file.getHeight()).isEqualTo(533).isEqualTo(attached.get("height").asInt());
     }
 
     @Test

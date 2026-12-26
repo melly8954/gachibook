@@ -112,6 +112,7 @@ class AdminHostApiTest extends HostApiTestBase {
         assertThat(detail.get("phone").asString()).isEqualTo("021234567");
         assertThat(detail.get("businessName").asString()).isEqualTo("흙과손 공방");
         assertThat(detail.at("/profileImage/imageId").asLong()).isEqualTo(image);
+        assertThat(detail.at("/profileImage/url").asString()).endsWith("-800.jpg");
         assertThat(detail.get("suspensions").valueStream().map(row -> row.get("action").asString()))
                 .containsExactly("RELEASED", "SUSPENDED");
         assertThat(detail.at("/suspensions/1").propertyNames())

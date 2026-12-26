@@ -16,6 +16,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
@@ -68,6 +70,52 @@ class ProfileImageCleanupTest extends HostApiTestBase {
         assertThat(unsavedFile).doesNotExist();
         assertThat(file(used)).exists();
         assertThat(file(program)).exists();
+    }
+
+    @Test
+    void 줄인_사진도_함께_지운다() throws Exception {
+        List<Path> all = allFiles(uploaded(host, "PROFILE"));
+        assertThat(all).allSatisfy(file -> assertThat(file).exists());
+        time.advance(Duration.ofHours(24));
+
+        job.run();
+
+        assertThat(images()).isEmpty();
+        assertThat(all).allSatisfy(file -> assertThat(file).doesNotExist());
+    }
+
+    @Test
+    void 줄인_사진을_만들지_않은_사진은_원본만_지운다() throws Exception {
+        long image = uploaded(host, "PROFILE");
+        List<Path> all = allFiles(image);
+        // 007 전에 올린 사진을 재현. 줄인 파일을 남겨 두어 건드리지 않는지 확인
+        jdbc.sql("update stored_image set resized = false where id = ?").param(image).update();
+        time.advance(Duration.ofHours(24));
+
+        job.run();
+
+        assertThat(images()).isEmpty();
+        assertThat(all.stream().map(Files::exists)).containsExactly(false, true, true);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 1, 2})
+    void 세_파일_중_하나를_지우지_못하면_다음_번에_모두_지운다(int failing) throws Exception {
+        long image = uploaded(host, "PROFILE");
+        List<Path> all = allFiles(image);
+        // 안에 파일이 있는 폴더는 지울 수 없음
+        Files.delete(all.get(failing));
+        Path inside = Files.createDirectories(all.get(failing)).resolve("a.txt");
+        Files.writeString(inside, "a");
+        time.advance(Duration.ofHours(24));
+
+        job.run();
+        assertThat(images()).containsExactly(image);
+
+        Files.delete(inside);
+        job.run();
+        assertThat(images()).isEmpty();
+        assertThat(all).allSatisfy(file -> assertThat(file).doesNotExist());
     }
 
     @Test
@@ -166,6 +214,14 @@ class ProfileImageCleanupTest extends HostApiTestBase {
 
     private List<Long> images() {
         return jdbc.sql("select id from stored_image order by id").query(Long.class).list();
+    }
+
+    /** 원본, 800px, 1,600px 순서 */
+    private List<Path> allFiles(long image) {
+        Path original = file(image);
+        String name = original.getFileName().toString().replace(".jpg", "");
+        return List.of(original, original.resolveSibling(name + "-800.jpg"),
+                original.resolveSibling(name + "-1600.jpg"));
     }
 
     private Path file(long image) {

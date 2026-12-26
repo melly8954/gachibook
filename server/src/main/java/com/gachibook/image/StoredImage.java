@@ -38,6 +38,10 @@ public class StoredImage extends RecordEntity {
     @Column(nullable = false)
     private long uploaderId;
 
+    // 크기를 줄인 두 장을 함께 만들었는지. 파일 위치는 storageKey에서 정해진다 (007 research R8)
+    @Column(nullable = false)
+    private boolean resized;
+
     // 기록 데이터는 고치지 않는다는 규칙의 예외. 적으면 다음 정리 때 바로 지운다 (005 data-model 6장)
     private Instant deleteRequestedAt;
 
@@ -45,7 +49,7 @@ public class StoredImage extends RecordEntity {
     }
 
     StoredImage(String storageKey, ImagePurpose purpose, String contentType, long sizeBytes, int width,
-            int height, PrincipalType uploaderType, long uploaderId) {
+            int height, PrincipalType uploaderType, long uploaderId, boolean resized) {
         this.storageKey = storageKey;
         this.purpose = purpose;
         this.contentType = contentType;
@@ -54,6 +58,7 @@ public class StoredImage extends RecordEntity {
         this.height = height;
         this.uploaderType = uploaderType;
         this.uploaderId = uploaderId;
+        this.resized = resized;
     }
 
     public String getStorageKey() {
@@ -70,6 +75,10 @@ public class StoredImage extends RecordEntity {
 
     public int getHeight() {
         return height;
+    }
+
+    public boolean isResized() {
+        return resized;
     }
 
     public PrincipalType getUploaderType() {

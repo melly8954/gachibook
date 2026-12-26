@@ -29,9 +29,9 @@ description: "007 프로그램 탐색 구현 작업 목록"
 
 **Purpose**: 줄인 사진을 만들었는지 적을 열을 더한다. 서버의 새 의존성은 없다.
 
-**구현 브랜치**: `feat/007-server-images` (Phase 1~2를 함께. 005 단위 B가 develop에 병합된 뒤 시작한다)
+**구현 브랜치**: `feat/spec-007-server-images` (Phase 1~2를 함께. 005 단위 B가 develop에 병합된 뒤 시작한다)
 
-- [ ] T001 마이그레이션 `server/src/main/resources/db/migration/V<다음>__stored_image_resized.sql`과 `{main}image/StoredImage.java`에 `resized`(`boolean`, 기본 `false`)를 더한다. 이미 있는 행은 `false`로 남는다(data-model 2장)
+- [X] T001 마이그레이션 `server/src/main/resources/db/migration/V<다음>__stored_image_resized.sql`과 `{main}image/StoredImage.java`에 `resized`(`boolean`, 기본 `false`)를 더한다. 이미 있는 행은 `false`로 남는다(data-model 2장)
 
 ---
 
@@ -39,11 +39,11 @@ description: "007 프로그램 탐색 구현 작업 목록"
 
 **Purpose**: 카드, 상세, 링크 미리보기가 쓸 줄인 사진을 만들고 정리한다(research R8).
 
-- [ ] T002 [P] 줄인 사진 테스트 `{test}image/ImageResizeTest.java`를 먼저 쓴다: `PROGRAM`과 `PROFILE`에 JPG, 투명한 PNG, WEBP, 세로 사진, 방향 정보가 있는 JPG를 올리면 긴 변이 800px, 1,600px인 JPG 두 장이 `<원본 위치에서 확장자를 뺀 값>-800.jpg`, `-1600.jpg`로 저장되고 `resized`가 참이다. 투명한 곳은 흰색이다. 작은 사진은 키우지 않는다. 구한 가로·세로가 실제 파일과 같다. `BANNER`는 만들지 않는다. 원본의 형식과 올리기 응답은 그대로다
-- [ ] T003 [P] 사진 지우기 테스트를 `{test}host/profile/ProfileImageCleanupTest.java`에 먼저 더한다. 006 T046이 먼저 병합됐으면 `{test}program/ProgramImageCleanupTest.java`에도 더한다: `resized`가 참이면 세 파일이, 거짓이면 원본이 지워진다. 셋 중 하나를 지우다 실패하면 다음 번에 모두 지워진다(005 research R9)
-- [ ] T004 크기 줄이기 `{main}image/ImageProcessor.java`와 `ImageResizer.java`: 사진을 한 번만 풀어 원본과 두 장을 만든다. 품질 0.85, 투명은 흰 바탕이다. 가로·세로를 구하는 함수 하나를 만들기와 주소 고르기가 함께 쓴다(T001, T002)
-- [ ] T005 저장과 주소 `{main}image/ImageUploadService.java`와 `ImageFiles.java`: 세 파일을 모두 저장한 뒤 DB에 남긴다. `ImageFiles`에 크기별 주소와 가로·세로(`resized`가 거짓이면 원본의 것), 사진 한 장의 파일 모두 지우기를 둔다(T004)
-- [ ] T006 `{main}host/profile/ProfileImageCleanup.java`가 `ImageFiles`로 지우게 하고, 호스트 프로필 API의 사진 주소를 800px로 바꾼다. 006 T046이 먼저 병합됐으면 고칠 파일은 `{main}image/ImageCleanup.java`이고 `PROGRAM` 사진도 함께 된다. 나중이면 006 T046이 `ImageFiles`를 쓴다(T003, T005)
+- [X] T002 [P] 줄인 사진 테스트 `{test}image/ImageResizeTest.java`를 먼저 쓴다: `PROGRAM`과 `PROFILE`에 JPG, 투명한 PNG, WEBP, 세로 사진, 방향 정보가 있는 JPG를 올리면 긴 변이 800px, 1,600px인 JPG 두 장이 `<원본 위치에서 확장자를 뺀 값>-800.jpg`, `-1600.jpg`로 저장되고 `resized`가 참이다. 투명한 곳은 흰색이다. 작은 사진은 키우지 않는다. 구한 가로·세로가 실제 파일과 같다. `BANNER`는 만들지 않는다. 원본의 형식과 올리기 응답은 그대로다
+- [X] T003 [P] 사진 지우기 테스트를 `{test}host/profile/ProfileImageCleanupTest.java`에 먼저 더한다. 006 T046이 먼저 병합됐으면 `{test}program/ProgramImageCleanupTest.java`에도 더한다: `resized`가 참이면 세 파일이, 거짓이면 원본이 지워진다. 셋 중 하나를 지우다 실패하면 다음 번에 모두 지워진다(005 research R9)
+- [X] T004 크기 줄이기 `{main}image/ImageProcessor.java`와 `ImageResizer.java`: 사진을 한 번만 풀어 원본과 두 장을 만든다. 품질 0.85, 투명은 흰 바탕이다. 가로·세로를 구하는 함수 하나를 만들기와 주소 고르기가 함께 쓴다(T001, T002)
+- [X] T005 저장과 주소 `{main}image/ImageUploadService.java`와 `ImageFiles.java`: 세 파일을 모두 저장한 뒤 DB에 남긴다. `ImageFiles`에 크기별 주소와 가로·세로(`resized`가 거짓이면 원본의 것), 사진 한 장의 파일 모두 지우기를 둔다(T004)
+- [X] T006 `{main}host/profile/ProfileImageCleanup.java`가 `ImageFiles`로 지우게 하고, 호스트 프로필 API의 사진 주소를 800px로 바꾼다. 006 T046이 먼저 병합됐으면 고칠 파일은 `{main}image/ImageCleanup.java`이고 `PROGRAM` 사진도 함께 된다. 나중이면 006 T046이 `ImageFiles`를 쓴다(T003, T005)
 
 **Checkpoint**: T002, T003과 기존 서버 테스트가 모두 통과한다.
 
@@ -55,7 +55,7 @@ description: "007 프로그램 탐색 구현 작업 목록"
 
 **Independent Test**: 공개·비공개·일정 없는 프로그램을 두고 로그인 없이 목록을 부르면 시작 전 일정이 있는 공개 프로그램만 가까운 일정순으로 나오고, 상세에 일정별 회차 일시와 잔여석이 있다.
 
-**구현 브랜치**: `feat/007-server-search`
+**구현 브랜치**: `feat/spec-007-server-search`
 
 - [ ] T007 [US1] 시험(research R2): 첫 회차 시작에서 `booking_close_hours`시간을 뺀 시각을 QueryDSL 템플릿의 Hibernate 시각 계산식으로 비교할 수 있는지 `{test}program/search/CloseTimeExpressionTest.java`로 확인한다. 안 되면 그 부분만 PostgreSQL 함수로 바꾸고 결과를 `specs/007-program-search/research.md` R2에 적는다
 - [ ] T008 [US1] `{main}common/response/ErrorCode.java`에 `PROGRAM_UNAVAILABLE`(404, `details.categoryId`)을 더하고, `{main}common/security/PublicApis.java`에 `GET /api/programs`, `GET /api/programs/{id}`, `GET /api/program-regions`를 근거 주석과 함께 더한다(contracts/program-search-api.md)
@@ -94,7 +94,7 @@ description: "007 프로그램 탐색 구현 작업 목록"
 
 **Independent Test**: 실제 서버에서 "목공 원데이"로 찾고 필터와 정렬을 바꾸면 결과와 주소가 함께 바뀌고, 새로 고쳐도 같은 조건이 남는다.
 
-**구현 브랜치**: `feat/007-web-list`
+**구현 브랜치**: `feat/spec-007-web-list`
 
 ### Tests for 단위 C ⚠️
 
@@ -122,7 +122,7 @@ description: "007 프로그램 탐색 구현 작업 목록"
 
 **Independent Test**: 목록에서 카드를 눌러 상세를 열면 일정별 회차와 남은 자리, 주소가 보이고, 수집기 이름으로 받은 첫 HTML에 제목, 사진, 가격과 지역이 있다.
 
-**구현 브랜치**: `feat/007-web-detail`
+**구현 브랜치**: `feat/spec-007-web-detail`
 
 - [ ] T037 [US1] 시험(research R7): 사용자가 받은 카카오 JavaScript 키로 `localhost`, PC의 IP로 연 웹, Android 실기기의 웹뷰에서 지도와 주소 검색이 되는지, 주소 검색이 어느 한도에 집계되는지, Next.js 개발 서버가 PC의 IP로 연 요청을 막는지(`allowedDevOrigins`) 확인한다. 웹뷰는 `mobile/`에서 임시 화면으로 보고 커밋하지 않는다. 결과를 `specs/007-program-search/research.md` R7에 적는다. 앱에서 안 되면 T044, T045, T056을 멈추고 사용자와 다시 정한다. 키는 문서와 커밋에 남기지 않는다. 카카오톡 링크 미리보기 수집기의 이름(User-Agent)도 카카오의 공식 문서에서 확인해 R12에 적는다. 찾지 못하면 그렇게 적고, T041은 일반 수집기로만 시험하며 카카오톡은 배포한 뒤에 확인한다
 
@@ -154,7 +154,7 @@ description: "007 프로그램 탐색 구현 작업 목록"
 
 **Independent Test**: Android 실기기에서 로그인하지 않고 검색 → 필터 → 상세 → 공유가 이어진다.
 
-**구현 브랜치**: `feat/007-mobile` (Phase 6과 7을 함께)
+**구현 브랜치**: `feat/spec-007-mobile` (Phase 6과 7을 함께)
 
 ### Tests for 단위 E ⚠️
 
@@ -189,11 +189,11 @@ description: "007 프로그램 탐색 구현 작업 목록"
 
 | 단위 | 브랜치 | 포함 | 시작 조건 |
 |---|---|---|---|
-| A 작은 사진 | `feat/007-server-images` | Phase 1~2 (T001~T006) | 005 단위 B 병합 |
-| B 서버 조회 | `feat/007-server-search` | Phase 3 (T007~T026) | 단위 A, 006 단위 B 병합 |
-| C 웹 목록·검색 | `feat/007-web-list` | Phase 4 (T027~T036) | 단위 B, 006 단위 D 병합 |
-| D 웹 상세·지도·미리보기 | `feat/007-web-detail` | Phase 5 (T037~T049) | 단위 C 병합. T037은 카카오 키와 Android 실기기 필요 |
-| E 앱 화면 | `feat/007-mobile` | Phase 6~7 (T050~T059) | 단위 D 병합 |
+| A 작은 사진 | `feat/spec-007-server-images` | Phase 1~2 (T001~T006) | 005 단위 B 병합 |
+| B 서버 조회 | `feat/spec-007-server-search` | Phase 3 (T007~T026) | 단위 A, 006 단위 B 병합 |
+| C 웹 목록·검색 | `feat/spec-007-web-list` | Phase 4 (T027~T036) | 단위 B, 006 단위 D 병합 |
+| D 웹 상세·지도·미리보기 | `feat/spec-007-web-detail` | Phase 5 (T037~T049) | 단위 C 병합. T037은 카카오 키와 Android 실기기 필요 |
+| E 앱 화면 | `feat/spec-007-mobile` | Phase 6~7 (T050~T059) | 단위 D 병합 |
 
 - 단위 나누기는 2026-12-25에 사용자가 확인했다.
 - 단위는 A → B → C → D → E 순서로 진행한다. 구현 브랜치는 이 문서가 develop에 병합된 뒤 만든다.

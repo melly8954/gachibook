@@ -1,6 +1,6 @@
 package com.gachibook.host.profile;
 
-import com.gachibook.common.storage.FileStorage;
+import com.gachibook.image.ImageFiles;
 import com.gachibook.image.StoredImage;
 import com.gachibook.image.StoredImageRepository;
 import java.util.Optional;
@@ -13,12 +13,12 @@ public class ProfileImageCleanup {
 
     private final StoredImageRepository images;
     private final HostRepository hosts;
-    private final FileStorage storage;
+    private final ImageFiles files;
 
-    public ProfileImageCleanup(StoredImageRepository images, HostRepository hosts, FileStorage storage) {
+    public ProfileImageCleanup(StoredImageRepository images, HostRepository hosts, ImageFiles files) {
         this.images = images;
         this.hosts = hosts;
-        this.storage = storage;
+        this.files = files;
     }
 
     /** 행과 파일 삭제. 그 사이에 프로필에 붙었거나 이미 지웠으면 아무것도 하지 않는다 */
@@ -32,6 +32,6 @@ public class ProfileImageCleanup {
         images.delete(image.get());
         // 파일은 되돌릴 수 없으므로 DB가 삭제를 받아들인 뒤에 지움. 파일을 지우지 못하면 행도 되돌려 다음 번에 다시 함
         images.flush();
-        storage.delete(image.get().getStorageKey());
+        files.delete(image.get());
     }
 }
