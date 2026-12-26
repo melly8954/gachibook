@@ -76,6 +76,9 @@ const BACKGROUNDS = [
 /** 표시 순서(0부터)에 맞는 카테고리 바탕색 클래스 */
 export const categoryBackground = (index: number) => BACKGROUNDS[index % BACKGROUNDS.length];
 
+/** 대체 이미지처럼 아이콘 자체를 받는 부품에 넘길 카테고리 아이콘 */
+export const categoryIcon = (name: CategoryIconName): LucideIcon => ICONS[name].Icon;
+
 /** 카테고리 아이콘. 늘 카테고리 이름과 함께 쓰므로 화면 낭독기에는 읽히지 않는다 */
 export function CategoryIcon({ name, className = 'size-5' }: { name: CategoryIconName; className?: string }) {
   const { Icon } = ICONS[name];

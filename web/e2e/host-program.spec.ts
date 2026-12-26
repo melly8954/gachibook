@@ -1,49 +1,7 @@
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { apply, approve, newActivityName, openAdmin } from './hosts';
-import { button, pngFile, signUp } from './members';
-
-/** 승인된 새 호스트로 프로그램 목록을 연다 */
-async function openPrograms(page: Page, browser: Browser) {
-  const activityName = newActivityName();
-  await signUp(page);
-  await apply(page, activityName);
-  const admin = await openAdmin(browser);
-  await approve(admin, activityName);
-  await admin.context().close();
-  await page.goto('/host');
-  await page.getByRole('link', { name: '프로그램', exact: true }).click();
-  await expect(page).toHaveURL('/host/programs');
-}
-
-const field = (page: Page, name: string) => page.getByRole('textbox', { name: new RegExp(`^${name}`) });
-const choose = (page: Page, name: string) => page.getByText(name, { exact: true }).click();
-
-/** 제목만 넣어 저장한다 */
-async function createDraft(page: Page, title: string) {
-  await page.getByRole('link', { name: '프로그램 등록' }).first().click();
-  // 목록에도 제목 칸이 있어 등록 화면이 열린 뒤에 채움
-  await expect(page.getByRole('heading', { name: '프로그램 등록' })).toBeVisible();
-  await field(page, '제목').fill(title);
-  await button(page, '저장').click();
-  await expect(page).toHaveURL(/\/host\/programs\/\d+$/);
-  await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
-}
-
-async function pickAddress(page: Page) {
-  await button(page, '주소 검색').click();
-  const dialog = page.getByRole('dialog', { name: '주소 검색' });
-  await dialog.getByRole('textbox').fill('세종대로 110');
-  await dialog.getByRole('textbox').press('Enter');
-  await dialog.getByRole('button', { name: /서울특별시 중구 세종대로 110/ }).click();
-  await expect(field(page, '주소')).toHaveValue('서울특별시 중구 세종대로 110');
-  await expect(field(page, '상세 주소')).toBeFocused();
-}
-
-/** KST로 오늘부터 며칠 뒤의 날짜 */
-const dayAfter = (days: number) => new Date(Date.now() + (9 + days * 24) * 3_600_000).toISOString().slice(0, 10);
-
-const row = (page: Page, text: string) => page.getByRole('row').filter({ hasText: text });
+import { button, pngFile } from './members';
+import { choose, createDraft, dayAfter, field, openPrograms, pickAddress, row } from './programs';
 
 test('등록한 프로그램의 빠진 항목을 채워 공개하고, 과정형 일정을 등록하면 손님에게 보인다', async ({ page, browser }) => {
   test.setTimeout(120_000);
