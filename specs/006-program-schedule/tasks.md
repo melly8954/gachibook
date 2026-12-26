@@ -155,21 +155,21 @@ description: "006 프로그램·일정 구현 작업 목록"
 
 ### Tests for 단위 D ⚠️
 
-- [ ] T049 [P] [US1] H-04 테스트 `web/src/components/program/ProgramForm.test.tsx`: 일정이 있으면 유형 잠금, 지금 카테고리가 목록에 없으면 "이름 (숨김)", `guestVisibility`마다 "손님에게 보임"·"카테고리 숨김"·"예약 가능한 일정 없음", 빠진 항목은 칸마다 보이고 첫 칸으로 이동. 운영자 비공개와 정지 중에는 "공개하기"를 누를 수 없고 사유가 보인다. 주소 확인이 503이면 입력이 남는다(spec H-04, contracts/screens.md 2장)
-- [ ] T050 [P] [US1] H-06 테스트 `web/src/components/program/ScheduleForm.test.tsx`: 단회형은 회차 칸 하나, 과정형은 2개부터 더하고 뺀다. 소요 시간으로 끝 시각이 보인다. 복사하면 정원과 시각만 채워지고 날짜는 비어 있다(spec H-06)
-- [ ] T051 [P] [US1] 사진 순서 테스트 `web/src/components/image/ImagePicker.test.tsx`: 끌기와 키보드로 순서를 바꾸고 첫 번째에 "대표"가 보인다. 한 장만 받을 때는 순서 바꾸기가 없다(FR-001, research R8)
-- [ ] T052 [US1] Playwright `web/e2e/host-program.spec.ts`: 등록 → 빠진 항목 안내 → 주소와 사진 → 공개 → 과정형 일정 등록 → "손님에게 보임". 일정 복사, 정원 변경, 취소(사유), 탭 이동. 복제와 삭제, 막힌 삭제의 안내. 002 T046의 실제 서버 환경과 `sample` 주소를 쓰고, 005 T051의 승인된 호스트를 만드는 흐름을 함께 쓴다(quickstart 3장)
+- [X] T049 [P] [US1] H-04 테스트 `web/src/components/program/ProgramForm.test.tsx`: 일정이 있으면 유형 잠금, 지금 카테고리가 목록에 없으면 "이름 (숨김)", `guestVisibility`마다 "손님에게 보임"·"카테고리 숨김"·"예약 가능한 일정 없음", 빠진 항목은 칸마다 보이고 첫 칸으로 이동. 운영자 비공개와 정지 중에는 "공개하기"를 누를 수 없고 사유가 보인다. 주소 확인이 503이면 입력이 남는다(spec H-04, contracts/screens.md 2장)
+- [X] T050 [P] [US1] H-06 테스트 `web/src/components/program/ScheduleForm.test.tsx`: 단회형은 회차 칸 하나, 과정형은 2개부터 더하고 뺀다. 소요 시간으로 끝 시각이 보인다. 복사하면 정원과 시각만 채워지고 날짜는 비어 있다(spec H-06)
+- [X] T051 [P] [US1] 사진 순서 테스트 `web/src/components/image/ImagePicker.test.tsx`: 끌기와 키보드로 순서를 바꾸고 첫 번째에 "대표"가 보인다. 한 장만 받을 때는 순서 바꾸기가 없다(FR-001, research R8)
+- [X] T052 [US1] Playwright `web/e2e/host-program.spec.ts`: 등록 → 빠진 항목 안내 → 주소와 사진 → 공개 → 과정형 일정 등록 → "손님에게 보임". 일정 복사, 정원 변경, 취소(사유), 탭 이동. 복제와 삭제, 막힌 삭제의 안내. 002 T046의 실제 서버 환경과 `sample` 주소를 쓰고, 005 T051의 승인된 호스트를 만드는 흐름을 함께 쓴다(quickstart 3장)
 
 ### Implementation for 단위 D
 
-- [ ] T053 [P] [US1] `packages/shared/src/status/labels.ts`에 프로그램(작성 중, 공개, 비공개, 운영자 비공개)과 일정(예정, 예약 마감, 종료, 취소)을 더한다. 유형(단회형, 과정형), 난이도(입문, 초급, 중급, 고급), 확정 방식(자동 확정, 호스트 승인)의 이름도 여기에만 두고 007과 008이 함께 쓴다. "삭제됨"은 008·011이 더한다. 색은 `web/src/components/display/programStatusTone.ts`에 두고 ui-design 2장 "프로그램과 일정 상태 색"을 따른다(001 FR-014)
-- [ ] T054 [P] [US1] 가격 표시 테스트를 `packages/shared/src/format/format.test.ts`에 먼저 더하고 `packages/shared/src/format/price.ts`를 만들어 `index.ts`에 내보낸다: 0원은 "무료", 그 밖은 `formatMoney`(FR-009)
-- [ ] T055 [US1] `web/src/components/image/ImagePicker.tsx`에 순서 바꾸기와 "대표" 표시를 더한다. 여러 장일 때만 보인다. 005의 프로필 사진과 001의 e2e 화면은 그대로 돌아야 한다. 화면 참고: ui-design 8장, 시안 H-04(T051)
-- [ ] T056 [P] [US1] 주소 검색 창 `web/src/components/program/AddressDialog.tsx`: 검색, 페이지, 고르기. 고르면 도로명주소가 채워지고 상세 주소로 초점을 옮긴다. 결과 없음과 503을 안내한다. 화면 참고: ui-design 8장 확인 창(contracts/screens.md 2장)
-- [ ] T057 [US1] H-03 `web/src/app/host/(center)/programs/page.tsx`: 005의 호스트 센터 메뉴에 "프로그램"을 더한다. 조건과 표시 항목은 spec H-03이고 공개 상태인데 일정이 0개면 "예약 가능한 일정 없음"을, `categoryHidden`이면 "카테고리 숨김"을 보인다. 복제, 삭제(확인 창), 막힌 삭제의 안내, 정지 중에 막는 버튼. 화면 참고: ui-design 8장 표, 시안 H-03(차이는 contracts/screens.md 3장)(T053, T054)
-- [ ] T058 [US1] H-04 `web/src/app/host/(center)/programs/new/page.tsx`, `programs/[id]/page.tsx`와 `web/src/components/program/ProgramForm.tsx`: 저장, 공개(저장하지 않은 입력이 있으면 저장한 뒤 공개), 비공개로 바꾸기, 손님에게 보이는지 표시("카테고리 숨김" 포함), 이탈 경고, 동시 수정 안내. 상세 주소 칸 아래에 층과 호수를 적으라고 안내한다. 1회 최대 인원은 상한이 없으므로 "수 고르기"가 아니라 숫자 입력 칸으로 둔다. 처음 저장하면 주소를 바꾼다. 화면 참고: ui-design 8·9장, 시안 H-04(T049, T055, T056)
-- [ ] T059 [US1] H-05 `web/src/app/host/(center)/programs/[id]/schedules/page.tsx`: 예정·지난·취소 탭을 주소에 담는다. 정원 변경, 취소(005의 `ReasonDialog`), 삭제, 행마다 복사. `started`와 `status`로 보일 동작을 정한다. 유형이나 소요 시간이 없으면 H-04로 안내한다. 예약 수와 손님 안내는 두지 않는다. 화면 참고: ui-design 8장 표, 시안 H-05(T053, T057)
-- [ ] T060 [US1] H-06 `web/src/app/host/(center)/programs/[id]/schedules/new/page.tsx`, `schedules/[scheduleId]/page.tsx`와 `web/src/components/program/ScheduleForm.tsx`: `copyFrom`이면 정원과 시각을 채운다. 시작했거나 취소된 일정의 주소는 H-05로 보낸다. 이탈 경고와 동시 수정 안내를 둔다. 화면 참고: ui-design 8장, 시안 H-06(T050, T059)
+- [X] T053 [P] [US1] `packages/shared/src/status/labels.ts`에 프로그램(작성 중, 공개, 비공개, 운영자 비공개)과 일정(예정, 예약 마감, 종료, 취소)을 더한다. 유형(단회형, 과정형), 난이도(입문, 초급, 중급, 고급), 확정 방식(자동 확정, 호스트 승인)의 이름도 여기에만 두고 007과 008이 함께 쓴다. "삭제됨"은 008·011이 더한다. 색은 `web/src/components/display/programStatusTone.ts`에 두고 ui-design 2장 "프로그램과 일정 상태 색"을 따른다(001 FR-014)
+- [X] T054 [P] [US1] 가격 표시 테스트를 `packages/shared/src/format/format.test.ts`에 먼저 더하고 `packages/shared/src/format/price.ts`를 만들어 `index.ts`에 내보낸다: 0원은 "무료", 그 밖은 `formatMoney`(FR-009)
+- [X] T055 [US1] `web/src/components/image/ImagePicker.tsx`에 순서 바꾸기와 "대표" 표시를 더한다. 여러 장일 때만 보인다. 005의 프로필 사진과 001의 e2e 화면은 그대로 돌아야 한다. 화면 참고: ui-design 8장, 시안 H-04(T051)
+- [X] T056 [P] [US1] 주소 검색 창 `web/src/components/program/AddressDialog.tsx`: 검색, 페이지, 고르기. 고르면 도로명주소가 채워지고 상세 주소로 초점을 옮긴다. 결과 없음과 503을 안내한다. 화면 참고: ui-design 8장 확인 창(contracts/screens.md 2장)
+- [X] T057 [US1] H-03 `web/src/app/host/(center)/programs/page.tsx`: 005의 호스트 센터 메뉴에 "프로그램"을 더한다. 조건과 표시 항목은 spec H-03이고 공개 상태인데 일정이 0개면 "예약 가능한 일정 없음"을, `categoryHidden`이면 "카테고리 숨김"을 보인다. 복제, 삭제(확인 창), 막힌 삭제의 안내, 정지 중에 막는 버튼. 화면 참고: ui-design 8장 표, 시안 H-03(차이는 contracts/screens.md 3장)(T053, T054)
+- [X] T058 [US1] H-04 `web/src/app/host/(center)/programs/new/page.tsx`, `programs/[id]/page.tsx`와 `web/src/components/program/ProgramForm.tsx`: 저장, 공개(저장하지 않은 입력이 있으면 저장한 뒤 공개), 비공개로 바꾸기, 손님에게 보이는지 표시("카테고리 숨김" 포함), 이탈 경고, 동시 수정 안내. 상세 주소 칸 아래에 층과 호수를 적으라고 안내한다. 1회 최대 인원은 상한이 없으므로 "수 고르기"가 아니라 숫자 입력 칸으로 둔다. 처음 저장하면 주소를 바꾼다. 화면 참고: ui-design 8·9장, 시안 H-04(T049, T055, T056)
+- [X] T059 [US1] H-05 `web/src/app/host/(center)/programs/[id]/schedules/page.tsx`: 예정·지난·취소 탭을 주소에 담는다. 정원 변경, 취소(005의 `ReasonDialog`), 삭제, 행마다 복사. `started`와 `status`로 보일 동작을 정한다. 유형이나 소요 시간이 없으면 H-04로 안내한다. 예약 수와 손님 안내는 두지 않는다. 화면 참고: ui-design 8장 표, 시안 H-05(T053, T057)
+- [X] T060 [US1] H-06 `web/src/app/host/(center)/programs/[id]/schedules/new/page.tsx`, `schedules/[scheduleId]/page.tsx`와 `web/src/components/program/ScheduleForm.tsx`: `copyFrom`이면 정원과 시각을 채운다. 시작했거나 취소된 일정의 주소는 H-05로 보낸다. 이탈 경고와 동시 수정 안내를 둔다. 화면 참고: ui-design 8장, 시안 H-06(T050, T059)
 
 **Checkpoint**: T049~T052, T054가 통과한다. H-03~H-06을 문서, 시안과 비교했다([docs/ui/README.md](../../docs/ui/README.md)).
 

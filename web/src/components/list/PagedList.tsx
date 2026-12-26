@@ -55,7 +55,8 @@ export function PagedList<T>({ caption, control, filters, query, columns, rowKey
           <>
             <AppliedConditions
               conditions={conditions}
-              onReset={isInitialFilters(params, spec) ? undefined : resetFilters}
+              // 조건 칸이 없는 목록의 값은 탭처럼 화면이 직접 바꾸는 것이라 초기화할 조건이 아님
+              onReset={filters.length === 0 || isInitialFilters(params, spec) ? undefined : resetFilters}
               totalElements={result.totalElements}
               sortLabel={spec.sorts.find(({ value }) => value === params.sort)?.label ?? ''}
             >

@@ -38,3 +38,15 @@ export async function logIn(page: Page, email: string, password: string) {
   await page.getByLabel('비밀번호').fill(password);
   await button(page, '로그인').click();
 }
+
+/** 올릴 수 있는 작은 PNG 사진 */
+export async function pngFile(page: Page, name: string) {
+  const picture = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 40;
+    canvas.height = 40;
+    canvas.getContext('2d')?.fillRect(0, 0, 40, 40);
+    return canvas.toDataURL('image/png').split(',')[1];
+  });
+  return { name, mimeType: 'image/png', buffer: Buffer.from(picture, 'base64') };
+}

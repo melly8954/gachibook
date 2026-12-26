@@ -35,7 +35,8 @@ function useField({ name, required, hint }: FieldProps, ownError?: string) {
   };
 }
 
-function FieldError({ id, children }: { id: string; children: React.ReactNode }) {
+/** 칸 아래의 오류 문구 */
+export function FieldError({ id, children }: { id: string; children: React.ReactNode }) {
   const { isManage } = useArea();
   return (
     <p id={id} className={`flex items-center gap-1 text-error ${isManage ? 'text-admin-caption' : 'text-caption'}`}>

@@ -14,7 +14,7 @@ import { ReasonDialog } from '@/components/feedback/ReasonDialog';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { QueryView } from '@/components/list/QueryView';
 import { Button } from '@/components/ui/Button';
-import { useProcess } from '@/lib/admin/useProcess';
+import { useProcess } from '@/lib/api/useProcess';
 import { apiFetch } from '@/lib/api/client';
 import { REVIEW_TYPE_LABELS } from '@/lib/host/labels';
 
@@ -62,7 +62,7 @@ function Review({ api, review }: { api: string; review: HostReviewDetail }) {
                 variant="primary"
                 disabled={pending !== null}
                 loading={pending === 'approval'}
-                onClick={() => void run('approval', `${api}/approval`, `${typeLabel}을 승인했습니다.`, { version })}
+                onClick={() => void run('approval', `${api}/approval`, `${typeLabel}을 승인했습니다.`, { json: { version } })}
               >
                 승인
               </Button>
@@ -129,9 +129,9 @@ function Review({ api, review }: { api: string; review: HostReviewDetail }) {
         confirmLabel="반려"
         pending={pending === 'rejection'}
         onConfirm={(reason) =>
-          void run('rejection', `${api}/rejection`, `${typeLabel}을 반려했습니다.`, { version, reason }).finally(() =>
-            setRejecting(false),
-          )
+          void run('rejection', `${api}/rejection`, `${typeLabel}을 반려했습니다.`, {
+            json: { version, reason },
+          }).finally(() => setRejecting(false))
         }
         onClose={() => setRejecting(false)}
       >
