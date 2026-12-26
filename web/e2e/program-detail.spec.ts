@@ -17,7 +17,11 @@ test('목록에서 상세를 열고 돌아오면 조건과 자리가 남고, 비
   await page.setViewportSize({ width: 390, height: 400 });
   await page.goto(list);
   await expect(page.getByText('1건 · 가까운 일정순')).toBeVisible();
-  await page.evaluate(() => window.scrollTo(0, 150));
+  // Playwright가 누르기 전에 카드가 보이도록 스크롤하므로, 누른 순간의 자리를 적어 둠
+  await page.evaluate(() => {
+    const leave = () => Object.assign(window, { leftAt: window.scrollY });
+    window.addEventListener('click', leave, { capture: true, once: true });
+  });
   await page.getByRole('link', { name: title }).click();
   await expect(page).toHaveURL(`/programs/${id}`);
   await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
@@ -29,7 +33,9 @@ test('목록에서 상세를 열고 돌아오면 조건과 자리가 남고, 비
 
   await page.goBack();
   await expect(page).toHaveURL(list);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(150);
+  const leftAt = await page.evaluate(() => (window as unknown as { leftAt: number }).leftAt);
+  expect(leftAt).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(leftAt);
 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/host/programs');
