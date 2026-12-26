@@ -6,6 +6,8 @@ import com.gachibook.common.persistence.OrderChange;
 import com.gachibook.common.persistence.VersionCheck;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
+import com.gachibook.program.CategoryUsage;
+import com.gachibook.program.CategoryUsage.Count;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -19,9 +21,11 @@ public class CategoryService {
     private static final String NAME_UNIQUE = "category_name_unique";
 
     private final CategoryRepository categories;
+    private final CategoryUsage usage;
 
-    public CategoryService(CategoryRepository categories) {
+    public CategoryService(CategoryRepository categories, CategoryUsage usage) {
         this.categories = categories;
+        this.usage = usage;
     }
 
     /** 손님에게 보이는 카테고리 조회. 숨긴 것은 뺀다 (003 FR-001) */
@@ -33,7 +37,7 @@ public class CategoryService {
     /** 숨긴 것을 포함한 전체 조회 */
     @Transactional(readOnly = true)
     public AdminCategoryList getAll() {
-        return AdminCategoryList.from(categories.findAllByOrderByDisplayOrderAscIdAsc());
+        return AdminCategoryList.from(categories.findAllByOrderByDisplayOrderAscIdAsc(), usage.countAll());
     }
 
     /** 맨 뒤에 추가 */
@@ -43,7 +47,7 @@ public class CategoryService {
         }
         Category category = new Category(form.name(), form.icon(), categories.findLastDisplayOrder() + 1);
         saveName(category);
-        return AdminCategory.from(category);
+        return AdminCategory.from(category, Count.NONE);
     }
 
     /** 이름, 아이콘, 숨김 수정 */
@@ -54,7 +58,7 @@ public class CategoryService {
         }
         category.change(form.name(), form.icon(), form.hidden());
         saveName(category);
-        return AdminCategory.from(category);
+        return AdminCategory.from(category, usage.countAll().getOrDefault(id, Count.NONE));
     }
 
     /** 전체 순서 바꾸기 */
@@ -65,12 +69,19 @@ public class CategoryService {
         }
         // 응답에 올라간 버전을 담기 위해 먼저 저장
         categories.flush();
-        return AdminCategoryList.from(arranged);
+        return AdminCategoryList.from(arranged, usage.countAll());
     }
 
-    /** 삭제 */
+    /** 삭제. 프로그램이 쓰고 있으면 거절한다 (003 FR-001) */
     public void delete(long id, long version) {
-        categories.delete(find(id, version));
+        // 세는 사이에 쓰기 시작하는 프로그램이 없게 잠금 (006 research R10)
+        Category category = categories.findForUpdate(id)
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+        if (usage.isUsed(id)) {
+            throw new BusinessException(ErrorCode.CATEGORY_IN_USE);
+        }
+        VersionCheck.requireSame(category, version);
+        categories.delete(category);
     }
 
     private Category find(long id, long version) {

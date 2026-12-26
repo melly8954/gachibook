@@ -20,7 +20,8 @@ public class UploadedImages {
         return imageId == null ? null : images.findById(imageId).map(this::toView).orElse(null);
     }
 
-    UploadedImage toView(StoredImage image) {
+    /** 이미 읽은 사진의 변환. 여러 장을 한 번에 조회한 곳에서 쓴다 */
+    public UploadedImage toView(StoredImage image) {
         return new UploadedImage(image.getId(), storage.urlOf(image.getStorageKey()), image.getWidth(),
                 image.getHeight());
     }
