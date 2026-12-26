@@ -28,7 +28,6 @@ export type EmailStatus = {
 
 export const NOT_VERIFIED: EmailStatus = { token: null };
 
-const CODE_LENGTH = 6;
 
 const clock = (seconds: number) =>
   [Math.floor(seconds / 60), seconds % 60].map((part) => String(part).padStart(2, '0')).join(':');
@@ -177,9 +176,8 @@ export function EmailVerification({
         <TextField
           name="code"
           label="인증 코드"
-          inputMode="numeric"
+          format="code"
           autoComplete="one-time-code"
-          maxLength={CODE_LENGTH}
           required
           readOnly={working === 'verify'}
           error={codeError}

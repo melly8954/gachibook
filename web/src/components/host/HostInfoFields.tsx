@@ -26,6 +26,7 @@ export function HostInfoFields({ children }: { children?: React.ReactNode }) {
         name="phone"
         label="연락처"
         type="tel"
+        format="phone"
         autoComplete="tel"
         placeholder="02-123-4567"
         required
@@ -38,7 +39,7 @@ export function HostInfoFields({ children }: { children?: React.ReactNode }) {
           <TextField
             name="businessNumber"
             label="사업자등록번호"
-            inputMode="numeric"
+            format="businessNumber"
             placeholder="123-45-67890"
             required
             hint="상호와 사업자등록번호는 손님에게 보이지 않아요."
