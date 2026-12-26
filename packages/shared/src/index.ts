@@ -1,6 +1,7 @@
 export { errorKind, type ErrorKind } from './api/errorKind';
 export { asFieldError, FORM_TOP, retryAfterSeconds } from './api/asFieldError';
 export { ApiClientError, parseResponse } from './api/parseResponse';
+export { BOOKING_POLICY } from './copy/bookingPolicy';
 export { POLITE_COPY } from './copy/politeCopy';
 export { formatBusinessNumber } from './format/businessNumber';
 export { formatAdminDate, formatDate, kstDateAfter } from './format/date';
@@ -8,6 +9,7 @@ export { formatAdminDateTime, formatDateTime } from './format/dateTime';
 export { formatMoney } from './format/money';
 export { formatPhone } from './format/phone';
 export { formatPriceRange } from './format/priceRange';
+export { formatSessions } from './program/sessions';
 export { STATUS_LABELS } from './status/labels';
 export { IMAGE_RULES } from './image/rules';
 export { parseRichText } from './richText/parseRichText';

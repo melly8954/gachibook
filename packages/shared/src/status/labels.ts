@@ -8,6 +8,13 @@ export const STATUS_LABELS = {
   host: { ACTIVE: '활동 중', SUSPENDED: '활동 정지', RESIGNED: '그만둠' },
   // TODO: 프로그램 상태 이름 (specs/006-program-schedule)
   program: {},
+  // 손님의 프로그램 카드에 다는 임박·마감 표시 (007 "프로그램 카드")
+  scheduleBadge: {
+    SEATS_LOW: '정원 마감 임박',
+    DEADLINE_SOON: '일정 마감 임박',
+    SOLD_OUT: '정원 마감',
+    CLOSED: '예약 마감',
+  },
   // TODO: 예약 상태 이름 (specs/008-booking)
   booking: {},
   operator: { ACTIVE: '활성', INACTIVE: '비활성' },

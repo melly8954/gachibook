@@ -1,0 +1,59 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+
+import { AreaProvider } from '@/lib/area/AreaProvider';
+
+import { ScheduleList, type UpcomingSchedule } from './ScheduleList';
+
+afterEach(cleanup);
+
+const onSelect = vi.fn();
+const schedule = (id: number, status: UpcomingSchedule['status'] = 'OPEN', remainingSeats = 3): UpcomingSchedule => ({
+  id,
+  status,
+  remainingSeats,
+  sessions: [`2099-01-${String(id).padStart(2, '0')}T14:00:00+09:00`],
+});
+const show = (schedules: UpcomingSchedule[], selectedId: number | null = null) =>
+  render(
+    <AreaProvider area="customer">
+      <ScheduleList schedules={schedules} selectedId={selectedId} onSelect={onSelect} />
+    </AreaProvider>,
+  );
+const rows = () => screen.getAllByRole<HTMLInputElement>('radio');
+
+it('신청 가능한 일정만 고를 수 있고, 마감된 일정은 이유를 보인다', () => {
+  show([schedule(1), schedule(2, 'SOLD_OUT', 0), schedule(3, 'CLOSED', 5)]);
+  expect(rows().map((row) => row.disabled)).toEqual([false, true, true]);
+  expect(screen.getByText('3자리 남음')).toBeTruthy();
+  expect(screen.getByText('정원 마감')).toBeTruthy();
+  expect(screen.getByText('예약 마감')).toBeTruthy();
+  expect(screen.queryByText('5자리 남음')).toBeNull();
+
+  fireEvent.click(rows()[0]);
+  expect(onSelect).toHaveBeenCalledWith(1);
+});
+
+it('고른 일정을 부모가 정한다', () => {
+  show([schedule(1), schedule(2)], 2);
+  expect(rows().map((row) => row.checked)).toEqual([false, true]);
+});
+
+it('5개를 넘으면 "더 보기"로 펼친다', () => {
+  show([1, 2, 3, 4, 5, 6, 7].map((id) => schedule(id)));
+  expect(rows()).toHaveLength(5);
+  fireEvent.click(screen.getByRole('button', { name: '더 보기' }));
+  expect(rows()).toHaveLength(7);
+  expect(screen.queryByRole('button', { name: '더 보기' })).toBeNull();
+});
+
+it('5개까지는 "더 보기"가 없다', () => {
+  show([1, 2, 3, 4, 5].map((id) => schedule(id)));
+  expect(screen.queryByRole('button', { name: '더 보기' })).toBeNull();
+});
+
+it('일정이 없으면 안내한다', () => {
+  show([]);
+  expect(screen.getByText('지금 신청할 수 있는 일정이 없어요')).toBeTruthy();
+  expect(screen.queryByRole('radio')).toBeNull();
+});
