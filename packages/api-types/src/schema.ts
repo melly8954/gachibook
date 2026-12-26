@@ -884,6 +884,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/host/programs/{programId}/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSchedules"];
+        put?: never;
+        post: operations["createSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/programs/{programId}/schedules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSchedule"];
+        put: operations["updateSchedule"];
+        post?: never;
+        delete: operations["deleteSchedule"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/programs/{programId}/schedules/{id}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/programs/{programId}/schedules/{id}/capacity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeScheduleCapacity"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/host/resignation": {
         parameters: {
             query?: never;
@@ -1090,7 +1154,7 @@ export interface components {
         };
         ApiError: {
             /** @enum {string} */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "HOST_RESIGN_BLOCKED" | "HOST_SUSPENDED" | "PROGRAM_OPERATOR_HIDDEN" | "PROGRAM_DELETE_BLOCKED" | "CATEGORY_IN_USE" | "TEMPORARY_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "HOST_RESIGN_BLOCKED" | "HOST_SUSPENDED" | "PROGRAM_OPERATOR_HIDDEN" | "PROGRAM_DELETE_BLOCKED" | "SCHEDULE_PROGRAM_INCOMPLETE" | "SCHEDULE_ALREADY_STARTED" | "CATEGORY_IN_USE" | "TEMPORARY_ERROR";
             /** @description 코드별 추가 값. 없으면 null */
             details: {
                 [key: string]: unknown;
@@ -1257,6 +1321,12 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultPageResponseScheduleDetail: {
+            data: components["schemas"]["PageResponseScheduleDetail"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultPasswordResetRequested: {
             data: components["schemas"]["PasswordResetRequested"];
             error: null;
@@ -1289,6 +1359,12 @@ export interface components {
         };
         ApiResultPublicTerms: {
             data: components["schemas"]["PublicTerms"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultScheduleDetail: {
+            data: components["schemas"]["ScheduleDetail"];
             error: null;
             /** @constant */
             success: true;
@@ -1788,6 +1864,20 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
+        PageResponseScheduleDetail: {
+            items: components["schemas"]["ScheduleDetail"][];
+            /**
+             * Format: int32
+             * @description 1부터 센다
+             */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
         PasswordChangeForm: {
             currentPassword: string;
             newPassword: string;
@@ -2013,6 +2103,61 @@ export interface components {
         RefreshTokenForm: {
             /** @description 앱만 보낸다. 웹은 쿠키를 읽는다 */
             refreshToken?: string;
+        };
+        ScheduleCancellationForm: {
+            /** @description 예약한 손님에게 그대로 보인다 */
+            reason: string;
+            /** Format: int64 */
+            version: number;
+        };
+        ScheduleCapacityForm: {
+            /** Format: int32 */
+            capacity: number;
+            /** Format: int64 */
+            version: number;
+        };
+        ScheduleDetail: {
+            /** @description 예정 일정의 예약 마감이 지났는지 */
+            bookingClosed: boolean;
+            cancelReason: string | null;
+            /** Format: date-time */
+            cancelledAt: string | null;
+            /** Format: int32 */
+            capacity: number;
+            /** Format: int64 */
+            id: number;
+            /** @description 시간 순서 */
+            sessions: components["schemas"]["ScheduleSession"][];
+            /** @description 첫 회차가 시작되었는지. 참이거나 취소됐으면 수정, 정원 변경, 취소를 할 수 없다 */
+            started: boolean;
+            /** @enum {string} */
+            status: "UPCOMING" | "ENDED" | "CANCELLED";
+            /** Format: int64 */
+            version: number;
+        };
+        ScheduleForm: {
+            /** Format: int32 */
+            capacity: number;
+            /** @description 시간 순서 */
+            sessions: components["schemas"]["SessionForm"][];
+            /**
+             * Format: int64
+             * @description 화면에서 본 버전. 수정할 때만 쓰고 그때는 필요하다
+             */
+            version?: number | null;
+        };
+        ScheduleSession: {
+            /** Format: date-time */
+            endAt: string;
+            /** Format: date-time */
+            startAt: string;
+        };
+        SessionForm: {
+            /**
+             * Format: date-time
+             * @description 분 단위까지만 받는다
+             */
+            startAt: string;
         };
         SignupForm: {
             ageConfirmed: boolean;
@@ -4299,6 +4444,250 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultProgramDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getSchedules: {
+        parameters: {
+            query?: {
+                tab?: "UPCOMING" | "PAST" | "CANCELLED";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                programId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponseScheduleDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    createSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultScheduleDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programId: number;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultScheduleDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    updateSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programId: number;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultScheduleDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    deleteSchedule: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                programId: number;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultVoid"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    cancelSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programId: number;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleCancellationForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultScheduleDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    changeScheduleCapacity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programId: number;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleCapacityForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultScheduleDetail"];
                 };
             };
             /** @description 실패 */

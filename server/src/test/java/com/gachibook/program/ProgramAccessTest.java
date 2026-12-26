@@ -6,6 +6,7 @@ import com.gachibook.common.security.Role;
 import com.gachibook.support.ProgramApiTestBase;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.List;
 import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,12 @@ class ProgramAccessTest extends ProgramApiTestBase {
 
     private static final String TITLE = "{\"title\":\"물레 체험\",\"version\":0}";
 
+    private static final String SCHEDULES = PROGRAMS + "/{id}/schedules";
+    private static final String SCHEDULE = """
+            {"sessions":[{"startAt":"2027-01-13T19:00:00+09:00"}],"capacity":10,"version":0}""";
+
+    private long scheduleId;
+
     private static List<Api> collectionApis() {
         return List.of(new Api("GET", PROGRAMS, null), new Api("POST", PROGRAMS, TITLE),
                 new Api("GET", "/api/host/addresses?query=test", null));
@@ -30,7 +37,12 @@ class ProgramAccessTest extends ProgramApiTestBase {
                 new Api("POST", PROGRAMS + "/{id}/publication", "{\"version\":0}"),
                 new Api("POST", PROGRAMS + "/{id}/unpublication", null),
                 new Api("POST", PROGRAMS + "/{id}/copy", null),
-                new Api("DELETE", PROGRAMS + "/{id}?version=0", null));
+                new Api("DELETE", PROGRAMS + "/{id}?version=0", null),
+                new Api("GET", SCHEDULES, null), new Api("POST", SCHEDULES, SCHEDULE),
+                new Api("GET", SCHEDULES + "/{scheduleId}", null), new Api("PUT", SCHEDULES + "/{scheduleId}", SCHEDULE),
+                new Api("PUT", SCHEDULES + "/{scheduleId}/capacity", SCHEDULE),
+                new Api("POST", SCHEDULES + "/{scheduleId}/cancellation", "{\"reason\":\"사정\",\"version\":0}"),
+                new Api("DELETE", SCHEDULES + "/{scheduleId}?version=0", null));
     }
 
     private static List<Api> allApis() {
@@ -42,6 +54,7 @@ class ProgramAccessTest extends ProgramApiTestBase {
     void 호스트만_쓸_수_있다(Api api) throws Exception {
         App host = host();
         long id = created(host, titleOnly());
+        scheduleId = newSchedule(id, Duration.ofDays(1)).getId();
 
         expectError(call(api, id, request -> request), 401, "UNAUTHENTICATED");
         expectError(call(api, id, operatorCookie()), 401, "UNAUTHENTICATED");
@@ -55,12 +68,14 @@ class ProgramAccessTest extends ProgramApiTestBase {
     @MethodSource("itemApis")
     void 남의_프로그램과_없는_프로그램은_404다(Api api) throws Exception {
         long id = created(host(), titleOnly());
+        scheduleId = newSchedule(id, Duration.ofDays(1)).getId();
         App other = approvedHost("b@example.com", "나무와손");
 
         expectError(call(api, id, bearer(other.accessToken())), 404, "NOT_FOUND");
         expectError(call(api, 0, bearer(other.accessToken())), 404, "NOT_FOUND");
         assertThat(count("program")).isEqualTo(1);
         assertThat(programVersion(id)).isZero();
+        assertThat(count("program_schedule")).isEqualTo(1);
     }
 
     @Test
@@ -95,7 +110,7 @@ class ProgramAccessTest extends ProgramApiTestBase {
     }
 
     private HttpResponse<String> call(Api api, long id, UnaryOperator<HttpRequest.Builder> login) throws Exception {
-        String path = api.path().replace("{id}", Long.toString(id));
+        String path = api.path().replace("{id}", Long.toString(id)).replace("{scheduleId}", Long.toString(scheduleId));
         return api.body() == null ? send(api.method(), path, login) : sendJson(api.method(), path, login, api.body());
     }
 }

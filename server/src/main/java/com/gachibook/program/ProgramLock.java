@@ -54,12 +54,12 @@ public class ProgramLock {
     }
 
     /** 잠그지 않는 조회. 같은 트랜잭션에서 이어 잠그면 옛 값이 보이므로 읽기만 할 때 쓴다 */
-    Program findOwned(long memberId, long id) {
+    public Program findOwned(long memberId, long id) {
         return programs.findOwned(id, memberId).orElseThrow(ProgramLock::notFound);
     }
 
     /** 호스트 상태보다 먼저 답해야 하는 404의 확인 */
-    void requireOwned(long memberId, long id) {
+    public void requireOwned(long memberId, long id) {
         if (!programs.existsByIdAndHostMemberIdAndDeletedAtIsNull(id, memberId)) {
             throw notFound();
         }

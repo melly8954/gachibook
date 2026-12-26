@@ -84,6 +84,10 @@ public enum ErrorCode {
             "운영자가 비공개한 프로그램이라 공개할 수 없습니다."),
     PROGRAM_DELETE_BLOCKED(HttpStatus.UNPROCESSABLE_CONTENT, "지금은 프로그램을 삭제할 수 없어요.",
             "지금은 프로그램을 삭제할 수 없습니다."),
+    SCHEDULE_PROGRAM_INCOMPLETE(HttpStatus.UNPROCESSABLE_CONTENT, "프로그램의 유형과 소요 시간을 먼저 저장해 주세요.",
+            "프로그램의 유형과 소요 시간을 먼저 저장해 주십시오."),
+    SCHEDULE_ALREADY_STARTED(HttpStatus.UNPROCESSABLE_CONTENT, "이미 시작된 일정이라 바꾸거나 취소할 수 없어요.",
+            "이미 시작된 일정이라 바꾸거나 취소할 수 없습니다."),
     CATEGORY_IN_USE(HttpStatus.UNPROCESSABLE_CONTENT, "프로그램이 쓰고 있는 카테고리라 삭제할 수 없어요.",
             "프로그램이 쓰고 있는 카테고리라 삭제할 수 없습니다."),
     /** 일시 장애로 판단되면 상태만 503으로 바꿔 쓴다 */
