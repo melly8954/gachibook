@@ -125,7 +125,7 @@ class ProgramSearchFilterTest extends ProgramSearchTestBase {
 
     @ParameterizedTest
     @ValueSource(strings = {"categoryId=a", "level=NONE", "priceRangeId=a", "bookableOnly=a", "keyword=%00",
-            "sido=%00", "regionCode=%00"})
+            "sido=%00", "regionCode=%00&regionCode=11440"})
     void 읽을_수_없는_값은_거절한다(String query) throws Exception {
         expectError(get(SEARCH + "?" + query), 400, "BAD_REQUEST");
     }

@@ -88,7 +88,7 @@ class ProgramSearchQuery {
         return closeAt.gt(instant(now)).and(programSchedule.capacity.gt(0));
     }
 
-    /** 첫 회차가 그 기간에 드는지 */
+    /** 첫 회차가 그 기간에 드는지. 제한이 없으면 빈 조건이라 on에 바로 넘기지 않고 다른 조건에 and로 붙인다 */
     static BooleanBuilder isIn(SchedulePeriod period) {
         BooleanBuilder where = new BooleanBuilder();
         if (period.from() != null) {
@@ -103,7 +103,7 @@ class ProgramSearchQuery {
     // 시작 전 일정과 조인하므로 GuestVisibility.all과 같은 프로그램만 남음
     private static <T> JPAQuery<T> matching(JPAQuery<T> query, ProgramSearchCondition condition, Instant now) {
         return query.from(program)
-                .join(programSchedule).on(GuestVisibility.isUpcoming(now), isIn(condition.period()))
+                .join(programSchedule).on(GuestVisibility.isUpcoming(now).and(isIn(condition.period())))
                 .leftJoin(host).on(host.memberId.eq(program.hostMemberId))
                 .where(GuestVisibility.exceptSchedule(), filter(condition),
                         condition.bookableOnly() ? isBookable(now) : null);

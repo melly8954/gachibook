@@ -76,7 +76,7 @@ public class ProgramCardService {
         return queries.select(program.id, program.content.bookingCloseHours, programSchedule.firstStartAt,
                         programSchedule.capacity)
                 .from(program)
-                .join(programSchedule).on(GuestVisibility.isUpcoming(now), ProgramSearchQuery.isIn(period))
+                .join(programSchedule).on(GuestVisibility.isUpcoming(now).and(ProgramSearchQuery.isIn(period)))
                 .where(program.id.in(ids))
                 .orderBy(programSchedule.firstStartAt.asc(), programSchedule.id.asc())
                 .fetch().stream()
