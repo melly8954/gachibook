@@ -1,5 +1,5 @@
 import type { components } from '@gachibook/api-types';
-import { normalizeSearch } from '@gachibook/shared';
+import { normalizeSearch } from './recentSearches';
 
 export type ProgramLevel = components['schemas']['ProgramCard']['level'];
 

@@ -12,7 +12,6 @@ import { useColors } from '@/lib/theme/useColors';
 /** 하단 탭 4개. 이름과 경로는 손님 웹과 같다 (ui-design 6장, 001 research R14) */
 const TABS = [
   { name: 'index', title: '홈', icon: House },
-  // TODO: 경로 확정 (specs/007-program-search)
   { name: 'programs', title: '검색', icon: Search },
   // TODO: 경로 확정 (specs/008-booking)
   { name: 'bookings', title: '내 예약', icon: CalendarDays, memberPath: '/bookings' },

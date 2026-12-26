@@ -13,7 +13,8 @@ export type AppliedCondition = {
 
 type AppliedConditionsProps = {
   conditions: AppliedCondition[];
-  onReset: () => void;
+  /** 없으면 처음 조건 그대로라 초기화 버튼을 두지 않는다 */
+  onReset?: () => void;
   totalElements: number;
   sortLabel: string;
   /** 정렬 바꾸기 */
@@ -25,7 +26,7 @@ export function AppliedConditions({ conditions, onReset, totalElements, sortLabe
   const colors = useColors();
   return (
     <View className="mb-4 gap-2">
-      {conditions.length > 0 && (
+      {(conditions.length > 0 || onReset) && (
         <View className="flex-row flex-wrap items-center gap-2">
           {conditions.map(({ label, onRemove }) => (
             <Pressable
@@ -43,9 +44,11 @@ export function AppliedConditions({ conditions, onReset, totalElements, sortLabe
               <X color={colors.selectedText} size={16} />
             </Pressable>
           ))}
-          <Button variant="text" onPress={onReset}>
-            조건 초기화
-          </Button>
+          {onReset && (
+            <Button variant="text" onPress={onReset}>
+              조건 초기화
+            </Button>
+          )}
         </View>
       )}
       <View className="flex-row items-center justify-between gap-3">

@@ -100,7 +100,7 @@ description: "007 프로그램 탐색 구현 작업 목록"
 
 - [X] T027 [P] [US1] 공통 함수 테스트를 먼저 쓴다: `packages/shared/src/format/dateRange.test.ts`(월요일, 토요일, 일요일, 연말의 "오늘", "이번 주말", "다음 주"), `packages/shared/src/program/recentSearches.test.ts`(맨 앞으로 옮기기, 공백 정리, 10개 제한, 하나·모두 지우기, 읽을 수 없는 값), `packages/shared/src/program/duration.test.ts`("50분", "2시간", "2시간 30분")(research R10, R11, contracts/screens.md 5장)
 - [X] T028 [P] [US1] 목록 부품 테스트 `web/src/components/list/CursorList.test.tsx`: 두 쪽에 같은 항목이 있으면 한 번만 보이고, 첫 쪽이 비어도 다음이 있으면 빈 안내 대신 이어 부른다(research R2, R4)
-- [X] T029 [P] [US1] 주소의 조건 테스트 `web/src/lib/program/searchParams.test.ts`: 여러 값, 기본값 빼기, 받을 수 없는 값 빼기, 다른 시·도를 고르면 시·군·구 비우기, 목록에 없는 카테고리·가격 구간·지역 빼기, 초기화는 정렬을 남김(contracts/screens.md 2장)
+- [X] T029 [P] [US1] 주소의 조건 테스트 `packages/shared/src/program/searchParams.test.ts`: 여러 값, 기본값 빼기, 받을 수 없는 값 빼기, 다른 시·도를 고르면 시·군·구 비우기, 목록에 없는 카테고리·가격 구간·지역 빼기, 초기화는 정렬을 남김(contracts/screens.md 2장)
 - [X] T030 [US1] Playwright `web/e2e/program-search.spec.ts`: 006 T052의 흐름으로 만든 프로그램으로 검색 → 필터(조건 표시, 하나씩 해제, 초기화) → 정렬 → 결과 없음. 조건 위의 결과 건수와 현재 정렬이 맞고, 아래로 내린 뒤 조건이나 정렬을 바꾸면 처음부터 보인다. 두 브라우저가 같은 DB에서 함께 돌므로 제목에 테스트마다 다른 낱말을 넣는다. 최근 검색어 다시 검색과 지우기. 조건을 바꾼 뒤 다른 화면에 다녀오면 조건과 보던 자리가 남는다. 저장이 막힌 브라우저에서도 검색은 된다(001 FR-008, FR-018, FR-019, quickstart 3장)
 
 ### Implementation for 단위 C
@@ -109,7 +109,7 @@ description: "007 프로그램 탐색 구현 작업 목록"
 - [X] T032 [US1] `web/src/components/list/CursorList.tsx`를 고친다: `itemKey`로 겹친 것을 빼고, 다음 쪽이 없을 때만 빈 안내를 보인다. 001의 e2e 화면은 그대로 돌아야 한다(T028)
 - [X] T033 [P] [US1] 카드 `web/src/components/program/ProgramCard.tsx`: 대표 사진(없으면 카테고리 색과 아이콘), 왼쪽 위 배지, 카테고리 · 지역, 난이도 · 소요 시간, 가격(006의 가격 함수), 일시와 "외 N개". 화면 참고: ui-design 8장, 시안 C-02(차이는 contracts/screens.md 4장)(T031)
 - [X] T034 [P] [US1] 검색창과 최근 검색어 `web/src/components/program/SearchBox.tsx`와 `web/src/lib/program/recentSearchStore.ts`(`localStorage`의 `gb_recent_searches`, 막히면 빈 목록). 고르면 바로 검색하고, 하나도 없으면 목록을 띄우지 않는다. 화면 참고: ui-design 8장 "입력 칸", 시안 C-02, CW-02(T031, FR-004)
-- [X] T035 [US1] 조건 `web/src/lib/program/searchParams.ts`와 `web/src/components/program/ProgramFilters.tsx`: 카테고리, 날짜(빠른 선택과 기간), 지역, 예약 가능한 것만, 난이도, 가격대. 화면 참고: ui-design 8장 "필터 고르기"(T029, T031)
+- [X] T035 [US1] 조건 `packages/shared/src/program/searchParams.ts`와 `web/src/components/program/ProgramFilters.tsx`: 카테고리, 날짜(빠른 선택과 기간), 지역, 예약 가능한 것만, 난이도, 가격대. 화면 참고: ui-design 8장 "필터 고르기"(T029, T031)
 - [X] T036 [US1] C-02 `web/src/app/(customer)/programs/page.tsx`: 조건이 담긴 주소를 `CursorList`의 `key`로 주고, 조건을 바꿀 때는 방문 기록을 쌓지 않고 목록의 처음부터 보인다. 목록 위에 적용 중인 조건, 현재 정렬, 결과 건수를 둔다(001 FR-018, FR-019). `customerTabs.ts`의 007 TODO를 지운다. 화면 참고: ui-design 5장·8장, 시안 C-02, C-02b, CW-02, CW-02b(T030, T032~T035, research R10)
 
 **Checkpoint**: T027~T030과 기존 e2e가 통과한다. C-02를 라이트·다크, 휴대폰 폭·넓은 화면으로 문서, 시안과 비교했다([docs/ui/README.md](../../docs/ui/README.md)).
@@ -158,17 +158,17 @@ description: "007 프로그램 탐색 구현 작업 목록"
 
 ### Tests for 단위 E ⚠️
 
-- [ ] T050 [P] [US1] 목록 부품과 최근 검색어 테스트 `mobile/src/components/list/CursorList.test.tsx`, `mobile/src/lib/program/recentSearchStore.test.ts`: 겹친 항목은 한 번만, 빈 첫 쪽은 이어 부름. AsyncStorage가 실패하면 빈 목록이고 검색은 된다(research R4, R11)
-- [ ] T051 [P] [US1] 지도 테스트 `mobile/src/components/program/PlaceMap.test.tsx`: 실패 알림, 열리지 않음, 10초 초과에서 지도 자리가 없고 주소는 보인다. 지도 안의 바깥 링크는 휴대폰 브라우저로 연다(시나리오 5, FR-002)
+- [X] T050 [P] [US1] 목록 부품과 최근 검색어 테스트 `mobile/src/components/list/CursorList.test.tsx`, `mobile/src/lib/program/recentSearchStore.test.ts`: 겹친 항목은 한 번만, 빈 첫 쪽은 이어 부름. AsyncStorage가 실패하면 빈 목록이고 검색은 된다(research R4, R11)
+- [X] T051 [P] [US1] 지도 테스트 `mobile/src/components/program/PlaceMap.test.tsx`: 실패 알림, 열리지 않음, 10초 초과에서 지도 자리가 없고 주소는 보인다. 지도 안의 바깥 링크는 휴대폰 브라우저로 연다(시나리오 5, FR-002)
 
 ### Implementation for 단위 E
 
-- [ ] T052 [US1] `mobile/package.json`에 `react-native-webview`를 `npx expo install`로 Expo SDK에 맞는 버전으로 더하고 `mobile/src/components/category/CategoryIcon.tsx`를 만든다. 아이콘 목록은 웹의 `CategoryIcon.tsx`와 같다(003 plan에서 넘어옴)
-- [ ] T053 [US1] `mobile/src/components/list/CursorList.tsx`를 웹과 같은 규칙으로 고친다(T050)
-- [ ] T054 [P] [US1] `mobile/src/components/program/`에 `ProgramCard.tsx`, `ProgramFilters.tsx`, `SearchBox.tsx`와 `mobile/src/lib/program/recentSearchStore.ts`(AsyncStorage)를 만든다. 규칙은 `packages/shared`의 함수를 쓴다. 화면 참고: ui-design 8장, 시안 C-02, C-02b(T031, T050, T052)
-- [ ] T055 [US1] C-02 `mobile/src/app/(tabs)/programs.tsx`: 조건을 경로의 쿼리에 담고, 바꾸면 목록의 처음부터 보인다. 목록 위에 적용 중인 조건, 현재 정렬, 결과 건수를 둔다(001 FR-018, FR-019). `(tabs)/_layout.tsx`와 이 파일의 007 TODO를 지운다. 화면 참고: ui-design 6·8장, 시안 C-02, C-02b(T053, T054)
-- [ ] T056 [US1] 지도 `mobile/src/components/program/PlaceMap.tsx`: `{webUrl}/embed/map?address=`를 웹뷰로 연다(T037, T045, T051, T052)
-- [ ] T057 [US1] C-03 `mobile/src/app/programs/[programId].tsx`와 `mobile/src/components/program/`의 `ProgramPhotos.tsx`, `ScheduleList.tsx`: 하단 탭을 숨기고, 공유는 React Native `Share`로 웹 주소를 보낸다. 볼 수 없는 프로그램, 일정 없음은 웹과 같다. "예약하기"는 두지 않는다. 화면 참고: ui-design 6·8장, 시안 C-03(T042, T054, T056)
+- [X] T052 [US1] `mobile/package.json`에 `react-native-webview`를 `npx expo install`로 Expo SDK에 맞는 버전으로 더하고 `mobile/src/components/category/CategoryIcon.tsx`를 만든다. 아이콘 목록은 웹의 `CategoryIcon.tsx`와 같다(003 plan에서 넘어옴)
+- [X] T053 [US1] `mobile/src/components/list/CursorList.tsx`를 웹과 같은 규칙으로 고친다(T050)
+- [X] T054 [P] [US1] `mobile/src/components/program/`에 `ProgramCard.tsx`, `ProgramFilters.tsx`, `SearchBox.tsx`와 `mobile/src/lib/program/recentSearchStore.ts`(AsyncStorage)를 만든다. 규칙은 `packages/shared`의 함수를 쓴다. 화면 참고: ui-design 8장, 시안 C-02, C-02b(T031, T050, T052)
+- [X] T055 [US1] C-02 `mobile/src/app/(tabs)/programs.tsx`: 조건을 경로의 쿼리에 담고, 바꾸면 목록의 처음부터 보인다. 목록 위에 적용 중인 조건, 현재 정렬, 결과 건수를 둔다(001 FR-018, FR-019). `(tabs)/_layout.tsx`와 이 파일의 007 TODO를 지운다. 화면 참고: ui-design 6·8장, 시안 C-02, C-02b(T053, T054)
+- [X] T056 [US1] 지도 `mobile/src/components/program/PlaceMap.tsx`: `{webUrl}/embed/map?address=`를 웹뷰로 연다(T037, T045, T051, T052)
+- [X] T057 [US1] C-03 `mobile/src/app/programs/[programId].tsx`와 `mobile/src/components/program/`의 `ProgramPhotos.tsx`, `ScheduleList.tsx`: 하단 탭을 숨기고, 공유는 React Native `Share`로 웹 주소를 보낸다. 볼 수 없는 프로그램, 일정 없음은 웹과 같다. "예약하기"는 두지 않는다. 화면 참고: ui-design 6·8장, 시안 C-03(T042, T054, T056)
 
 **Checkpoint**: T050, T051과 앱의 타입 검사, lint가 통과한다. Android 실기기에서 C-02, C-03, 상세에 다녀온 뒤 조건과 보던 자리가 남는 것, 지도, 공유 창, 라이트·다크를 확인했다.
 
@@ -179,7 +179,7 @@ description: "007 프로그램 탐색 구현 작업 목록"
 **Purpose**: 전체를 quickstart로 확인하고 문서를 맞춘다.
 
 - [ ] T058 quickstart 2장과 3장을 처음부터 실행하고 결과가 다르면 고친다. 카카오톡으로 보낸 링크의 미리보기는 배포한 뒤에 확인할 것으로 `specs/007-program-search/quickstart.md`에 남긴다
-- [ ] T059 [P] 구현하며 바뀐 이름과 결정을 `specs/007-program-search/`의 문서에 맞춘다. 008과 010이 붙을 곳(contracts/program-search-api.md 5장)의 실제 클래스 이름을 적는다
+- [X] T059 [P] 구현하며 바뀐 이름과 결정을 `specs/007-program-search/`의 문서에 맞춘다. 008과 010이 붙을 곳(contracts/program-search-api.md 5장)의 실제 클래스 이름을 적는다
 
 ---
 
