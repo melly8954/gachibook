@@ -93,6 +93,7 @@ function Login() {
           secureTextEntry
           autoCapitalize="none"
           autoComplete="current-password"
+          hint="로그아웃할 때까지 로그인이 유지돼요."
         />
       </AppForm>
       <View className="flex-row items-center justify-center">
