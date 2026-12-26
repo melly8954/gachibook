@@ -292,6 +292,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/hosts/{memberId}/programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getProgramsOfHost"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/hosts/{memberId}/suspension": {
         parameters: {
             query?: never;
@@ -1154,7 +1170,7 @@ export interface components {
         };
         ApiError: {
             /** @enum {string} */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "HOST_RESIGN_BLOCKED" | "HOST_SUSPENDED" | "PROGRAM_OPERATOR_HIDDEN" | "PROGRAM_DELETE_BLOCKED" | "SCHEDULE_PROGRAM_INCOMPLETE" | "SCHEDULE_ALREADY_STARTED" | "CATEGORY_IN_USE" | "TEMPORARY_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_BLOCKED" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "HOST_RESIGN_BLOCKED" | "HOST_SUSPENDED" | "PROGRAM_OPERATOR_HIDDEN" | "PROGRAM_DELETE_BLOCKED" | "SCHEDULE_PROGRAM_INCOMPLETE" | "SCHEDULE_ALREADY_STARTED" | "CATEGORY_IN_USE" | "TEMPORARY_ERROR";
             /** @description 코드별 추가 값. 없으면 null */
             details: {
                 [key: string]: unknown;
@@ -1293,6 +1309,12 @@ export interface components {
         };
         ApiResultPageResponseAdminTermsSummary: {
             data: components["schemas"]["PageResponseAdminTermsSummary"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultPageResponseHostProgramItem: {
+            data: components["schemas"]["PageResponseHostProgramItem"];
             error: null;
             /** @constant */
             success: true;
@@ -1472,6 +1494,11 @@ export interface components {
             phone: string;
             /** @description 사진이 없으면 null */
             profileImage: components["schemas"]["UploadedImage"] | null;
+            /**
+             * Format: int64
+             * @description 공개한 프로그램 수
+             */
+            publicProgramCount: number;
             /** @enum {string} */
             status: "ACTIVE" | "SUSPENDED" | "RESIGNED";
             /** @description 정지와 해제의 이력. 최신순 */
@@ -1537,9 +1564,18 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        HostProgramItem: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLIC" | "PRIVATE" | "OPERATOR_HIDDEN";
+            title: string;
+        };
         HostResignation: {
             /** @description 비어 있으면 그만둘 수 있다 */
-            blockedReasons: "SUSPENDED"[];
+            blockedReasons: ("SUSPENDED" | "PUBLIC_PROGRAM")[];
         };
         HostReviewApprovalForm: {
             /** Format: int64 */
@@ -1607,6 +1643,11 @@ export interface components {
             /** Format: int64 */
             memberId: number;
             memberName: string;
+            /**
+             * Format: int64
+             * @description 공개한 프로그램 수
+             */
+            publicProgramCount: number;
             /** @enum {string} */
             status: "ACTIVE" | "SUSPENDED" | "RESIGNED";
         };
@@ -1796,6 +1837,20 @@ export interface components {
         };
         PageResponseAdminTermsSummary: {
             items: components["schemas"]["AdminTermsSummary"][];
+            /**
+             * Format: int32
+             * @description 1부터 센다
+             */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PageResponseHostProgramItem: {
+            items: components["schemas"]["HostProgramItem"][];
             /**
              * Format: int32
              * @description 1부터 센다
@@ -2882,6 +2937,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultHostDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getProgramsOfHost: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                memberId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponseHostProgramItem"];
                 };
             };
             /** @description 실패 */
