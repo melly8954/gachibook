@@ -18,6 +18,7 @@ const MENU: MenuGroup[] = [
   {
     items: [
       { href: '/host', label: '첫 화면' },
+      { href: '/host/programs', label: '프로그램' },
       { href: '/host/profile', label: '호스트 프로필' },
     ],
   },

@@ -120,8 +120,25 @@ export function useLeaveGuard(dirty: boolean) {
     }
   }, []);
 
+  /** 저장을 마치고 이 화면의 기록을 다른 화면으로 바꾼다. 뒤로 가기가 다 쓴 양식으로 돌아오지 않는다 */
+  const replaceWith = useCallback(
+    (url: string) => {
+      const current = state.current;
+      current.leaving = true;
+      if (!current.hasExtraEntry) {
+        router.replace(url);
+        return;
+      }
+      current.hasExtraEntry = false;
+      window.addEventListener('popstate', () => router.replace(url), { once: true });
+      window.history.back();
+    },
+    [router],
+  );
+
   return {
     asking,
+    replaceWith,
     /** 화면을 떠나지 않고 입력만 버리는 일을 하기 전에 묻는다 */
     confirm,
     stay: () => {

@@ -1,9 +1,9 @@
 'use client';
 
-import { useFormContext, useWatch } from 'react-hook-form';
+import { useWatch } from 'react-hook-form';
 
 import { TextAreaField, TextField } from '@/components/form/fields';
-import { useArea } from '@/lib/area/AreaProvider';
+import { SegmentField } from '@/components/form/SegmentField';
 import { HOST_KIND_LABELS } from '@/lib/host/labels';
 import { INTRO_MAX_LENGTH } from '@/lib/host/schema';
 
@@ -13,7 +13,7 @@ export function HostInfoFields({ children }: { children?: React.ReactNode }) {
   const intro = useWatch({ name: 'intro' }) as string;
   return (
     <>
-      <KindField />
+      <SegmentField name="kind" label="구분" options={HOST_KIND_LABELS} className="max-w-60" />
       {children}
       <TextAreaField
         name="intro"
@@ -47,28 +47,5 @@ export function HostInfoFields({ children }: { children?: React.ReactNode }) {
         </>
       )}
     </>
-  );
-}
-
-function KindField() {
-  const { isManage } = useArea();
-  const { register } = useFormContext();
-  return (
-    <fieldset>
-      <legend className="mb-1.5 font-bold">구분</legend>
-      <div
-        className={`flex overflow-hidden border border-input-border ${isManage ? 'h-9 max-w-60 rounded-admin-control' : 'h-12 rounded-control'}`}
-      >
-        {Object.entries(HOST_KIND_LABELS).map(([value, label]) => (
-          <label
-            key={value}
-            className="flex flex-1 cursor-pointer items-center justify-center font-bold text-text-muted has-checked:bg-selected has-checked:text-selected-text has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-primary"
-          >
-            <input type="radio" value={value} className="sr-only" {...register('kind')} />
-            {label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }

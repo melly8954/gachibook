@@ -20,10 +20,12 @@ type PhotoProps = {
   icon?: LucideIcon;
   /** 크기와 모서리 */
   className?: string;
+  /** 화면에 들어올 때 불러온다. 사진이 많은 목록에 쓴다 */
+  lazy?: boolean;
 };
 
 /** 사진. 없거나 불러오지 못하면 카테고리 색과 아이콘의 대체 이미지를 보인다 (001 FR-014) */
-export function Photo({ src, alt, categoryOrder = 0, icon: Icon = ImageIcon, className = '' }: PhotoProps) {
+export function Photo({ src, alt, categoryOrder = 0, icon: Icon = ImageIcon, className = '', lazy = false }: PhotoProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   if (!src || src === failedSrc) {
     return (
@@ -48,6 +50,7 @@ export function Photo({ src, alt, categoryOrder = 0, icon: Icon = ImageIcon, cla
       }}
       src={src}
       alt={alt}
+      loading={lazy ? 'lazy' : undefined}
       onError={() => setFailedSrc(src)}
       className={`object-cover ${className}`}
     />

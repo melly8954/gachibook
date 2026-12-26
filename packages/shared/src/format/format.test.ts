@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { formatAdminDateTime, formatDateTime } from './dateTime';
 import { formatMoney } from './money';
+import { formatPrice } from './price';
 
 const NOW = new Date('2026-07-01T00:00:00+09:00');
 
@@ -48,5 +49,14 @@ describe('금액 표기', () => {
     [900, '900원'],
   ])('%i → %s', (value, expected) => {
     expect(formatMoney(value)).toBe(expected);
+  });
+});
+
+describe('프로그램 가격 표기', () => {
+  it.each([
+    [0, '무료'],
+    [45000, '45,000원'],
+  ])('%i → %s', (value, expected) => {
+    expect(formatPrice(value)).toBe(expected);
   });
 });

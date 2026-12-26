@@ -1,4 +1,5 @@
-import { errorKind, type ApiClientError } from '@gachibook/shared';
+import type { ErrorCode } from '@gachibook/api-types';
+import { ApiClientError, errorKind } from '@gachibook/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -13,14 +14,23 @@ type ProcessOptions = {
   reload: string[];
   /** 상태 값의 화면 이름 */
   statusLabels: Record<string, string>;
+  /** 거절되면 화면이 옛 내용이라는 뜻이라, 알린 뒤 다시 읽을 오류 */
+  staleCodes?: ErrorCode[];
+};
+
+type Request = {
+  method?: 'POST' | 'PUT' | 'DELETE';
+  json?: unknown;
+  /** 서버의 안내 문구 대신 보일 문구. 없으면 null을 돌려준다 */
+  toMessage?: (error: ApiClientError) => string | null;
 };
 
 /**
- * 읽기 상세에서 승인, 정지 같은 처리를 하고 상세를 다시 읽는다 (005 screens 2장)
+ * 목록이나 읽기 상세에서 승인, 정지, 삭제 같은 처리를 하고 화면의 데이터를 다시 읽는다 (005 screens 2장)
  *
  * 이미 처리된 건이면 현재 상태를 알리고 다시 읽는다. 그사이 내용이 바뀌었으면 `conflict`에 담아 화면이 안내하게 한다.
  */
-export function useProcess<Name extends string>({ reload, statusLabels }: ProcessOptions) {
+export function useProcess<Name extends string>({ reload, statusLabels, staleCodes = [] }: ProcessOptions) {
   const toast = useToast();
   const { copy } = useArea();
   const showActionError = useActionError();
@@ -34,13 +44,30 @@ export function useProcess<Name extends string>({ reload, statusLabels }: Proces
     setConflict(null);
   };
 
-  const run = async (name: Name, path: string, done: string, json?: unknown) => {
+  /** 처리한 뒤 서버의 응답을 `data`에 담아 돌려준다. 실패하면 알리고 null을 돌려준다 */
+  const run = async <T>(
+    name: Name,
+    path: string,
+    done: string,
+    { method = 'POST', json, toMessage }: Request = {},
+  ): Promise<{ data: T } | null> => {
     setPending(name);
     try {
-      await apiFetch(path, { method: 'POST', json });
+      const data = await apiFetch<T>(path, { method, json });
       toast.success(done);
       await readAgain();
+      return { data };
     } catch (error) {
+      const message = error instanceof ApiClientError ? toMessage?.(error) : null;
+      if (message) {
+        toast.error(message);
+        return null;
+      }
+      if (error instanceof ApiClientError && error.code && staleCodes.includes(error.code)) {
+        showActionError(error);
+        await readAgain();
+        return null;
+      }
       switch (errorKind(error)) {
         case 'conflictModified':
           setConflict(error as ApiClientError);
@@ -58,6 +85,7 @@ export function useProcess<Name extends string>({ reload, statusLabels }: Proces
         default:
           showActionError(error);
       }
+      return null;
     } finally {
       setPending(null);
     }
