@@ -87,7 +87,7 @@
 - 작업 브랜치 → develop: squash 병합 (작업 하나 = develop 커밋 하나)
 - develop → main: 일반 병합(merge commit). squash하지 않는다.
 - 원격 연결 후에는 PR로 병합하고, 연결 전에는 로컬에서 병합한다.
-- 병합 전에 대상 브랜치를 기준으로 최신화하고 전체 테스트를 통과시킨다.
+- 대상 브랜치를 기준으로 최신화하고, PR 검사가 모두 성공한 뒤에 병합한다. 전체 테스트는 PC에서 돌리지 않고 이 PR 검사에서 실행한다([git-checks.md](git-checks.md) "코드 검사").
   develop에 병합할 때 e2e는 필수가 아니며, 필요한지는 PR마다 판단한다([git-checks.md](git-checks.md) "e2e 판단").
 
 ### 5. 최초 설정
