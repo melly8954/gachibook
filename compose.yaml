@@ -1,7 +1,11 @@
 # 개발용 DB. 자동 테스트는 내장 PostgreSQL을 쓰므로 필요 없다
+# 고정하지 않으면 폴더 이름이 붙어 워크트리마다 다른 DB가 생김
+name: gachibook
+
 services:
   postgres:
     image: postgres:18
+    container_name: gachibook-postgres
     environment:
       POSTGRES_DB: gachibook
       POSTGRES_USER: gachibook
