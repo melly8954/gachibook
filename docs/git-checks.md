@@ -114,7 +114,7 @@ e2e는 느려서 develop PR마다 실행하지 않는다. 대신 PR마다 필요
 | 브랜치 이름 오류 | `git branch -m <새 이름>`으로 바꾼 뒤 `git push -u origin HEAD`로 올린다. 이미 PR이 있으면 새 브랜치로 다시 만든다 |
 | PR 제목·본문 오류 | GitHub에서 고치면 자동으로 다시 검사한다. 본문에 `<!--`나 줄 첫머리의 `## `를 예시로 쓰면 항목을 잘못 읽을 수 있다 |
 | 마이그레이션 번호 오류 | develop을 합친 뒤 `pnpm migration:renumber`를 실행한다. 이 브랜치에서 새로 만든 파일만 develop의 마지막 번호 다음으로 바꾼다. 결과를 커밋한다 |
-| 번호를 바꾼 뒤 개발 PC의 서버가 뜨지 않음 | 옛 번호가 개발 DB에 적용된 것이다. DB를 띄운 폴더에서 `docker compose down -v`와 `docker compose up -d`로 새로 만든다. **개발 DB의 데이터가 모두 지워진다** |
+| 번호를 바꾼 뒤 개발 PC의 서버가 뜨지 않음 | 옛 번호가 개발 DB에 적용된 것이다. 저장소 루트에서 `docker compose down -v`와 `docker compose up -d`로 새로 만든다. **모든 워크트리가 함께 쓰는 개발 DB의 데이터가 모두 지워진다** |
 | 병합된 마이그레이션을 고침 | 그 파일을 develop의 내용으로 되돌리고, 고칠 내용은 새 마이그레이션으로 만든다 |
 | `api-types` 실패 | `pnpm gen:api`를 실행하고 바뀐 `packages/api-types/` 파일을 커밋한다 |
 | `server` 실패 | 실행 화면 아래의 `server-test-report`를 받아 어느 테스트가 왜 실패했는지 본다 |

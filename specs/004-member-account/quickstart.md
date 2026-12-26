@@ -12,6 +12,9 @@
 | `WEB_BASE_URL` | 재설정 링크의 웹 주소 | 비우면 `http://localhost:3000`. 휴대폰에서 링크를 열 때는 PC의 IP |
 | `RESEND_API_KEY`, `MAIL_FROM` | Resend 키와 보내는 주소 | 쓰지 않는다. 메일 내용은 서버 로그에 나온다 |
 
+개발 PC에서는 로그를 보지 않아도 되게 값을 고정한다([001 research](../001-common-foundation/research.md) R16). 가입 인증 코드는 `000000`이고,
+재설정 링크는 요청한 뒤 `<웹 주소>/password-reset/confirm#token=000000`을 연다.
+
 ## 2. 서버 테스트
 
 시계를 바꿔 기한을 확인하고, 메일은 가짜 구현으로 받는다.
