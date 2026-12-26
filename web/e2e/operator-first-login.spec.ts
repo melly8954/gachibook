@@ -159,7 +159,11 @@ test('콘텐츠 담당은 CMS 화면을 쓰고, 운영 담당은 볼 수 없다'
   await expect(content.getByRole('link', { name: 'v2' })).toHaveCount(0);
 
   const operations = await openAs(browser, admin, '이백오', '운영 담당');
-  await expect(operations.getByRole('navigation', { name: /메뉴/ }).getByRole('link')).toHaveText(['대시보드']);
+  await expect(operations.getByRole('navigation', { name: /메뉴/ }).getByRole('link')).toHaveText([
+    '대시보드',
+    '입점 신청',
+    '호스트',
+  ]);
   const forbidden = [
     '/admin/categories',
     '/admin/price-ranges',

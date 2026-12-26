@@ -44,7 +44,7 @@
 | `POST /api/host/resignation` | | 200, `null` |
 
 - `status`는 `ACTIVE`, `SUSPENDED`다. `suspension`은 정지 중일 때만 `{ "reason", "suspendedAt" }`이고 아니면 `null`이다.
-- 프로필은 호스트 정보에 `profileImage`(001의 올리기 응답과 같은 모양 또는 `null`), `nameRequest`, `version`을 더한 것이다.
+- 프로필은 호스트 정보에 `profileImage`(001의 올리기 응답과 같은 모양 또는 `null`. 주소와 크기는 긴 변 800px로 줄인 사진의 것이다. 007 research R8), `nameRequest`, `version`을 더한 것이다.
 - `nameRequest`는 마지막 활동명 변경 요청의 `{ "activityName", "status", "rejectReason", "requestedAt" }`이다. 요청이 없거나 마지막 요청이 승인되었으면 `null`이다.
 - `PUT /api/host/profile`에 `activityName`을 넣어도 무시한다.
 - 사진 올리기는 `POST /api/host/images`(001)를 쓴다. 정지 중에도 쓸 수 있다.
