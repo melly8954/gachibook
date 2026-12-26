@@ -70,7 +70,7 @@ public abstract class MemberApiTestBase extends HttpTestBase {
         jdbc.sql("""
                 truncate member, member_session, password_reset, email_verification, mail_send_limit,
                          terms_consent, login_failure, host, host_review, host_name,
-                         host_suspension""").update();
+                         host_suspension, program, program_image, program_schedule, schedule_session""").update();
         mails.clear();
     }
 

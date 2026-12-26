@@ -78,6 +78,14 @@ public enum ErrorCode {
             "다른 호스트가 쓰고 있거나 심사 중인 활동명입니다. 다른 활동명을 입력해 주십시오."),
     HOST_RESIGN_BLOCKED(HttpStatus.UNPROCESSABLE_CONTENT, "지금은 호스트를 그만둘 수 없어요.",
             "지금은 호스트를 그만둘 수 없습니다."),
+    HOST_SUSPENDED(HttpStatus.UNPROCESSABLE_CONTENT, "활동이 정지되어 지금은 할 수 없어요.",
+            "활동이 정지된 호스트는 할 수 없습니다."),
+    PROGRAM_OPERATOR_HIDDEN(HttpStatus.UNPROCESSABLE_CONTENT, "운영자가 비공개한 프로그램이라 공개할 수 없어요.",
+            "운영자가 비공개한 프로그램이라 공개할 수 없습니다."),
+    PROGRAM_DELETE_BLOCKED(HttpStatus.UNPROCESSABLE_CONTENT, "지금은 프로그램을 삭제할 수 없어요.",
+            "지금은 프로그램을 삭제할 수 없습니다."),
+    CATEGORY_IN_USE(HttpStatus.UNPROCESSABLE_CONTENT, "프로그램이 쓰고 있는 카테고리라 삭제할 수 없어요.",
+            "프로그램이 쓰고 있는 카테고리라 삭제할 수 없습니다."),
     /** 일시 장애로 판단되면 상태만 503으로 바꿔 쓴다 */
     TEMPORARY_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 생겼어요. 잠시 뒤 다시 시도해 주세요.",
             "일시적인 오류가 발생했습니다. 잠시 뒤 다시 시도해 주십시오.");

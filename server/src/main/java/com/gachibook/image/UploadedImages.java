@@ -32,8 +32,8 @@ public class UploadedImages {
         return new UploadedImage(image.getId(), small.url(), small.width(), small.height());
     }
 
-    /** 올리기 응답. 원본의 주소와 크기를 준다 */
-    UploadedImage toView(StoredImage image) {
+    /** 이미 읽은 사진을 원본의 주소와 크기로 변환. 올리기 응답과 여러 장을 한 번에 조회한 곳에서 쓴다 */
+    public UploadedImage toView(StoredImage image) {
         return new UploadedImage(image.getId(), storage.urlOf(image.getStorageKey()), image.getWidth(),
                 image.getHeight());
     }

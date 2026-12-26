@@ -27,6 +27,7 @@ class TermsConsentServiceTest extends TermsTestBase {
     // 동의 기록은 있는 회원만 가리킬 수 있음
     @BeforeEach
     void member() {
+        jdbc.execute("truncate program, program_image, program_schedule, schedule_session");
         jdbc.execute("delete from member");
         jdbc.update("""
                 insert into member (id, email, password_hash, name, phone, status, session_epoch, version, created_at,

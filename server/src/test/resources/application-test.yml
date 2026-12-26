@@ -11,6 +11,8 @@ springdoc:
     enabled: true
 
 gachibook:
+  address:
+    type: sample
   login:
     # 시험용 값. 운영 값과 무관
     jwt-secret: dGVzdC1vbmx5LWp3dC1zZWNyZXQtMzItYnl0ZXMtISE= # gitleaks:allow

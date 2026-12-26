@@ -740,6 +740,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/host/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["searchAddresses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/host/images": {
         parameters: {
             query?: never;
@@ -782,6 +798,86 @@ export interface paths {
         get: operations["getHostProfile"];
         put: operations["updateHostProfile"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getHostPrograms"];
+        put?: never;
+        post: operations["createProgram"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/programs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getHostProgram"];
+        put: operations["updateProgram"];
+        post?: never;
+        delete: operations["deleteProgram"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/programs/{id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["copyProgram"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/programs/{id}/publication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["publishProgram"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/programs/{id}/unpublication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["unpublishProgram"];
         delete?: never;
         options?: never;
         head?: never;
@@ -904,6 +1000,12 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AddressItem: {
+            jibunAddress: string;
+            /** @description 저장 요청에 그대로 넣는다 */
+            roadAddress: string;
+            zipCode: string;
+        };
         AdminCategory: {
             hidden: boolean;
             /** @enum {string} */
@@ -911,6 +1013,16 @@ export interface components {
             /** Format: int64 */
             id: number;
             name: string;
+            /**
+             * Format: int64
+             * @description 쓰는 프로그램 수. 삭제한 것은 뺀다
+             */
+            programCount: number;
+            /**
+             * Format: int64
+             * @description 그중 공개한 프로그램 수
+             */
+            publicProgramCount: number;
             /** Format: int64 */
             version: number;
         };
@@ -978,7 +1090,7 @@ export interface components {
         };
         ApiError: {
             /** @enum {string} */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "HOST_RESIGN_BLOCKED" | "TEMPORARY_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "HOST_RESIGN_BLOCKED" | "HOST_SUSPENDED" | "PROGRAM_OPERATOR_HIDDEN" | "PROGRAM_DELETE_BLOCKED" | "CATEGORY_IN_USE" | "TEMPORARY_ERROR";
             /** @description 코드별 추가 값. 없으면 null */
             details: {
                 [key: string]: unknown;
@@ -1109,6 +1221,12 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultPageResponseAddressItem: {
+            data: components["schemas"]["PageResponseAddressItem"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultPageResponseAdminTermsSummary: {
             data: components["schemas"]["PageResponseAdminTermsSummary"];
             error: null;
@@ -1133,6 +1251,12 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultPageResponseProgramSummary: {
+            data: components["schemas"]["PageResponseProgramSummary"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultPasswordResetRequested: {
             data: components["schemas"]["PasswordResetRequested"];
             error: null;
@@ -1141,6 +1265,12 @@ export interface components {
         };
         ApiResultPendingCount: {
             data: components["schemas"]["PendingCount"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultProgramDetail: {
+            data: components["schemas"]["ProgramDetail"];
             error: null;
             /** @constant */
             success: true;
@@ -1574,6 +1704,20 @@ export interface components {
         OtpForm: {
             code: string;
         };
+        PageResponseAddressItem: {
+            items: components["schemas"]["AddressItem"][];
+            /**
+             * Format: int32
+             * @description 1부터 센다
+             */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
         PageResponseAdminTermsSummary: {
             items: components["schemas"]["AdminTermsSummary"][];
             /**
@@ -1618,6 +1762,20 @@ export interface components {
         };
         PageResponseOperatorSummary: {
             items: components["schemas"]["OperatorSummary"][];
+            /**
+             * Format: int32
+             * @description 1부터 센다
+             */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PageResponseProgramSummary: {
+            items: components["schemas"]["ProgramSummary"][];
             /**
              * Format: int32
              * @description 1부터 센다
@@ -1687,6 +1845,127 @@ export interface components {
              * @description 비우면 상한이 없다
              */
             upperBound?: number | null;
+            /** Format: int64 */
+            version: number;
+        };
+        ProgramCategory: {
+            hidden: boolean;
+            /** Format: int64 */
+            id: number;
+            name: string;
+        };
+        ProgramDetail: {
+            /** Format: int32 */
+            bookingCloseHours: number | null;
+            category: components["schemas"]["ProgramCategory"] | null;
+            /** @enum {string|null} */
+            confirmMode: "AUTO" | "APPROVAL" | null;
+            detailAddress: string | null;
+            /** Format: int32 */
+            durationMinutes: number | null;
+            /**
+             * @description 손님에게 보이는지. 공개가 아니면 null. NO_UPCOMING_SCHEDULE은 상세만 보이는 상태다
+             * @enum {string|null}
+             */
+            guestVisibility: "VISIBLE" | "CATEGORY_HIDDEN" | "NO_UPCOMING_SCHEDULE" | null;
+            /** @description 참이면 유형을 바꿀 수 없다 */
+            hasSchedule: boolean;
+            /** Format: int64 */
+            id: number;
+            /** @description 첫 번째가 대표 사진 */
+            images: components["schemas"]["UploadedImage"][];
+            inclusions: string | null;
+            intro: string | null;
+            /** @enum {string|null} */
+            level: "INTRO" | "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | null;
+            materials: string | null;
+            /** Format: int32 */
+            maxPartySize: number | null;
+            operatorHiddenReason: string | null;
+            /** Format: int32 */
+            price: number | null;
+            roadAddress: string | null;
+            sido: string | null;
+            /** @description 시·군·구가 없는 지역(세종)이면 주소가 있어도 null */
+            sigungu: string | null;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLIC" | "PRIVATE" | "OPERATOR_HIDDEN";
+            title: string;
+            /** @enum {string|null} */
+            type: "SINGLE" | "COURSE" | null;
+            /** Format: int64 */
+            version: number;
+            zipCode: string | null;
+        };
+        ProgramForm: {
+            /**
+             * Format: int32
+             * @description 첫 회차 시작 몇 시간 전에 마감할지. 등록할 때 비우면 3
+             */
+            bookingCloseHours?: number | null;
+            /** Format: int64 */
+            categoryId?: number | null;
+            /** @enum {string|null} */
+            confirmMode?: "AUTO" | "APPROVAL" | null;
+            detailAddress?: string | null;
+            /**
+             * Format: int32
+             * @description 회차당 소요 시간(분)
+             */
+            durationMinutes?: number | null;
+            /** @description 보이는 순서. 첫 번째가 대표 사진이다 */
+            imageIds?: number[] | null;
+            inclusions?: string | null;
+            intro?: string | null;
+            /** @enum {string|null} */
+            level?: "INTRO" | "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | null;
+            materials?: string | null;
+            /**
+             * Format: int32
+             * @description 등록할 때 비우면 4
+             */
+            maxPartySize?: number | null;
+            /**
+             * Format: int32
+             * @description 1인당 가격(원)
+             */
+            price?: number | null;
+            /** @description 주소 검색에서 고른 도로명주소 */
+            roadAddress?: string | null;
+            title: string;
+            /** @enum {string|null} */
+            type?: "SINGLE" | "COURSE" | null;
+            /**
+             * Format: int64
+             * @description 화면에서 본 버전. 수정할 때만 쓰고 그때는 필요하다
+             */
+            version?: number | null;
+        };
+        ProgramPublicationForm: {
+            /** Format: int64 */
+            version: number;
+        };
+        ProgramSummary: {
+            categoryHidden: boolean;
+            /** @enum {string|null} */
+            confirmMode: "AUTO" | "APPROVAL" | null;
+            coverImageUrl: string | null;
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            price: number | null;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLIC" | "PRIVATE" | "OPERATOR_HIDDEN";
+            title: string;
+            /** @enum {string|null} */
+            type: "SINGLE" | "COURSE" | null;
+            /**
+             * Format: int64
+             * @description 예약 가능한 일정 수
+             */
+            upcomingScheduleCount: number;
+            /** Format: date-time */
+            updatedAt: string;
             /** Format: int64 */
             version: number;
         };
@@ -3612,6 +3891,39 @@ export interface operations {
             };
         };
     };
+    searchAddresses: {
+        parameters: {
+            query: {
+                query: string;
+                /** @description 1부터 센다. 생략하면 1 */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponseAddressItem"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     uploadHostImage: {
         parameters: {
             query?: never;
@@ -3723,6 +4035,270 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultHostProfileView"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getHostPrograms: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "PUBLIC" | "PRIVATE" | "OPERATOR_HIDDEN";
+                title?: string;
+                page?: number;
+                size?: number;
+                sort?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponseProgramSummary"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    createProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgramForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultProgramDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getHostProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultProgramDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    updateProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgramForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultProgramDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    deleteProgram: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultVoid"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    copyProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultProgramDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    publishProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgramPublicationForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultProgramDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    unpublishProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultProgramDetail"];
                 };
             };
             /** @description 실패 */

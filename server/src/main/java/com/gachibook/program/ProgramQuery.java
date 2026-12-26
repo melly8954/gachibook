@@ -1,0 +1,145 @@
+package com.gachibook.program;
+
+import static com.gachibook.category.QCategory.category;
+import static com.gachibook.image.QStoredImage.storedImage;
+import static com.gachibook.program.QProgram.program;
+import static com.gachibook.program.schedule.QProgramSchedule.programSchedule;
+
+import com.gachibook.category.Category;
+import com.gachibook.category.CategoryRepository;
+import com.gachibook.common.paging.PageQuery;
+import com.gachibook.common.paging.PageResponse;
+import com.gachibook.common.storage.FileStorage;
+import com.gachibook.image.StoredImage;
+import com.gachibook.image.StoredImageRepository;
+import com.gachibook.image.UploadedImage;
+import com.gachibook.image.UploadedImages;
+import com.gachibook.program.ProgramDetail.GuestView;
+import com.gachibook.program.schedule.ProgramScheduleRepository;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.jpa.JPAExpressions;
+import com.querydsl.jpa.impl.JPAQueryFactory;
+import jakarta.persistence.EntityManager;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+/** 호스트의 프로그램 조회 (006 H-03, H-04) */
+@Repository
+@Transactional(readOnly = true)
+public class ProgramQuery {
+
+    private static final String UPDATED_AT = "updatedAt";
+    private static final QProgramImage cover = new QProgramImage("cover");
+
+    /** 목록의 조건. 모두 생략할 수 있다. 비공개에는 운영자 비공개가 들어가지 않는다 */
+    public record Condition(ProgramDisplayStatus status, String title) {
+    }
+
+    private final JPAQueryFactory queries;
+    private final ProgramLock lock;
+    private final CategoryRepository categories;
+    private final StoredImageRepository images;
+    private final UploadedImages views;
+    private final ProgramScheduleRepository schedules;
+    private final FileStorage storage;
+    private final Clock clock;
+
+    public ProgramQuery(EntityManager entityManager, ProgramLock lock, CategoryRepository categories,
+            StoredImageRepository images, UploadedImages views, ProgramScheduleRepository schedules,
+            FileStorage storage, Clock clock) {
+        this.queries = new JPAQueryFactory(entityManager);
+        this.lock = lock;
+        this.categories = categories;
+        this.images = images;
+        this.views = views;
+        this.schedules = schedules;
+        this.storage = storage;
+        this.clock = clock;
+    }
+
+    /** 자기 프로그램의 한 쪽 */
+    public PageResponse<ProgramSummary> find(long memberId, Condition condition, PageQuery page) {
+        Pageable pageable = page.toPageable(Set.of(UPDATED_AT), Sort.by(UPDATED_AT).descending());
+        boolean ascending = pageable.getSort().getOrderFor(UPDATED_AT).isAscending();
+        BooleanBuilder where = where(memberId, condition);
+        var upcoming = JPAExpressions.select(programSchedule.count()).from(programSchedule)
+                .where(GuestVisibility.isUpcoming(clock.instant()));
+        List<ProgramSummary> items = queries.select(program, category.hidden, storedImage.storageKey, upcoming)
+                .from(program)
+                .leftJoin(category).on(category.id.eq(program.content.categoryId))
+                .leftJoin(program.images, cover).on(cover.position.eq(0))
+                .leftJoin(storedImage).on(storedImage.id.eq(cover.imageId))
+                .where(where)
+                .orderBy(ascending ? program.updatedAt.asc() : program.updatedAt.desc(), program.id.desc())
+                .offset(pageable.getOffset()).limit(pageable.getPageSize())
+                .fetch().stream()
+                .map(row -> {
+                    String key = row.get(storedImage.storageKey);
+                    return ProgramSummary.of(row.get(program), key == null ? null : storage.urlOf(key),
+                            Boolean.TRUE.equals(row.get(category.hidden)), row.get(upcoming));
+                }).toList();
+        Long total = queries.select(program.count()).from(program).where(where).fetchOne();
+        return PageResponse.from(new PageImpl<>(items, pageable, total == null ? 0 : total));
+    }
+
+    private static BooleanBuilder where(long memberId, Condition condition) {
+        BooleanBuilder where = new BooleanBuilder(program.hostMemberId.eq(memberId)).and(program.deletedAt.isNull());
+        if (condition.status() == ProgramDisplayStatus.OPERATOR_HIDDEN) {
+            where.and(program.operatorHiddenReason.isNotNull());
+        } else if (condition.status() != null) {
+            where.and(program.status.eq(ProgramStatus.valueOf(condition.status().name())))
+                    .and(program.operatorHiddenReason.isNull());
+        }
+        if (condition.title() != null && !condition.title().isBlank()) {
+            where.and(program.content.title.containsIgnoreCase(condition.title().strip()));
+        }
+        return where;
+    }
+
+    /** 자기 프로그램의 상세 */
+    public ProgramDetail get(long memberId, long id) {
+        return toDetail(lock.findOwned(memberId, id));
+    }
+
+    /** 저장까지 마친 프로그램의 상세 */
+    ProgramDetail toDetail(Program found) {
+        Long categoryId = found.getContent().getCategoryId();
+        Category used = categoryId == null ? null : categories.findById(categoryId).orElse(null);
+        return ProgramDetail.of(found, used, imagesOf(found), guestViewOf(found),
+                schedules.existsByProgramId(found.getId()));
+    }
+
+    private List<UploadedImage> imagesOf(Program found) {
+        List<Long> ids = found.getImageIds();
+        Map<Long, StoredImage> byId = images.findAllById(ids).stream()
+                .collect(Collectors.toMap(StoredImage::getId, Function.identity()));
+        return ids.stream().map(byId::get).map(views::toView).toList();
+    }
+
+    // 일정을 더해도 풀리지 않는 카테고리 숨김을 먼저 알림 (006 research R6)
+    private GuestView guestViewOf(Program found) {
+        if (found.getDisplayStatus() != ProgramDisplayStatus.PUBLIC) {
+            return null;
+        }
+        Instant now = clock.instant();
+        if (!matches(found, GuestVisibility.exceptSchedule())) {
+            return GuestView.CATEGORY_HIDDEN;
+        }
+        return matches(found, GuestVisibility.all(now)) ? GuestView.VISIBLE : GuestView.NO_UPCOMING_SCHEDULE;
+    }
+
+    private boolean matches(Program found, BooleanExpression condition) {
+        return queries.selectOne().from(program).where(program.id.eq(found.getId()), condition).fetchFirst() != null;
+    }
+}

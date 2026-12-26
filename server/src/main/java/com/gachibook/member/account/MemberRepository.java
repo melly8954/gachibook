@@ -18,6 +18,11 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
     @Query("select m from Member m where m.id = :id")
     Optional<Member> findForUpdate(long id);
 
+    /** 회원의 상태가 바뀌지 않게만 하는 잠금. 같은 회원의 다른 공유 잠금과는 서로 기다리지 않는다 */
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("select m from Member m where m.id = :id")
+    Optional<Member> findForShare(long id);
+
     /** @param email 저장 형태로 바꾼 이메일 */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select m from Member m where m.email = :email")
