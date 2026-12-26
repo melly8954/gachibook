@@ -41,9 +41,11 @@ const GUEST_VISIBILITY_LABELS = {
 // 서버와 같이 앞뒤 공백을 빼고 글자 단위로 셈
 const text = (max: number, tooLong: string) =>
   z.string().refine((value) => [...value.trim()].length <= max, tooLong);
+// 가격은 쉼표가 붙은 채로 들어옴 (ui-design 8장 "입력 중 서식")
+const digits = (value: string) => value.trim().replaceAll(',', '');
 const count = (min: number, max: number, message: string) =>
   z.string().refine((value) => {
-    const entered = value.trim();
+    const entered = digits(value);
     return !entered || (/^\d+$/.test(entered) && Number(entered) >= min && Number(entered) <= max);
   }, message);
 // 서버가 담을 수 있는 가장 큰 수. 업무상 상한은 없음 (006 data-model 1장)
@@ -102,7 +104,7 @@ const toValues = (program: ProgramDetail): Values => ({
   roadAddress: program.roadAddress ?? '',
   detailAddress: program.detailAddress ?? '',
   imageIds: program.images,
-  price: String(program.price ?? ''),
+  price: program.price?.toLocaleString('ko-KR') ?? '',
   type: program.type ?? '',
   level: program.level ?? '',
   durationMinutes: String(program.durationMinutes ?? ''),
@@ -114,7 +116,7 @@ const toValues = (program: ProgramDetail): Values => ({
   version: program.version,
 });
 
-const toNumber = (value: string) => (value.trim() ? Number(value) : null);
+const toNumber = (value: string) => (value.trim() ? Number(digits(value)) : null);
 
 const toRequest = (values: Values) => ({
   title: values.title,
@@ -265,7 +267,15 @@ export function ProgramForm({ initial, categories, suspended, onCreated }: Progr
         <AddressFields />
       </Panel>
       <Panel title="가격과 예약">
-        <NumberField name="price" label="1인당 가격" unit="원" hint="0원이면 손님 화면에 무료로 보여요." />
+        <div className="max-w-[420px]">
+          <TextField
+            name="price"
+            label="1인당 가격"
+            format="amount"
+            required
+            hint="0원이면 손님 화면에 무료로 보여요."
+          />
+        </div>
         <NumberField name="maxPartySize" label="1회 최대 인원" unit="명" hint="한 번에 신청할 수 있는 인원이에요." />
         <NumberField
           name="bookingCloseHours"

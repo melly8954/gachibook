@@ -74,6 +74,17 @@ it('지금 카테고리가 고를 수 있는 목록에 없으면 숨김으로 �
   expect(sent[0]).toMatchObject({ method: 'PUT', body: { title: '새 제목', categoryId: 9, version: 3 } });
 });
 
+it('가격은 쉼표를 붙여 보이고 숫자로 저장한다', async () => {
+  const sent = stubServer({ data: { ...DRAFT, price: 45000, version: 4 } });
+  open();
+  expect(field(/1인당 가격/).value).toBe('180,000');
+  fireEvent.change(field(/1인당 가격/), { target: { value: '45000' } });
+  expect(field(/1인당 가격/).value).toBe('45,000');
+  fireEvent.click(button('저장'));
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0]).toMatchObject({ body: { price: 45000 } });
+});
+
 it.each([
   ['VISIBLE', '손님에게 보임'],
   ['CATEGORY_HIDDEN', '카테고리 숨김'],
