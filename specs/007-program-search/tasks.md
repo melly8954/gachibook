@@ -129,20 +129,20 @@ description: "007 프로그램 탐색 구현 작업 목록"
 ### Tests for 단위 D ⚠️
 
 - [X] T038 [P] [US1] 회차 표기 테스트 `packages/shared/src/program/sessions.test.ts`: 단회형, "4회 · 1/4·1/11·1/18·1/25 오후 2:00", 시각이 다른 회차, 올해가 아닌 회차, 해가 바뀌는 회차(contracts/screens.md 5장)
-- [ ] T039 [P] [US1] 지도 테스트 `web/src/components/program/PlaceMap.test.tsx`: `none`, 스크립트 실패, 주소를 못 찾음, 10초 초과에서 지도 자리가 없고 주소는 보인다(research R7). 화면에 들어오기 전에는 불러오지 않는다(시나리오 5, FR-002)
+- [X] T039 [P] [US1] 지도 테스트 `web/src/components/program/PlaceMap.test.tsx`: `none`, 스크립트 실패, 주소를 못 찾음, 10초 초과에서 지도 자리가 없고 주소는 보인다(research R7). 화면에 들어오기 전에는 불러오지 않는다(시나리오 5, FR-002)
 - [ ] T040 [US1] Playwright `web/e2e/program-detail.spec.ts`: 목록 → 상세 → 뒤로(조건과 자리 유지). 마감된 일정은 고를 수 없고, 5개를 넘으면 "더 보기", 일정이 없으면 안내. 볼 수 없는 프로그램의 안내와 "같은 카테고리 보기", 없는 번호와 숫자가 아닌 주소는 E-01. 링크 복사와 실패 안내. 제목은 T030처럼 테스트마다 다르게 한다(시나리오 4, contracts/screens.md 3장)
 - [ ] T041 [US1] Playwright `web/e2e/program-preview.spec.ts`: `facebookexternalhit`와 T037에서 확인한 카카오톡 수집기 이름으로 받은 첫 HTML의 `<head>`에 제목, 800px 사진의 절대 주소, "45,000원 · 마포구"가 있다. 0원은 "무료". 볼 수 없는 프로그램은 기본 미리보기이고 프로그램 제목이 없다. 서버가 3초 안에 답하지 않거나 실패하는 경우는 실제 서버로 만들 수 없으므로 `web/src/lib/program/fetchPreview.test.ts`에서 확인한다(FR-003, research R12)
 
 ### Implementation for 단위 D
 
 - [X] T042 [P] [US1] `packages/shared/src/program/sessions.ts`(회차 표기)와 `packages/shared/src/copy/bookingPolicy.ts`(취소 규정과 현장 결제 안내)를 만들어 내보낸다. 문구는 008 FR-006과 001의 해요체를 따르고 008의 C-04가 함께 쓴다(T038, research R13)
-- [ ] T043 [US1] 웹 설정: `web/next.config.ts`에 `/embed/map`의 `frame-ancestors 'none'`을 더하고, 웹이 `WEB_BASE_URL`(기본 `http://localhost:3000`, 서버와 같은 이름)을 읽게 한다. `web/playwright.config.ts`의 웹 서버에도 넣는다. `WEB_BASE_URL`, `NEXT_PUBLIC_MAP_PROVIDER`(기본 `none`), `NEXT_PUBLIC_KAKAO_MAP_KEY`의 이름은 `web/.env.example`에 적는다(웹은 루트 `.env`를 읽지 않는다). 값이 비어 있어도 기본값을 쓴다. `allowedDevOrigins`와 `htmlLimitedBots`는 T037과 T041에서 필요할 때만 더한다. 뒤의 것은 기본 이름도 함께 적는다(quickstart 1장)
-- [ ] T044 [US1] 지도 `web/src/lib/map/MapProvider.ts`(요소와 도로명주소를 받아 그리거나 실패를 알림), `kakaoMap.ts`, `noMap.ts`와 `web/src/components/program/PlaceMap.tsx`: 끌기와 확대는 끄고 상세 주소는 보내지 않는다. 좌표를 저장하지 않는다. 008의 C-06이 같은 부품을 쓴다(T037, T039, T043, constitution V)
-- [ ] T045 [US1] 지도 전용 화면 `web/src/app/embed/layout.tsx`와 `web/src/app/embed/map/page.tsx`: 메뉴 없이 지도만 그린다. 주소는 200자까지 받고 글자로 보이지 않는다. 다 그림과 실패를 웹뷰에 알리고 `none`이면 바로 실패를 알린다(T044, research R7)
+- [X] T043 [US1] 웹 설정: `web/next.config.ts`에 `/embed/map`의 `frame-ancestors 'none'`을 더하고, 웹이 `WEB_BASE_URL`(기본 `http://localhost:3000`, 서버와 같은 이름)을 읽게 한다. `web/playwright.config.ts`의 웹 서버에도 넣는다. `WEB_BASE_URL`, `NEXT_PUBLIC_MAP_PROVIDER`(기본 `none`), `NEXT_PUBLIC_KAKAO_MAP_KEY`의 이름은 `web/.env.example`에 적는다(웹은 루트 `.env`를 읽지 않는다). 값이 비어 있어도 기본값을 쓴다. `allowedDevOrigins`와 `htmlLimitedBots`는 T037과 T041에서 필요할 때만 더한다. 뒤의 것은 기본 이름도 함께 적는다(quickstart 1장)
+- [X] T044 [US1] 지도 `web/src/lib/map/MapProvider.ts`(요소와 도로명주소를 받아 그리거나 실패를 알림), `kakaoMap.ts`, `noMap.ts`와 `web/src/components/program/PlaceMap.tsx`: 끌기와 확대는 끄고 상세 주소는 보내지 않는다. 좌표를 저장하지 않는다. 008의 C-06이 같은 부품을 쓴다(T037, T039, T043, constitution V)
+- [X] T045 [US1] 지도 전용 화면 `web/src/app/embed/layout.tsx`와 `web/src/app/embed/map/page.tsx`: 메뉴 없이 지도만 그린다. 주소는 200자까지 받고 글자로 보이지 않는다. 다 그림과 실패를 웹뷰에 알리고 `none`이면 바로 실패를 알린다(T044, research R7)
 - [X] T046 [P] [US1] 사진 넘겨 보기 `web/src/components/program/ProgramPhotos.tsx`: 최대 10장, 키보드로도 넘긴다. 화면 참고: ui-design 4·8장, 시안 C-03, CW-03
 - [X] T047 [P] [US1] 일정 목록 `web/src/components/program/ScheduleList.tsx`: 회차, "N자리 남음", "정원 마감", "예약 마감", 5개 뒤 "더 보기", 일정 고르기. 고른 일정을 부모가 알 수 있게 해 008이 "예약하기"를 붙인다. "예약하기"는 두지 않는다. 화면 참고: ui-design 8장 "칩과 상태 배지", 시안 C-03, CW-03(차이는 contracts/screens.md 4장)(T042, research R13)
-- [ ] T048 [US1] C-03 `web/src/app/(customer)/programs/[programId]/page.tsx`: 표시 항목은 spec C-03이다. `PROGRAM_UNAVAILABLE`을 상태 코드보다 먼저 보고, 링크 복사를 둔다. 폴더 이름은 008의 C-04와 같은 `[programId]`여야 한다. 화면 참고: ui-design 5·6·8장, 시안 C-03, CW-03(차이는 contracts/screens.md 4장)(T040, T044, T046, T047)
-- [ ] T049 [US1] 링크 미리보기: 같은 `page.tsx`의 `generateMetadata`와 `web/src/lib/program/fetchPreview.ts`가 `API_ORIGIN`으로 상세를 3초까지 기다려 부른다. 서비스 기본 미리보기는 `web/src/app/(customer)/layout.tsx`에 둔다(T041, T043, T048)
+- [X] T048 [US1] C-03 `web/src/app/(customer)/programs/[programId]/page.tsx`: 표시 항목은 spec C-03이다. `PROGRAM_UNAVAILABLE`을 상태 코드보다 먼저 보고, 링크 복사를 둔다. 폴더 이름은 008의 C-04와 같은 `[programId]`여야 한다. 화면 참고: ui-design 5·6·8장, 시안 C-03, CW-03(차이는 contracts/screens.md 4장)(T040, T044, T046, T047)
+- [X] T049 [US1] 링크 미리보기: 같은 `page.tsx`의 `generateMetadata`와 `web/src/lib/program/fetchPreview.ts`가 `API_ORIGIN`으로 상세를 3초까지 기다려 부른다. 서비스 기본 미리보기는 `web/src/app/(customer)/layout.tsx`에 둔다(T041, T043, T048)
 
 **Checkpoint**: T038~T041과 기존 e2e가 통과한다. 키를 넣고 실제 지도를 확인했다. C-03을 라이트·다크, 휴대폰 폭·넓은 화면으로 문서, 시안과 비교했다.
 
