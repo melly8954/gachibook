@@ -15,6 +15,9 @@ import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
@@ -32,18 +35,32 @@ final class ImageProcessor {
 
     // 눈에 띄는 손상 없이 용량을 줄이는 값. ImageIO의 JPG 기본값은 0.75로 더 낮음
     private static final float QUALITY = 0.9f;
+    private static final float RESIZED_QUALITY = 0.85f;
     private static final int UPRIGHT = 1;
 
     private ImageProcessor() {
     }
 
-    record ProcessedImage(byte[] content, int width, int height) {
+    /** @param resized 줄인 JPG. 만들지 않았으면 비어 있다 */
+    record ProcessedImage(byte[] content, int width, int height, Map<ImageSize, byte[]> resized) {
     }
 
-    static ProcessedImage process(byte[] file, ImageFormat format) {
+    /** @param resize 줄인 사진도 만들지 (007 research R8) */
+    static ProcessedImage process(byte[] file, ImageFormat format, boolean resize) {
         BufferedImage image = turnUpright(read(file, format), orientation(file));
-        byte[] content = write(image, format, format == ImageFormat.WEBP && isLosslessWebp(file));
-        return new ProcessedImage(content, image.getWidth(), image.getHeight());
+        byte[] content = write(image, format, format == ImageFormat.WEBP && isLosslessWebp(file), QUALITY);
+        return new ProcessedImage(content, image.getWidth(), image.getHeight(), resize ? resizeAll(image) : Map.of());
+    }
+
+    private static Map<ImageSize, byte[]> resizeAll(BufferedImage image) {
+        Map<ImageSize, byte[]> resized = new EnumMap<>(ImageSize.class);
+        BufferedImage source = image;
+        // 큰 것부터 만들어 다음 크기의 원본으로 쓰면 큰 사진을 여러 번 훑지 않음
+        for (ImageSize size : List.of(ImageSize.LARGE, ImageSize.SMALL)) {
+            source = ImageResizer.resize(source, ImageResizer.fit(image.getWidth(), image.getHeight(), size));
+            resized.put(size, write(source, ImageFormat.JPEG, false, RESIZED_QUALITY));
+        }
+        return resized;
     }
 
     private static BufferedImage read(byte[] file, ImageFormat format) {
@@ -106,7 +123,7 @@ final class ImageProcessor {
         return new BufferedImage(colors, to, colors.isAlphaPremultiplied(), null);
     }
 
-    private static byte[] write(BufferedImage image, ImageFormat format, boolean lossless) {
+    private static byte[] write(BufferedImage image, ImageFormat format, boolean lossless, float quality) {
         ImageWriter writer = ImageIO.getImageWritersByFormatName(format.name()).next();
         ByteArrayOutputStream content = new ByteArrayOutputStream();
         try (var output = new MemoryCacheImageOutputStream(content)) {
@@ -116,7 +133,7 @@ final class ImageProcessor {
                 if (format == ImageFormat.WEBP) {
                     param.setCompressionType(lossless ? "Lossless" : "Lossy");
                 }
-                param.setCompressionQuality(QUALITY);
+                param.setCompressionQuality(quality);
             }
             writer.setOutput(output);
             writer.write(null, new IIOImage(image, null, null), param);

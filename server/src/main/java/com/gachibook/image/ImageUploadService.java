@@ -3,7 +3,6 @@ package com.gachibook.image;
 import com.gachibook.common.response.ApiError;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.security.AuthenticatedPrincipal;
-import com.gachibook.common.storage.FileStorage;
 import com.gachibook.image.ImageProcessor.ProcessedImage;
 import java.util.List;
 import java.util.UUID;
@@ -12,14 +11,14 @@ import org.springframework.stereotype.Service;
 @Service
 public class ImageUploadService {
 
-    private final FileStorage storage;
+    private final ImageFiles files;
     private final StoredImageRepository images;
     private final ImageProperties properties;
     private final UploadedImages views;
 
-    public ImageUploadService(FileStorage storage, StoredImageRepository images,
+    public ImageUploadService(ImageFiles files, StoredImageRepository images,
             ImageProperties properties, UploadedImages views) {
-        this.storage = storage;
+        this.files = files;
         this.images = images;
         this.properties = properties;
         this.views = views;
@@ -33,14 +32,14 @@ public class ImageUploadService {
                     List.of(new ApiError.FieldError("purpose", "여기서는 올릴 수 없는 용도의 사진이에요.")));
         }
         ImageFormat format = ImageValidator.validate(file, properties.maxFileSize());
-        ProcessedImage processed = ImageProcessor.process(file, format);
+        ProcessedImage processed = ImageProcessor.process(file, format, purpose.resized());
 
         // 주소를 짐작해 남의 사진을 찾지 못하게 무작위 이름 사용
         String key = "images/" + purpose.folder() + "/" + UUID.randomUUID() + "." + format.extension();
         // DB에 먼저 남기면 파일 저장이 실패했을 때 열리지 않는 사진이 생김
-        storage.save(key, processed.content(), format.contentType());
+        files.save(key, format, processed);
         StoredImage image = images.save(new StoredImage(key, purpose, format.contentType(), processed.content().length,
-                processed.width(), processed.height(), uploader.type(), uploader.id()));
+                processed.width(), processed.height(), uploader.type(), uploader.id(), purpose.resized()));
         return views.toView(image);
     }
 }
