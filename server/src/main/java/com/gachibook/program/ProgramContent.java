@@ -72,6 +72,12 @@ public class ProgramContent {
         this.bookingCloseHours = bookingCloseHours;
     }
 
+    /** 지난 예약에 필요한 것만 남긴 내용 (006 research R9) */
+    ProgramContent toRecord() {
+        return new ProgramContent(title, null, null, null, null, type, null, durationMinutes, null, null, null, null,
+                null);
+    }
+
     public String getTitle() {
         return title;
     }

@@ -76,7 +76,8 @@ class ProgramListTest extends ProgramApiTestBase {
         JsonNode row = rows(host, "").get(0);
 
         assertThat(row.propertyNames()).containsExactlyInAnyOrder("id", "title", "coverImageUrl", "type", "status",
-                "categoryHidden", "upcomingScheduleCount", "price", "confirmMode", "updatedAt", "version");
+                "categoryHidden", "upcomingScheduleCount", "pendingBookingCount",
+                "price", "confirmMode", "updatedAt", "version");
         for (String empty : List.of("coverImageUrl", "type", "price", "confirmMode")) {
             assertThat(row.get(empty).isNull()).as(empty).isTrue();
         }

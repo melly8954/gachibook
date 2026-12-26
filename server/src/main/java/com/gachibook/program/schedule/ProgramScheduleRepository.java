@@ -35,10 +35,19 @@ public interface ProgramScheduleRepository extends JpaRepository<ProgramSchedule
     @Query("select s from ProgramSchedule s join fetch s.sessions where s.id in :ids")
     List<ProgramSchedule> findWithSessions(Collection<Long> ids);
 
-    /** 호스트의 모든 일정 삭제. 회차는 DB가 함께 지운다 */
+    /** 번호 순서로 잠금 */
+    @Query(value = "select id from program_schedule where program_id in (:programIds) order by id for update",
+            nativeQuery = true)
+    List<Long> lockByProgramIds(Collection<Long> programIds);
+
+    /** 프로그램의 모든 일정 삭제. 회차는 DB가 함께 지운다 */
     @Modifying
-    @Query(value = """
-            delete from program_schedule
-             where program_id in (select id from program where host_member_id = :memberId)""", nativeQuery = true)
-    void deleteByHostMemberId(long memberId);
+    @Query(value = "delete from program_schedule where program_id in (:programIds)", nativeQuery = true)
+    void deleteByProgramIds(Collection<Long> programIds);
+
+    @Modifying
+    @Query("""
+            update ProgramSchedule s set s.cancelReason = null, s.version = s.version + 1, s.updatedAt = :now
+             where s.programId in :programIds and s.cancelReason is not null""")
+    void eraseCancelReasons(Collection<Long> programIds, Instant now);
 }

@@ -1,5 +1,6 @@
 package com.gachibook.program;
 
+import com.gachibook.booking.core.BookingPresence;
 import com.gachibook.category.Category;
 import com.gachibook.category.CategoryRepository;
 import com.gachibook.common.address.AddressSearch;
@@ -27,6 +28,7 @@ public class ProgramService {
     private final ProgramRepository programs;
     private final CategoryRepository categories;
     private final ProgramScheduleRepository schedules;
+    private final BookingPresence bookings;
     private final ProgramLock lock;
     private final ProgramImages images;
     private final ProgramQuery query;
@@ -35,11 +37,12 @@ public class ProgramService {
     private final Clock clock;
 
     public ProgramService(ProgramRepository programs, CategoryRepository categories,
-            ProgramScheduleRepository schedules, ProgramLock lock, ProgramImages images, ProgramQuery query,
-            AddressSearch addresses, TransactionTemplate transaction, Clock clock) {
+            ProgramScheduleRepository schedules, BookingPresence bookings, ProgramLock lock, ProgramImages images,
+            ProgramQuery query, AddressSearch addresses, TransactionTemplate transaction, Clock clock) {
         this.programs = programs;
         this.categories = categories;
         this.schedules = schedules;
+        this.bookings = bookings;
         this.lock = lock;
         this.images = images;
         this.query = query;
@@ -77,7 +80,14 @@ public class ProgramService {
         boolean moved = transaction.execute(status -> {
             Program program = lock.findOwned(memberId, id);
             VersionCheck.requireSame(program, form.version());
-            return !Objects.equals(roadAddressOf(program), form.roadAddress());
+            boolean changed = !Objects.equals(roadAddressOf(program), form.roadAddress());
+            if (changed) {
+                // 주소 검색이 실패하는 중에도 예약이 있다는 이유를 알림 (008 integration 2장)
+                List<FieldError> errors = new ArrayList<>();
+                checkBookings(errors, program, form.toContent(), true);
+                rejectIfAny(errors);
+            }
+            return changed;
         });
         ProgramPlace found = moved && form.roadAddress() != null ? findPlace(form.roadAddress()) : null;
         return transaction.execute(status -> {
@@ -92,6 +102,7 @@ public class ProgramService {
             if (program.wasPublished()) {
                 errors.addAll(ProgramRequirements.missing(content, place, form.imageIds()));
             }
+            checkBookings(errors, program, content, moved);
             checkSchedules(errors, program, content);
             checkCategory(errors, category, form.categoryId(), program.getContent().getCategoryId());
             checkImages(errors, memberId, form.imageIds());
@@ -100,6 +111,25 @@ public class ProgramService {
             programs.flush();
             return query.toDetail(program);
         });
+    }
+
+    // 006 FR-001: 손님이 예약한 장소와 소요 시간은 바꾸지 않음
+    private void checkBookings(List<FieldError> errors, Program program, ProgramContent content, boolean moved) {
+        ProgramContent current = program.getContent();
+        boolean detailChanged = !Objects.equals(current.getDetailAddress(), content.getDetailAddress());
+        boolean durationChanged = !Objects.equals(current.getDurationMinutes(), content.getDurationMinutes());
+        if (!(moved || detailChanged || durationChanged) || !bookings.hasActiveInProgram(program.getId())) {
+            return;
+        }
+        if (moved) {
+            addOnce(errors, new FieldError("roadAddress", "예약이 있어 장소를 바꿀 수 없어요."));
+        }
+        if (detailChanged) {
+            addOnce(errors, new FieldError("detailAddress", "예약이 있어 장소를 바꿀 수 없어요."));
+        }
+        if (durationChanged) {
+            addOnce(errors, new FieldError("durationMinutes", "예약이 있어 소요 시간을 바꿀 수 없어요."));
+        }
     }
 
     // 006 FR-002, FR-004: 저장된 일정의 회차 수와 겹침이 어긋나지 않게 함
@@ -116,11 +146,11 @@ public class ProgramService {
         } else if (!minutes.equals(program.getContent().getDurationMinutes())
                 && schedules.findUnfinished(program.getId(), clock.instant()).stream()
                         .anyMatch(schedule -> SessionRules.hasOverlap(schedule, minutes))) {
-            errors.add(new FieldError("durationMinutes", "회차가 서로 겹치는 일정이 생겨요. 일정을 먼저 바꾸거나 더 짧게 입력해 주세요."));
+            addOnce(errors, new FieldError("durationMinutes", "회차가 서로 겹치는 일정이 생겨요. 일정을 먼저 바꾸거나 더 짧게 입력해 주세요."));
         }
     }
 
-    // 비운 칸은 공개에 필요한 항목의 확인에서 이미 걸렸을 수 있음
+    // 같은 칸이 앞의 확인에서 이미 걸렸을 수 있음
     private static void addOnce(List<FieldError> errors, FieldError error) {
         if (errors.stream().noneMatch(existing -> existing.field().equals(error.field()))) {
             errors.add(error);

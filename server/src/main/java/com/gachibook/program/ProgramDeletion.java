@@ -1,5 +1,6 @@
 package com.gachibook.program;
 
+import com.gachibook.booking.core.BookingPresence;
 import com.gachibook.common.persistence.VersionCheck;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
@@ -17,19 +18,21 @@ public class ProgramDeletion {
 
     /** 삭제할 수 없는 이유 */
     enum Blocker {
-        PUBLIC, DRAFT_HAS_SCHEDULE
+        PUBLIC, DRAFT_HAS_SCHEDULE, ACTIVE_BOOKING
     }
 
     private final ProgramRepository programs;
     private final ProgramScheduleRepository schedules;
     private final ProgramLock lock;
+    private final BookingPresence bookings;
     private final Clock clock;
 
     public ProgramDeletion(ProgramRepository programs, ProgramScheduleRepository schedules, ProgramLock lock,
-            Clock clock) {
+            BookingPresence bookings, Clock clock) {
         this.programs = programs;
         this.schedules = schedules;
         this.lock = lock;
+        this.bookings = bookings;
         this.clock = clock;
     }
 
@@ -46,6 +49,9 @@ public class ProgramDeletion {
                 programs.delete(program);
             }
             case PRIVATE -> {
+                if (bookings.hasActiveInProgram(id)) {
+                    throw blocked(Blocker.ACTIVE_BOOKING);
+                }
                 VersionCheck.requireSame(program, version);
                 program.markDeleted(clock.instant());
             }

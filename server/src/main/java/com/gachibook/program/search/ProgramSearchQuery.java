@@ -1,10 +1,12 @@
 package com.gachibook.program.search;
 
+import static com.gachibook.booking.core.QBooking.booking;
 import static com.gachibook.host.profile.QHost.host;
 import static com.gachibook.pricerange.QPriceRange.priceRange;
 import static com.gachibook.program.QProgram.program;
 import static com.gachibook.program.schedule.QProgramSchedule.programSchedule;
 
+import com.gachibook.booking.core.BookingStatus;
 import com.gachibook.program.GuestVisibility;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.Tuple;
@@ -84,8 +86,10 @@ class ProgramSearchQuery {
     private static BooleanExpression isBookable(Instant now) {
         DateTimeExpression<Instant> closeAt = Expressions.dateTimeTemplate(Instant.class, "({0} - {1} hour)",
                 programSchedule.firstStartAt, program.content.bookingCloseHours);
-        // TODO: 정원에서 활성 예약 인원의 합 빼기. RemainingSeats도 함께 고친다 (specs/008-booking)
-        return closeAt.gt(instant(now)).and(programSchedule.capacity.gt(0));
+        // 008 FR-002: 활성 예약이 차지한 자리를 뺀 잔여석이 있어야 함. RemainingSeats와 같은 규칙
+        return closeAt.gt(instant(now)).and(programSchedule.capacity.gt(
+                JPAExpressions.select(booking.people.sumAggregate().coalesce(0)).from(booking)
+                        .where(booking.scheduleId.eq(programSchedule.id), booking.status.in(BookingStatus.ACTIVE))));
     }
 
     /** 첫 회차가 그 기간에 드는지. 제한이 없으면 빈 조건이라 on에 바로 넘기지 않고 다른 조건에 and로 붙인다 */

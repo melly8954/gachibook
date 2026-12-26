@@ -1,5 +1,6 @@
 package com.gachibook.host.resignation;
 
+import com.gachibook.booking.core.BookingPresence;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
 import com.gachibook.host.profile.Host;
@@ -23,13 +24,15 @@ public class HostResignationService {
     private final HostRepository hosts;
     private final HostMemberCleanup cleanup;
     private final ProgramHostEvents programs;
+    private final BookingPresence bookings;
     private final HostLock lock;
 
     public HostResignationService(HostRepository hosts, HostMemberCleanup cleanup, ProgramHostEvents programs,
-            HostLock lock) {
+            BookingPresence bookings, HostLock lock) {
         this.hosts = hosts;
         this.cleanup = cleanup;
         this.programs = programs;
+        this.bookings = bookings;
         this.lock = lock;
     }
 
@@ -59,6 +62,9 @@ public class HostResignationService {
         }
         if (programs.hasPublic(host.getMemberId())) {
             reasons.add(ResignBlockReason.PUBLIC_PROGRAM);
+        }
+        if (bookings.hasActiveAsHost(host.getMemberId())) {
+            reasons.add(ResignBlockReason.HOST_ACTIVE_BOOKING);
         }
         return reasons;
     }

@@ -83,6 +83,15 @@ public class Program extends MutableEntity {
         this.deletedAt = now;
     }
 
+    /** 호스트의 개인정보를 지울 때 지난 예약에 필요한 것만 남기기 (006 FR-010, research R9) */
+    void keepRecordOnly(Instant now) {
+        write(content.toRecord(), null, List.of());
+        this.operatorHiddenReason = null;
+        if (deletedAt == null) {
+            this.deletedAt = now;
+        }
+    }
+
     public long getHostMemberId() {
         return hostMemberId;
     }

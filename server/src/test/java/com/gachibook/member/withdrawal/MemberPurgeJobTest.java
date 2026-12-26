@@ -4,7 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.gachibook.common.security.Role;
 import com.gachibook.image.ImageCleanupJob;
-import com.gachibook.support.ProgramApiTestBase;
+import com.gachibook.program.schedule.ProgramSchedule;
+import com.gachibook.support.BookingApiTestBase;
 import java.nio.file.Path;
 import java.sql.Timestamp;
 import java.time.Duration;
@@ -16,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
-class MemberPurgeJobTest extends ProgramApiTestBase {
+class MemberPurgeJobTest extends BookingApiTestBase {
 
     @Autowired
     MemberPurgeJob job;
@@ -58,10 +59,13 @@ class MemberPurgeJobTest extends ProgramApiTestBase {
         assertThat(jdbc.sql("select id from member where status = 'DELETED' and deleted_at is not null")
                 .query(Long.class).list()).containsExactly(id);
         for (String table : List.of("member_session", "password_reset", "terms_consent", "login_failure", "host",
-                "host_review", "host_name", "host_suspension", "program", "program_image", "program_schedule",
-                "schedule_session")) {
+                "host_review", "host_name", "host_suspension", "program_image")) {
             assertThat(count(table)).as(table).isZero();
         }
+        // 예약을 받은 프로그램과 그 일정만 남음 (006 research R9)
+        assertThat(count("program")).isEqualTo(1);
+        assertThat(count("program_schedule")).isEqualTo(1);
+        assertThat(count("booking")).isEqualTo(2);
         imageCleanup.run();
         assertThat(jdbc.sql("select count(*) from stored_image where uploader_type = 'MEMBER' and uploader_id = ?")
                 .param(id).query(Integer.class).single()).isZero();
@@ -134,6 +138,18 @@ class MemberPurgeJobTest extends ProgramApiTestBase {
         long deleted = published(app, form);
         expectOk(unpublish(app, deleted));
         expectNull(delete(app, deleted));
+        bookingData(app, form);
+    }
+
+    // 손님으로 한 예약과 호스트로 받은 예약의 사유 글. 예약을 받은 프로그램의 제목은 남으므로 이름을 넣지 않음
+    private void bookingData(App app, Map<String, Object> form) throws Exception {
+        long booked = published(app, with(form, "title", "4주 도자기 정규반"));
+        ProgramSchedule schedule = newSchedule(booked, Duration.ofDays(3), Duration.ofDays(4));
+        newMember(GUEST);
+        expectOk(process(app, requestedBooking(GUEST, schedule, 1), "rejection", "남궁지움이 쓴 사유"));
+        long own = requestedBooking(EMAIL, schedule, 1);
+        expectOk(cancel(app, own, Map.of("reasonCode", "OTHER", "reasonText", "남궁지움의 사정")));
+        expectOk(unpublish(app, booked));
     }
 
     private Path file(long image) {

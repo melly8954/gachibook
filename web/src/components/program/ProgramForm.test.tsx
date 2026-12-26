@@ -33,6 +33,7 @@ const DRAFT: ProgramDetail = {
   maxPartySize: 4,
   bookingCloseHours: 3,
   hasSchedule: false,
+  hasActiveBooking: false,
   version: 3,
 };
 const CATEGORIES = [

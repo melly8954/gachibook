@@ -3,6 +3,7 @@ package com.gachibook.program.search;
 import static com.gachibook.program.QProgram.program;
 import static com.gachibook.program.schedule.QProgramSchedule.programSchedule;
 
+import com.gachibook.booking.core.BookingSeats;
 import com.gachibook.category.Category;
 import com.gachibook.category.CategoryRepository;
 import com.gachibook.category.PublicCategoryList.PublicCategory;
@@ -50,6 +51,7 @@ public class ProgramViewService {
     private final JPAQueryFactory queries;
     private final ProgramRepository programs;
     private final ProgramScheduleRepository schedules;
+    private final BookingSeats seats;
     private final CategoryRepository categories;
     private final HostRepository hosts;
     private final StoredImageRepository images;
@@ -58,11 +60,13 @@ public class ProgramViewService {
     private final Clock clock;
 
     public ProgramViewService(EntityManager entityManager, ProgramRepository programs,
-            ProgramScheduleRepository schedules, CategoryRepository categories, HostRepository hosts,
-            StoredImageRepository images, UploadedImages profileImages, ImageFiles files, Clock clock) {
+            ProgramScheduleRepository schedules, BookingSeats seats, CategoryRepository categories,
+            HostRepository hosts, StoredImageRepository images, UploadedImages profileImages, ImageFiles files,
+            Clock clock) {
         this.queries = new JPAQueryFactory(entityManager);
         this.programs = programs;
         this.schedules = schedules;
+        this.seats = seats;
         this.categories = categories;
         this.hosts = hosts;
         this.images = images;
@@ -129,10 +133,12 @@ public class ProgramViewService {
                 .where(program.id.eq(found.getId()))
                 .orderBy(programSchedule.firstStartAt.asc(), programSchedule.id.asc()).fetch();
         // 일정마다 회차를 조회하지 않게 위에서 읽은 일정의 회차를 한 번에 채움
-        schedules.findWithSessions(upcoming.stream().map(ProgramSchedule::getId).toList());
+        List<Long> ids = upcoming.stream().map(ProgramSchedule::getId).toList();
+        schedules.findWithSessions(ids);
+        Map<Long, Integer> taken = seats.getTaken(ids);
         int closeHours = found.getContent().getBookingCloseHours();
         return upcoming.stream().map(schedule -> {
-            int remaining = RemainingSeats.of(schedule.getCapacity());
+            int remaining = RemainingSeats.of(schedule.getCapacity(), taken.getOrDefault(schedule.getId(), 0));
             ScheduleView view = ScheduleView.of(schedule.getFirstStartAt(), closeHours, schedule.getCapacity(),
                     remaining, now);
             return new UpcomingSchedule(schedule.getId(), view.status(), remaining, schedule.getStartAts());

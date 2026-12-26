@@ -40,7 +40,8 @@ class ScheduleApiTest extends ProgramApiTestBase {
         long id = created.get("id").asLong();
 
         assertThat(created.propertyNames()).containsExactlyInAnyOrder("id", "status", "started", "bookingClosed",
-                "sessions", "capacity", "cancelReason", "cancelledAt", "version");
+                "sessions", "capacity", "hasActiveBooking", "deletable", "takenSeats", "remainingSeats",
+                "pendingBookingCount", "cancelReason", "cancelledAt", "version");
         assertThat(created.get("status").asString()).isEqualTo("UPCOMING");
         assertThat(created.get("sessions").get(1).get("startAt").asString()).isEqualTo("2027-01-13T12:00:00+09:00");
         // 끝 시각은 소요 시간 150분으로 계산

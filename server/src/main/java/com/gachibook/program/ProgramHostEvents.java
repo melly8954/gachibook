@@ -1,9 +1,13 @@
 package com.gachibook.program;
 
+import com.gachibook.booking.core.BookingPresence;
 import com.gachibook.image.ImagePurpose;
 import com.gachibook.image.StoredImageRepository;
 import com.gachibook.program.schedule.ProgramScheduleRepository;
 import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
+import java.util.Set;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,13 +24,15 @@ public class ProgramHostEvents {
     private final ProgramRepository programs;
     private final ProgramScheduleRepository schedules;
     private final StoredImageRepository images;
+    private final BookingPresence bookings;
     private final Clock clock;
 
     public ProgramHostEvents(ProgramRepository programs, ProgramScheduleRepository schedules,
-            StoredImageRepository images, Clock clock) {
+            StoredImageRepository images, BookingPresence bookings, Clock clock) {
         this.programs = programs;
         this.schedules = schedules;
         this.images = images;
+        this.bookings = bookings;
         this.clock = clock;
     }
 
@@ -40,12 +46,35 @@ public class ProgramHostEvents {
         programs.findPublicForUpdate(memberId).forEach(Program::unpublish);
     }
 
-    /** 프로그램 데이터 삭제. 사진은 표시만 남기고 정리 작업이 지운다 (006 data-model 5장) */
+    /**
+     * 프로그램 데이터 삭제. 사진은 표시만 남기고 정리 작업이 지운다 (006 data-model 5장)
+     *
+     * <p>예약을 받은 적이 있는 프로그램은 손님의 지난 예약에 필요한 것만 남긴다(006 research R9).
+     */
     public void deleteAll(long memberId) {
         // 일정을 바꾸는 처리와 엇갈리지 않게 프로그램부터 잠금 (006 research R11)
-        programs.findIdsForUpdate(memberId);
-        schedules.deleteByHostMemberId(memberId);
-        programs.deleteByHostMemberId(memberId);
-        images.requestDeletion(memberId, ImagePurpose.PROGRAM, clock.instant());
+        List<Long> ids = programs.findIdsForUpdate(memberId);
+        Instant now = clock.instant();
+        if (!ids.isEmpty()) {
+            schedules.lockByProgramIds(ids);
+            Set<Long> booked = bookings.findBookedPrograms(memberId);
+            delete(ids.stream().filter(id -> !booked.contains(id)).toList());
+            keepRecords(booked, now);
+        }
+        images.requestDeletion(memberId, ImagePurpose.PROGRAM, now);
+    }
+
+    private void delete(List<Long> ids) {
+        if (!ids.isEmpty()) {
+            schedules.deleteByProgramIds(ids);
+            programs.deleteByIds(ids);
+        }
+    }
+
+    private void keepRecords(Set<Long> ids, Instant now) {
+        if (!ids.isEmpty()) {
+            programs.findAllById(ids).forEach(program -> program.keepRecordOnly(now));
+            schedules.eraseCancelReasons(ids, now);
+        }
     }
 }
