@@ -94,6 +94,6 @@
 
 | 서버의 자리 | 붙는 것 |
 |---|---|
-| 잔여석 계산. 조회식(목록의 신청 가능 조건)과 카드·상세를 만드는 코드 두 곳 | 활성 예약 인원의 합(008) |
-| 프로그램 번호 목록을 받아 카드를 만드는 서비스 메서드 | 추천(010) |
-| 목록 조회 | 곧 열리는 프로그램(010): `bookableOnly=true`, `schedule,asc`의 앞 5개 |
+| 잔여석 계산. 조회식(목록의 신청 가능 조건)과 카드·상세를 만드는 코드 두 곳: `ProgramSearchQuery`와 `RemainingSeats.of` | 활성 예약 인원의 합(008) |
+| 프로그램 번호 목록을 받아 카드를 만드는 서비스 메서드: `ProgramCardService.getCards` | 추천(010) |
+| 목록 조회: `ProgramSearchService` | 곧 열리는 프로그램(010): `bookableOnly=true`, `schedule,asc`의 앞 5개 |

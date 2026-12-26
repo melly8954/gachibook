@@ -16,11 +16,13 @@ type ScreenProps = {
   bare?: boolean;
   /** 목록과 양식처럼 스스로 스크롤하는 내용이면 false */
   scroll?: boolean;
+  /** 하위 화면의 위쪽 바 오른쪽에 두는 아이콘 버튼 */
+  action?: React.ReactNode;
   children?: React.ReactNode;
 };
 
 /** 화면의 뼈대. 위쪽 바와 본문을 두고 상태 표시줄, 시스템 내비게이션, 키보드를 피한다 (ui-design 5·6장) */
-export function Screen({ title, tab = false, bare = false, scroll = true, children }: ScreenProps) {
+export function Screen({ title, tab = false, bare = false, scroll = true, action, children }: ScreenProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useColors();
@@ -58,7 +60,7 @@ export function Screen({ title, tab = false, bare = false, scroll = true, childr
             </AppText>
           )}
           <View className="size-12">
-            {tab && (
+            {tab ? (
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="설정"
@@ -67,6 +69,8 @@ export function Screen({ title, tab = false, bare = false, scroll = true, childr
               >
                 <Settings color={colors.text} size={24} />
               </Pressable>
+            ) : (
+              action
             )}
           </View>
         </View>
