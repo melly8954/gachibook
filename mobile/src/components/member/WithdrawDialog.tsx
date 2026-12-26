@@ -1,6 +1,6 @@
 import type { components } from '@gachibook/api-types';
 import { formatDateTime } from '@gachibook/shared';
-import { WITHDRAW_PHRASE } from '@gachibook/shared/member';
+import { isBlockedByPublicProgram, WITHDRAW_PHRASE } from '@gachibook/shared/member';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
@@ -26,6 +26,7 @@ type WithdrawDialogProps = {
 export function WithdrawDialog({ onClose, onWithdrawn }: WithdrawDialogProps) {
   const showActionError = useActionError();
   const [sending, setSending] = useState(false);
+  const [blocked, setBlocked] = useState(false);
   const form = useForm({ defaultValues: { phrase: '' } });
   const agreed = useWatch({ control: form.control, name: 'phrase' }).trim() === WITHDRAW_PHRASE;
   const schedule = useQuery({ queryKey: [API], queryFn: () => apiFetch<Schedule>(API), gcTime: 0 });
@@ -36,12 +37,26 @@ export function WithdrawDialog({ onClose, onWithdrawn }: WithdrawDialogProps) {
       const { deletionScheduledAt } = await apiFetch<Schedule>(API, { method: 'POST' });
       await onWithdrawn(deletionScheduledAt);
     } catch (error) {
+      if (isBlockedByPublicProgram(error)) {
+        setBlocked(true);
+        return;
+      }
       // 짧은 안내는 열린 창 뒤에 가려지므로 창을 닫고 알림
       onClose();
       showActionError(error);
     }
   };
 
+  if (blocked) {
+    return (
+      <ConfirmDialog
+        open
+        title="지금은 탈퇴할 수 없어요"
+        body="공개 중인 프로그램이 있어요. PC 웹의 호스트 센터에서 먼저 비공개로 바꿔 주세요."
+        onClose={onClose}
+      />
+    );
+  }
   return (
     <ConfirmDialog
       open
