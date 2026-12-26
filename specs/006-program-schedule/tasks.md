@@ -97,20 +97,20 @@ description: "006 프로그램·일정 구현 작업 목록"
 
 ### Tests for 단위 B (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T027 [P] [US1] 회차 규칙 테스트 `{test}program/schedule/ScheduleSessionRuleTest.java`: 단회형에 2개, 과정형에 1개는 400(`sessions`), 과정형 2·4·100개는 성공, 101개는 400. 지금, 1년 뒤 같은 시각보다 1분 뒤, 뒤바뀐 순서, 겹침은 400(`sessions[n].startAt`). 1분 뒤, 1년 뒤 같은 시각, 끝과 시작이 같음, 마지막 회차가 1년을 넘음, 다른 일정과 겹침은 성공(FR-002, FR-004, 시나리오 2, research R4)
-- [ ] T028 [P] [US1] 일정 API 테스트 `{test}program/schedule/ScheduleApiTest.java`: 등록, 조회, 수정, 정원 변경, 취소, 삭제. 정원 0은 400, 1과 100,000은 성공, 2,147,483,648은 400. 유형이나 소요 시간이 없으면 422 `SCHEDULE_PROGRAM_INCOMPLETE`. 첫 회차 시작 뒤 수정·정원 변경·취소는 422 `SCHEDULE_ALREADY_STARTED`, 취소된 일정은 409 `ALREADY_PROCESSED`. 취소 사유 없음과 501자는 400. 예정·취소된 일정은 삭제된다. 정지 중 등록은 `HOST_SUSPENDED`, 나머지는 성공. 다른 프로그램의 일정 번호는 404. 목록은 행마다 따로 조회하지 않는지 질의 수로 확인한다(FR-004, FR-006, FR-007)
-- [ ] T029 [P] [US1] 상태와 탭 테스트 `{test}program/schedule/ScheduleStatusTest.java`: 마감 시각, 첫 회차, 마지막 회차의 직전과 정각에서 `bookingClosed`, `started`, `status`가 바뀐다. 진행 중인 과정형은 예정 탭이다. 탭마다 정렬이 맞다. 마감 24시간으로 20시간 전에 조회하면 `bookingClosed`가 참이고 3시간으로 바꾸면 바로 거짓(FR-012, 시나리오 9, research R5)
-- [ ] T030 [P] [US1] 유형과 소요 시간 테스트 `{test}program/ProgramScheduleRuleTest.java`: 일정이 있을 때와 취소만 남았을 때 유형 변경은 400, 모두 지우면 성공. 예정 일정이 겹치게 늘리면 400, 맞닿게 늘리거나 취소·종료된 일정만 겹치면 성공. 일정이 있으면 유형과 소요 시간을 비울 수 없다. 거절은 400 `VALIDATION_FAILED`(`type`, `durationMinutes`)다(FR-002, FR-004, research R4)
-- [ ] T031 [P] [US1] 동시 처리 테스트 `{test}program/schedule/ScheduleConcurrencyTest.java`: 과정형의 가운데 회차만 바꾼 뒤 옛 `version`으로 수정, 정원 변경, 취소, 삭제하면 모두 409 `CONFLICT_MODIFIED`. 첫 일정 등록과 유형 변경, 일정 등록과 소요 시간 변경, 일정 등록과 프로그램 삭제를 동시에 해도 규칙이 깨지지 않는다. 프로그램 행을 잠가 둔 채 취소를 부르고 시계를 첫 회차 뒤로 옮긴 뒤 풀면 `SCHEDULE_ALREADY_STARTED`(001 FR-022, research R5, R11)
+- [X] T027 [P] [US1] 회차 규칙 테스트 `{test}program/schedule/ScheduleSessionRuleTest.java`: 단회형에 2개, 과정형에 1개는 400(`sessions`), 과정형 2·4·100개는 성공, 101개는 400. 지금, 1년 뒤 같은 시각보다 1분 뒤, 뒤바뀐 순서, 겹침은 400(`sessions[n].startAt`). 1분 뒤, 1년 뒤 같은 시각, 끝과 시작이 같음, 마지막 회차가 1년을 넘음, 다른 일정과 겹침은 성공(FR-002, FR-004, 시나리오 2, research R4)
+- [X] T028 [P] [US1] 일정 API 테스트 `{test}program/schedule/ScheduleApiTest.java`: 등록, 조회, 수정, 정원 변경, 취소, 삭제. 정원 0은 400, 1과 100,000은 성공, 2,147,483,648은 400. 유형이나 소요 시간이 없으면 422 `SCHEDULE_PROGRAM_INCOMPLETE`. 첫 회차 시작 뒤 수정·정원 변경·취소는 422 `SCHEDULE_ALREADY_STARTED`, 취소된 일정은 409 `ALREADY_PROCESSED`. 취소 사유 없음과 501자는 400. 예정·취소된 일정은 삭제된다. 정지 중 등록은 `HOST_SUSPENDED`, 나머지는 성공. 다른 프로그램의 일정 번호는 404. 목록은 행마다 따로 조회하지 않는지 질의 수로 확인한다(FR-004, FR-006, FR-007)
+- [X] T029 [P] [US1] 상태와 탭 테스트 `{test}program/schedule/ScheduleStatusTest.java`: 마감 시각, 첫 회차, 마지막 회차의 직전과 정각에서 `bookingClosed`, `started`, `status`가 바뀐다. 진행 중인 과정형은 예정 탭이다. 탭마다 정렬이 맞다. 마감 24시간으로 20시간 전에 조회하면 `bookingClosed`가 참이고 3시간으로 바꾸면 바로 거짓(FR-012, 시나리오 9, research R5)
+- [X] T030 [P] [US1] 유형과 소요 시간 테스트 `{test}program/ProgramScheduleRuleTest.java`: 일정이 있을 때와 취소만 남았을 때 유형 변경은 400, 모두 지우면 성공. 예정 일정이 겹치게 늘리면 400, 맞닿게 늘리거나 취소·종료된 일정만 겹치면 성공. 일정이 있으면 유형과 소요 시간을 비울 수 없다. 거절은 400 `VALIDATION_FAILED`(`type`, `durationMinutes`)다(FR-002, FR-004, research R4)
+- [X] T031 [P] [US1] 동시 처리 테스트 `{test}program/schedule/ScheduleConcurrencyTest.java`: 과정형의 가운데 회차만 바꾼 뒤 옛 `version`으로 수정, 정원 변경, 취소, 삭제하면 모두 409 `CONFLICT_MODIFIED`. 첫 일정 등록과 유형 변경, 일정 등록과 소요 시간 변경, 일정 등록과 프로그램 삭제를 동시에 해도 규칙이 깨지지 않는다. 프로그램 행을 잠가 둔 채 취소를 부르고 시계를 첫 회차 뒤로 옮긴 뒤 풀면 `SCHEDULE_ALREADY_STARTED`(001 FR-022, research R5, R11)
 
 ### Implementation for 단위 B
 
-- [ ] T032 [US1] `{main}common/response/ErrorCode.java`에 `SCHEDULE_PROGRAM_INCOMPLETE`, `SCHEDULE_ALREADY_STARTED`(422)를 더한다
-- [ ] T033 [US1] 회차 규칙 `{main}program/schedule/SessionRules.java`: 회차 수, 분 단위, 순서, 겹침, 지금부터 1년(KST 달력). `{main}program/ProgramService.java`의 저장에 일정이 남아 있을 때의 유형 변경 거절(`type`), 끝나지 않은 일정의 회차가 겹치는 소요 시간 거절(`durationMinutes`), 둘을 비우는 저장의 거절을 더하고 같은 겹침 계산을 쓴다(T027, T030, research R4)
-- [ ] T034 [US1] 일정 저장 `{main}program/schedule/ScheduleForm.java`, `ScheduleService.java`: 등록, 수정, 정원 변경, 취소, 삭제. 프로그램 행을 먼저 잠그고 시각은 잠근 뒤에 구한다. `sessions`가 지금과 같으면 회차 일시의 규칙을 확인하지 않는다. 메서드 하나가 트랜잭션 하나이고 008과 009가 붙을 인터페이스는 만들지 않는다(T028, T031~T033, contracts/program-api.md 6장)
-- [ ] T035 [US1] 목록과 응답 `{main}program/schedule/ScheduleQuery.java`, `ScheduleDetail.java`: 탭, 정렬, 상태 계산, 회차마다 끝 시각(T029)
-- [ ] T036 [US1] `{main}program/schedule/HostScheduleController.java`에 contracts/program-api.md 2장의 7개를 만들고 `{test}program/ProgramAccessTest.java`에 더한다(T034, T035)
-- [ ] T037 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다
+- [X] T032 [US1] `{main}common/response/ErrorCode.java`에 `SCHEDULE_PROGRAM_INCOMPLETE`, `SCHEDULE_ALREADY_STARTED`(422)를 더한다
+- [X] T033 [US1] 회차 규칙 `{main}program/schedule/SessionRules.java`: 회차 수, 분 단위, 순서, 겹침, 지금부터 1년(KST 달력). `{main}program/ProgramService.java`의 저장에 일정이 남아 있을 때의 유형 변경 거절(`type`), 끝나지 않은 일정의 회차가 겹치는 소요 시간 거절(`durationMinutes`), 둘을 비우는 저장의 거절을 더하고 같은 겹침 계산을 쓴다(T027, T030, research R4)
+- [X] T034 [US1] 일정 저장 `{main}program/schedule/ScheduleForm.java`, `ScheduleService.java`: 등록, 수정, 정원 변경, 취소, 삭제. 프로그램 행을 먼저 잠그고 시각은 잠근 뒤에 구한다. `sessions`가 지금과 같으면 회차 일시의 규칙을 확인하지 않는다. 메서드 하나가 트랜잭션 하나이고 008과 009가 붙을 인터페이스는 만들지 않는다(T028, T031~T033, contracts/program-api.md 6장)
+- [X] T035 [US1] 목록과 응답 `{main}program/schedule/ScheduleQuery.java`, `ScheduleDetail.java`: 탭, 정렬, 상태 계산, 회차마다 끝 시각(T029)
+- [X] T036 [US1] `{main}program/schedule/HostScheduleController.java`에 contracts/program-api.md 2장의 7개를 만들고 `{test}program/ProgramAccessTest.java`에 더한다(T034, T035)
+- [X] T037 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다
 
 **Checkpoint**: T027~T031과 기존 서버 테스트가 모두 통과한다.
 

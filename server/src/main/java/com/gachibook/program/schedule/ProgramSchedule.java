@@ -17,6 +17,8 @@ import org.hibernate.annotations.DynamicUpdate;
 @DynamicUpdate
 public class ProgramSchedule extends MutableEntity {
 
+    static final int REASON_MAX_LENGTH = 500;
+
     @Column(nullable = false, updatable = false)
     private long programId;
 
@@ -37,7 +39,7 @@ public class ProgramSchedule extends MutableEntity {
 
     private Instant cancelledAt;
 
-    @Column(length = 500)
+    @Column(length = REASON_MAX_LENGTH)
     private String cancelReason;
 
     protected ProgramSchedule() {
@@ -50,6 +52,23 @@ public class ProgramSchedule extends MutableEntity {
         writeSessions(startAts);
     }
 
+    /** @param startAts 시간 순서로 하나 이상 */
+    void change(int capacity, List<Instant> startAts) {
+        this.capacity = capacity;
+        if (!startAts.equals(getStartAts())) {
+            writeSessions(startAts);
+        }
+    }
+
+    void changeCapacity(int capacity) {
+        this.capacity = capacity;
+    }
+
+    void cancel(String reason, Instant now) {
+        this.cancelReason = reason;
+        this.cancelledAt = now;
+    }
+
     // 첫 회차와 마지막 회차의 시각이 회차와 어긋나지 않게 여기서만 적음 (006 research R4)
     private void writeSessions(List<Instant> startAts) {
         sessions.clear();
@@ -58,5 +77,38 @@ public class ProgramSchedule extends MutableEntity {
         }
         this.firstStartAt = startAts.getFirst();
         this.lastStartAt = startAts.getLast();
+    }
+
+    /** 예약이 완료되는 시각과 같이 마지막 회차가 시작되면 종료다 (006 research R5) */
+    public ScheduleStatus statusAt(Instant now) {
+        if (cancelledAt != null) {
+            return ScheduleStatus.CANCELLED;
+        }
+        return lastStartAt.isAfter(now) ? ScheduleStatus.UPCOMING : ScheduleStatus.ENDED;
+    }
+
+    /** 첫 회차가 시작되었는지 여부. 취소된 일정도 시각으로만 정한다 */
+    public boolean isStartedAt(Instant now) {
+        return !firstStartAt.isAfter(now);
+    }
+
+    public int getCapacity() {
+        return capacity;
+    }
+
+    public List<Instant> getStartAts() {
+        return sessions.stream().map(ScheduleSession::getStartAt).toList();
+    }
+
+    public Instant getFirstStartAt() {
+        return firstStartAt;
+    }
+
+    public Instant getCancelledAt() {
+        return cancelledAt;
+    }
+
+    public String getCancelReason() {
+        return cancelReason;
     }
 }

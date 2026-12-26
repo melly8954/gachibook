@@ -6,6 +6,9 @@ import com.gachibook.common.address.AddressSearch;
 import com.gachibook.common.persistence.VersionCheck;
 import com.gachibook.common.response.ApiError.FieldError;
 import com.gachibook.common.response.BusinessException;
+import com.gachibook.program.schedule.ProgramScheduleRepository;
+import com.gachibook.program.schedule.SessionRules;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -23,21 +26,26 @@ public class ProgramService {
 
     private final ProgramRepository programs;
     private final CategoryRepository categories;
+    private final ProgramScheduleRepository schedules;
     private final ProgramLock lock;
     private final ProgramImages images;
     private final ProgramQuery query;
     private final AddressSearch addresses;
     private final TransactionTemplate transaction;
+    private final Clock clock;
 
-    public ProgramService(ProgramRepository programs, CategoryRepository categories, ProgramLock lock,
-            ProgramImages images, ProgramQuery query, AddressSearch addresses, TransactionTemplate transaction) {
+    public ProgramService(ProgramRepository programs, CategoryRepository categories,
+            ProgramScheduleRepository schedules, ProgramLock lock, ProgramImages images, ProgramQuery query,
+            AddressSearch addresses, TransactionTemplate transaction, Clock clock) {
         this.programs = programs;
         this.categories = categories;
+        this.schedules = schedules;
         this.lock = lock;
         this.images = images;
         this.query = query;
         this.addresses = addresses;
         this.transaction = transaction;
+        this.clock = clock;
     }
 
     /** 작성 중 프로그램 등록 */
@@ -84,6 +92,7 @@ public class ProgramService {
             if (program.wasPublished()) {
                 errors.addAll(ProgramRequirements.missing(content, place, form.imageIds()));
             }
+            checkSchedules(errors, program, content);
             checkCategory(errors, category, form.categoryId(), program.getContent().getCategoryId());
             checkImages(errors, memberId, form.imageIds());
             rejectIfAny(errors);
@@ -91,6 +100,31 @@ public class ProgramService {
             programs.flush();
             return query.toDetail(program);
         });
+    }
+
+    // 006 FR-002, FR-004: 저장된 일정의 회차 수와 겹침이 어긋나지 않게 함
+    private void checkSchedules(List<FieldError> errors, Program program, ProgramContent content) {
+        if (!schedules.existsByProgramId(program.getId())) {
+            return;
+        }
+        Integer minutes = content.getDurationMinutes();
+        if (content.getType() != program.getContent().getType()) {
+            addOnce(errors, new FieldError("type", "일정이 있어 유형을 바꿀 수 없어요. 일정을 모두 삭제하면 바꿀 수 있어요."));
+        }
+        if (minutes == null) {
+            addOnce(errors, new FieldError("durationMinutes", "일정이 있어 소요 시간을 비울 수 없어요."));
+        } else if (!minutes.equals(program.getContent().getDurationMinutes())
+                && schedules.findUnfinished(program.getId(), clock.instant()).stream()
+                        .anyMatch(schedule -> SessionRules.hasOverlap(schedule, minutes))) {
+            errors.add(new FieldError("durationMinutes", "회차가 서로 겹치는 일정이 생겨요. 일정을 먼저 바꾸거나 더 짧게 입력해 주세요."));
+        }
+    }
+
+    // 비운 칸은 공개에 필요한 항목의 확인에서 이미 걸렸을 수 있음
+    private static void addOnce(List<FieldError> errors, FieldError error) {
+        if (errors.stream().noneMatch(existing -> existing.field().equals(error.field()))) {
+            errors.add(error);
+        }
     }
 
     private static String roadAddressOf(Program program) {

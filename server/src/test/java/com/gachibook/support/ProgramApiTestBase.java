@@ -181,6 +181,46 @@ public abstract class ProgramApiTestBase extends HostApiTestBase {
                 .param(schedule.getId()).update();
     }
 
+    protected static String schedulesOf(long programId) {
+        return PROGRAMS + "/" + programId + "/schedules";
+    }
+
+    /** 지금부터 after만큼 뒤에 회차가 하나씩 시작하는 일정의 저장 요청. 정원은 10 */
+    protected Map<String, Object> scheduleForm(Duration... after) {
+        Instant now = time.instant();
+        Map<String, Object> form = new LinkedHashMap<>();
+        form.put("sessions", List.of(after).stream().map(d -> Map.of("startAt", now.plus(d).toString())).toList());
+        form.put("capacity", 10);
+        return form;
+    }
+
+    protected HttpResponse<String> createSchedule(Client client, long programId, Map<String, Object> form)
+            throws Exception {
+        return client.post(schedulesOf(programId), body(form));
+    }
+
+    protected HttpResponse<String> updateSchedule(Client client, long programId, long id, Map<String, Object> form,
+            long version) throws Exception {
+        return client.put(schedulesOf(programId) + "/" + id, body(with(form, "version", version)));
+    }
+
+    protected HttpResponse<String> changeCapacity(Client client, long programId, long id, int capacity, long version)
+            throws Exception {
+        return client.put(schedulesOf(programId) + "/" + id + "/capacity",
+                body(Map.of("capacity", capacity, "version", version)));
+    }
+
+    protected HttpResponse<String> cancelSchedule(Client client, long programId, long id, String reason, long version)
+            throws Exception {
+        return client.post(schedulesOf(programId) + "/" + id + "/cancellation",
+                body(Map.of("reason", reason, "version", version)));
+    }
+
+    protected HttpResponse<String> deleteSchedule(App app, long programId, long id, long version) throws Exception {
+        return send("DELETE", schedulesOf(programId) + "/" + id + "?version=" + version,
+                request -> request.header("Authorization", "Bearer " + app.accessToken()));
+    }
+
     protected static List<String> errorFields(JsonNode error) {
         return error.get("fieldErrors").valueStream().map(field -> field.get("field").asString()).toList();
     }
