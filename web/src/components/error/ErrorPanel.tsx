@@ -13,10 +13,12 @@ type ErrorPanelProps = {
   body: string;
   /** 없으면 이전 화면 버튼을 보인다 */
   onRetry?: () => void;
+  /** 이전 화면 버튼 대신 둘 다음 할 일 */
+  action?: React.ReactNode;
 };
 
 /** 오류 화면 E-01~E-03의 공통 모양 (001 web-routes 3장) */
-export function ErrorPanel({ icon: Icon, title, body, onRetry }: ErrorPanelProps) {
+export function ErrorPanel({ icon: Icon, title, body, onRetry, action }: ErrorPanelProps) {
   const { isManage, home, homeLabel } = useArea();
   const router = useRouter();
   const goBack = () => (window.history.length > 1 ? router.back() : router.push(home));
@@ -32,7 +34,7 @@ export function ErrorPanel({ icon: Icon, title, body, onRetry }: ErrorPanelProps
     </Button>
   );
   const primary = onRetry ? retryButton : homeLink;
-  const secondary = onRetry ? homeLink : <Button onClick={goBack}>이전 화면</Button>;
+  const secondary = onRetry ? homeLink : (action ?? <Button onClick={goBack}>이전 화면</Button>);
 
   if (isManage) {
     return (

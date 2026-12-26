@@ -1,5 +1,7 @@
-/** 취소 규정과 현장 결제 안내. C-03과 C-04가 함께 쓴다 (007 research R13) */
+/** 확정 방식, 취소 규정, 현장 결제 안내. C-03과 C-04가 함께 쓴다 (007 research R13) */
 export const BOOKING_POLICY = {
+  // 007 C-03. 호스트가 고르는 이름은 PROGRAM_LABELS.confirmMode
+  confirm: { AUTO: '신청 즉시 확정', APPROVAL: '호스트 승인 후 확정' },
   // 008 FR-006: 신청됨은 첫 회차 시작 전까지, 확정됨은 24시간 전까지 취소 가능
   cancel: [
     '호스트가 확정하기 전에는 첫 회차가 시작하기 전까지 취소할 수 있어요.',

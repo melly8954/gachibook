@@ -10,8 +10,8 @@ const GRADLE = process.platform === 'win32' ? '.\\gradlew.bat' : './gradlew';
 const CHROME = { ...devices['Desktop Chrome'], channel: process.env.E2E_CHANNEL };
 const OPERATOR_FIRST_LOGIN = 'operator-first-login.spec.ts';
 // 최고 관리자의 승인이 필요한 테스트
-const PROGRAM_SEARCH = 'program-search.spec.ts';
-const APPROVED_HOST = ['host-onboarding.spec.ts', 'host-program.spec.ts', PROGRAM_SEARCH];
+const GUEST_PROGRAM = ['program-search.spec.ts', 'program-detail.spec.ts', 'program-preview.spec.ts'];
+const APPROVED_HOST = ['host-onboarding.spec.ts', 'host-program.spec.ts', ...GUEST_PROGRAM];
 
 const randomKey = () => randomBytes(32).toString('base64');
 
@@ -33,7 +33,7 @@ export default defineConfig({
     { name: 'operator', use: CHROME, testMatch: OPERATOR_FIRST_LOGIN },
     { name: 'approved-host', use: CHROME, testMatch: APPROVED_HOST, dependencies: ['operator'] },
     // 손님 화면이라 Safari에서도 확인하되, 프로그램을 만들려면 최고 관리자의 승인이 필요해 따로 둠 (007 T030)
-    { name: 'approved-host-webkit', use: { ...devices['Desktop Safari'] }, testMatch: PROGRAM_SEARCH, dependencies: ['operator'] },
+    { name: 'approved-host-webkit', use: { ...devices['Desktop Safari'] }, testMatch: GUEST_PROGRAM, dependencies: ['operator'] },
     // 아이폰 손님의 Safari 확인용. 관리자 콘솔은 Chrome과 Edge만 지원하므로 전용 테스트를 뺌 (001 research R1)
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: ['admin-*.spec.ts', OPERATOR_FIRST_LOGIN, ...APPROVED_HOST] },
   ],
@@ -42,7 +42,7 @@ export default defineConfig({
     {
       command: `pnpm build && node node_modules/next/dist/bin/next start --port ${PORT}`,
       url: `http://localhost:${PORT}`,
-      env: { E2E_PAGES: '1', API_ORIGIN },
+      env: { E2E_PAGES: '1', API_ORIGIN, WEB_BASE_URL: `http://localhost:${PORT}`, NEXT_PUBLIC_MAP_PROVIDER: 'none' },
       timeout: 180_000,
       // 옛 서버가 새 빌드 파일을 섞어 읽으면 엉뚱하게 실패하므로, 포트가 쓰이고 있으면 멈춤
       reuseExistingServer: false,
