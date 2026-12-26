@@ -16,6 +16,10 @@ public record PublicApis(List<PublicApi> apis) {
             new PublicApi(HttpMethod.GET, "/api/categories"),
             new PublicApi(HttpMethod.GET, "/api/price-ranges"),
             new PublicApi(HttpMethod.GET, "/api/terms/{type}"),
+            // 001 FR-023의 조회: 프로그램 탐색 007 FR-001 (program-search-api)
+            new PublicApi(HttpMethod.GET, "/api/programs"),
+            new PublicApi(HttpMethod.GET, "/api/programs/{id}"),
+            new PublicApi(HttpMethod.GET, "/api/program-regions"),
             // 001 FR-023의 가입·로그인: 004 FR-001 (member-api 2장)
             new PublicApi(HttpMethod.POST, "/api/auth/email-codes"),
             new PublicApi(HttpMethod.POST, "/api/auth/email-codes/verify"),

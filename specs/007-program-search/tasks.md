@@ -57,32 +57,32 @@ description: "007 프로그램 탐색 구현 작업 목록"
 
 **구현 브랜치**: `feat/spec-007-server-search`
 
-- [ ] T007 [US1] 시험(research R2): 첫 회차 시작에서 `booking_close_hours`시간을 뺀 시각을 QueryDSL 템플릿의 Hibernate 시각 계산식으로 비교할 수 있는지 `{test}program/search/CloseTimeExpressionTest.java`로 확인한다. 안 되면 그 부분만 PostgreSQL 함수로 바꾸고 결과를 `specs/007-program-search/research.md` R2에 적는다
-- [ ] T008 [US1] `{main}common/response/ErrorCode.java`에 `PROGRAM_UNAVAILABLE`(404, `details.categoryId`)을 더하고, `{main}common/security/PublicApis.java`에 `GET /api/programs`, `GET /api/programs/{id}`, `GET /api/program-regions`를 근거 주석과 함께 더한다(contracts/program-search-api.md)
+- [X] T007 [US1] 시험(research R2): 첫 회차 시작에서 `booking_close_hours`시간을 뺀 시각을 QueryDSL 템플릿의 Hibernate 시각 계산식으로 비교할 수 있는지 `{test}program/search/CloseTimeExpressionTest.java`로 확인한다. 안 되면 그 부분만 PostgreSQL 함수로 바꾸고 결과를 `specs/007-program-search/research.md` R2에 적는다
+- [X] T008 [US1] `{main}common/response/ErrorCode.java`에 `PROGRAM_UNAVAILABLE`(404, `details.categoryId`)을 더하고, `{main}common/security/PublicApis.java`에 `GET /api/programs`, `GET /api/programs/{id}`, `GET /api/program-regions`를 근거 주석과 함께 더한다(contracts/program-search-api.md)
 
 ### Tests for 단위 B (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T009 [P] [US1] 일정 상태와 임박 표시 단위 테스트 `{test}program/search/ScheduleViewTest.java`: 마감 직전·정각, 시작 직전·정각, 마감 0시간. 정원 10에 잔여 4·3, 정원 100에 잔여 3·2, 정원 2,147,483,647. 마감까지 48시간·48시간 1초. 만석이면서 마감이면 `CLOSED`. 임박 둘 다 해당하면 둘 다, `OPEN`이 아니면 임박 표시가 없다(research R1)
-- [ ] T010 [P] [US1] 보이는 조건 테스트 `{test}program/search/ProgramSearchVisibilityTest.java`: 로그인 없이 세 API가 200. 작성 중, 비공개, 운영자 비공개, 삭제 표시, 숨긴 카테고리, 일정 없음, 취소·시작된 일정뿐인 프로그램이 모든 정렬과 조건의 목록, 건수, 지역 목록 어디에도 없다(시나리오 1~3, SC-001)
-- [ ] T011 [P] [US1] 카드 테스트 `{test}program/search/ProgramCardTest.java`: 마감된 일정과 신청 가능한 일정이 섞이면 신청 가능한 가장 가까운 일정과 나머지 신청 가능한 일정 수, 모두 마감이면 가장 가까운 시작 전 일정과 `CLOSED`. 세종은 `regionName`이 시·도다. 대표 사진은 800px 주소다. 프로그램 1개와 10개일 때 SQL 수가 같다(spec "프로그램 카드", research R2)
-- [ ] T012 [P] [US1] 조건 테스트 `{test}program/search/ProgramSearchFilterTest.java`: 키워드(두 단어, 단어마다 다른 항목, 일부, 영문 대소문자, `%`와 `_`, NFD로 적은 한글, 공백뿐, 100·101자), 카테고리·난이도·가격대 여러 개, 가격 구간의 하한은 포함·상한은 미포함, 시·도만, 시·군·구 여러 개, 세종, 없는 번호는 0건, 조건을 섞으면 모두 맞는 것만. "예약 가능한 것만"은 시나리오 6대로다(시나리오 6·7, research R3, R9)
-- [ ] T013 [P] [US1] 날짜 조건 테스트 `{test}program/search/ProgramSearchDateTest.java`: 양 끝 날(KST 자정 경계) 포함, 하나만 보내기, 지난 날짜, 뒤집힌 기간은 400(`dateTo`). 카드의 일정, "외 N개", 순서가 기간 안의 일정만 본다. 기간 안은 마감이고 밖은 신청 가능하면 `bookableOnly`에서 빠진다(C-02)
-- [ ] T014 [P] [US1] 정렬과 커서 테스트 `{test}program/search/ProgramSearchCursorTest.java`: 네 정렬로 25개를 끝까지 부르면 빠지거나 겹치지 않는다. 같은 값은 번호가 큰 것 먼저. 건수는 첫 응답에만 있다. 첫 쪽 뒤 `MutableClock`으로 일부를 마감시켜도 빠지는 것이 없다. 깨진 커서와 다른 정렬의 커서는 400 `BAD_REQUEST`, 없는 정렬은 400 `VALIDATION_FAILED`(research R4)
-- [ ] T015 [P] [US1] 두 판단의 비교 테스트 `{test}program/search/BookableConsistencyTest.java`: 마감과 시작의 경계를 섞은 많은 일정에서 조회식이 고른 신청 가능한 일정과 T009의 코드가 정한 `OPEN`이 모두 같다. 008이 예약이 있는 자료를 더할 수 있게 자료 만들기를 나눈다(research R2)
-- [ ] T016 [P] [US1] 상세 테스트 `{test}program/search/ProgramViewTest.java`: 단회형, 과정형(회차 순서), 일정 여럿(가까운 순), 일정 없음은 200과 빈 배열. 사진은 순서대로 1,600px 주소와 크기, `previewImageUrl`은 800px. 비공개, 운영자 비공개, 삭제 표시, 숨긴 카테고리는 404 `PROGRAM_UNAVAILABLE`과 `categoryId`(숨겼거나 없으면 `null`), 작성 중과 없는 번호는 `NOT_FOUND`. 운영자 비공개 사유가 응답에 없다. 사업자 호스트의 연락처, 상호, 사업자등록번호, 회원 번호가 응답 어디에도 없고, 고친 소개와 사진은 바로 보인다(시나리오 4, research R5, R6, 005 FR-005)
-- [ ] T017 [P] [US1] 지역 테스트 `{test}program/search/ProgramRegionApiTest.java`: 코드 순, 세종은 빈 `regions`, 같은 코드에 이름이 둘이면 가장 최근에 수정한 프로그램의 이름(research R9)
+- [X] T009 [P] [US1] 일정 상태와 임박 표시 단위 테스트 `{test}program/search/ScheduleViewTest.java`: 마감 직전·정각, 시작 직전·정각, 마감 0시간. 정원 10에 잔여 4·3, 정원 100에 잔여 3·2, 정원 2,147,483,647. 마감까지 48시간·48시간 1초. 만석이면서 마감이면 `CLOSED`. 임박 둘 다 해당하면 둘 다, `OPEN`이 아니면 임박 표시가 없다(research R1)
+- [X] T010 [P] [US1] 보이는 조건 테스트 `{test}program/search/ProgramSearchVisibilityTest.java`: 로그인 없이 세 API가 200. 작성 중, 비공개, 운영자 비공개, 삭제 표시, 숨긴 카테고리, 일정 없음, 취소·시작된 일정뿐인 프로그램이 모든 정렬과 조건의 목록, 건수, 지역 목록 어디에도 없다(시나리오 1~3, SC-001)
+- [X] T011 [P] [US1] 카드 테스트 `{test}program/search/ProgramCardTest.java`: 마감된 일정과 신청 가능한 일정이 섞이면 신청 가능한 가장 가까운 일정과 나머지 신청 가능한 일정 수, 모두 마감이면 가장 가까운 시작 전 일정과 `CLOSED`. 세종은 `regionName`이 시·도다. 대표 사진은 800px 주소다. 프로그램 1개와 10개일 때 SQL 수가 같다(spec "프로그램 카드", research R2)
+- [X] T012 [P] [US1] 조건 테스트 `{test}program/search/ProgramSearchFilterTest.java`: 키워드(두 단어, 단어마다 다른 항목, 일부, 영문 대소문자, `%`와 `_`, NFD로 적은 한글, 공백뿐, 100·101자), 카테고리·난이도·가격대 여러 개, 가격 구간의 하한은 포함·상한은 미포함, 시·도만, 시·군·구 여러 개, 세종, 없는 번호는 0건, 조건을 섞으면 모두 맞는 것만. "예약 가능한 것만"은 시나리오 6대로다(시나리오 6·7, research R3, R9)
+- [X] T013 [P] [US1] 날짜 조건 테스트 `{test}program/search/ProgramSearchDateTest.java`: 양 끝 날(KST 자정 경계) 포함, 하나만 보내기, 지난 날짜, 뒤집힌 기간은 400(`dateTo`). 카드의 일정, "외 N개", 순서가 기간 안의 일정만 본다. 기간 안은 마감이고 밖은 신청 가능하면 `bookableOnly`에서 빠진다(C-02)
+- [X] T014 [P] [US1] 정렬과 커서 테스트 `{test}program/search/ProgramSearchCursorTest.java`: 네 정렬로 25개를 끝까지 부르면 빠지거나 겹치지 않는다. 같은 값은 번호가 큰 것 먼저. 건수는 첫 응답에만 있다. 첫 쪽 뒤 `MutableClock`으로 일부를 마감시켜도 빠지는 것이 없다. 깨진 커서와 다른 정렬의 커서는 400 `BAD_REQUEST`, 없는 정렬은 400 `VALIDATION_FAILED`(research R4)
+- [X] T015 [P] [US1] 두 판단의 비교 테스트 `{test}program/search/BookableConsistencyTest.java`: 마감과 시작의 경계를 섞은 많은 일정에서 조회식이 고른 신청 가능한 일정과 T009의 코드가 정한 `OPEN`이 모두 같다. 008이 예약이 있는 자료를 더할 수 있게 자료 만들기를 나눈다(research R2)
+- [X] T016 [P] [US1] 상세 테스트 `{test}program/search/ProgramViewTest.java`: 단회형, 과정형(회차 순서), 일정 여럿(가까운 순), 일정 없음은 200과 빈 배열. 사진은 순서대로 1,600px 주소와 크기, `previewImageUrl`은 800px. 비공개, 운영자 비공개, 삭제 표시, 숨긴 카테고리는 404 `PROGRAM_UNAVAILABLE`과 `categoryId`(숨겼거나 없으면 `null`), 작성 중과 없는 번호는 `NOT_FOUND`. 운영자 비공개 사유가 응답에 없다. 사업자 호스트의 연락처, 상호, 사업자등록번호, 회원 번호가 응답 어디에도 없고, 고친 소개와 사진은 바로 보인다(시나리오 4, research R5, R6, 005 FR-005)
+- [X] T017 [P] [US1] 지역 테스트 `{test}program/search/ProgramRegionApiTest.java`: 코드 순, 세종은 빈 `regions`, 같은 코드에 이름이 둘이면 가장 최근에 수정한 프로그램의 이름(research R9)
 
 ### Implementation for 단위 B
 
-- [ ] T018 [US1] 일정 상태 `{main}program/search/ScheduleView.java`와 `RemainingSeats.java`: 예약 마감 시각, 잔여석, 상태, 임박 표시를 정한다. 잔여석은 007에서 정원과 같고 008이 더할 자리다. 임박 계산은 `long`이다(T009, research R1)
-- [ ] T019 [US1] 조건과 커서 `{main}program/search/ProgramSearchCondition.java`, `ProgramSort.java`, `ProgramCursor.java`: 요청의 값 검사, 키워드 나누기와 `%`·`_` 처리, KST 날짜를 시각으로 바꾸기, 커서 적기와 읽기(T012~T014, contracts/program-search-api.md 1장)
-- [ ] T020 [US1] 목록 조회 `{main}program/search/ProgramSearchQuery.java`(QueryDSL): 006의 `GuestVisibility` 전체 조건에 화면의 조건을 더하고, 프로그램마다 묶어 정렬해 11개를 읽는다. 날짜 조건은 조인하는 일정에 건다. 건수는 첫 요청에만 같은 조건과 시각으로 센다. 신청 가능한 일정의 조건식은 이 파일의 메서드 하나에 두어 008이 예약의 합을 더하게 한다(T007, T010, T015, T019, research R2~R4)
-- [ ] T021 [US1] 카드 `{main}program/search/ProgramCard.java`와 `ProgramCardService.java`: 번호 목록을 받아 사진, 카테고리, 시작 전 일정을 한 번에 읽어 받은 순서대로 카드를 만든다. 그사이 보이지 않게 된 프로그램은 뺀다. 010도 이 메서드를 쓴다(T011, T018, T020)
-- [ ] T022 [US1] 상세 `{main}program/search/ProgramView.java`와 `ProgramViewService.java`: `GuestVisibility`의 일정 조건을 뺀 부분을 쓰고, 맞지 않으면 처음 공개한 시각으로 두 404를 가른다. 손님용 호스트 정보는 전용 타입이다(T016, T018, research R5, R6)
-- [ ] T023 [US1] 지역 `{main}program/search/ProgramRegions.java`(T017, T020)
-- [ ] T024 [US1] `{main}program/search/ProgramSearchController.java`에 세 API를 만든다(T008, T020~T023)
-- [ ] T025 [US1] 006의 `{main}program/ProgramSummary.java`를 만드는 곳에서 H-03 대표 사진의 주소를 800px로 바꾼다. 006의 목록 테스트를 맞춘다(T005)
-- [ ] T026 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만들고 웹과 앱의 타입 검사를 통과시킨다(T024)
+- [X] T018 [US1] 일정 상태 `{main}program/search/ScheduleView.java`와 `RemainingSeats.java`: 예약 마감 시각, 잔여석, 상태, 임박 표시를 정한다. 잔여석은 007에서 정원과 같고 008이 더할 자리다. 임박 계산은 `long`이다(T009, research R1)
+- [X] T019 [US1] 조건과 커서 `{main}program/search/ProgramSearchCondition.java`, `ProgramSort.java`, `ProgramCursor.java`: 요청의 값 검사, 키워드 나누기와 `%`·`_` 처리, KST 날짜를 시각으로 바꾸기, 커서 적기와 읽기(T012~T014, contracts/program-search-api.md 1장)
+- [X] T020 [US1] 목록 조회 `{main}program/search/ProgramSearchQuery.java`(QueryDSL): 006의 `GuestVisibility` 전체 조건에 화면의 조건을 더하고, 프로그램마다 묶어 정렬해 11개를 읽는다. 날짜 조건은 조인하는 일정에 건다. 건수는 첫 요청에만 같은 조건과 시각으로 센다. 신청 가능한 일정의 조건식은 이 파일의 메서드 하나에 두어 008이 예약의 합을 더하게 한다(T007, T010, T015, T019, research R2~R4)
+- [X] T021 [US1] 카드 `{main}program/search/ProgramCard.java`와 `ProgramCardService.java`: 번호 목록을 받아 사진, 카테고리, 시작 전 일정을 한 번에 읽어 받은 순서대로 카드를 만든다. 그사이 보이지 않게 된 프로그램은 뺀다. 010도 이 메서드를 쓴다(T011, T018, T020)
+- [X] T022 [US1] 상세 `{main}program/search/ProgramView.java`와 `ProgramViewService.java`: `GuestVisibility`의 일정 조건을 뺀 부분을 쓰고, 맞지 않으면 처음 공개한 시각으로 두 404를 가른다. 손님용 호스트 정보는 전용 타입이다(T016, T018, research R5, R6)
+- [X] T023 [US1] 지역 `{main}program/search/ProgramRegions.java`(T017, T020)
+- [X] T024 [US1] `{main}program/search/ProgramSearchController.java`에 세 API를 만든다(T008, T020~T023)
+- [X] T025 [US1] 006의 `{main}program/ProgramSummary.java`를 만드는 곳에서 H-03 대표 사진의 주소를 800px로 바꾼다. 006의 목록 테스트를 맞춘다(T005)
+- [X] T026 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만들고 웹과 앱의 타입 검사를 통과시킨다(T024)
 
 **Checkpoint**: T007, T009~T017과 기존 서버 테스트가 모두 통과한다. 로그인 없이 세 API를 불러 계약과 비교했다. 010의 서버가 카드 위에서 시작할 수 있다.
 

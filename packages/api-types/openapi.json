@@ -175,7 +175,7 @@
       "ApiError" : {
         "properties" : {
           "code" : {
-            "enum" : [ "VALIDATION_FAILED", "BAD_REQUEST", "IMAGE_INVALID_TYPE", "IMAGE_TOO_LARGE_DIMENSION", "IMAGE_TOO_LARGE", "UNAUTHENTICATED", "FORBIDDEN", "CSRF_INVALID", "NOT_FOUND", "METHOD_NOT_ALLOWED", "UNSUPPORTED_MEDIA_TYPE", "CONFLICT_MODIFIED", "ALREADY_PROCESSED", "CATEGORY_NAME_DUPLICATED", "PRICE_RANGE_OVERLAPPED", "TERMS_UPCOMING_EXISTS", "TERMS_ALREADY_EFFECTIVE", "TERMS_OUTDATED", "LOGIN_FAILED", "LOGIN_BLOCKED", "MAIL_SEND_LIMITED", "SIGNUP_CODE_INVALID", "SIGNUP_EMAIL_TAKEN", "SIGNUP_VERIFICATION_EXPIRED", "SIGNUP_WITHDRAWAL_PENDING", "MEMBER_WITHDRAWAL_PENDING", "MEMBER_WITHDRAWAL_BLOCKED", "PASSWORD_RESET_LINK_INVALID", "OPERATOR_INACTIVE", "OPERATOR_TEMP_PASSWORD_EXPIRED", "OPERATOR_OTP_INVALID", "OPERATOR_SELF_CHANGE_DENIED", "HOST_NAME_TAKEN", "HOST_RESIGN_BLOCKED", "HOST_SUSPENDED", "PROGRAM_OPERATOR_HIDDEN", "PROGRAM_DELETE_BLOCKED", "SCHEDULE_PROGRAM_INCOMPLETE", "SCHEDULE_ALREADY_STARTED", "CATEGORY_IN_USE", "TEMPORARY_ERROR" ],
+            "enum" : [ "VALIDATION_FAILED", "BAD_REQUEST", "IMAGE_INVALID_TYPE", "IMAGE_TOO_LARGE_DIMENSION", "IMAGE_TOO_LARGE", "UNAUTHENTICATED", "FORBIDDEN", "CSRF_INVALID", "NOT_FOUND", "METHOD_NOT_ALLOWED", "UNSUPPORTED_MEDIA_TYPE", "CONFLICT_MODIFIED", "ALREADY_PROCESSED", "CATEGORY_NAME_DUPLICATED", "PRICE_RANGE_OVERLAPPED", "TERMS_UPCOMING_EXISTS", "TERMS_ALREADY_EFFECTIVE", "TERMS_OUTDATED", "LOGIN_FAILED", "LOGIN_BLOCKED", "MAIL_SEND_LIMITED", "SIGNUP_CODE_INVALID", "SIGNUP_EMAIL_TAKEN", "SIGNUP_VERIFICATION_EXPIRED", "SIGNUP_WITHDRAWAL_PENDING", "MEMBER_WITHDRAWAL_PENDING", "MEMBER_WITHDRAWAL_BLOCKED", "PASSWORD_RESET_LINK_INVALID", "OPERATOR_INACTIVE", "OPERATOR_TEMP_PASSWORD_EXPIRED", "OPERATOR_OTP_INVALID", "OPERATOR_SELF_CHANGE_DENIED", "HOST_NAME_TAKEN", "HOST_RESIGN_BLOCKED", "HOST_SUSPENDED", "PROGRAM_OPERATOR_HIDDEN", "PROGRAM_DELETE_BLOCKED", "SCHEDULE_PROGRAM_INCOMPLETE", "SCHEDULE_ALREADY_STARTED", "PROGRAM_UNAVAILABLE", "CATEGORY_IN_USE", "TEMPORARY_ERROR" ],
             "type" : "string"
           },
           "details" : {
@@ -283,6 +283,22 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/AdminTermsVersion"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultCursorResponseProgramCard" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/CursorResponseProgramCard"
           },
           "error" : {
             "type" : "null"
@@ -695,6 +711,38 @@
         "required" : [ "data", "error", "success" ],
         "type" : "object"
       },
+      "ApiResultProgramRegionList" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/ProgramRegionList"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultProgramView" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/ProgramView"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
       "ApiResultPublicCategoryList" : {
         "properties" : {
           "data" : {
@@ -823,6 +871,24 @@
         "required" : [ "data", "error", "success" ],
         "type" : "object"
       },
+      "CardSchedule" : {
+        "properties" : {
+          "firstStartAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "remainingSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "OPEN", "SOLD_OUT", "CLOSED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "firstStartAt", "remainingSeats", "status" ],
+        "type" : "object"
+      },
       "CategoryCreateForm" : {
         "properties" : {
           "icon" : {
@@ -858,6 +924,27 @@
           }
         },
         "required" : [ "hidden", "icon", "name", "version" ],
+        "type" : "object"
+      },
+      "CursorResponseProgramCard" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProgramCard"
+            },
+            "type" : "array"
+          },
+          "nextCursor" : {
+            "description" : "null이면 더 없음",
+            "type" : [ "string", "null" ]
+          },
+          "totalElements" : {
+            "description" : "첫 응답에만 값이 있고 다음 응답에서는 null",
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "items", "nextCursor", "totalElements" ],
         "type" : "object"
       },
       "EmailCodeForm" : {
@@ -917,6 +1004,21 @@
           }
         },
         "required" : [ "expiresInSeconds", "verificationToken" ],
+        "type" : "object"
+      },
+      "GuestHost" : {
+        "properties" : {
+          "activityName" : {
+            "type" : "string"
+          },
+          "intro" : {
+            "type" : "string"
+          },
+          "profileImageUrl" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "activityName", "intro", "profileImageUrl" ],
         "type" : "object"
       },
       "HostApplicationView" : {
@@ -2102,6 +2204,39 @@
         "required" : [ "count" ],
         "type" : "object"
       },
+      "Photo" : {
+        "properties" : {
+          "height" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "url" : {
+            "type" : "string"
+          },
+          "width" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "height", "url", "width" ],
+        "type" : "object"
+      },
+      "Place" : {
+        "properties" : {
+          "detailAddress" : {
+            "type" : [ "string", "null" ]
+          },
+          "regionName" : {
+            "description" : "시·군·구. 없는 지역은 시·도",
+            "type" : "string"
+          },
+          "roadAddress" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "detailAddress", "regionName", "roadAddress" ],
+        "type" : "object"
+      },
       "PriceRangeCreateForm" : {
         "properties" : {
           "lowerBound" : {
@@ -2152,6 +2287,56 @@
           }
         },
         "required" : [ "lowerBound", "version" ],
+        "type" : "object"
+      },
+      "ProgramCard" : {
+        "properties" : {
+          "badges" : {
+            "items" : {
+              "enum" : [ "SEATS_LOW", "DEADLINE_SOON", "SOLD_OUT", "CLOSED" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "category" : {
+            "$ref" : "#/components/schemas/PublicCategory"
+          },
+          "coverImageUrl" : {
+            "type" : "string"
+          },
+          "durationMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "level" : {
+            "enum" : [ "INTRO", "BEGINNER", "INTERMEDIATE", "ADVANCED" ],
+            "type" : "string"
+          },
+          "otherScheduleCount" : {
+            "description" : "schedule이 OPEN이면 나머지 신청 가능한 일정, 아니면 나머지 시작 전 일정의 수",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "price" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "regionName" : {
+            "description" : "시·군·구. 없는 지역은 시·도",
+            "type" : "string"
+          },
+          "schedule" : {
+            "$ref" : "#/components/schemas/CardSchedule"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "badges", "category", "coverImageUrl", "durationMinutes", "id", "level", "otherScheduleCount", "price", "regionName", "schedule", "title" ],
         "type" : "object"
       },
       "ProgramCategory" : {
@@ -2362,6 +2547,18 @@
         "required" : [ "version" ],
         "type" : "object"
       },
+      "ProgramRegionList" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Sido"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
       "ProgramSummary" : {
         "properties" : {
           "categoryHidden" : {
@@ -2408,6 +2605,74 @@
           }
         },
         "required" : [ "categoryHidden", "confirmMode", "coverImageUrl", "id", "price", "status", "title", "type", "upcomingScheduleCount", "updatedAt", "version" ],
+        "type" : "object"
+      },
+      "ProgramView" : {
+        "properties" : {
+          "category" : {
+            "$ref" : "#/components/schemas/PublicCategory"
+          },
+          "confirmMode" : {
+            "enum" : [ "AUTO", "APPROVAL" ],
+            "type" : "string"
+          },
+          "durationMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "host" : {
+            "$ref" : "#/components/schemas/GuestHost"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "images" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Photo"
+            },
+            "type" : "array"
+          },
+          "inclusions" : {
+            "type" : [ "string", "null" ]
+          },
+          "intro" : {
+            "type" : "string"
+          },
+          "level" : {
+            "enum" : [ "INTRO", "BEGINNER", "INTERMEDIATE", "ADVANCED" ],
+            "type" : "string"
+          },
+          "materials" : {
+            "type" : [ "string", "null" ]
+          },
+          "place" : {
+            "$ref" : "#/components/schemas/Place"
+          },
+          "previewImageUrl" : {
+            "description" : "링크 미리보기에 쓸 작은 대표 사진",
+            "type" : "string"
+          },
+          "price" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "schedules" : {
+            "description" : "시작 전 일정 전부. 가까운 순",
+            "items" : {
+              "$ref" : "#/components/schemas/UpcomingSchedule"
+            },
+            "type" : "array"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "SINGLE", "COURSE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "category", "confirmMode", "durationMinutes", "host", "id", "images", "inclusions", "intro", "level", "materials", "place", "previewImageUrl", "price", "schedules", "title", "type" ],
         "type" : "object"
       },
       "PublicCategory" : {
@@ -2520,6 +2785,19 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "Region" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "regionCode" : {
+            "description" : "시·군·구 코드 5자리",
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "regionCode" ],
         "type" : "object"
       },
       "ScheduleCancellationForm" : {
@@ -2643,6 +2921,25 @@
           }
         },
         "required" : [ "startAt" ],
+        "type" : "object"
+      },
+      "Sido" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "regions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Region"
+            },
+            "type" : "array"
+          },
+          "sido" : {
+            "description" : "시·도 코드 2자리",
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "regions", "sido" ],
         "type" : "object"
       },
       "SignupForm" : {
@@ -2771,6 +3068,32 @@
           }
         },
         "required" : [ "body", "effectiveDate", "version" ],
+        "type" : "object"
+      },
+      "UpcomingSchedule" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "remainingSeats" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sessions" : {
+            "description" : "회차의 시작 일시. 순서대로",
+            "items" : {
+              "format" : "date-time",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "status" : {
+            "enum" : [ "OPEN", "SOLD_OUT", "CLOSED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "remainingSeats", "sessions", "status" ],
         "type" : "object"
       },
       "UploadedImage" : {
@@ -6279,6 +6602,211 @@
           }
         },
         "tags" : [ "price-range-controller" ]
+      }
+    },
+    "/api/program-regions" : {
+      "get" : {
+        "operationId" : "getProgramRegions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultProgramRegionList"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "program-search-controller" ]
+      }
+    },
+    "/api/programs" : {
+      "get" : {
+        "operationId" : "searchPrograms",
+        "parameters" : [ {
+          "description" : "제목, 활동명, 소개에서 찾을 단어. 100자까지",
+          "in" : "query",
+          "name" : "keyword",
+          "required" : false,
+          "schema" : {
+            "description" : "제목, 활동명, 소개에서 찾을 단어. 100자까지",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "categoryId",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "array"
+          }
+        }, {
+          "description" : "첫 회차가 있는 날. KST이고 그날을 포함한다",
+          "in" : "query",
+          "name" : "dateFrom",
+          "required" : false,
+          "schema" : {
+            "description" : "첫 회차가 있는 날. KST이고 그날을 포함한다",
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "첫 회차가 있는 날. KST이고 그날을 포함한다",
+          "in" : "query",
+          "name" : "dateTo",
+          "required" : false,
+          "schema" : {
+            "description" : "첫 회차가 있는 날. KST이고 그날을 포함한다",
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "description" : "시·도 코드 2자리",
+          "in" : "query",
+          "name" : "sido",
+          "required" : false,
+          "schema" : {
+            "description" : "시·도 코드 2자리",
+            "type" : "string"
+          }
+        }, {
+          "description" : "시·군·구 코드 5자리",
+          "in" : "query",
+          "name" : "regionCode",
+          "required" : false,
+          "schema" : {
+            "description" : "시·군·구 코드 5자리",
+            "items" : {
+              "description" : "시·군·구 코드 5자리",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "level",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "INTRO", "BEGINNER", "INTERMEDIATE", "ADVANCED" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "priceRangeId",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "array"
+          }
+        }, {
+          "description" : "신청 가능한 일정이 있는 것만",
+          "in" : "query",
+          "name" : "bookableOnly",
+          "required" : false,
+          "schema" : {
+            "description" : "신청 가능한 일정이 있는 것만",
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "schedule,asc(기본), publishedAt,desc, price,asc, price,desc",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "description" : "schedule,asc(기본), publishedAt,desc, price,asc, price,desc",
+            "type" : "string"
+          }
+        }, {
+          "description" : "앞 응답의 nextCursor",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "description" : "앞 응답의 nextCursor",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultCursorResponseProgramCard"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "program-search-controller" ]
+      }
+    },
+    "/api/programs/{id}" : {
+      "get" : {
+        "operationId" : "getProgram",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultProgramView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "program-search-controller" ]
       }
     },
     "/api/terms/{type}" : {
