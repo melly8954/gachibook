@@ -60,4 +60,9 @@ public class ProgramPlace {
     public String getSigungu() {
         return sigungu;
     }
+
+    /** 손님에게 보이는 지역 이름. 시·군·구가 없는 지역은 시·도다 (007 research R9) */
+    public String getRegionName() {
+        return sigungu == null ? sido : sigungu;
+    }
 }

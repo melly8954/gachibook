@@ -55,6 +55,19 @@ class ProgramImageTest extends ProgramApiTestBase {
         expectError(update(host, id, form, 0), 409, "CONFLICT_MODIFIED");
     }
 
+    // 007 research R8
+    @Test
+    void 목록의_대표_사진은_줄인_것이고_상세는_원본이다() throws Exception {
+        App host = host();
+        long image = newImage();
+        jdbc.sql("update stored_image set resized = true where id = ?").param(image).update();
+        long id = created(host, with(titleOnly(), "imageIds", List.of(image)));
+
+        String original = imageUrl(detail(host, id), 0);
+        assertThat(original).doesNotContain("-800");
+        assertThat(coverUrl(host)).isEqualTo(original.replace(".jpg", "-800.jpg"));
+    }
+
     private String coverUrl(App host) throws Exception {
         return expectOk(host.get(PROGRAMS)).get("items").get(0).get("coverImageUrl").asString();
     }

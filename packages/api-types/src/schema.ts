@@ -1044,6 +1044,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/program-regions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getProgramRegions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["searchPrograms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/programs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getProgram"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/terms/{type}": {
         parameters: {
             query?: never;
@@ -1154,7 +1202,7 @@ export interface components {
         };
         ApiError: {
             /** @enum {string} */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "HOST_RESIGN_BLOCKED" | "HOST_SUSPENDED" | "PROGRAM_OPERATOR_HIDDEN" | "PROGRAM_DELETE_BLOCKED" | "SCHEDULE_PROGRAM_INCOMPLETE" | "SCHEDULE_ALREADY_STARTED" | "CATEGORY_IN_USE" | "TEMPORARY_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "HOST_RESIGN_BLOCKED" | "HOST_SUSPENDED" | "PROGRAM_OPERATOR_HIDDEN" | "PROGRAM_DELETE_BLOCKED" | "SCHEDULE_PROGRAM_INCOMPLETE" | "SCHEDULE_ALREADY_STARTED" | "PROGRAM_UNAVAILABLE" | "CATEGORY_IN_USE" | "TEMPORARY_ERROR";
             /** @description 코드별 추가 값. 없으면 null */
             details: {
                 [key: string]: unknown;
@@ -1197,6 +1245,12 @@ export interface components {
         };
         ApiResultAdminTermsVersion: {
             data: components["schemas"]["AdminTermsVersion"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultCursorResponseProgramCard: {
+            data: components["schemas"]["CursorResponseProgramCard"];
             error: null;
             /** @constant */
             success: true;
@@ -1345,6 +1399,18 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultProgramRegionList: {
+            data: components["schemas"]["ProgramRegionList"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultProgramView: {
+            data: components["schemas"]["ProgramView"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultPublicCategoryList: {
             data: components["schemas"]["PublicCategoryList"];
             error: null;
@@ -1393,6 +1459,14 @@ export interface components {
             /** @constant */
             success: true;
         };
+        CardSchedule: {
+            /** Format: date-time */
+            firstStartAt: string;
+            /** Format: int32 */
+            remainingSeats: number;
+            /** @enum {string} */
+            status: "OPEN" | "SOLD_OUT" | "CLOSED";
+        };
         CategoryCreateForm: {
             /** @enum {string} */
             icon: "AMPHORA" | "CHEF_HAT" | "COOKING_POT" | "CROISSANT" | "CAKE_SLICE" | "PALETTE" | "BRUSH" | "LEAF" | "PENCIL" | "SCISSORS" | "HAMMER" | "GEM" | "SHIRT" | "FLOWER" | "SPROUT" | "FLAME" | "MUSIC" | "DUMBBELL" | "BOOK_OPEN" | "COFFEE" | "WINE" | "CAMERA" | "SPARKLES" | "SHAPES";
@@ -1405,6 +1479,16 @@ export interface components {
             name: string;
             /** Format: int64 */
             version: number;
+        };
+        CursorResponseProgramCard: {
+            items: components["schemas"]["ProgramCard"][];
+            /** @description null이면 더 없음 */
+            nextCursor: string | null;
+            /**
+             * Format: int64
+             * @description 첫 응답에만 값이 있고 다음 응답에서는 null
+             */
+            totalElements: number | null;
         };
         EmailCodeForm: {
             /** Format: email */
@@ -1435,6 +1519,11 @@ export interface components {
             expiresInSeconds: number;
             /** @description 가입할 때 함께 보낼 토큰 */
             verificationToken: string;
+        };
+        GuestHost: {
+            activityName: string;
+            intro: string;
+            profileImageUrl: string | null;
         };
         HostApplicationView: {
             /** @description PENDING과 REJECTED면 그 신청, RESIGNED면 보관한 프로필, 그 밖에는 null */
@@ -1906,6 +1995,19 @@ export interface components {
             /** Format: int64 */
             count: number;
         };
+        Photo: {
+            /** Format: int32 */
+            height: number;
+            url: string;
+            /** Format: int32 */
+            width: number;
+        };
+        Place: {
+            detailAddress: string | null;
+            /** @description 시·군·구. 없는 지역은 시·도 */
+            regionName: string;
+            roadAddress: string;
+        };
         PriceRangeCreateForm: {
             /** Format: int32 */
             lowerBound: number;
@@ -1937,6 +2039,28 @@ export interface components {
             upperBound?: number | null;
             /** Format: int64 */
             version: number;
+        };
+        ProgramCard: {
+            badges: ("SEATS_LOW" | "DEADLINE_SOON" | "SOLD_OUT" | "CLOSED")[];
+            category: components["schemas"]["PublicCategory"];
+            coverImageUrl: string;
+            /** Format: int32 */
+            durationMinutes: number;
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            level: "INTRO" | "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+            /**
+             * Format: int32
+             * @description schedule이 OPEN이면 나머지 신청 가능한 일정, 아니면 나머지 시작 전 일정의 수
+             */
+            otherScheduleCount: number;
+            /** Format: int32 */
+            price: number;
+            /** @description 시·군·구. 없는 지역은 시·도 */
+            regionName: string;
+            schedule: components["schemas"]["CardSchedule"];
+            title: string;
         };
         ProgramCategory: {
             hidden: boolean;
@@ -2035,6 +2159,9 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        ProgramRegionList: {
+            items: components["schemas"]["Sido"][];
+        };
         ProgramSummary: {
             categoryHidden: boolean;
             /** @enum {string|null} */
@@ -2058,6 +2185,32 @@ export interface components {
             updatedAt: string;
             /** Format: int64 */
             version: number;
+        };
+        ProgramView: {
+            category: components["schemas"]["PublicCategory"];
+            /** @enum {string} */
+            confirmMode: "AUTO" | "APPROVAL";
+            /** Format: int32 */
+            durationMinutes: number;
+            host: components["schemas"]["GuestHost"];
+            /** Format: int64 */
+            id: number;
+            images: components["schemas"]["Photo"][];
+            inclusions: string | null;
+            intro: string;
+            /** @enum {string} */
+            level: "INTRO" | "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+            materials: string | null;
+            place: components["schemas"]["Place"];
+            /** @description 링크 미리보기에 쓸 작은 대표 사진 */
+            previewImageUrl: string;
+            /** Format: int32 */
+            price: number;
+            /** @description 시작 전 일정 전부. 가까운 순 */
+            schedules: components["schemas"]["UpcomingSchedule"][];
+            title: string;
+            /** @enum {string} */
+            type: "SINGLE" | "COURSE";
         };
         PublicCategory: {
             /** @enum {string} */
@@ -2103,6 +2256,11 @@ export interface components {
         RefreshTokenForm: {
             /** @description 앱만 보낸다. 웹은 쿠키를 읽는다 */
             refreshToken?: string;
+        };
+        Region: {
+            name: string;
+            /** @description 시·군·구 코드 5자리 */
+            regionCode: string;
         };
         ScheduleCancellationForm: {
             /** @description 예약한 손님에게 그대로 보인다 */
@@ -2159,6 +2317,12 @@ export interface components {
              */
             startAt: string;
         };
+        Sido: {
+            name: string;
+            regions: components["schemas"]["Region"][];
+            /** @description 시·도 코드 2자리 */
+            sido: string;
+        };
         SignupForm: {
             ageConfirmed: boolean;
             /** Format: email */
@@ -2214,6 +2378,16 @@ export interface components {
             effectiveDate: string;
             /** Format: int64 */
             version: number;
+        };
+        UpcomingSchedule: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            remainingSeats: number;
+            /** @description 회차의 시작 일시. 순서대로 */
+            sessions: string[];
+            /** @enum {string} */
+            status: "OPEN" | "SOLD_OUT" | "CLOSED";
         };
         UploadedImage: {
             /**
@@ -4990,6 +5164,115 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultPublicPriceRangeList"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getProgramRegions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultProgramRegionList"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    searchPrograms: {
+        parameters: {
+            query?: {
+                /** @description 제목, 활동명, 소개에서 찾을 단어. 100자까지 */
+                keyword?: string;
+                categoryId?: number[];
+                /** @description 첫 회차가 있는 날. KST이고 그날을 포함한다 */
+                dateFrom?: string;
+                /** @description 첫 회차가 있는 날. KST이고 그날을 포함한다 */
+                dateTo?: string;
+                /** @description 시·도 코드 2자리 */
+                sido?: string;
+                /** @description 시·군·구 코드 5자리 */
+                regionCode?: string[];
+                level?: ("INTRO" | "BEGINNER" | "INTERMEDIATE" | "ADVANCED")[];
+                priceRangeId?: number[];
+                /** @description 신청 가능한 일정이 있는 것만 */
+                bookableOnly?: boolean;
+                /** @description schedule,asc(기본), publishedAt,desc, price,asc, price,desc */
+                sort?: string;
+                /** @description 앞 응답의 nextCursor */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultCursorResponseProgramCard"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultProgramView"];
                 };
             };
             /** @description 실패 */

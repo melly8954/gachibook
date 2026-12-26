@@ -9,7 +9,8 @@ import com.gachibook.category.Category;
 import com.gachibook.category.CategoryRepository;
 import com.gachibook.common.paging.PageQuery;
 import com.gachibook.common.paging.PageResponse;
-import com.gachibook.common.storage.FileStorage;
+import com.gachibook.image.ImageFiles;
+import com.gachibook.image.ImageSize;
 import com.gachibook.image.StoredImage;
 import com.gachibook.image.StoredImageRepository;
 import com.gachibook.image.UploadedImage;
@@ -52,19 +53,19 @@ public class ProgramQuery {
     private final StoredImageRepository images;
     private final UploadedImages views;
     private final ProgramScheduleRepository schedules;
-    private final FileStorage storage;
+    private final ImageFiles files;
     private final Clock clock;
 
     public ProgramQuery(EntityManager entityManager, ProgramLock lock, CategoryRepository categories,
             StoredImageRepository images, UploadedImages views, ProgramScheduleRepository schedules,
-            FileStorage storage, Clock clock) {
+            ImageFiles files, Clock clock) {
         this.queries = new JPAQueryFactory(entityManager);
         this.lock = lock;
         this.categories = categories;
         this.images = images;
         this.views = views;
         this.schedules = schedules;
-        this.storage = storage;
+        this.files = files;
         this.clock = clock;
     }
 
@@ -75,7 +76,7 @@ public class ProgramQuery {
         BooleanBuilder where = where(memberId, condition);
         var upcoming = JPAExpressions.select(programSchedule.count()).from(programSchedule)
                 .where(GuestVisibility.isUpcoming(clock.instant()));
-        List<ProgramSummary> items = queries.select(program, category.hidden, storedImage.storageKey, upcoming)
+        List<ProgramSummary> items = queries.select(program, category.hidden, storedImage, upcoming)
                 .from(program)
                 .leftJoin(category).on(category.id.eq(program.content.categoryId))
                 .leftJoin(program.images, cover).on(cover.position.eq(0))
@@ -85,8 +86,9 @@ public class ProgramQuery {
                 .offset(pageable.getOffset()).limit(pageable.getPageSize())
                 .fetch().stream()
                 .map(row -> {
-                    String key = row.get(storedImage.storageKey);
-                    return ProgramSummary.of(row.get(program), key == null ? null : storage.urlOf(key),
+                    StoredImage image = row.get(storedImage);
+                    return ProgramSummary.of(row.get(program),
+                            image == null ? null : files.find(image, ImageSize.SMALL).url(),
                             Boolean.TRUE.equals(row.get(category.hidden)), row.get(upcoming));
                 }).toList();
         Long total = queries.select(program.count()).from(program).where(where).fetchOne();
