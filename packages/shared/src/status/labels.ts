@@ -6,6 +6,13 @@
 export const STATUS_LABELS = {
   hostReview: { PENDING: '심사 중', APPROVED: '승인', REJECTED: '반려' },
   host: { ACTIVE: '활동 중', SUSPENDED: '활동 정지', RESIGNED: '그만둠' },
+  // 손님의 프로그램 카드에 다는 임박·마감 표시 (007 "프로그램 카드")
+  scheduleBadge: {
+    SEATS_LOW: '정원 마감 임박',
+    DEADLINE_SOON: '일정 마감 임박',
+    SOLD_OUT: '정원 마감',
+    CLOSED: '예약 마감',
+  },
   program: { DRAFT: '작성 중', PUBLIC: '공개', PRIVATE: '비공개', OPERATOR_HIDDEN: '운영자 비공개' },
   // 예약 마감은 API의 상태 값이 아니라 예정 일정의 bookingClosed로 정함 (006 research R5)
   schedule: { UPCOMING: '예정', BOOKING_CLOSED: '예약 마감', ENDED: '종료', CANCELLED: '취소' },

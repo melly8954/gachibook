@@ -12,6 +12,23 @@ if (typeof window !== 'undefined') {
   });
 }
 
+// 저장이 막힌 브라우저에서는 자리만 되돌리지 못하고 목록은 그대로 보여야 함
+function readPosition(key: string): number {
+  try {
+    return Number(sessionStorage.getItem(key));
+  } catch {
+    return 0;
+  }
+}
+
+function savePosition(key: string, y: number): void {
+  try {
+    sessionStorage.setItem(key, String(y));
+  } catch {
+    // 위와 같음
+  }
+}
+
 /** 상세에 다녀오면 목록을 보던 자리로 되돌린다. `ready`는 목록 내용이 그려졌는지다 (001 FR-008) */
 export function useScrollRestore(ready: boolean) {
   const restored = useRef(false);
@@ -21,7 +38,7 @@ export function useScrollRestore(ready: boolean) {
       return;
     }
     restored.current = true;
-    const saved = Number(sessionStorage.getItem(KEY_PREFIX + location.pathname + location.search));
+    const saved = readPosition(KEY_PREFIX + location.pathname + location.search);
     if (openedByHistory && saved > 0) {
       window.scrollTo(0, saved);
     }
@@ -37,7 +54,7 @@ export function useScrollRestore(ready: boolean) {
     };
     const save = () => {
       if (restored.current) {
-        sessionStorage.setItem(key, String(y));
+        savePosition(key, y);
       }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
