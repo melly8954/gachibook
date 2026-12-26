@@ -9,6 +9,7 @@ import { Pressable, View } from 'react-native';
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { useToast } from '@/components/feedback/Toast';
 import { Screen } from '@/components/layout/Screen';
+import { HostGuide } from '@/components/member/HostGuide';
 import { MemberOnly } from '@/components/member/MemberOnly';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -42,8 +43,7 @@ export default function MeScreen() {
           <View className="grow justify-between gap-8">
             <View className="gap-8">
               <ProfileLink member={member} />
-              {/* 입점 신청은 웹 전용이라 누르는 동작 없이 알리기만 함 (005 research R13) */}
-              <AppText tone="muted">호스트 입점 신청은 가치북 웹에서 할 수 있어요.</AppText>
+              <HostGuide host={member.host} />
             </View>
             <Button onPress={() => setAsking(true)}>로그아웃</Button>
           </View>
