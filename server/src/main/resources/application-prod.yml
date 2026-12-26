@@ -6,6 +6,8 @@ spring:
     password: ${DB_PASSWORD}
 
 gachibook:
+  address:
+    type: juso
   mail:
     type: resend
   # 메일에 넣는 링크의 웹 주소

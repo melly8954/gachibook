@@ -12,6 +12,9 @@ springdoc:
     enabled: true
 
 gachibook:
+  address:
+    # 코드에 넣어 둔 주소에서만 찾음. 실제 검색을 확인할 때만 juso로 변경
+    type: sample
   login:
     # 개발 PC는 HTTP로 접속
     cookie-secure: false
