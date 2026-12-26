@@ -48,9 +48,10 @@ export const row = (page: Page, text: string) => page.getByRole('row').filter({ 
 
 type NewProgram = { title: string; level: string; price: number; startDate: string };
 
-/** 단회형 프로그램을 공개하고 14시에 시작하는 일정 하나를 등록한다. 프로그램 목록에서 시작한다 */
+/** 단회형 프로그램을 공개하고 14시에 시작하는 일정 하나를 등록해 번호를 돌려준다. 프로그램 목록에서 시작하고 끝난다 */
 export async function publishProgram(page: Page, { title, level, price, startDate }: NewProgram) {
   await createDraft(page, title);
+  const id = new URL(page.url()).pathname.split('/').at(-1)!;
   await page.getByRole('combobox', { name: '카테고리' }).selectOption({ index: 1 });
   await choose(page, '단회형');
   await field(page, '소개').fill('컵과 접시를 만들어요.');
@@ -72,4 +73,12 @@ export async function publishProgram(page: Page, { title, level, price, startDat
   await expect(row(page, `${startDate} 14:00`)).toBeVisible();
   await page.getByRole('link', { name: '프로그램', exact: true }).click();
   await expect(page).toHaveURL('/host/programs');
+  return id;
+}
+
+/** 공개한 프로그램을 비공개로 바꾼다. 프로그램 목록에서 시작한다 */
+export async function hideProgram(page: Page, title: string) {
+  await page.getByRole('link', { name: title }).click();
+  await button(page, '비공개로 바꾸기').click();
+  await expect(page.getByText('프로그램을 비공개로 바꿨어요.')).toBeVisible();
 }
