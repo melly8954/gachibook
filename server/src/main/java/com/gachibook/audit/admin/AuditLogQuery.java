@@ -39,8 +39,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuditLogQuery {
 
     private static final String CREATED_AT = "createdAt";
-    // 이보다 길면 회원 번호가 될 수 없음
-    private static final int MAX_ID_DIGITS = 18;
     // 목록에는 전후 값을 싣지 않으므로 비웠는지만 읽음
     private static final BooleanExpression ERASED =
             Expressions.booleanTemplate("({0} is null)", auditLog.changes);
@@ -53,6 +51,12 @@ public class AuditLogQuery {
     public record Condition(@DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to, Long operatorId, AuditAction action,
             String target) {
+
+        // 검색어에 이름이 있어 로그에 남지 않게 함 (012 FR-005)
+        @Override
+        public String toString() {
+            return "Condition[가림]";
+        }
     }
 
     private final JPAQueryFactory queries;
@@ -137,8 +141,9 @@ public class AuditLogQuery {
 
     private static BooleanExpression hasTarget(String target) {
         BooleanExpression named = auditLog.targetName.contains(target);
-        if (target.matches("[0-9]+")) {
-            return target.length() > MAX_ID_DIGITS ? named : named.or(auditLog.memberId.eq(Long.valueOf(target)));
+        if (AuditMembers.isNumber(target)) {
+            Long id = AuditMembers.idOf(target);
+            return id == null ? named : named.or(auditLog.memberId.eq(id));
         }
         return named.or(member.name.contains(target)).or(HostConditions.nameContains(host.info.activityName, target));
     }

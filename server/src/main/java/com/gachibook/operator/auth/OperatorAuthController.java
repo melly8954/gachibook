@@ -73,13 +73,15 @@ public class OperatorAuthController {
         }
     }
 
+    private final OperatorLoginAttempts attempts;
     private final OperatorLoginService service;
     private final OperatorSessionService sessions;
     private final LoginRecordCleaner cleaner;
     private final OperatorCookies cookies;
 
-    public OperatorAuthController(OperatorLoginService service, OperatorSessionService sessions,
-            LoginRecordCleaner cleaner, OperatorCookies cookies) {
+    public OperatorAuthController(OperatorLoginAttempts attempts, OperatorLoginService service,
+            OperatorSessionService sessions, LoginRecordCleaner cleaner, OperatorCookies cookies) {
+        this.attempts = attempts;
         this.service = service;
         this.sessions = sessions;
         this.cleaner = cleaner;
@@ -90,7 +92,7 @@ public class OperatorAuthController {
     @PostMapping("/login")
     ResponseEntity<ApiResult<LoginStageResponse>> loginOperator(@Valid @RequestBody LoginForm form) {
         cleaner.clean();
-        StartedLogin started = service.login(form.email(), form.password());
+        StartedLogin started = attempts.login(form.email(), form.password());
         Login login = started.login();
         HttpHeaders headers = new HttpHeaders();
         cookies.writeLogin(headers, login.account().getId(), login.session().getId(), started.refreshToken());
@@ -108,7 +110,7 @@ public class OperatorAuthController {
     @PostMapping("/otp")
     ApiResult<LoginStageResponse> verifyOperatorOtp(@Valid @RequestBody OtpForm form,
             @Parameter(hidden = true) @CookieValue(name = OperatorCookies.REFRESH, required = false) String token) {
-        return stage(service.verifyOtp(token, form.code()));
+        return stage(attempts.verifyOtp(token, form.code()));
     }
 
     /** 임시 비밀번호 변경 */
@@ -130,7 +132,7 @@ public class OperatorAuthController {
     @PostMapping("/otp-enrollment/confirm")
     ApiResult<LoginStageResponse> confirmOperatorOtpEnrollment(@Valid @RequestBody OtpForm form,
             @Parameter(hidden = true) @CookieValue(name = OperatorCookies.REFRESH, required = false) String token) {
-        return stage(service.confirmOtpEnrollment(token, form.code()));
+        return stage(attempts.confirmOtpEnrollment(token, form.code()));
     }
 
     /** 접근 토큰 갱신 */

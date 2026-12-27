@@ -3,8 +3,10 @@ package com.gachibook.audit.admin;
 import com.gachibook.common.paging.PageQuery;
 import com.gachibook.common.paging.PageResponse;
 import com.gachibook.common.response.ApiResult;
+import com.gachibook.common.security.AuthenticatedPrincipal;
 import com.gachibook.common.security.SuperAdminOnly;
 import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,17 +18,19 @@ import org.springframework.web.bind.annotation.RestController;
 @SuperAdminOnly
 public class AuditLogController {
 
+    private final AuditViewService service;
     private final AuditLogQuery query;
 
-    public AuditLogController(AuditLogQuery query) {
+    public AuditLogController(AuditViewService service, AuditLogQuery query) {
+        this.service = service;
         this.query = query;
     }
 
     /** 작업 기록 목록 조회 */
     @GetMapping
     ApiResult<PageResponse<AuditLogItem>> getAuditLogs(@ParameterObject AuditLogQuery.Condition condition,
-            @ParameterObject PageQuery page) {
-        return ApiResult.ok(query.find(condition, page));
+            @ParameterObject PageQuery page, @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return ApiResult.ok(service.findActions(condition, page, principal.id()));
     }
 
     /** 기록 하나의 전후 값 조회 */

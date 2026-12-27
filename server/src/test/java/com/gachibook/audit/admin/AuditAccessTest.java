@@ -20,7 +20,8 @@ class AuditAccessTest extends HostApiTestBase {
 
     private static List<Api> apis() {
         return List.of(new Api("GET", "/api/admin/audit-logs"), new Api("GET", "/api/admin/audit-logs/0/changes"),
-                new Api("GET", "/api/admin/audit-logs/filter-options"), new Api("GET", "/api/admin/audit-checks"),
+                new Api("GET", "/api/admin/audit-logs/filter-options"), new Api("GET", "/api/admin/access-logs"),
+                new Api("GET", "/api/admin/audit-checks"),
                 new Api("POST", "/api/admin/audit-checks"));
     }
 

@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/admin/access-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAccessLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/audit-checks": {
         parameters: {
             query?: never;
@@ -2216,6 +2232,53 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AccessCondition: {
+            label: string;
+            value: string;
+        };
+        AccessLogItem: {
+            /** @enum {string} */
+            actorType: "OPERATOR" | "HOST";
+            /** @description 접속 위치 */
+            clientAddress: string;
+            /** @description 찾거나 내려받은 조건. 검색어는 가린 값이다 */
+            conditions: components["schemas"]["AccessCondition"][];
+            /** Format: date-time */
+            createdAt: string;
+            /** @description 조회한 호스트. 운영자의 기록이면 null */
+            host: components["schemas"]["AuditMember"] | null;
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            kind: "DETAIL" | "LIST" | "SEARCH" | "EXPORT" | "LOGIN_SUCCESS" | "LOGIN_FAILURE";
+            /** @description 입력한 이메일. 로그인에만 있음 */
+            loginEmail: string | null;
+            /** @description 볼 때의 이메일. 호스트의 조회와 로그인 실패이면 null */
+            operatorEmail: string | null;
+            /**
+             * Format: int64
+             * @description 호스트의 조회이거나 없는 이메일의 로그인 실패이면 null
+             */
+            operatorId: number | null;
+            /** @description 볼 때의 이름. 호스트의 조회와 로그인 실패이면 null */
+            operatorName: string | null;
+            /** @description 원본인지 여부. 내려받기에만 있음 */
+            original: boolean | null;
+            /** @description 원본을 내려받은 사유 */
+            reason: string | null;
+            /**
+             * Format: int32
+             * @description 내려받은 건수. 내려받기에만 있음
+             */
+            resultCount: number | null;
+            /**
+             * @description 로그인이면 null
+             * @enum {string|null}
+             */
+            screen: "A-05" | "A-06" | "A-07" | "A-08" | "A-09" | "A-12" | "A-13" | "A-26" | "H-07" | "H-08" | null;
+            /** @description 정보가 보인 회원 */
+            subjects: components["schemas"]["AuditMember"][];
+        };
         AddressItem: {
             jibunAddress: string;
             /** @description 저장 요청에 그대로 넣는다 */
@@ -2894,6 +2957,12 @@ export interface components {
         };
         ApiResultOtpEnrollmentResponse: {
             data: components["schemas"]["OtpEnrollmentResponse"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultPageResponseAccessLogItem: {
+            data: components["schemas"]["PageResponseAccessLogItem"];
             error: null;
             /** @constant */
             success: true;
@@ -4116,6 +4185,20 @@ export interface components {
         OtpForm: {
             code: string;
         };
+        PageResponseAccessLogItem: {
+            items: components["schemas"]["AccessLogItem"][];
+            /**
+             * Format: int32
+             * @description 1부터 센다
+             */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
         PageResponseAddressItem: {
             items: components["schemas"]["AddressItem"][];
             /**
@@ -5008,6 +5091,47 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getAccessLogs: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                actorType?: "OPERATOR" | "HOST";
+                operatorId?: number;
+                host?: string;
+                screen?: "A-05" | "A-06" | "A-07" | "A-08" | "A-09" | "A-12" | "A-13" | "A-26" | "H-07" | "H-08";
+                kind?: "DETAIL" | "LIST" | "SEARCH" | "EXPORT" | "LOGIN_SUCCESS" | "LOGIN_FAILURE";
+                target?: string;
+                page?: number;
+                size?: number;
+                sort?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponseAccessLogItem"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     getAuditChecks: {
         parameters: {
             query?: never;

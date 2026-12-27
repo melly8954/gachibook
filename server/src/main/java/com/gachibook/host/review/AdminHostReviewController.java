@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 입점 신청과 활동명 변경의 심사 API (005 A-04, A-05, host-api 3장)
  *
- * <p>처리 API는 내용을 돌려주지 않는다. 개인정보 원본을 주는 곳을 상세 조회로 좁혀 012의 접근 기록이 빠지지 않게 한다.
+ * <p>처리 API는 내용을 돌려주지 않는다. 개인정보 원본을 주는 곳을 상세 조회로 좁혀 접근 기록(012 FR-002)이 빠지지 않게 한다.
  */
 @RestController
 @RequestMapping("/api/admin/host-reviews")
@@ -46,10 +46,13 @@ public class AdminHostReviewController {
 
     private final HostReviewService service;
     private final HostReviewQuery query;
+    private final HostReviewViewService views;
 
-    public AdminHostReviewController(HostReviewService service, HostReviewQuery query) {
+    public AdminHostReviewController(HostReviewService service, HostReviewQuery query,
+            HostReviewViewService views) {
         this.service = service;
         this.query = query;
+        this.views = views;
     }
 
     /** 심사 목록 조회. 상태를 생략하면 심사 중만 준다 */
@@ -67,8 +70,9 @@ public class AdminHostReviewController {
 
     /** 심사 상세 조회 */
     @GetMapping("/{id}")
-    ApiResult<HostReviewDetail> getHostReview(@PathVariable long id) {
-        return ApiResult.ok(query.get(id));
+    ApiResult<HostReviewDetail> getHostReview(@PathVariable long id,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return ApiResult.ok(views.get(id, principal.id()));
     }
 
     /** 승인 */

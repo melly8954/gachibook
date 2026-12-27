@@ -91,22 +91,22 @@ description: "012 운영 기록 구현 작업 목록"
 
 ### Tests for US2 (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T021 [P] [US2] 검색어 가리기 테스트 `{test}common/privacy/KeywordMaskTest.java`: quickstart "검색어 가리기" 행. 규칙은 research R8의 표다(FR-002)
-- [ ] T022 [P] [US2] 관리자 조회의 기록 테스트 `{test}audit/access/AdminAccessLogTest.java`: quickstart "상세와 검색"과 "내려받기" 행을 integration 2장의 관리자 API마다 확인한다. 열기 비밀번호는 어디에도 없다. 탈퇴한 예약자의 A-13도 남는다(FR-002, 시나리오 1~3)
-- [ ] T023 [P] [US2] 호스트 조회의 기록 테스트 `{test}audit/access/HostAccessLogTest.java`: quickstart "호스트의 조회" 행. 상세를 돌려주는 처리 5개를 모두 본다. 여러 건 확정은 남지 않는다(FR-012, 시나리오 5)
-- [ ] T024 [P] [US2] 로그인 기록 테스트 `{test}audit/access/LoginLogTest.java`: quickstart "로그인"과 "로그인 실패 기록의 실패" 행. 임시 비밀번호 단계에서 현재 비밀번호를 틀린 것은 남지 않는다(FR-003, 시나리오 4, research R10)
-- [ ] T025 [P] [US2] 접근 기록 실패 테스트 `{test}audit/access/AccessLogFailureTest.java`: quickstart "기록 실패"의 상세, 검색, 내려받기, H-07, H-08, 로그인 부분. 응답에 개인정보와 파일이 없다(FR-006)
-- [ ] T026 [P] [US2] 접근 기록 조회 테스트 `{test}audit/admin/AccessLogApiTest.java`와 `AuditAccessTest.java`의 권한: 계약 2장과 6장, quickstart "목록"의 접근 기록 부분, "탈퇴 유예" 행. 이름으로 찾은 조회는 `A-26`으로 남고 그 응답에는 나오지 않는다(FR-009, FR-010, 시나리오 6)
+- [X] T021 [P] [US2] 검색어 가리기 테스트 `{test}common/privacy/KeywordMaskTest.java`: quickstart "검색어 가리기" 행. 규칙은 research R8의 표다(FR-002)
+- [X] T022 [P] [US2] 관리자 조회의 기록 테스트 `{test}audit/access/AdminAccessLogTest.java`: quickstart "상세와 검색"과 "내려받기" 행을 integration 2장의 관리자 API마다 확인한다. 열기 비밀번호는 어디에도 없다. 탈퇴한 예약자의 A-13도 남는다(FR-002, 시나리오 1~3)
+- [X] T023 [P] [US2] 호스트 조회의 기록 테스트 `{test}audit/access/HostAccessLogTest.java`: quickstart "호스트의 조회" 행. 상세를 돌려주는 처리 5개를 모두 본다. 여러 건 확정은 남지 않는다(FR-012, 시나리오 5)
+- [X] T024 [P] [US2] 로그인 기록 테스트 `{test}audit/access/LoginLogTest.java`: quickstart "로그인"과 "로그인 실패 기록의 실패" 행. 임시 비밀번호 단계에서 현재 비밀번호를 틀린 것은 남지 않는다(FR-003, 시나리오 4, research R10)
+- [X] T025 [P] [US2] 접근 기록 실패 테스트 `{test}audit/access/AccessLogFailureTest.java`: quickstart "기록 실패"의 상세, 검색, 내려받기, H-07, H-08, 로그인 부분. 응답에 개인정보와 파일이 없다(FR-006)
+- [X] T026 [P] [US2] 접근 기록 조회 테스트 `{test}audit/admin/AccessLogApiTest.java`와 `AuditAccessTest.java`의 권한: 계약 2장과 6장, quickstart "목록"의 접근 기록 부분, "탈퇴 유예" 행. 이름으로 찾은 조회는 `A-26`으로 남고 그 응답에는 나오지 않는다(FR-009, FR-010, 시나리오 6)
 
 ### Implementation for US2
 
-- [ ] T027 [US2] `{main}common/privacy/KeywordMask.java`: 이메일은 `EmailMask`, 10자리 이상 연락처는 `PhoneMask`의 규칙을 쓴다(T021)
-- [ ] T028 [US2] 접근 기록의 저장 `{main}audit/access/`의 `AccessKind.java`, `AuditScreen.java`(계약 2장의 화면), `AccessCondition.java`(항목과 가린 값), `AccessRecorder.java`(`MANDATORY`. 상세, 목록, 검색, 내려받기, 로그인마다 메서드 하나)(T027, research R2, R8)
-- [ ] T029 [US2] 회원과 예약의 관리자 조회 `{main}member/admin/AdminMemberService.java`, `{main}booking/admin/AdminBookingService.java`, `{main}member/admin/MemberExportService.java`, `{main}booking/admin/BookingExportService.java`에 기록을 붙인다. 목록과 상세는 읽기 전용을 푼다. A-13은 응답의 예약자가 아니라 예약의 회원 번호로 남긴다(T022, T028, integration 2장)
-- [ ] T030 [P] [US2] 심사와 호스트의 관리자 조회: `{main}host/review/HostReviewViewService.java`와 `{main}host/suspension/HostAdminViewService.java`를 만들어 조회와 기록을 한 트랜잭션으로 묶고, `AdminHostReviewController.java`와 `AdminHostController.java`가 운영자를 넘겨 부르게 한다(T022, T028, integration 2장)
-- [ ] T031 [P] [US2] 호스트의 예약 조회: `{main}booking/host/HostBookingViewService.java`를 만들고 `HostBookingController.java`의 목록, 상세, 처리 5개가 이것으로 읽게 한다. 응답에 이름이나 연락처가 있는 예약자를 한 번씩 적고 회원의 상태로 거르지 않는다(T023, T028, research R9)
-- [ ] T032 [P] [US2] 로그인: `{main}operator/auth/OperatorLoginService.java`의 `finishStep`에 성공 기록을 붙이고, `OperatorLoginAttempts.java`를 만들어 거절을 별도 트랜잭션으로 남긴 뒤 다시 던진다. OTP 단계의 이메일은 확인을 부르기 전에 읽는다. `OperatorAuthController.java`가 이것을 부르고, `OperatorLoginService`의 클래스 주석을 고친다(T024, T028, integration 3장)
-- [ ] T033 [US2] 접근 기록 조회 `{main}audit/admin/`의 `AccessLogQuery.java`, `AccessLogItem.java`, `AccessLogController.java`: 계약 2장. 이름으로 찾은 작업 기록과 접근 기록의 조회를 남기도록 `AuditLogController.java`도 고친다(T025, T026, T028, 계약 6장)
+- [X] T027 [US2] `{main}common/privacy/KeywordMask.java`: 이메일은 `EmailMask`, 10자리 이상 연락처는 `PhoneMask`의 규칙을 쓴다(T021)
+- [X] T028 [US2] 접근 기록의 저장 `{main}audit/access/`의 `AccessKind.java`, `AuditScreen.java`(계약 2장의 화면), `AccessCondition.java`(항목과 가린 값), `AccessRecorder.java`(`MANDATORY`. 상세, 목록, 검색, 내려받기, 로그인마다 메서드 하나)(T027, research R2, R8)
+- [X] T029 [US2] 회원과 예약의 관리자 조회 `{main}member/admin/AdminMemberService.java`, `{main}booking/admin/AdminBookingService.java`, `{main}member/admin/MemberExportService.java`, `{main}booking/admin/BookingExportService.java`에 기록을 붙인다. 목록과 상세는 읽기 전용을 푼다. A-13은 응답의 예약자가 아니라 예약의 회원 번호로 남긴다(T022, T028, integration 2장)
+- [X] T030 [P] [US2] 심사와 호스트의 관리자 조회: `{main}host/review/HostReviewViewService.java`와 `{main}host/suspension/HostAdminViewService.java`를 만들어 조회와 기록을 한 트랜잭션으로 묶고, `AdminHostReviewController.java`와 `AdminHostController.java`가 운영자를 넘겨 부르게 한다(T022, T028, integration 2장)
+- [X] T031 [P] [US2] 호스트의 예약 조회: `{main}booking/host/HostBookingViewService.java`를 만들고 `HostBookingController.java`의 목록, 상세, 처리 5개가 이것으로 읽게 한다. 응답에 이름이나 연락처가 있는 예약자를 한 번씩 적고 회원의 상태로 거르지 않는다(T023, T028, research R9)
+- [X] T032 [P] [US2] 로그인: `{main}operator/auth/OperatorLoginService.java`의 `finishStep`에 성공 기록을 붙이고, `OperatorLoginAttempts.java`를 만들어 거절을 별도 트랜잭션으로 남긴 뒤 다시 던진다. OTP 단계의 이메일은 확인을 부르기 전에 읽는다. `OperatorAuthController.java`가 이것을 부르고, `OperatorLoginService`의 클래스 주석을 고친다(T024, T028, integration 3장)
+- [X] T033 [US2] 접근 기록 조회 `{main}audit/admin/`의 `AccessLogQuery.java`, `AccessLogItem.java`, `AccessLogController.java`: 계약 2장. 이름으로 찾은 작업 기록과 접근 기록의 조회를 남기도록 `AuditLogController.java`도 고친다(T025, T026, T028, 계약 6장)
 
 **Checkpoint**: T021~T026이 통과한다.
 

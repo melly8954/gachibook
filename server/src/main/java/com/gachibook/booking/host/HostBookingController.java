@@ -46,12 +46,14 @@ public class HostBookingController {
     }
 
     private final HostBookingQuery query;
+    private final HostBookingViewService views;
     private final HostBookingService service;
     private final BookingBulkConfirmService bulk;
 
-    public HostBookingController(HostBookingQuery query, HostBookingService service,
+    public HostBookingController(HostBookingQuery query, HostBookingViewService views, HostBookingService service,
             BookingBulkConfirmService bulk) {
         this.query = query;
+        this.views = views;
         this.service = service;
         this.bulk = bulk;
     }
@@ -61,7 +63,7 @@ public class HostBookingController {
     ApiResult<PageResponse<HostBookingItem>> getHostBookings(
             @AuthenticationPrincipal AuthenticatedPrincipal principal,
             @ParameterObject HostBookingQuery.Condition condition, @ParameterObject PageQuery page) {
-        return ApiResult.ok(query.find(principal.id(), condition, page));
+        return ApiResult.ok(views.find(principal.id(), condition, page));
     }
 
     /** 처리 대기 건수 조회 */
@@ -83,7 +85,7 @@ public class HostBookingController {
     @GetMapping("/{id}")
     ApiResult<HostBookingDetail> getHostBooking(@AuthenticationPrincipal AuthenticatedPrincipal principal,
             @PathVariable long id) {
-        return ApiResult.ok(query.get(principal.id(), id));
+        return ApiResult.ok(views.get(principal.id(), id));
     }
 
     /** 여러 건 확정 */
@@ -98,7 +100,7 @@ public class HostBookingController {
     ApiResult<HostBookingDetail> confirmBooking(@AuthenticationPrincipal AuthenticatedPrincipal principal,
             @PathVariable long id) {
         service.confirm(principal.id(), id);
-        return ApiResult.ok(query.get(principal.id(), id));
+        return ApiResult.ok(views.get(principal.id(), id));
     }
 
     /** 신청 거절 */
@@ -106,7 +108,7 @@ public class HostBookingController {
     ApiResult<HostBookingDetail> rejectBooking(@AuthenticationPrincipal AuthenticatedPrincipal principal,
             @PathVariable long id, @Valid @RequestBody HostBookingReasonForm form) {
         service.reject(principal.id(), id, form.reason());
-        return ApiResult.ok(query.get(principal.id(), id));
+        return ApiResult.ok(views.get(principal.id(), id));
     }
 
     /** 호스트의 예약 취소 */
@@ -114,7 +116,7 @@ public class HostBookingController {
     ApiResult<HostBookingDetail> cancelHostBooking(@AuthenticationPrincipal AuthenticatedPrincipal principal,
             @PathVariable long id, @Valid @RequestBody HostBookingReasonForm form) {
         service.cancel(principal.id(), id, form.reason());
-        return ApiResult.ok(query.get(principal.id(), id));
+        return ApiResult.ok(views.get(principal.id(), id));
     }
 
     /** 노쇼 표시 */
@@ -122,7 +124,7 @@ public class HostBookingController {
     ApiResult<HostBookingDetail> markBookingNoShow(@AuthenticationPrincipal AuthenticatedPrincipal principal,
             @PathVariable long id) {
         service.markNoShow(principal.id(), id);
-        return ApiResult.ok(query.get(principal.id(), id));
+        return ApiResult.ok(views.get(principal.id(), id));
     }
 
     /** 노쇼 철회 */
@@ -130,6 +132,6 @@ public class HostBookingController {
     ApiResult<HostBookingDetail> withdrawBookingNoShow(@AuthenticationPrincipal AuthenticatedPrincipal principal,
             @PathVariable long id) {
         service.withdrawNoShow(principal.id(), id);
-        return ApiResult.ok(query.get(principal.id(), id));
+        return ApiResult.ok(views.get(principal.id(), id));
     }
 }
