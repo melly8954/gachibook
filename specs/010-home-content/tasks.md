@@ -195,7 +195,7 @@ description: "010 손님 첫 화면·공지 구현 작업 목록"
 - [X] T062 [US1] C-12 `mobile/src/app/notices/index.tsx`, C-13 `mobile/src/app/notices/[id].tsx`와 `mobile/src/app/settings.tsx`의 "공지사항" 줄. 내용은 빈 목록과 검색 결과 없음의 안내까지 웹과 같고 다시 보일 때 새로 읽는다. 화면 참고: ui-design 6·8장, 시안 C-12·C-13(T061)
 - [X] T063 [P] [US1] `mobile/src/components/program/ProgramCard.tsx`에 T056과 같은 두 모양을 더한다. 화면 참고: ui-design 8장 "카드"
 - [X] T064 [US1] C-01 `mobile/src/app/(tabs)/index.tsx`, `mobile/src/components/home/HomeScreen.tsx`, `BannerCarousel.tsx`, `CategoryGrid.tsx`: 계산과 경로는 `packages/shared/src/home/banner.ts`를 쓴다. 배너의 규칙은 T057과 같고, 한 장의 폭은 화면이 아니라 배너 칸의 실제 폭이며, 움직임 줄이기와 복제본에서 원래 자리로 옮길 때는 `scrollTo`에 `animated: false`를 준다. 복제본은 `importantForAccessibility="no-hide-descendants"`와 `focusable={false}`로 막는다. `useRefetchOnFocus`로 다시 부른다. 홈의 TODO를 지운다. 화면 참고: ui-design 6·8장, 시안 C-01·C-01d(차이는 contracts/screens.md 3장)(T059, T062, T063)
-- [ ] T065 [US1] Android 실기기로 quickstart 3장의 "앱의 홈과 공지"와 배너를 손으로 미는 행을 확인하고 결과를 PR에 적는다. 다르면 `mobile/src/components/home/`을 고친다(SC-001)(T064)
+- [X] T065 [US1] Android 실기기로 quickstart 3장의 "앱의 홈과 공지"와 배너를 손으로 미는 행을 확인하고 결과를 PR에 적는다. 다르면 `mobile/src/components/home/`을 고친다(SC-001)(T064)
 
 **Checkpoint**: T059, T060이 통과한다. 앱의 C-01, C-12, C-13을 라이트·다크로 문서, 시안과 비교했다.
 
@@ -235,8 +235,8 @@ description: "010 손님 첫 화면·공지 구현 작업 목록"
 
 **Purpose**: 전체를 quickstart로 확인하고 문서를 맞춘다.
 
-- [ ] T075 [quickstart.md](quickstart.md) 1~3장의 모든 행이 테스트나 직접 확인에 있는지 대조하고, 빠진 것이 있으면 더한다. 4장의 행은 그 spec으로 넘긴다고 PR에 적는다
-- [ ] T076 `local` 서버와 웹, 앱으로 콘솔의 등록부터 손님 화면까지 해 보며 다음 조회에 바로 반영되는지 확인하고(SC-001), 실행 방법이나 결과가 다르면 `specs/010-home-content/quickstart.md`를 고친다
+- [X] T075 [quickstart.md](quickstart.md) 1~3장의 모든 행이 테스트나 직접 확인에 있는지 대조하고, 빠진 것이 있으면 더한다. 4장의 행은 그 spec으로 넘긴다고 PR에 적는다
+- [X] T076 `local` 서버와 웹, 앱으로 콘솔의 등록부터 손님 화면까지 해 보며 다음 조회에 바로 반영되는지 확인하고(SC-001), 실행 방법이나 결과가 다르면 `specs/010-home-content/quickstart.md`를 고친다
 
 ---
 
