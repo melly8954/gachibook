@@ -12,8 +12,9 @@ import { StatusBadge } from '@/components/display/StatusBadge';
 import { PROGRAM_TONES } from '@/components/display/programStatusTone';
 import { currentStatus } from '@/components/feedback/ConflictNotice';
 import { useToast } from '@/components/feedback/Toast';
-import { AppForm, applySaved, snapshot } from '@/components/form/AppForm';
+import { AppForm, applySaved, snapshot, useFormId } from '@/components/form/AppForm';
 import { FieldError, SelectField, TextAreaField, TextField } from '@/components/form/fields';
+import { SaveBar } from '@/components/form/SaveBar';
 import { SegmentField } from '@/components/form/SegmentField';
 import { SubmitButton } from '@/components/form/SubmitButton';
 import { ImagePicker, type UploadedImage } from '@/components/image/ImagePicker';
@@ -22,7 +23,7 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { useActionError } from '@/lib/api/useActionError';
 import { useArea } from '@/lib/area/AreaProvider';
-import { programApi, PROGRAMS_API, schedulesPath, type ProgramDetail } from '@/lib/host/programs';
+import { programApi, PROGRAMS_API, PROGRAMS_PATH, schedulesPath, type ProgramDetail } from '@/lib/host/programs';
 
 import { AddressDialog } from './AddressDialog';
 
@@ -218,6 +219,7 @@ export function ProgramForm({ initial, categories, suspended, onCreated }: Progr
         <PageHeader
           title={program?.title ?? '프로그램 등록'}
           crumb={program ? '프로그램 › 상세' : '프로그램'}
+          back={{ href: PROGRAMS_PATH }}
           actions={
             <Actions
               program={program}
@@ -310,11 +312,13 @@ type ActionsProps = {
   onChange: (program: ProgramDetail) => void;
 };
 
+/** 제목 줄의 상태와 일정 관리, 화면 아래 막대의 저장과 공개 */
 function Actions({ program, suspended, onPublish, onSave, onChange }: ActionsProps) {
   const toast = useToast();
   const { copy } = useArea();
   const showActionError = useActionError();
   const form = useFormContext<Values>();
+  const formId = useFormId();
   const { isSubmitting } = form.formState;
   const [pressed, setPressed] = useState<'save' | 'publish'>('save');
   const [unpublishing, setUnpublishing] = useState(false);
@@ -353,7 +357,11 @@ function Actions({ program, suspended, onPublish, onSave, onChange }: ActionsPro
   };
 
   if (!program) {
-    return <SubmitButton>저장</SubmitButton>;
+    return (
+      <SaveBar>
+        <SubmitButton>저장</SubmitButton>
+      </SaveBar>
+    );
   }
   const { status, guestVisibility } = program;
   return (
@@ -365,36 +373,40 @@ function Actions({ program, suspended, onPublish, onSave, onChange }: ActionsPro
         )}
       </span>
       <ButtonLink href={schedulesPath(program.id)}>일정 관리</ButtonLink>
-      <Button
-        type="submit"
-        variant={status === 'PUBLIC' ? 'primary' : 'secondary'}
-        onClick={() => {
-          setPressed('save');
-          onSave();
-        }}
-        disabled={isSubmitting || unpublishing}
-        loading={isSubmitting && pressed === 'save'}
-      >
-        저장
-      </Button>
-      {status === 'PUBLIC' ? (
-        <Button onClick={() => void unpublish(program)} loading={unpublishing} disabled={isSubmitting}>
-          비공개로 바꾸기
-        </Button>
-      ) : (
+      <SaveBar>
         <Button
           type="submit"
-          variant="primary"
+          form={formId}
+          variant={status === 'PUBLIC' ? 'primary' : 'secondary'}
           onClick={() => {
-            setPressed('publish');
-            onPublish();
+            setPressed('save');
+            onSave();
           }}
-          loading={isSubmitting && pressed === 'publish'}
-          disabled={isSubmitting || suspended || status === 'OPERATOR_HIDDEN'}
+          disabled={isSubmitting || unpublishing}
+          loading={isSubmitting && pressed === 'save'}
         >
-          공개하기
+          저장
         </Button>
-      )}
+        {status === 'PUBLIC' ? (
+          <Button onClick={() => void unpublish(program)} loading={unpublishing} disabled={isSubmitting}>
+            비공개로 바꾸기
+          </Button>
+        ) : (
+          <Button
+            type="submit"
+            form={formId}
+            variant="primary"
+            onClick={() => {
+              setPressed('publish');
+              onPublish();
+            }}
+            loading={isSubmitting && pressed === 'publish'}
+            disabled={isSubmitting || suspended || status === 'OPERATOR_HIDDEN'}
+          >
+            공개하기
+          </Button>
+        )}
+      </SaveBar>
     </>
   );
 }

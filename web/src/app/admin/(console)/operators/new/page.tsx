@@ -12,6 +12,7 @@ import { TempPasswordDialog, type TempPassword } from '@/components/admin/TempPa
 import { Forbidden } from '@/components/error/Forbidden';
 import { AppForm } from '@/components/form/AppForm';
 import { TextField } from '@/components/form/fields';
+import { SaveBar } from '@/components/form/SaveBar';
 import { SubmitButton } from '@/components/form/SubmitButton';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { apiFetch } from '@/lib/api/client';
@@ -30,7 +31,7 @@ export default function Page() {
   }
   return (
     <>
-      <PageHeader title="운영자 계정 만들기" crumb="시스템 › 운영자 계정" />
+      <PageHeader title="운영자 계정 만들기" crumb="시스템 › 운영자 계정" back={{ href: '/admin/operators' }} />
       <Panel title="계정">
         <AppForm
           schema={schema}
@@ -43,9 +44,9 @@ export default function Page() {
           <TextField name="name" label="이름" required />
           <TextField name="email" label="이메일" type="email" required hint="만든 뒤에는 바꿀 수 없습니다." />
           <RolesField />
-          <div>
+          <SaveBar>
             <SubmitButton>계정 만들기</SubmitButton>
-          </div>
+          </SaveBar>
         </AppForm>
       </Panel>
       <TempPasswordDialog issued={issued} onClose={() => router.replace(`/admin/operators/${issued?.id}`)} />

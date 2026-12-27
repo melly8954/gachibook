@@ -6,6 +6,7 @@ import { createContext, useContext } from 'react';
 
 import { ErrorScreen } from '@/components/error/ErrorScreen';
 import { Forbidden } from '@/components/error/Forbidden';
+import { SaveBarArea } from '@/components/form/SaveBar';
 import { ManageFrame, type MenuGroup } from '@/components/layout/ManageFrame';
 import { Skeleton } from '@/components/list/Skeleton';
 import { ButtonLink } from '@/components/ui/Button';
@@ -57,8 +58,10 @@ export function HostCenter({ children }: { children: React.ReactNode }) {
       {host?.suspension && <SuspensionNotice suspension={host.suspension} />}
       {/* 없는 주소가 404로 응답하고 화면의 데이터도 함께 불러오게, 확인하는 동안에도 가려 둔 채 그림 */}
       {host !== null && (
-        <div hidden={!host}>
-          <HostContext value={host ?? null}>{children}</HostContext>
+        <div hidden={!host} className="flex flex-1 flex-col">
+          <HostContext value={host ?? null}>
+            <SaveBarArea>{children}</SaveBarArea>
+          </HostContext>
         </div>
       )}
     </ManageFrame>

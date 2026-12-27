@@ -7,6 +7,11 @@
 }
 
 @layer base {
+  /* 화면 아래 저장 막대가 초점을 받은 칸을 가리지 않게 함 */
+  html:has([data-save-bar]:not(:empty)) {
+    scroll-padding-bottom: 80px;
+  }
+
   /* Tailwind 4의 기본값은 화살표 커서라 누를 수 있는지 알기 어려움 */
   button:not(:disabled) {
     cursor: pointer;

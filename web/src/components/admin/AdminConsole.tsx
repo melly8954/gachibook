@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect } from 'react';
 
 import { ErrorScreen } from '@/components/error/ErrorScreen';
+import { SaveBarArea } from '@/components/form/SaveBar';
 import { ManageFrame } from '@/components/layout/ManageFrame';
 import { Skeleton } from '@/components/list/Skeleton';
 import { ACCOUNT_PATH, readLogin, readStage, stageUrl, watchActivity, type OperatorLogin } from '@/lib/admin/session';
@@ -62,8 +63,10 @@ export function AdminConsole({ children }: { children: React.ReactNode }) {
           <Skeleton />
         ))}
       {/* 없는 주소가 404로 응답하고 화면의 데이터도 함께 불러오게, 확인하는 동안에도 가려 둔 채 그림 */}
-      <div hidden={!allowed}>
-        <LoginContext value={login}>{children}</LoginContext>
+      <div hidden={!allowed} className="flex flex-1 flex-col">
+        <LoginContext value={login}>
+          <SaveBarArea>{children}</SaveBarArea>
+        </LoginContext>
       </div>
     </ManageFrame>
   );

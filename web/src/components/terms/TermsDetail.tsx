@@ -64,18 +64,16 @@ export function TermsDetail({ id }: { id: string }) {
             <PageHeader
               title={name}
               crumb="CMS › 약관"
+              back={{ href: termsListPath(terms.type) }}
               actions={
-                <>
-                  <ButtonLink href={termsListPath(terms.type)}>목록</ButtonLink>
-                  {terms.status === 'UPCOMING' && (
-                    <>
-                      <Button onClick={() => setConfirming(true)}>삭제</Button>
-                      <ButtonLink variant="primary" href={`/admin/terms/${id}/edit`}>
-                        수정
-                      </ButtonLink>
-                    </>
-                  )}
-                </>
+                terms.status === 'UPCOMING' && (
+                  <>
+                    <Button onClick={() => setConfirming(true)}>삭제</Button>
+                    <ButtonLink variant="primary" href={`/admin/terms/${id}/edit`}>
+                      수정
+                    </ButtonLink>
+                  </>
+                )
               }
             />
             <div className="flex flex-col gap-5">

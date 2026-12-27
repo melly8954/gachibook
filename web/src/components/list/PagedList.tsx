@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 
 import { Select } from '@/components/form/Select';
 import { filterValue, isInitialFilters, PAGE_SIZES } from '@/lib/list/listParams';
+import { useListReturn } from '@/lib/list/listReturn';
 import type { ListParamsControl } from '@/lib/list/useListParams';
 
 import { AppliedConditions } from './AppliedConditions';
@@ -29,6 +30,8 @@ type PagedListProps<T> = {
 /** 페이지 번호로 나누는 관리 목록. 조건, 정렬, 페이지는 주소에 담긴다 (001 FR-007, FR-008, FR-018, FR-019) */
 export function PagedList<T>({ caption, control, filters, query, columns, rowKey, empty }: PagedListProps<T>) {
   const { params, spec, setPage, setSize, setSort, setFilters, resetFilters } = control;
+
+  useListReturn(query.data !== undefined);
 
   // 마지막 페이지의 항목이 모두 지워졌으면 남은 마지막 페이지로 옮김
   const lastPage = query.isPlaceholderData ? undefined : query.data?.totalPages;

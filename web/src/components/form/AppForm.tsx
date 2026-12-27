@@ -3,7 +3,7 @@
 import { errorKind, type ApiClientError } from '@gachibook/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CircleAlert } from 'lucide-react';
-import { useState } from 'react';
+import { createContext, useContext, useId, useState } from 'react';
 import {
   FormProvider,
   get,
@@ -39,6 +39,11 @@ export function applySaved<T extends FieldValues>(form: UseFormReturn<T, unknown
 
 export const snapshot = <T extends FieldValues>(form: UseFormReturn<T, unknown, T>) => JSON.stringify(form.getValues());
 
+const FormIdContext = createContext<string | undefined>(undefined);
+
+/** AppForm의 id. 양식 밖에 그려지는 버튼을 `form` 속성으로 잇는 데 쓴다 */
+export const useFormId = () => useContext(FormIdContext);
+
 type AppFormProps<T extends FieldValues> = {
   schema: ZodType<T, T>;
   /** 모든 칸의 처음 값. 빠진 칸은 서버 오류를 그 칸에 보이지 못한다 */
@@ -69,6 +74,7 @@ export function AppForm<T extends FieldValues>({
   const [conflict, setConflict] = useState<ApiClientError | null>(null);
   const [reloading, setReloading] = useState(false);
   const showActionError = useActionError();
+  const id = useId();
   const form = useForm<T, unknown, T>({
     resolver: zodResolver(schema),
     defaultValues: defaultValues as DefaultValues<T>,
@@ -130,6 +136,7 @@ export function AppForm<T extends FieldValues>({
   return (
     <FormProvider {...form}>
       <form
+        id={id}
         noValidate
         onSubmit={(event) => {
           const element = event.currentTarget;
@@ -150,7 +157,7 @@ export function AppForm<T extends FieldValues>({
             </ul>
           </div>
         )}
-        {children}
+        <FormIdContext value={id}>{children}</FormIdContext>
       </form>
       <LeaveWarning dirty={warnOnLeave && form.formState.isDirty} />
     </FormProvider>

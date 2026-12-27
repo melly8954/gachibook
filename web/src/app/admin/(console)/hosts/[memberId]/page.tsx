@@ -59,6 +59,7 @@ function Host({ api, host }: { api: string; host: HostDetail }) {
       <PageHeader
         title={activityName}
         crumb="백오피스 › 호스트"
+        back={{ href: '/admin/hosts' }}
         actions={
           <>
             {status === 'ACTIVE' && (
