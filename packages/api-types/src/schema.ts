@@ -1044,6 +1044,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/host/notification-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getHostNotificationSettings"];
+        put: operations["updateHostNotificationSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getHostNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["readAllHostNotifications"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getUnreadHostNotificationCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["readHostNotification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/host/profile": {
         parameters: {
             query?: never;
@@ -1252,6 +1332,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/notification-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMyNotificationSettings"];
+        put: operations["updateMyNotificationSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/password": {
         parameters: {
             query?: never;
@@ -1278,6 +1374,70 @@ export interface paths {
         get: operations["getWithdrawalSchedule"];
         put?: never;
         post: operations["withdrawMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["readAllNotifications"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getUnreadNotificationCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["readNotification"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1529,6 +1689,12 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultCursorResponseNotificationItem: {
+            data: components["schemas"]["CursorResponseNotificationItem"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultCursorResponseProgramCard: {
             data: components["schemas"]["CursorResponseProgramCard"];
             error: null;
@@ -1561,6 +1727,12 @@ export interface components {
         };
         ApiResultHostDetail: {
             data: components["schemas"]["HostDetail"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultHostNotificationSettings: {
+            data: components["schemas"]["HostNotificationSettings"];
             error: null;
             /** @constant */
             success: true;
@@ -1619,6 +1791,12 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultMyNotificationSettings: {
+            data: components["schemas"]["MyNotificationSettings"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultOperatorDetail: {
             data: components["schemas"]["OperatorDetail"];
             error: null;
@@ -1663,6 +1841,12 @@ export interface components {
         };
         ApiResultPageResponseHostSummary: {
             data: components["schemas"]["PageResponseHostSummary"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultPageResponseNotificationItem: {
+            data: components["schemas"]["PageResponseNotificationItem"];
             error: null;
             /** @constant */
             success: true;
@@ -1747,6 +1931,12 @@ export interface components {
         };
         ApiResultTempPassword: {
             data: components["schemas"]["TempPassword"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultUnreadCount: {
+            data: components["schemas"]["UnreadCount"];
             error: null;
             /** @constant */
             success: true;
@@ -1904,6 +2094,16 @@ export interface components {
         };
         CursorResponseMyBookingItem: {
             items: components["schemas"]["MyBookingItem"][];
+            /** @description null이면 더 없음 */
+            nextCursor: string | null;
+            /**
+             * Format: int64
+             * @description 첫 응답에만 값이 있고 다음 응답에서는 null
+             */
+            totalElements: number | null;
+        };
+        CursorResponseNotificationItem: {
+            items: components["schemas"]["NotificationItem"][];
             /** @description null이면 더 없음 */
             nextCursor: string | null;
             /**
@@ -2120,6 +2320,10 @@ export interface components {
             kind: "INDIVIDUAL" | "BUSINESS";
             /** @description 숫자만 */
             phone: string;
+        };
+        HostNotificationSettings: {
+            /** @description 처리 기한 임박의 푸시 */
+            dueSoonPush: boolean;
         };
         HostProfileForm: {
             /** @description 상호. 사업자이면 필요하고 개인이면 무시한다 */
@@ -2382,6 +2586,10 @@ export interface components {
              */
             version: number;
         };
+        MyNotificationSettings: {
+            /** @description 회차 전날 안내의 푸시 */
+            sessionReminderPush: boolean;
+        };
         MyPasswordForm: {
             currentPassword: string;
             newPassword: string;
@@ -2405,6 +2613,20 @@ export interface components {
             requestedAt: string;
             /** @enum {string} */
             status: "PENDING" | "REJECTED";
+        };
+        NotificationItem: {
+            /** Format: date-time */
+            createdAt: string;
+            /** @description 사유, 장소, 처리 기한처럼 덧붙이는 글 */
+            detail: string | null;
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            kind: "BOOKING_CONFIRMED" | "BOOKING_REJECTED" | "BOOKING_EXPIRED" | "BOOKING_CANCELLED_BY_HOST" | "SCHEDULE_CANCELLED" | "SESSION_REMINDER" | "NO_SHOW_MARKED" | "NO_SHOW_WITHDRAWN" | "HOST_APPLICATION_APPROVED" | "HOST_APPLICATION_REJECTED" | "BOOKING_REQUESTED" | "BOOKING_AUTO_CONFIRMED" | "BOOKING_CANCELLED_BY_GUEST" | "BOOKING_PEOPLE_REDUCED" | "BOOKING_DUE_SOON" | "NAME_CHANGE_APPROVED" | "NAME_CHANGE_REJECTED" | "HOST_SUSPENDED" | "HOST_RELEASED";
+            message: string;
+            read: boolean;
+            /** @description 누르면 여는 웹의 경로 */
+            targetPath: string;
         };
         OperatorCreateForm: {
             /** Format: email */
@@ -2551,6 +2773,20 @@ export interface components {
         };
         PageResponseHostSummary: {
             items: components["schemas"]["HostSummary"][];
+            /**
+             * Format: int32
+             * @description 1부터 센다
+             */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PageResponseNotificationItem: {
+            items: components["schemas"]["NotificationItem"][];
             /**
              * Format: int32
              * @description 1부터 센다
@@ -2905,6 +3141,13 @@ export interface components {
             /** Format: int32 */
             versionNo: number;
         };
+        ReadAllForm: {
+            /**
+             * Format: int64
+             * @description 화면이 받은 가장 최근 알림. 그 뒤에 온 알림은 바꾸지 않는다
+             */
+            lastId: number;
+        };
         RefreshTokenForm: {
             /** @description 앱만 보낸다. 웹은 쿠키를 읽는다 */
             refreshToken?: string;
@@ -3046,6 +3289,10 @@ export interface components {
             effectiveDate: string;
             /** Format: int64 */
             version: number;
+        };
+        UnreadCount: {
+            /** Format: int64 */
+            count: number;
         };
         UpcomingSchedule: {
             /** Format: int64 */
@@ -5531,6 +5778,193 @@ export interface operations {
             };
         };
     };
+    getHostNotificationSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultHostNotificationSettings"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    updateHostNotificationSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostNotificationSettings"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultHostNotificationSettings"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getHostNotifications: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponseNotificationItem"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    readAllHostNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadAllForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultUnreadCount"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getUnreadHostNotificationCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultUnreadCount"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    readHostNotification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultUnreadCount"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     getHostProfile: {
         parameters: {
             query?: never;
@@ -6283,6 +6717,68 @@ export interface operations {
             };
         };
     };
+    getMyNotificationSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultMyNotificationSettings"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    updateMyNotificationSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MyNotificationSettings"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultMyNotificationSettings"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     changeMyPassword: {
         parameters: {
             query?: never;
@@ -6361,6 +6857,130 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultWithdrawalSchedule"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getNotifications: {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultCursorResponseNotificationItem"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    readAllNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadAllForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultUnreadCount"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getUnreadNotificationCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultUnreadCount"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    readNotification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultUnreadCount"];
                 };
             };
             /** @description 실패 */

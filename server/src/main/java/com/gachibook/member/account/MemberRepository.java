@@ -13,6 +13,8 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
     /** @param email 저장 형태로 바꾼 이메일 */
     Optional<Member> findByEmail(String email);
 
+    boolean existsByIdAndStatusNot(long id, MemberStatus status);
+
     // 잠그는 순서는 어디서나 email_verification → login_failure → member (004 research R9)
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select m from Member m where m.id = :id")

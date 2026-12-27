@@ -19,6 +19,11 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     @Query("select b from Booking b where b.id = :id")
     Optional<Booking> findForUpdate(long id);
 
+    /** 상태가 바뀌지 않게만 하는 잠금 */
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("select b from Booking b where b.id = :id")
+    Optional<Booking> findForShare(long id);
+
     /** 다른 요청이 잠근 예약은 기다리지 않고 비어 있는 것으로 답하는 잠금 */
     @Query(value = "select id from booking where id = :id for update skip locked", nativeQuery = true)
     Optional<Long> lockUnlessLocked(long id);

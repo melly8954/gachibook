@@ -359,6 +359,22 @@
         "required" : [ "data", "error", "success" ],
         "type" : "object"
       },
+      "ApiResultCursorResponseNotificationItem" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/CursorResponseNotificationItem"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
       "ApiResultCursorResponseProgramCard" : {
         "properties" : {
           "data" : {
@@ -443,6 +459,22 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/HostDetail"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultHostNotificationSettings" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/HostNotificationSettings"
           },
           "error" : {
             "type" : "null"
@@ -599,6 +631,22 @@
         "required" : [ "data", "error", "success" ],
         "type" : "object"
       },
+      "ApiResultMyNotificationSettings" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/MyNotificationSettings"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
       "ApiResultOperatorDetail" : {
         "properties" : {
           "data" : {
@@ -715,6 +763,22 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/PageResponseHostSummary"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultPageResponseNotificationItem" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PageResponseNotificationItem"
           },
           "error" : {
             "type" : "null"
@@ -939,6 +1003,22 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/TempPassword"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultUnreadCount" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/UnreadCount"
           },
           "error" : {
             "type" : "null"
@@ -1312,6 +1392,27 @@
           "items" : {
             "items" : {
               "$ref" : "#/components/schemas/MyBookingItem"
+            },
+            "type" : "array"
+          },
+          "nextCursor" : {
+            "description" : "null이면 더 없음",
+            "type" : [ "string", "null" ]
+          },
+          "totalElements" : {
+            "description" : "첫 응답에만 값이 있고 다음 응답에서는 null",
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "items", "nextCursor", "totalElements" ],
+        "type" : "object"
+      },
+      "CursorResponseNotificationItem" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationItem"
             },
             "type" : "array"
           },
@@ -1745,6 +1846,16 @@
           }
         },
         "required" : [ "activityName", "businessName", "businessNumber", "intro", "kind", "phone" ],
+        "type" : "object"
+      },
+      "HostNotificationSettings" : {
+        "properties" : {
+          "dueSoonPush" : {
+            "description" : "처리 기한 임박의 푸시",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "dueSoonPush" ],
         "type" : "object"
       },
       "HostProfileForm" : {
@@ -2363,6 +2474,16 @@
         "required" : [ "name", "phone", "version" ],
         "type" : "object"
       },
+      "MyNotificationSettings" : {
+        "properties" : {
+          "sessionReminderPush" : {
+            "description" : "회차 전날 안내의 푸시",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "sessionReminderPush" ],
+        "type" : "object"
+      },
       "MyPasswordForm" : {
         "properties" : {
           "currentPassword" : {
@@ -2424,6 +2545,38 @@
           }
         },
         "required" : [ "activityName", "rejectReason", "requestedAt", "status" ],
+        "type" : "object"
+      },
+      "NotificationItem" : {
+        "properties" : {
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "detail" : {
+            "description" : "사유, 장소, 처리 기한처럼 덧붙이는 글",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "kind" : {
+            "enum" : [ "BOOKING_CONFIRMED", "BOOKING_REJECTED", "BOOKING_EXPIRED", "BOOKING_CANCELLED_BY_HOST", "SCHEDULE_CANCELLED", "SESSION_REMINDER", "NO_SHOW_MARKED", "NO_SHOW_WITHDRAWN", "HOST_APPLICATION_APPROVED", "HOST_APPLICATION_REJECTED", "BOOKING_REQUESTED", "BOOKING_AUTO_CONFIRMED", "BOOKING_CANCELLED_BY_GUEST", "BOOKING_PEOPLE_REDUCED", "BOOKING_DUE_SOON", "NAME_CHANGE_APPROVED", "NAME_CHANGE_REJECTED", "HOST_SUSPENDED", "HOST_RELEASED" ],
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "read" : {
+            "type" : "boolean"
+          },
+          "targetPath" : {
+            "description" : "누르면 여는 웹의 경로",
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "detail", "id", "kind", "message", "read", "targetPath" ],
         "type" : "object"
       },
       "OperatorCreateForm" : {
@@ -2769,6 +2922,35 @@
           "items" : {
             "items" : {
               "$ref" : "#/components/schemas/HostSummary"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "description" : "1부터 센다",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalElements", "totalPages" ],
+        "type" : "object"
+      },
+      "PageResponseNotificationItem" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationItem"
             },
             "type" : "array"
           },
@@ -3546,6 +3728,17 @@
         "required" : [ "body", "effectiveDate", "id", "versionNo" ],
         "type" : "object"
       },
+      "ReadAllForm" : {
+        "properties" : {
+          "lastId" : {
+            "description" : "화면이 받은 가장 최근 알림. 그 뒤에 온 알림은 바꾸지 않는다",
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "lastId" ],
+        "type" : "object"
+      },
       "RefreshTokenForm" : {
         "properties" : {
           "refreshToken" : {
@@ -3858,6 +4051,16 @@
           }
         },
         "required" : [ "body", "effectiveDate", "version" ],
+        "type" : "object"
+      },
+      "UnreadCount" : {
+        "properties" : {
+          "count" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "count" ],
         "type" : "object"
       },
       "UpcomingSchedule" : {
@@ -7014,6 +7217,218 @@
         "tags" : [ "host-center-controller" ]
       }
     },
+    "/api/host/notification-settings" : {
+      "get" : {
+        "operationId" : "getHostNotificationSettings",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultHostNotificationSettings"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-notification-setting-controller" ]
+      },
+      "put" : {
+        "operationId" : "updateHostNotificationSettings",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HostNotificationSettings"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultHostNotificationSettings"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-notification-setting-controller" ]
+      }
+    },
+    "/api/host/notifications" : {
+      "get" : {
+        "operationId" : "getHostNotifications",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultPageResponseNotificationItem"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-notification-controller" ]
+      }
+    },
+    "/api/host/notifications/read-all" : {
+      "post" : {
+        "operationId" : "readAllHostNotifications",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReadAllForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultUnreadCount"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-notification-controller" ]
+      }
+    },
+    "/api/host/notifications/unread-count" : {
+      "get" : {
+        "operationId" : "getUnreadHostNotificationCount",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultUnreadCount"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-notification-controller" ]
+      }
+    },
+    "/api/host/notifications/{id}/read" : {
+      "post" : {
+        "operationId" : "readHostNotification",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultUnreadCount"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-notification-controller" ]
+      }
+    },
     "/api/host/profile" : {
       "get" : {
         "operationId" : "getHostProfile",
@@ -7975,6 +8390,70 @@
         "tags" : [ "host-application-controller" ]
       }
     },
+    "/api/me/notification-settings" : {
+      "get" : {
+        "operationId" : "getMyNotificationSettings",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultMyNotificationSettings"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "notification-setting-controller" ]
+      },
+      "put" : {
+        "operationId" : "updateMyNotificationSettings",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MyNotificationSettings"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultMyNotificationSettings"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "notification-setting-controller" ]
+      }
+    },
     "/api/me/password" : {
       "put" : {
         "operationId" : "changeMyPassword",
@@ -8065,6 +8544,145 @@
           }
         },
         "tags" : [ "withdrawal-controller" ]
+      }
+    },
+    "/api/notifications" : {
+      "get" : {
+        "operationId" : "getNotifications",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultCursorResponseNotificationItem"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "notification-controller" ]
+      }
+    },
+    "/api/notifications/read-all" : {
+      "post" : {
+        "operationId" : "readAllNotifications",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReadAllForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultUnreadCount"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "notification-controller" ]
+      }
+    },
+    "/api/notifications/unread-count" : {
+      "get" : {
+        "operationId" : "getUnreadNotificationCount",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultUnreadCount"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "notification-controller" ]
+      }
+    },
+    "/api/notifications/{id}/read" : {
+      "post" : {
+        "operationId" : "readNotification",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultUnreadCount"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "notification-controller" ]
       }
     },
     "/api/price-ranges" : {

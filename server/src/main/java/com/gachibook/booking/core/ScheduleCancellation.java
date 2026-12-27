@@ -1,5 +1,6 @@
 package com.gachibook.booking.core;
 
+import com.gachibook.notification.core.BookingNotifications;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -14,11 +15,14 @@ public class ScheduleCancellation {
 
     private final BookingRepository bookings;
     private final BookingHistoryRepository histories;
+    private final BookingNotifications notifications;
     private final Clock clock;
 
-    public ScheduleCancellation(BookingRepository bookings, BookingHistoryRepository histories, Clock clock) {
+    public ScheduleCancellation(BookingRepository bookings, BookingHistoryRepository histories,
+            BookingNotifications notifications, Clock clock) {
         this.bookings = bookings;
         this.histories = histories;
+        this.notifications = notifications;
         this.clock = clock;
     }
 
@@ -30,6 +34,9 @@ public class ScheduleCancellation {
         Instant now = clock.instant();
         // 기다리는 사이 손님이 취소했거나 자동으로 거절됐으면 그대로 둠
         locked.stream().filter(booking -> booking.getStatus().isActive())
-                .forEach(booking -> histories.save(booking.cancelWithSchedule(reason, now)));
+                .forEach(booking -> {
+                    histories.save(booking.cancelWithSchedule(reason, now));
+                    notifications.cancelledWithSchedule(booking, reason);
+                });
     }
 }
