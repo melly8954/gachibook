@@ -185,3 +185,10 @@ it('비공개로 바꾸는 사이에 다른 곳에서 고친 내용이 있으면
   expect(await screen.findByText('다른 사용자가 먼저 수정했어요.')).toBeTruthy();
   expect(sent[1].body).toMatchObject({ version: 3 });
 });
+
+it('제목의 글자 수를 앞뒤 공백을 빼고 보인다', () => {
+  open({ title: '도자기' });
+  expect(screen.getByText('3 / 60자')).toBeTruthy();
+  fireEvent.change(field(/^제목/), { target: { value: ' 도자기 반 ' } });
+  expect(screen.getByText('5 / 60자')).toBeTruthy();
+});

@@ -128,12 +128,14 @@ test('프로그램을 복제하고 삭제하며, 삭제할 수 없으면 먼저 
 
   await page.getByRole('link', { name: '프로그램', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: '프로그램을 삭제할까요?' });
+  await row(page, '원본 프로그램').getByRole('button', { name: '더 보기' }).click();
   await row(page, '원본 프로그램').getByRole('button', { name: '삭제' }).click();
   await dialog.getByRole('button', { name: '프로그램 삭제' }).click();
   await expect(page.getByText('일정이 남아 있어 삭제할 수 없어요. 일정을 먼저 삭제해 주세요.')).toBeVisible();
   // 실패 안내는 닫을 때까지 남아 화면 오른쪽 위의 버튼을 가린다
   await page.getByRole('alert').getByRole('button', { name: '닫기' }).click();
 
+  await row(page, '원본 프로그램').getByRole('button', { name: '더 보기' }).click();
   await row(page, '원본 프로그램').getByRole('button', { name: '복제' }).click();
   await expect(page).toHaveURL(/\/host\/programs\/\d+$/);
   await expect(field(page, '소요 시간')).toHaveValue('60');
@@ -142,6 +144,7 @@ test('프로그램을 복제하고 삭제하며, 삭제할 수 없으면 먼저 
   await expect(page.getByRole('heading', { name: '복제한 프로그램', level: 1 })).toBeVisible();
 
   await page.getByRole('link', { name: '프로그램', exact: true }).click();
+  await row(page, '복제한 프로그램').getByRole('button', { name: '더 보기' }).click();
   await row(page, '복제한 프로그램').getByRole('button', { name: '삭제' }).click();
   await dialog.getByRole('button', { name: '프로그램 삭제' }).click();
   await expect(page.getByText('프로그램을 삭제했어요.')).toBeVisible();

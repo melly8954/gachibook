@@ -53,8 +53,8 @@ public record ProgramForm(
 
     static final int MAX_IMAGES = 10;
 
-    private static final String DURATION_RANGE = "소요 시간은 1~1,440분으로 입력해 주세요.";
-    private static final String CLOSE_RANGE = "예약 마감은 0~168시간 전으로 입력해 주세요.";
+    private static final String DURATION_RANGE = "소요 시간은 1~1440분(24시간)으로 입력해 주세요.";
+    private static final String CLOSE_RANGE = "예약 마감은 0~168시간(7일) 전으로 입력해 주세요.";
 
     // 006 FR-009, FR-012: 등록할 때의 처음 값
     private static final int DEFAULT_MAX_PARTY_SIZE = 4;
