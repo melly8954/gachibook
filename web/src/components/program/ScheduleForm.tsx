@@ -28,7 +28,7 @@ export const capacityField = z.string().refine((value) => {
   return /^\d+$/.test(entered) && Number(entered) >= 1 && Number(entered) <= INT_MAX;
 }, '정원은 1명 이상의 숫자로 입력해 주세요.');
 
-// 회차의 순서, 겹침, 1년 안인지는 서버가 확인해 회차마다 알려 줌
+// 회차의 순서, 겹침, 예약 마감, 1년 안인지는 서버가 확인해 회차마다 알려 줌
 const schema = z.object({
   sessions: z.array(
     z
@@ -67,6 +67,8 @@ const toStartAt = ({ date, time }: ScheduleValues['sessions'][number]) => `${dat
 type ScheduleFormProps = {
   type: NonNullable<ProgramDetail['type']>;
   durationMinutes: number;
+  /** 첫 회차 시작 몇 시간 전에 예약을 마감하는지. 작성 중이면 비어 있을 수 있다 */
+  bookingCloseHours: ProgramDetail['bookingCloseHours'];
   /** 없으면 빈 양식 */
   defaultValues?: ScheduleValues;
   /** 활성 예약이 있어 회차 일시를 바꿀 수 없음 (006 FR-007) */
@@ -84,6 +86,7 @@ type ScheduleFormProps = {
 export function ScheduleForm({
   type,
   durationMinutes,
+  bookingCloseHours,
   defaultValues = newValues(type),
   sessionsLocked = false,
   submitLabel,
@@ -114,7 +117,12 @@ export function ScheduleForm({
           {sessionsLocked ? (
             '진행 중인 예약이 있어 회차 일시를 바꿀 수 없어요. 정원만 고칠 수 있어요.'
           ) : (
-            <>{type === 'COURSE' && '과정형 프로그램이라 회차를 2개 이상 넣어요. '}첫 회차는 지금부터 1년 안이어야 해요.</>
+            <>
+              {type === 'COURSE' && '과정형 프로그램이라 회차를 2개 이상 넣어요. '}첫 회차는 지금부터 1년 안이어야 해요.
+              {/* 006 FR-004: 판단과 등록할 수 있는 시각의 안내는 서버가 함 */}
+              {Boolean(bookingCloseHours) &&
+                ` 예약을 시작 ${bookingCloseHours}시간 전에 마감하므로, 그보다 더 뒤에 시작해야 등록할 수 있어요.`}
+            </>
           )}
         </p>
         <Sessions type={type} durationMinutes={durationMinutes} locked={sessionsLocked} />

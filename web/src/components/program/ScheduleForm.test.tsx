@@ -34,7 +34,7 @@ afterEach(cleanup);
 
 const open = (props: Partial<Props>) => {
   const onSave = vi.fn(async () => undefined);
-  renderInHostCenter(<ScheduleForm type="COURSE" durationMinutes={150} submitLabel="등록" onSave={onSave} {...props} />);
+  renderInHostCenter(<ScheduleForm type="COURSE" durationMinutes={150} bookingCloseHours={3} submitLabel="등록" onSave={onSave} {...props} />);
   return onSave;
 };
 const values = (label: RegExp) => screen.queryAllByLabelText<HTMLInputElement>(label).map(({ value }) => value);
@@ -125,4 +125,13 @@ it('활성 예약이 있으면 회차를 잠그고 정원만 바꿔 저장한다
       version: 2,
     }),
   );
+});
+
+it.each([
+  [3, true],
+  [0, false],
+  [null, false],
+])('예약 마감이 %s시간 전이면 그 안에 시작하는 일정은 안 된다고 미리 알리는지: %s', (bookingCloseHours, shown) => {
+  open({ bookingCloseHours });
+  expect(screen.queryByText(/예약을 시작 3시간 전에 마감하므로/) !== null).toBe(shown);
 });

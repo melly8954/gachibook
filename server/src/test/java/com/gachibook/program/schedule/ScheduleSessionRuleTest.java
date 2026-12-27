@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** 회차의 수와 일시 (006 FR-002, FR-004, research R4). 소요 시간은 150분이다 */
+/** 회차의 수와 일시 (006 FR-002, FR-004, research R4). 소요 시간은 150분, 예약 마감은 따로 적지 않으면 0시간이다 */
 class ScheduleSessionRuleTest extends ProgramApiTestBase {
 
     // 2027-01-05 12:00(KST)의 1년 뒤 같은 시각
@@ -27,8 +27,9 @@ class ScheduleSessionRuleTest extends ProgramApiTestBase {
     @BeforeEach
     void programs() throws Exception {
         host = host();
-        course = created(host, fullForm());
-        single = created(host, with(fullForm(), "type", "SINGLE"));
+        Map<String, Object> form = with(fullForm(), "bookingCloseHours", 0);
+        course = created(host, form);
+        single = created(host, with(form, "type", "SINGLE"));
     }
 
     @Test
@@ -62,6 +63,41 @@ class ScheduleSessionRuleTest extends ProgramApiTestBase {
         expectCreated(createSchedule(host, single, scheduleForm(Duration.ofMinutes(1))));
         expectCreated(at(single, YEAR_LATER));
         expectCreated(at(course, YEAR_LATER, "2028-06-01T12:00:00+09:00"));
+    }
+
+    @Test
+    void 예약_마감이_이미_지난_일시는_등록할_수_있는_시각과_함께_거절한다() throws Exception {
+        long program = created(host, with(with(fullForm(), "type", "SINGLE"), "bookingCloseHours", 3));
+        for (Duration after : List.of(Duration.ofHours(-1), Duration.ofHours(1), Duration.ofHours(3))) {
+            assertThat(messageOf(createSchedule(host, program, scheduleForm(after))))
+                    .isEqualTo("예약 마감(첫 회차 시작 3시간 전)이 이미 지난 일시예요. 2027-01-05 15:01부터 등록할 수 있어요.");
+        }
+
+        long id = expectCreated(createSchedule(host, program, scheduleForm(Duration.ofMinutes(181))))
+                .get("id").asLong();
+        // 등록한 뒤 일시를 옮길 때도 같고, 정원만 고칠 때는 확인하지 않음
+        expectInvalid(updateSchedule(host, program, id, scheduleForm(Duration.ofHours(2)), 0), "sessions[0].startAt");
+        Map<String, Object> same = scheduleForm(Duration.ofMinutes(181));
+        time.advance(Duration.ofMinutes(1));
+        expectOk(updateSchedule(host, program, id, with(same, "capacity", 20), 0));
+    }
+
+    @Test
+    void 안내한_시각은_분의_중간에도_그대로_등록된다() throws Exception {
+        long program = created(host, with(with(fullForm(), "type", "SINGLE"), "bookingCloseHours", 3));
+        time.advance(Duration.ofSeconds(30));
+
+        assertThat(messageOf(at(program, "2027-01-05T15:00:00+09:00"))).contains("2027-01-05 15:01부터");
+        expectCreated(at(program, "2027-01-05T15:01:00+09:00"));
+    }
+
+    @Test
+    void 예약_마감이_비어_있으면_지금보다_뒤이기만_하면_된다() throws Exception {
+        long draft = created(host, with(with(titleOnly(), "durationMinutes", 60), "type", "SINGLE"));
+        jdbc.sql("update program set booking_close_hours = null where id = ?").param(draft).update();
+
+        expectInvalid(createSchedule(host, draft, scheduleForm(Duration.ZERO)), "sessions[0].startAt");
+        expectCreated(createSchedule(host, draft, scheduleForm(Duration.ofMinutes(1))));
     }
 
     @Test
@@ -103,6 +139,10 @@ class ScheduleSessionRuleTest extends ProgramApiTestBase {
         expectInvalid(host.post(schedulesOf(single), "{\"sessions\":[{}],\"capacity\":1}"), "sessions[0].startAt");
         expectError(at(single, "내일"), 400, "BAD_REQUEST");
         expectInvalid(host.post(schedulesOf(single), "{\"capacity\":1}"), "sessions");
+    }
+
+    private String messageOf(HttpResponse<String> response) {
+        return expectError(response, 400, "VALIDATION_FAILED").get("fieldErrors").get(0).get("message").asString();
     }
 
     private static Duration days(int days) {
