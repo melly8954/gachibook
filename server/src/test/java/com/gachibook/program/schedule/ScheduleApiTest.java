@@ -29,7 +29,7 @@ class ScheduleApiTest extends ProgramApiTestBase {
     @BeforeEach
     void program() throws Exception {
         host = host();
-        program = published(host, fullForm());
+        program = published(host, with(fullForm(), "bookingCloseHours", 3));
     }
 
     @Test

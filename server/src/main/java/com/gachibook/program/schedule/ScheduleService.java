@@ -53,7 +53,7 @@ public class ScheduleService {
             throw new BusinessException(ErrorCode.SCHEDULE_PROGRAM_INCOMPLETE);
         }
         Instant now = clock.instant();
-        rejectIfAny(SessionRules.check(program.getType(), program.getDurationMinutes(), form.startAts(), now));
+        rejectIfAny(SessionRules.check(program, form.startAts(), now));
         ProgramSchedule schedule = schedules.saveAndFlush(
                 new ProgramSchedule(programId, form.capacity(), form.startAts()));
         return ScheduleDetail.of(schedule, program, bookings.countOf(schedule.getId()), now);
@@ -137,7 +137,7 @@ public class ScheduleService {
         if (booked.hasActive()) {
             return List.of(new FieldError("sessions", "예약이 있어 회차 일시를 바꿀 수 없어요."));
         }
-        return SessionRules.check(program.getType(), program.getDurationMinutes(), startAts, now);
+        return SessionRules.check(program, startAts, now);
     }
 
     // 006 FR-006: 정원은 자리를 차지한 인원보다 작을 수 없음

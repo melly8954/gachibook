@@ -51,6 +51,7 @@ export function ScheduleEditor({ program, schedule, copyFrom }: ScheduleEditorPr
         <ScheduleForm
           type={type}
           durationMinutes={durationMinutes}
+          bookingCloseHours={program.bookingCloseHours}
           defaultValues={schedule ? toScheduleValues(schedule) : copyFrom && toCopiedValues(copyFrom)}
           sessionsLocked={schedule?.hasActiveBooking}
           submitLabel={schedule ? '저장' : '등록'}
