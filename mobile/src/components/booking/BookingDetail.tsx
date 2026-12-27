@@ -1,6 +1,7 @@
 import type { components } from '@gachibook/api-types';
 import {
   ApiClientError,
+  BOOKING_POLICY,
   BOOKING_REASON_LABELS,
   errorKind,
   formatDateTime,
@@ -231,6 +232,7 @@ function Actions({ booking, onCancel, onReduce }: ActionsProps) {
       {guestCancelDueAt && (
         <AppText tone="muted">{`${formatDateTime(guestCancelDueAt)}까지 취소할 수 있어요.`}</AppText>
       )}
+      <AppText tone="muted">{BOOKING_POLICY.addPeople}</AppText>
       <View className="flex-row gap-2">
         {availableActions.includes('REDUCE_PEOPLE') && (
           <Button className="flex-1" onPress={onReduce}>

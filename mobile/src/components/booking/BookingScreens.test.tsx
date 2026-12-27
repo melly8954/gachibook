@@ -176,6 +176,14 @@ describe('C-06 내 예약 상세', () => {
     await waitFor(() => expect(sent).toEqual([{ api: 'PUT /api/bookings/77/people', json: { people: 1, version: 2 } }]));
   });
 
+  it('인원이 1명이면 취소만 할 수 있고, 인원을 늘리는 방법을 안내한다', async () => {
+    booking = { ...BOOKING, people: 1, availableActions: ['CANCEL'] };
+    await open('/bookings/77');
+    expect(await screen.findByText(/인원을 늘리려면 취소한 뒤 다시 신청/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: '예약 취소' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '인원 줄이기' })).toBeNull();
+  });
+
   it('그사이 이미 처리됐으면 현재 상태를 알리고 다시 읽는다', async () => {
     await open('/bookings/77');
     await screen.findByText('010-9876-5432');
