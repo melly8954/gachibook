@@ -3,12 +3,14 @@ package com.gachibook.notice;
 import com.gachibook.common.paging.PageQuery;
 import com.gachibook.common.paging.PageResponse;
 import com.gachibook.common.response.ApiResult;
+import com.gachibook.common.security.AuthenticatedPrincipal;
 import com.gachibook.common.security.CmsOnly;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -55,32 +57,37 @@ public class AdminNoticeController {
     /** 등록 */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    ApiResult<AdminNotice> createNotice(@Valid @RequestBody NoticeForm form) {
-        return ApiResult.ok(service.create(form));
+    ApiResult<AdminNotice> createNotice(@Valid @RequestBody NoticeForm form,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return ApiResult.ok(service.create(form, principal.id()));
     }
 
     /** 수정 */
     @PutMapping("/{id}")
-    ApiResult<AdminNotice> updateNotice(@PathVariable long id, @Valid @RequestBody NoticeForm form) {
-        return ApiResult.ok(service.update(id, form));
+    ApiResult<AdminNotice> updateNotice(@PathVariable long id, @Valid @RequestBody NoticeForm form,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return ApiResult.ok(service.update(id, form, principal.id()));
     }
 
     /** 숨김 */
     @PostMapping("/{id}/hide")
-    ApiResult<AdminNotice> hideNotice(@PathVariable long id, @Valid @RequestBody NoticeVisibilityForm form) {
-        return ApiResult.ok(service.hide(id, form.version()));
+    ApiResult<AdminNotice> hideNotice(@PathVariable long id, @Valid @RequestBody NoticeVisibilityForm form,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return ApiResult.ok(service.hide(id, form.version(), principal.id()));
     }
 
     /** 다시 보이기 */
     @PostMapping("/{id}/show")
-    ApiResult<AdminNotice> showNotice(@PathVariable long id, @Valid @RequestBody NoticeVisibilityForm form) {
-        return ApiResult.ok(service.show(id, form.version()));
+    ApiResult<AdminNotice> showNotice(@PathVariable long id, @Valid @RequestBody NoticeVisibilityForm form,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return ApiResult.ok(service.show(id, form.version(), principal.id()));
     }
 
     /** 게시 전 공지의 삭제 */
     @DeleteMapping("/{id}")
-    ApiResult<Void> deleteNotice(@PathVariable long id, @RequestParam long version) {
-        service.delete(id, version);
+    ApiResult<Void> deleteNotice(@PathVariable long id, @RequestParam long version,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        service.delete(id, version, principal.id());
         return ApiResult.ok();
     }
 }

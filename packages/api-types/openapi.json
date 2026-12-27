@@ -1037,6 +1037,54 @@
         "required" : [ "data", "error", "success" ],
         "type" : "object"
       },
+      "ApiResultAuditCheckMonths" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AuditCheckMonths"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultAuditFilterOptions" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AuditFilterOptions"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultAuditLogChanges" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AuditLogChanges"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
       "ApiResultBookingFilterOptions" : {
         "properties" : {
           "data" : {
@@ -1613,6 +1661,22 @@
         "required" : [ "data", "error", "success" ],
         "type" : "object"
       },
+      "ApiResultPageResponseAuditLogItem" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PageResponseAuditLogItem"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
       "ApiResultPageResponseHostBookingItem" : {
         "properties" : {
           "data" : {
@@ -2117,6 +2181,201 @@
           }
         },
         "required" : [ "token" ],
+        "type" : "object"
+      },
+      "AuditChange" : {
+        "properties" : {
+          "after" : {
+            "description" : "없어진 값이면 null",
+            "type" : [ "string", "null" ]
+          },
+          "before" : {
+            "description" : "새로 생긴 값이면 null",
+            "type" : [ "string", "null" ]
+          },
+          "label" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "after", "before", "label" ],
+        "type" : "object"
+      },
+      "AuditCheckForm" : {
+        "properties" : {
+          "memo" : {
+            "description" : "선택",
+            "type" : [ "string", "null" ]
+          },
+          "month" : {
+            "description" : "점검한 달",
+            "example" : "2026-11",
+            "type" : "string"
+          }
+        },
+        "required" : [ "month" ],
+        "type" : "object"
+      },
+      "AuditCheckMonth" : {
+        "properties" : {
+          "checkedAt" : {
+            "description" : "점검하지 않았으면 null",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "checkedBy" : {
+            "description" : "표시한 최고 관리자의 이름. 점검하지 않았으면 null",
+            "type" : [ "string", "null" ]
+          },
+          "memo" : {
+            "type" : [ "string", "null" ]
+          },
+          "month" : {
+            "example" : "2026-11",
+            "type" : "string"
+          }
+        },
+        "required" : [ "checkedAt", "checkedBy", "memo", "month" ],
+        "type" : "object"
+      },
+      "AuditCheckMonths" : {
+        "properties" : {
+          "months" : {
+            "description" : "최신 달부터 최대 12개",
+            "items" : {
+              "$ref" : "#/components/schemas/AuditCheckMonth"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "months" ],
+        "type" : "object"
+      },
+      "AuditFilterOptions" : {
+        "properties" : {
+          "operators" : {
+            "description" : "이름순. 비활성 계정도 있다",
+            "items" : {
+              "$ref" : "#/components/schemas/AuditOperator"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "operators" ],
+        "type" : "object"
+      },
+      "AuditLogChanges" : {
+        "properties" : {
+          "changes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AuditChange"
+            },
+            "type" : "array"
+          },
+          "erased" : {
+            "description" : "탈퇴한 회원의 정보라 지웠는지",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "changes", "erased" ],
+        "type" : "object"
+      },
+      "AuditLogItem" : {
+        "properties" : {
+          "action" : {
+            "enum" : [ "HOST_APPLICATION_APPROVED", "HOST_APPLICATION_REJECTED", "HOST_NAME_CHANGE_APPROVED", "HOST_NAME_CHANGE_REJECTED", "HOST_SUSPENDED", "HOST_RELEASED", "PROGRAM_HIDDEN", "PROGRAM_HIDING_RELEASED", "CATEGORY_CREATED", "CATEGORY_UPDATED", "CATEGORY_REORDERED", "CATEGORY_DELETED", "TERMS_CREATED", "TERMS_UPDATED", "TERMS_DELETED", "PRICE_RANGE_CREATED", "PRICE_RANGE_UPDATED", "PRICE_RANGE_REORDERED", "PRICE_RANGE_DELETED", "BANNER_CREATED", "BANNER_UPDATED", "BANNER_DELETED", "RECOMMENDATION_CREATED", "RECOMMENDATION_UPDATED", "RECOMMENDATION_REORDERED", "RECOMMENDATION_DELETED", "NOTICE_CREATED", "NOTICE_UPDATED", "NOTICE_HIDDEN", "NOTICE_SHOWN", "NOTICE_DELETED", "OPERATOR_CREATED", "OPERATOR_UPDATED", "OPERATOR_DEACTIVATED", "OPERATOR_ACTIVATED", "OPERATOR_PASSWORD_RESET", "OPERATOR_OTP_RESET", "AUDIT_CHECKED" ],
+            "type" : "string"
+          },
+          "clientAddress" : {
+            "description" : "접속 위치",
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "erased" : {
+            "description" : "탈퇴한 회원의 정보라 사유와 전후 값을 지웠는지",
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "member" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/AuditMember"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "대상인 호스트. 대상이 호스트가 아니면 null"
+          },
+          "operatorEmail" : {
+            "description" : "처리할 때의 이메일",
+            "type" : "string"
+          },
+          "operatorId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "operatorName" : {
+            "description" : "처리할 때의 이름",
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "targetId" : {
+            "description" : "순서 바꾸기와 점검이면 null",
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "targetName" : {
+            "description" : "기록할 때의 대상 이름. 대상이 호스트이면 null",
+            "type" : [ "string", "null" ]
+          },
+          "targetType" : {
+            "enum" : [ "HOST", "PROGRAM", "CATEGORY", "TERMS", "PRICE_RANGE", "BANNER", "RECOMMENDATION", "NOTICE", "OPERATOR", "AUDIT_MONTH" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "action", "clientAddress", "createdAt", "erased", "id", "member", "operatorEmail", "operatorId", "operatorName", "reason", "targetId", "targetName", "targetType" ],
+        "type" : "object"
+      },
+      "AuditMember" : {
+        "properties" : {
+          "activityName" : {
+            "description" : "호스트가 아니거나 탈퇴해 삭제 예정 시각이 지났으면 null",
+            "type" : [ "string", "null" ]
+          },
+          "memberId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "description" : "탈퇴해 삭제 예정 시각이 지났으면 null",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "activityName", "memberId", "name" ],
+        "type" : "object"
+      },
+      "AuditOperator" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "email", "id", "name" ],
         "type" : "object"
       },
       "BannerForm" : {
@@ -4380,6 +4639,35 @@
         "required" : [ "items", "page", "size", "totalElements", "totalPages" ],
         "type" : "object"
       },
+      "PageResponseAuditLogItem" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AuditLogItem"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "description" : "1부터 센다",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalElements", "totalPages" ],
+        "type" : "object"
+      },
       "PageResponseHostBookingItem" : {
         "properties" : {
           "items" : {
@@ -6051,6 +6339,226 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/admin/audit-checks" : {
+      "get" : {
+        "operationId" : "getAuditChecks",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultAuditCheckMonths"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "audit-check-controller" ]
+      },
+      "post" : {
+        "operationId" : "createAuditCheck",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AuditCheckForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultVoid"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "audit-check-controller" ]
+      }
+    },
+    "/api/admin/audit-logs" : {
+      "get" : {
+        "operationId" : "getAuditLogs",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "operatorId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "action",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "HOST_APPLICATION_APPROVED", "HOST_APPLICATION_REJECTED", "HOST_NAME_CHANGE_APPROVED", "HOST_NAME_CHANGE_REJECTED", "HOST_SUSPENDED", "HOST_RELEASED", "PROGRAM_HIDDEN", "PROGRAM_HIDING_RELEASED", "CATEGORY_CREATED", "CATEGORY_UPDATED", "CATEGORY_REORDERED", "CATEGORY_DELETED", "TERMS_CREATED", "TERMS_UPDATED", "TERMS_DELETED", "PRICE_RANGE_CREATED", "PRICE_RANGE_UPDATED", "PRICE_RANGE_REORDERED", "PRICE_RANGE_DELETED", "BANNER_CREATED", "BANNER_UPDATED", "BANNER_DELETED", "RECOMMENDATION_CREATED", "RECOMMENDATION_UPDATED", "RECOMMENDATION_REORDERED", "RECOMMENDATION_DELETED", "NOTICE_CREATED", "NOTICE_UPDATED", "NOTICE_HIDDEN", "NOTICE_SHOWN", "NOTICE_DELETED", "OPERATOR_CREATED", "OPERATOR_UPDATED", "OPERATOR_DEACTIVATED", "OPERATOR_ACTIVATED", "OPERATOR_PASSWORD_RESET", "OPERATOR_OTP_RESET", "AUDIT_CHECKED" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "target",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultPageResponseAuditLogItem"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "audit-log-controller" ]
+      }
+    },
+    "/api/admin/audit-logs/filter-options" : {
+      "get" : {
+        "operationId" : "getAuditFilterOptions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultAuditFilterOptions"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "audit-log-controller" ]
+      }
+    },
+    "/api/admin/audit-logs/{id}/changes" : {
+      "get" : {
+        "operationId" : "getAuditLogChanges",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultAuditLogChanges"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "audit-log-controller" ]
+      }
+    },
     "/api/admin/auth/login" : {
       "post" : {
         "operationId" : "loginOperator",

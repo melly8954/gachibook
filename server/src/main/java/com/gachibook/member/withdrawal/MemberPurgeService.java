@@ -1,5 +1,6 @@
 package com.gachibook.member.withdrawal;
 
+import com.gachibook.audit.purge.AuditEraser;
 import com.gachibook.booking.core.BookingMemberCleanup;
 import com.gachibook.common.login.LoginFailureLimiter;
 import com.gachibook.common.security.PrincipalType;
@@ -31,12 +32,13 @@ public class MemberPurgeService {
     private final ProgramHostEvents programs;
     private final BookingMemberCleanup bookings;
     private final NotificationMemberCleanup notifications;
+    private final AuditEraser audit;
     private final Clock clock;
 
     public MemberPurgeService(MemberRepository members, MemberSessionService sessions, PasswordResetRepository resets,
             TermsConsentService consents, LoginFailureLimiter limiter, HostMemberCleanup hostCleanup,
             ProgramHostEvents programs, BookingMemberCleanup bookings, NotificationMemberCleanup notifications,
-            Clock clock) {
+            AuditEraser audit, Clock clock) {
         this.members = members;
         this.sessions = sessions;
         this.resets = resets;
@@ -46,6 +48,7 @@ public class MemberPurgeService {
         this.programs = programs;
         this.bookings = bookings;
         this.notifications = notifications;
+        this.audit = audit;
         this.clock = clock;
     }
 
@@ -80,6 +83,8 @@ public class MemberPurgeService {
         due.get().erase(now);
         // 같은 이메일로 이어서 가입할 수 있게 비운 이메일을 먼저 반영
         members.flush();
+        // DB가 회원의 상태를 보고 허용하므로 지운 상태를 반영한 뒤에 비움 (012 data-model 6장)
+        audit.erase(memberId);
     }
 
     /** 삭제 예정 시각이 지났지만 예약 작업이 아직 지우지 않은 회원을 먼저 삭제. 가입하는 트랜잭션에서 부른다 */

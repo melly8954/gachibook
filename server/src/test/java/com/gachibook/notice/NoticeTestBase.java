@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.gachibook.common.security.Role;
 import com.gachibook.support.ApiTestBase;
 import com.gachibook.support.FakeAccountStatusReader.HostStatus;
+import com.gachibook.support.OperatorRows;
 import com.gachibook.support.TestImages;
 import java.net.http.HttpResponse;
 import java.sql.Timestamp;
@@ -48,6 +49,7 @@ abstract class NoticeTestBase extends ApiTestBase {
         operators.put(CONTENT, Role.CONTENT);
         operators.put(OPERATIONS, Role.OPERATIONS);
         operators.put(SUPER_ADMIN, Role.SUPER_ADMIN);
+        OperatorRows.create(jdbc, CONTENT, OPERATIONS, SUPER_ADMIN);
         members.putMember(MEMBER_ID, HostStatus.NONE);
         members.putMember(HOST_ID, HostStatus.ACTIVE);
         clock.setTo(NOW);

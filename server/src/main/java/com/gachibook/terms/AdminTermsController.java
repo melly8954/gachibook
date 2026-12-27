@@ -3,10 +3,12 @@ package com.gachibook.terms;
 import com.gachibook.common.paging.PageQuery;
 import com.gachibook.common.paging.PageResponse;
 import com.gachibook.common.response.ApiResult;
+import com.gachibook.common.security.AuthenticatedPrincipal;
 import com.gachibook.common.security.CmsOnly;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -46,20 +48,23 @@ public class AdminTermsController {
     /** 새 버전 등록 */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    ApiResult<AdminTermsVersion> createTerms(@Valid @RequestBody TermsCreateForm form) {
-        return ApiResult.ok(service.create(form));
+    ApiResult<AdminTermsVersion> createTerms(@Valid @RequestBody TermsCreateForm form,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return ApiResult.ok(service.create(form, principal.id()));
     }
 
     /** 시행 예정 버전 수정 */
     @PutMapping("/{id}")
-    ApiResult<AdminTermsVersion> updateTerms(@PathVariable long id, @Valid @RequestBody TermsUpdateForm form) {
-        return ApiResult.ok(service.update(id, form));
+    ApiResult<AdminTermsVersion> updateTerms(@PathVariable long id, @Valid @RequestBody TermsUpdateForm form,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return ApiResult.ok(service.update(id, form, principal.id()));
     }
 
     /** 시행 예정 버전 삭제 */
     @DeleteMapping("/{id}")
-    ApiResult<Void> deleteTerms(@PathVariable long id, @RequestParam long version) {
-        service.delete(id, version);
+    ApiResult<Void> deleteTerms(@PathVariable long id, @RequestParam long version,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        service.delete(id, version, principal.id());
         return ApiResult.ok();
     }
 }

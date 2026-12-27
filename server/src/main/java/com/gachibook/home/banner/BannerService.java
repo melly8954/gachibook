@@ -1,11 +1,19 @@
 package com.gachibook.home.banner;
 
+import com.gachibook.audit.action.ActionRecorder;
+import com.gachibook.audit.action.AuditAction;
+import com.gachibook.audit.action.AuditChanges;
+import com.gachibook.audit.action.AuditTarget;
+import com.gachibook.audit.action.AuditValues;
 import com.gachibook.category.CategoryRepository;
+import com.gachibook.common.export.ValueName;
 import com.gachibook.common.persistence.VersionCheck;
 import com.gachibook.common.response.ApiError.FieldError;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
+import com.gachibook.common.time.KoreanDateTime;
 import com.gachibook.home.ExposurePeriod;
+import com.gachibook.home.banner.AdminBanner.AdminBannerLink;
 import com.gachibook.image.ImagePurpose;
 import com.gachibook.image.StoredImageRepository;
 import com.gachibook.notice.NoticeRepository;
@@ -19,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 배너의 변경 (010 FR-001, A-16)
  *
- * <p>012가 같은 트랜잭션에 작업 기록을 더할 수 있게 변경은 공개 메서드에서만 하고, 메서드 하나가 트랜잭션 하나다.
+ * <p>작업 기록을 같은 트랜잭션에 남기도록(012 FR-006) 변경은 공개 메서드에서만 하고, 메서드 하나가 트랜잭션 하나다.
  */
 @Service
 public class BannerService {
@@ -30,28 +38,33 @@ public class BannerService {
     private final ProgramRepository programs;
     private final CategoryRepository categories;
     private final NoticeRepository notices;
+    private final ActionRecorder audit;
 
     public BannerService(BannerRepository banners, BannerQuery query, StoredImageRepository images,
-            ProgramRepository programs, CategoryRepository categories, NoticeRepository notices) {
+            ProgramRepository programs, CategoryRepository categories, NoticeRepository notices,
+            ActionRecorder audit) {
         this.banners = banners;
         this.query = query;
         this.images = images;
         this.programs = programs;
         this.categories = categories;
         this.notices = notices;
+        this.audit = audit;
     }
 
     /** 등록 */
     @Transactional
-    public AdminBanner create(BannerForm form) {
+    public AdminBanner create(BannerForm form, long operatorId) {
         ExposurePeriod period = check(form, true);
-        return save(new Banner(form.imageId(), form.altText(), form.linkType(), form.linkId(), period,
+        AdminBanner created = save(new Banner(form.imageId(), form.altText(), form.linkType(), form.linkId(), period,
                 form.displayOrder()));
+        audit.record(operatorId, AuditAction.BANNER_CREATED, target(created), AuditChanges.created(valuesOf(created)));
+        return created;
     }
 
     /** 수정. 대상을 바꾸지 않으면 그사이 연결할 수 없게 된 대상이어도 받는다 */
     @Transactional
-    public AdminBanner update(long id, BannerForm form) {
+    public AdminBanner update(long id, BannerForm form, long operatorId) {
         if (form.version() == null) {
             throw BusinessException.invalidFields(
                     List.of(new FieldError("version", "화면에서 본 버전이 필요합니다.")));
@@ -60,14 +73,41 @@ public class BannerService {
         boolean linkChanged = form.linkType() != banner.getLinkType()
                 || !Objects.equals(form.linkId(), banner.getLinkId());
         ExposurePeriod period = check(form, linkChanged);
+        AuditValues before = valuesOf(query.getForAdmin(id));
         banner.write(form.imageId(), form.altText(), form.linkType(), form.linkId(), period, form.displayOrder());
-        return save(banner);
+        AdminBanner updated = save(banner);
+        audit.record(operatorId, AuditAction.BANNER_UPDATED, target(updated),
+                AuditChanges.between(before, valuesOf(updated)));
+        return updated;
     }
 
     /** 삭제 */
     @Transactional
-    public void delete(long id, long version) {
-        banners.delete(find(id, version));
+    public void delete(long id, long version, long operatorId) {
+        Banner banner = find(id, version);
+        AdminBanner deleted = query.getForAdmin(id);
+        banners.delete(banner);
+        audit.record(operatorId, AuditAction.BANNER_DELETED, target(deleted), AuditChanges.deleted(valuesOf(deleted)));
+    }
+
+    private static AuditTarget target(AdminBanner banner) {
+        return AuditTarget.of(banner.id(), banner.altText());
+    }
+
+    private static AuditValues valuesOf(AdminBanner banner) {
+        return new AuditValues().add("이미지 번호", String.valueOf(banner.image().imageId()))
+                .add("이미지 설명 문구", banner.altText()).add("연결 대상", nameOf(banner.link()))
+                .add("노출 시작", KoreanDateTime.forAdmin(banner.startsAt()))
+                .add("노출 끝", KoreanDateTime.forAdmin(banner.endsAt()))
+                .add("순서", String.valueOf(banner.displayOrder()));
+    }
+
+    private static String nameOf(AdminBannerLink link) {
+        String type = ValueName.ofBannerLink(link.type());
+        if (link.type() == BannerLinkType.NONE) {
+            return type;
+        }
+        return type + ": " + (link.name() == null ? "지워짐" : link.name());
     }
 
     private Banner find(long id, long version) {

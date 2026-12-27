@@ -31,8 +31,8 @@ description: "012 운영 기록 구현 작업 목록"
 
 **구현 브랜치**: `feat/spec-012-action-log` (Phase 1~3을 함께)
 
-- [ ] T001 보호 규칙 테스트 `{test}audit/AuditProtectionTest.java`를 먼저 쓴다: quickstart "고치기와 지우기" 행. 네 테이블의 `UPDATE`, `DELETE`, `TRUNCATE`를 JDBC로 실행한다. 허용되는 두 가지(기간이 지난 행의 삭제, `DELETED` 회원의 `reason`과 `changes` 비우기)도 본다. 오래된 행은 `created_at`을 직접 넣어 만든다(FR-007, SC-002)
-- [ ] T002 마이그레이션 `server/src/main/resources/db/migration/V19__audit_log.sql`(번호는 만들 때 최신 develop의 다음 번호): `audit_log`, `access_log`, `purge_log`, `audit_check`를 data-model 1~4장의 열, 길이, 필수, 인덱스 그대로 만든다. `target_name varchar(320)`, `reason varchar(500)`, `memo varchar(500)`, `client_address varchar(64)`이고 `audit_check.month`는 고유하다. `HOST`이면 `target_name`은 `null`이다. `access_log`는 종류마다 채우는 열을 CHECK로 지킨다. 외래 키는 두지 않는다. 트리거는 data-model 5장의 표대로 만들고 기간은 DB의 `now()`로 계산한다(T001, research R3)
+- [X] T001 보호 규칙 테스트 `{test}audit/AuditProtectionTest.java`를 먼저 쓴다: quickstart "고치기와 지우기" 행. 네 테이블의 `UPDATE`, `DELETE`, `TRUNCATE`를 JDBC로 실행한다. 허용되는 두 가지(기간이 지난 행의 삭제, `DELETED` 회원의 `reason`과 `changes` 비우기)도 본다. 오래된 행은 `created_at`을 직접 넣어 만든다(FR-007, SC-002)
+- [X] T002 마이그레이션 `server/src/main/resources/db/migration/V19__audit_log.sql`(번호는 만들 때 최신 develop의 다음 번호): `audit_log`, `access_log`, `purge_log`, `audit_check`를 data-model 1~4장의 열, 길이, 필수, 인덱스 그대로 만든다. `target_name varchar(320)`, `reason varchar(500)`, `memo varchar(500)`, `client_address varchar(64)`이고 `audit_check.month`는 고유하다. `HOST`이면 `target_name`은 `null`이다. `access_log`는 종류마다 채우는 열을 CHECK로 지킨다. 외래 키는 두지 않는다. 트리거는 data-model 5장의 표대로 만들고 기간은 DB의 `now()`로 계산한다(T001, research R3)
 
 ---
 
@@ -40,9 +40,9 @@ description: "012 운영 기록 구현 작업 목록"
 
 **Purpose**: 선례가 없는 열의 사용을 먼저 확인하고, 접속 위치와 테스트 도구를 둔다.
 
-- [ ] T003 열 확인 테스트 `{test}audit/AuditColumnTest.java`와 엔티티 `{main}audit/action/AuditLog.java`, `{main}audit/access/AccessLog.java`, `{main}audit/purge/PurgeLog.java`, `{main}audit/check/AuditCheck.java`: `jsonb`와 `bigint[]`의 저장과 읽기, 회원 번호로 찾기, 회원 이름으로 찾기(배열에 든 회원을 찾는 하위 조회)를 QueryDSL로 확인한다. 배열이 안 되면 멈추고 research R13의 대안(`access_log_subject`)으로 문서와 T002를 먼저 고친다(T002)
-- [ ] T004 [P] 접속 위치 테스트 `{test}audit/ClientAddressTest.java`를 먼저 쓰고 `{main}audit/ClientAddress.java`를 만든다: 지금 요청의 `getRemoteAddr()`을 준다. 믿는 주소에서 온 `X-Forwarded-For`만 반영된다. 요청 밖에서 부르면 예외다(quickstart "접속 위치", research R7)
-- [ ] T005 [P] 테스트 도구 `{test}support/AuditLogs.java`: 운영자나 회원 번호로 거른 기록 읽기, 저장이 실패하는 제약을 걸고 풀기, 트리거를 잠시 끄고 네 테이블 비우기(점검 테스트용)를 둔다. 운영 코드에는 비우는 길을 두지 않는다(data-model 5장)
+- [X] T003 열 확인 테스트 `{test}audit/AuditColumnTest.java`와 엔티티 `{main}audit/action/AuditLog.java`, `{main}audit/access/AccessLog.java`, `{main}audit/purge/PurgeLog.java`, `{main}audit/check/AuditCheck.java`: `jsonb`와 `bigint[]`의 저장과 읽기, 회원 번호로 찾기, 회원 이름으로 찾기(배열에 든 회원을 찾는 하위 조회)를 QueryDSL로 확인한다. 배열이 안 되면 멈추고 research R13의 대안(`access_log_subject`)으로 문서와 T002를 먼저 고친다(T002)
+- [X] T004 [P] 접속 위치 테스트 `{test}audit/ClientAddressTest.java`를 먼저 쓰고 `{main}audit/ClientAddress.java`를 만든다: 지금 요청의 `getRemoteAddr()`을 준다. 믿는 주소에서 온 `X-Forwarded-For`만 반영된다. 요청 밖에서 부르면 예외다(quickstart "접속 위치", research R7)
+- [X] T005 [P] 테스트 도구 `{test}support/AuditLogs.java`: 운영자나 회원 번호로 거른 기록 읽기, 저장이 실패하는 제약을 걸고 풀기, 트리거를 잠시 끄고 네 테이블 비우기(점검 테스트용)를 둔다. 운영 코드에는 비우는 길을 두지 않는다(data-model 5장)
 
 **Checkpoint**: T001, T003, T004와 기존 서버 테스트가 통과한다.
 
@@ -58,24 +58,24 @@ description: "012 운영 기록 구현 작업 목록"
 
 ### Tests for US1 (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T006 [P] [US1] 심사, 정지, 비공개의 기록 테스트 `{test}audit/action/HostActionLogTest.java`: quickstart "작업 기록의 값"과 "거절된 변경" 행. 첫 입점 승인과 다시 입점하는 승인, 활동명 변경의 전후 값, 정지로 함께 비공개된 프로그램의 제목, 신청 내용이 기록에 없는 것을 본다(FR-001, research R5, R6)
-- [ ] T007 [P] [US1] 기준 데이터의 기록 테스트 `{test}audit/action/CatalogActionLogTest.java`: 카테고리, 약관, 가격 구간의 작업 종류마다 같은 두 행을 본다. 숨김은 수정으로, 순서 바꾸기는 기록 하나로 남는다. 바뀐 항목이 없는 저장은 `changes`가 빈 배열이다(FR-001)
-- [ ] T008 [P] [US1] 손님 화면 내용의 기록 테스트 `{test}audit/action/ContentActionLogTest.java`: 배너, 추천, 공지의 작업 종류마다 같은 두 행을 본다. 본문이 바뀌면 전후 전체가 남는다(FR-001, 시나리오 2)
-- [ ] T009 [P] [US1] 운영자 계정의 기록 테스트 `{test}audit/action/OperatorActionLogTest.java`: 같은 두 행과 quickstart "긴 값", "운영자의 이름", "비밀 값"의 계정 부분. 비밀번호와 OTP는 "바뀜"만 남는다(FR-005, FR-009, 시나리오 3)
-- [ ] T010 [P] [US1] 작업 기록 실패 테스트 `{test}audit/action/ActionLogFailureTest.java`: quickstart "기록 실패"의 변경 부분. T005의 제약을 걸고 서비스마다 하나씩 부르면 500 `TEMPORARY_ERROR`이고 변경이 되돌아간다(FR-006)
-- [ ] T011 [P] [US1] 작업 기록 조회 테스트 `{test}audit/admin/AuditLogApiTest.java`: 계약 1장과 4장, quickstart "목록"의 작업 기록 부분. 전후 값은 목록에 없고 따로 읽는다. 없는 기록은 404다(FR-010)
-- [ ] T012 [P] [US1] 점검 테스트 `{test}audit/check/AuditCheckApiTest.java`: quickstart "점검" 행. 테이블을 비우고 시작한다. 기록이 없으면 `months`가 빈 배열이다. 메모는 선택이고 500자까지이며 공백뿐이면 `null`이다(FR-011, 시나리오 7, research R12)
-- [ ] T013 [P] [US1] 권한 테스트 `{test}audit/admin/AuditAccessTest.java`: quickstart "역할" 행을 Phase 3의 API에 확인한다. Phase 4와 5가 자기 API를 더한다(SC-002)
+- [X] T006 [P] [US1] 심사, 정지, 비공개의 기록 테스트 `{test}audit/action/HostActionLogTest.java`: quickstart "작업 기록의 값"과 "거절된 변경" 행. 첫 입점 승인과 다시 입점하는 승인, 활동명 변경의 전후 값, 정지로 함께 비공개된 프로그램의 제목, 신청 내용이 기록에 없는 것을 본다(FR-001, research R5, R6)
+- [X] T007 [P] [US1] 기준 데이터의 기록 테스트 `{test}audit/action/CatalogActionLogTest.java`: 카테고리, 약관, 가격 구간의 작업 종류마다 같은 두 행을 본다. 숨김은 수정으로, 순서 바꾸기는 기록 하나로 남는다. 바뀐 항목이 없는 저장은 `changes`가 빈 배열이다(FR-001)
+- [X] T008 [P] [US1] 손님 화면 내용의 기록 테스트 `{test}audit/action/ContentActionLogTest.java`: 배너, 추천, 공지의 작업 종류마다 같은 두 행을 본다. 본문이 바뀌면 전후 전체가 남는다(FR-001, 시나리오 2)
+- [X] T009 [P] [US1] 운영자 계정의 기록 테스트 `{test}audit/action/OperatorActionLogTest.java`: 같은 두 행과 quickstart "긴 값", "운영자의 이름", "비밀 값"의 계정 부분. 비밀번호와 OTP는 "바뀜"만 남는다(FR-005, FR-009, 시나리오 3)
+- [X] T010 [P] [US1] 작업 기록 실패 테스트 `{test}audit/action/ActionLogFailureTest.java`: quickstart "기록 실패"의 변경 부분. T005의 제약을 걸고 서비스마다 하나씩 부르면 500 `TEMPORARY_ERROR`이고 변경이 되돌아간다(FR-006)
+- [X] T011 [P] [US1] 작업 기록 조회 테스트 `{test}audit/admin/AuditLogApiTest.java`: 계약 1장과 4장, quickstart "목록"의 작업 기록 부분. 전후 값은 목록에 없고 따로 읽는다. 없는 기록은 404다(FR-010)
+- [X] T012 [P] [US1] 점검 테스트 `{test}audit/check/AuditCheckApiTest.java`: quickstart "점검" 행. 테이블을 비우고 시작한다. 기록이 없으면 `months`가 빈 배열이다. 메모는 선택이고 500자까지이며 공백뿐이면 `null`이다(FR-011, 시나리오 7, research R12)
+- [X] T013 [P] [US1] 권한 테스트 `{test}audit/admin/AuditAccessTest.java`: quickstart "역할" 행을 Phase 3의 API에 확인한다. Phase 4와 5가 자기 API를 더한다(SC-002)
 
 ### Implementation for US1
 
-- [ ] T014 [US1] 작업 기록의 저장 `{main}audit/action/`의 `AuditAction.java`(data-model 1장의 38개와 대상 종류), `AuditChange.java`(`label`, `before`, `after`), `AuditChanges.java`(바뀐 항목만 모으기, 등록과 삭제, "바뀜"), `ActionRecorder.java`(`MANDATORY`. 처리할 때의 운영자 이름과 이메일, 접속 위치를 넣는다)(T003, T004, research R2, R6)
-- [ ] T015 [US1] `{main}host/review/HostReviewService.java`, `{main}host/suspension/HostSuspensionService.java`, `{main}program/ProgramHiding.java`에 기록을 붙인다. `{main}program/ProgramHostEvents.java`의 `unpublishAll`은 비공개한 프로그램의 제목을 돌려준다. `approve`는 첫 입점으로 중간에 끝나는 길에서도 남긴다. `PROGRAM`의 `member_id`는 그 프로그램의 호스트다(T006, T014, integration 1장)
-- [ ] T016 [P] [US1] `{main}category/CategoryService.java`, `{main}pricerange/PriceRangeService.java`, `{main}terms/TermsService.java`와 각 컨트롤러: 운영자를 인자로 받아 기록을 붙인다. 약관의 `create`는 안에서 연 트랜잭션에서 남긴다(T007, T014, integration 1장)
-- [ ] T017 [P] [US1] `{main}home/banner/BannerService.java`, `{main}home/recommend/RecommendationService.java`, `{main}notice/NoticeService.java`와 각 컨트롤러: 운영자를 인자로 받아 기록을 붙인다(T008, T014, integration 1장)
-- [ ] T018 [P] [US1] `{main}operator/account/OperatorAccountService.java`와 `OperatorAccountController.java`: `create`에 요청한 운영자를 더하고 여섯 처리에 기록을 붙인다. 해시와 비밀 값은 기록 메서드에 넘기지 않는다(T009, T014, FR-005)
-- [ ] T019 [US1] 작업 기록 조회 `{main}audit/admin/`의 `AuditLogQuery.java`(QueryDSL), `AuditLogItem.java`, `AuditLogController.java`, `AuditFilterOptions.java`: 계약 1장과 4장. 모두 `@SuperAdminOnly`다. 회원 이름과 활동명은 `{main}host/profile/HostConditions.java`의 `memberExists`일 때만 읽는다(T011, T013, T014, research R13)
-- [ ] T020 [US1] 점검 `{main}audit/check/AuditCheckService.java`, `AuditCheckController.java`: 계약 5장. 보이는 달은 지난달부터 12달까지이고 작업, 접근, 파기 기록 가운데 가장 오래된 것보다 앞선 달은 뺀다. 고유 제약에 걸리면 `ALREADY_PROCESSED`다. 같은 트랜잭션에서 `AUDIT_CHECKED`를 남긴다(T012, T013, T014, research R12)
+- [X] T014 [US1] 작업 기록의 저장 `{main}audit/action/`의 `AuditAction.java`(data-model 1장의 38개와 대상 종류), `AuditChange.java`(`label`, `before`, `after`), `AuditChanges.java`(바뀐 항목만 모으기, 등록과 삭제, "바뀜"), `ActionRecorder.java`(`MANDATORY`. 처리할 때의 운영자 이름과 이메일, 접속 위치를 넣는다)(T003, T004, research R2, R6)
+- [X] T015 [US1] `{main}host/review/HostReviewService.java`, `{main}host/suspension/HostSuspensionService.java`, `{main}program/ProgramHiding.java`에 기록을 붙인다. `{main}program/ProgramHostEvents.java`의 `unpublishAll`은 비공개한 프로그램의 제목을 돌려준다. `approve`는 첫 입점으로 중간에 끝나는 길에서도 남긴다. `PROGRAM`의 `member_id`는 그 프로그램의 호스트다(T006, T014, integration 1장)
+- [X] T016 [P] [US1] `{main}category/CategoryService.java`, `{main}pricerange/PriceRangeService.java`, `{main}terms/TermsService.java`와 각 컨트롤러: 운영자를 인자로 받아 기록을 붙인다. 약관의 `create`는 안에서 연 트랜잭션에서 남긴다(T007, T014, integration 1장)
+- [X] T017 [P] [US1] `{main}home/banner/BannerService.java`, `{main}home/recommend/RecommendationService.java`, `{main}notice/NoticeService.java`와 각 컨트롤러: 운영자를 인자로 받아 기록을 붙인다(T008, T014, integration 1장)
+- [X] T018 [P] [US1] `{main}operator/account/OperatorAccountService.java`와 `OperatorAccountController.java`: `create`에 요청한 운영자를 더하고 여섯 처리에 기록을 붙인다. 해시와 비밀 값은 기록 메서드에 넘기지 않는다(T009, T014, FR-005)
+- [X] T019 [US1] 작업 기록 조회 `{main}audit/admin/`의 `AuditLogQuery.java`(QueryDSL), `AuditLogItem.java`, `AuditLogController.java`, `AuditFilterOptions.java`: 계약 1장과 4장. 모두 `@SuperAdminOnly`다. 회원 이름과 활동명은 `{main}host/profile/HostConditions.java`의 `memberExists`일 때만 읽는다(T011, T013, T014, research R13)
+- [X] T020 [US1] 점검 `{main}audit/check/AuditCheckService.java`, `AuditCheckController.java`: 계약 5장. 보이는 달은 지난달부터 12달까지이고 작업, 접근, 파기 기록 가운데 가장 오래된 것보다 앞선 달은 뺀다. 고유 제약에 걸리면 `ALREADY_PROCESSED`다. 같은 트랜잭션에서 `AUDIT_CHECKED`를 남긴다(T012, T013, T014, research R12)
 
 **Checkpoint**: T006~T013이 통과한다.
 
@@ -131,7 +131,7 @@ description: "012 운영 기록 구현 작업 목록"
 ### Implementation for US3
 
 - [ ] T039 [US3] 정리 부품이 실제로 지운 항목을 돌려주게 한다: `{main}host/profile/HostMemberCleanup.java`, `{main}program/ProgramHostEvents.java`, `{main}booking/core/BookingMemberCleanup.java`, `{main}notification/core/NotificationMemberCleanup.java`. 항목은 `{main}audit/purge/PurgedItem.java`에 data-model 3장의 표대로 둔다(T034)
-- [ ] T040 [US3] `{main}audit/purge/`의 `AuditEraser.java`(그 회원의 `reason`과 `changes` 비우기), `PurgeRecorder.java`를 만들고 `{main}member/withdrawal/MemberPurgeService.java`의 `members.flush()` 뒤에 비우기, 파기 기록 순서로 붙인다(T034, T035, T039, data-model 6장)
+- [ ] T040 [US3] `{main}audit/purge/`의 `PurgeRecorder.java`를 만들고 `{main}member/withdrawal/MemberPurgeService.java`의 비우기(`AuditEraser`, 단위 A에서 만듦) 뒤에 붙인다(T034, T035, T039, data-model 6장)
 - [ ] T041 [P] [US3] `{main}audit/job/AuditCleanupJob.java`: 매일 04:50 KST, ShedLock, 1,000건씩. 기준 시각은 DB의 `now()`다. 주기는 `server/src/main/resources/application.yml`의 `gachibook.audit.cleanup-cron`에 둔다. `{main}notification/job/NotificationCleanupJob.java`의 방식을 따른다(T036, research R4)
 - [ ] T042 [P] [US3] 파기 기록 조회 `{main}audit/admin/PurgeLogQuery.java`, `PurgeLogItem.java`, `PurgeLogController.java`: 계약 3장(T037)
 - [ ] T043 [US3] T038이 찾은 빠진 기록을 채운다. 기록할지 문서에 없는 API가 나오면 integration을 먼저 고치고 사용자에게 보고한다(T033, T038, T042)
@@ -186,7 +186,7 @@ description: "012 운영 기록 구현 작업 목록"
 
 - 단위 나누기는 2026-12-28에 사용자가 확인했다.
 - 단위는 A → B → C → D 순서로 진행한다. B와 C는 A의 테이블과 부품을 쓰고, C의 누락 방지 테스트는 A와 B의 기록이 모두 있어야 통과한다.
-- 단위 C 전에는 탈퇴한 회원의 사유와 전후 값이 비워지지 않는다. 012가 끝나기 전에는 운영에 배포하지 않으므로(spec Assumptions) 문제가 되지 않는다.
+- 탈퇴한 회원의 사유와 전후 값 비우기(`AuditEraser`)는 단위 A에 넣는다. 작업 기록이 생기는 순간부터 004의 삭제 테스트(`MemberPurgeJobTest`)가 기록에 남은 글을 찾기 때문이다.
 - 단위 A와 B는 앞선 spec의 서비스를 두루 고친다. 같은 때 진행하는 다른 브랜치가 있으면 나중에 병합하는 쪽이 맞춘다.
 
 ### Within Each Unit

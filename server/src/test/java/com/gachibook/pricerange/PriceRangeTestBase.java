@@ -4,6 +4,7 @@ import static com.gachibook.common.security.PrincipalType.OPERATOR;
 
 import com.gachibook.common.security.Role;
 import com.gachibook.support.ApiTestBase;
+import com.gachibook.support.OperatorRows;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -29,6 +30,7 @@ abstract class PriceRangeTestBase extends ApiTestBase {
         operators.put(CONTENT, Role.CONTENT);
         operators.put(OPERATIONS, Role.OPERATIONS);
         operators.put(SUPER_ADMIN, Role.SUPER_ADMIN);
+        OperatorRows.create(jdbc, CONTENT, OPERATIONS, SUPER_ADMIN);
         jdbc.execute("truncate price_range restart identity");
         jdbc.execute("""
                 insert into price_range (lower_bound, upper_bound, display_order, version, created_at, updated_at)

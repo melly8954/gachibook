@@ -1,5 +1,6 @@
 package com.gachibook.support;
 
+import com.gachibook.audit.ClientAddress;
 import com.gachibook.common.response.ApiResult;
 import com.gachibook.common.security.AnyOperator;
 import com.gachibook.common.security.BackofficeOnly;
@@ -36,5 +37,11 @@ public class OperatorProbeController {
     @GetMapping("/api/admin/probe/system")
     ApiResult<Void> system() {
         return ApiResult.ok();
+    }
+
+    @AnyOperator
+    @GetMapping("/api/admin/probe/client-address")
+    ApiResult<String> clientAddress() {
+        return ApiResult.ok(ClientAddress.current());
     }
 }
