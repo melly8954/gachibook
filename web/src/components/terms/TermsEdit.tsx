@@ -34,7 +34,11 @@ export function TermsEdit({ id }: { id: string }) {
       {(terms) =>
         terms.status === 'UPCOMING' ? (
           <>
-            <PageHeader title={`${termsLabel(terms.type)} v${terms.versionNo} 수정`} crumb="CMS › 약관" />
+            <PageHeader
+              title={`${termsLabel(terms.type)} v${terms.versionNo} 수정`}
+              crumb="CMS › 약관"
+              back={{ href: detailPath, label: '약관 상세' }}
+            />
             <TermsForm
               typeFixed
               defaultValues={toValues(terms)}

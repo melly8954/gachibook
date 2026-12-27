@@ -23,6 +23,7 @@ import { apiFetch } from '@/lib/api/client';
 import { useProcess } from '@/lib/api/useProcess';
 import {
   programApi,
+  programPath,
   schedulesApi,
   schedulesPath,
   scheduleStatus,
@@ -57,7 +58,12 @@ export default function Page() {
     <QueryView query={query} fresh>
       {(program) => (
         <>
-          <PageHeader title="일정" crumb={`프로그램 › ${program.title}`} actions={<NewScheduleLink program={program} />} />
+          <PageHeader
+            title="일정"
+            crumb={`프로그램 › ${program.title}`}
+            back={{ href: programPath(program.id), label: '프로그램 상세' }}
+            actions={<NewScheduleLink program={program} />}
+          />
           <Suspense>
             <ScheduleList program={program} />
           </Suspense>

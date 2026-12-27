@@ -40,7 +40,11 @@ export function ScheduleEditor({ program, schedule, copyFrom }: ScheduleEditorPr
   }
   return (
     <>
-      <PageHeader title={schedule ? '일정 수정' : '일정 등록'} crumb={`프로그램 › ${program.title} › 일정`} />
+      <PageHeader
+        title={schedule ? '일정 수정' : '일정 등록'}
+        crumb={`프로그램 › ${program.title} › 일정`}
+        back={{ href: list }}
+      />
       {!canAddSchedule(program) || type === null || durationMinutes === null ? (
         <IncompleteProgram program={program} />
       ) : (

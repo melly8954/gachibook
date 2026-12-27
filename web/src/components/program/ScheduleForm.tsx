@@ -11,6 +11,7 @@ import { Panel } from '@/components/admin/Panel';
 import { AppForm, NOT_SAVED } from '@/components/form/AppForm';
 import { FieldError, TextField } from '@/components/form/fields';
 import { controlClass } from '@/components/form/fieldStyle';
+import { SaveBar } from '@/components/form/SaveBar';
 import { SubmitButton } from '@/components/form/SubmitButton';
 import { Button } from '@/components/ui/Button';
 import type { ProgramDetail, ScheduleDetail } from '@/lib/host/programs';
@@ -70,7 +71,7 @@ type ScheduleFormProps = {
   defaultValues?: ScheduleValues;
   submitLabel: string;
   submitDisabled?: boolean;
-  /** 양식 끝에 둘 다른 동작 */
+  /** 저장 버튼 옆에 둘 다른 동작 */
   children?: React.ReactNode;
   /** 저장. 화면을 떠나며 직접 안내했으면 NOT_SAVED를 돌려준다 */
   onSave: (form: ScheduleRequest) => Promise<void | typeof NOT_SAVED>;
@@ -122,10 +123,10 @@ export function ScheduleForm({
           />
         </div>
       </Panel>
-      <div className="flex justify-end gap-2">
+      <SaveBar>
         {children}
         <SubmitButton disabled={submitDisabled}>{submitLabel}</SubmitButton>
-      </div>
+      </SaveBar>
     </AppForm>
   );
 }

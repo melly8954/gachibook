@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 import { useToast } from '@/components/feedback/Toast';
 import { AppForm } from '@/components/form/AppForm';
+import { SaveBar } from '@/components/form/SaveBar';
 import { SubmitButton } from '@/components/form/SubmitButton';
 import { HostInfoFields } from '@/components/host/HostInfoFields';
 import { ImagePicker, type UploadedImage } from '@/components/image/ImagePicker';
@@ -56,9 +57,9 @@ export function ProfileForm({ profile, onSave, onReload }: ProfileFormProps) {
     >
       <ProfileImageField />
       <HostInfoFields />
-      <div>
+      <SaveBar>
         <SubmitButton>저장</SubmitButton>
-      </div>
+      </SaveBar>
     </AppForm>
   );
 }

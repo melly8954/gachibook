@@ -37,7 +37,7 @@ export function TruncatedText({ text, href }: TruncatedTextProps) {
   return (
     <>
       {href ? (
-        <Link href={href} {...props}>
+        <Link href={href} data-row-link {...props}>
           {text}
         </Link>
       ) : (

@@ -4,6 +4,8 @@ import { useFormState } from 'react-hook-form';
 
 import { Button } from '@/components/ui/Button';
 
+import { useFormId } from './AppForm';
+
 type SubmitButtonProps = {
   /** 화면에 더 중요한 저장이 따로 있으면 secondary (ui-design 8장) */
   variant?: 'primary' | 'secondary';
@@ -15,7 +17,7 @@ type SubmitButtonProps = {
 export function SubmitButton({ variant = 'primary', disabled, children }: SubmitButtonProps) {
   const { isSubmitting } = useFormState();
   return (
-    <Button type="submit" variant={variant} disabled={disabled} loading={isSubmitting}>
+    <Button type="submit" form={useFormId()} variant={variant} disabled={disabled} loading={isSubmitting}>
       {children}
     </Button>
   );
