@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { ThemePicker } from '@/components/theme/ThemePicker';
 
-/** C-17 설정 (001 FR-020, 003 FR-002). 로그인 전에도 연다 */
+/** C-17 설정 (001 FR-020, 003 FR-002, 010 FR-003). 로그인 전에도 연다 */
 export default function Page() {
   return (
     <div className="mx-auto max-w-[760px]">
@@ -17,15 +17,21 @@ export default function Page() {
         </section>
         <section className="flex flex-col gap-2">
           <h2 className="text-subtitle">안내</h2>
-          <Link
-            href="/terms/service"
-            className="flex min-h-14 items-center justify-between gap-3 border-b border-divider"
-          >
-            약관 및 개인정보
-            <ChevronRight aria-hidden className="size-5 text-text-muted" />
-          </Link>
+          <div>
+            <SettingLink href="/notices">공지사항</SettingLink>
+            <SettingLink href="/terms/service">약관 및 개인정보</SettingLink>
+          </div>
         </section>
       </div>
     </div>
+  );
+}
+
+function SettingLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="flex min-h-14 items-center justify-between gap-3 border-b border-divider">
+      {children}
+      <ChevronRight aria-hidden className="size-5 text-text-muted" />
+    </Link>
   );
 }

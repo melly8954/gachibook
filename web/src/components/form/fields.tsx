@@ -187,13 +187,14 @@ export function CheckboxField({
   name,
   label,
   required,
+  hint,
   action,
 }: FieldProps & {
   /** 줄 오른쪽 끝의 링크 */
   action?: React.ReactNode;
 }) {
   const { isManage } = useArea();
-  const { id, error, control } = useField({ name, label, required });
+  const { id, error, control } = useField({ name, label, required, hint });
   return (
     <div>
       <div className={`flex items-center gap-3 ${isManage ? 'min-h-9' : 'min-h-12'}`}>
@@ -207,6 +208,11 @@ export function CheckboxField({
         {action}
       </div>
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
+      {hint && (
+        <p id={`${id}-hint`} className={`text-text-muted ${isManage ? 'text-admin-caption' : 'text-caption'}`}>
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

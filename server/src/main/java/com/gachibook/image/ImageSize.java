@@ -5,7 +5,7 @@ public enum ImageSize {
 
     /** 카드, 링크 미리보기, 프로필 사진 */
     SMALL(800),
-    /** 상세의 넘겨 보기 */
+    /** 상세의 넘겨 보기, 공지 본문 */
     LARGE(1600);
 
     private final int maxSide;

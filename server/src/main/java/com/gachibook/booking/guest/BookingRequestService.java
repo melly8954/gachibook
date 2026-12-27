@@ -11,6 +11,7 @@ import com.gachibook.common.persistence.ConstraintViolations;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
 import com.gachibook.host.profile.HostRepository;
+import com.gachibook.notification.core.BookingNotifications;
 import com.gachibook.program.Program;
 import com.gachibook.program.ProgramContent;
 import com.gachibook.program.ProgramRepository;
@@ -38,13 +39,14 @@ public class BookingRequestService {
     private final ProgramRepository programs;
     private final HostRepository hosts;
     private final BookingDetailReader details;
+    private final BookingNotifications notifications;
     private final TransactionTemplate transaction;
     private final Clock clock;
 
     public BookingRequestService(BookingLock lock, BookingEligibility eligibility, BookingNumberGenerator numbers,
             BookingRepository bookings, BookingHistoryRepository histories, ProgramScheduleRepository schedules,
             ProgramRepository programs, HostRepository hosts, BookingDetailReader details,
-            TransactionTemplate transaction, Clock clock) {
+            BookingNotifications notifications, TransactionTemplate transaction, Clock clock) {
         this.lock = lock;
         this.eligibility = eligibility;
         this.numbers = numbers;
@@ -54,6 +56,7 @@ public class BookingRequestService {
         this.programs = programs;
         this.hosts = hosts;
         this.details = details;
+        this.notifications = notifications;
         this.transaction = transaction;
         this.clock = clock;
     }
@@ -104,6 +107,7 @@ public class BookingRequestService {
                 program.getContent().getConfirmMode(), form.people(), program.getContent().getPrice(),
                 BookingDeadlines.of(schedule), now));
         histories.save(booking.requested());
+        notifications.requested(booking);
         return booking.getId();
     }
 }

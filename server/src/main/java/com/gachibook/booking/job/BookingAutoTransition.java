@@ -4,6 +4,7 @@ import com.gachibook.booking.core.Booking;
 import com.gachibook.booking.core.BookingDeadlines;
 import com.gachibook.booking.core.BookingHistoryRepository;
 import com.gachibook.booking.core.BookingRepository;
+import com.gachibook.notification.core.BookingNotifications;
 import com.gachibook.program.schedule.ProgramScheduleRepository;
 import java.time.Clock;
 import java.time.Instant;
@@ -23,13 +24,15 @@ public class BookingAutoTransition {
     private final BookingRepository bookings;
     private final BookingHistoryRepository histories;
     private final ProgramScheduleRepository schedules;
+    private final BookingNotifications notifications;
     private final Clock clock;
 
     public BookingAutoTransition(BookingRepository bookings, BookingHistoryRepository histories,
-            ProgramScheduleRepository schedules, Clock clock) {
+            ProgramScheduleRepository schedules, BookingNotifications notifications, Clock clock) {
         this.bookings = bookings;
         this.histories = histories;
         this.schedules = schedules;
+        this.notifications = notifications;
         this.clock = clock;
     }
 
@@ -39,6 +42,7 @@ public class BookingAutoTransition {
             Instant now = clock.instant();
             if (booking.isExpired(now)) {
                 histories.save(booking.expire(now));
+                notifications.expired(booking);
             }
         });
     }

@@ -31,7 +31,7 @@ description: "009 알림 구현 작업 목록"
 
 **구현 브랜치**: `feat/spec-009-server-inbox` (Phase 1~4를 함께)
 
-- [ ] T001 `server/src/main/resources/application.yml`에 예약 작업 스레드 수 3(`spring.task.scheduling.pool.size`)과 `gachibook.notification`의 작업 주기를 더한다: 전날 안내는 KST 매일 10:00~11:50에 10분마다, 기한 임박은 10분마다, 정리는 매일 04:30. 이유를 주석으로 남긴다(research R6, R10, R11)
+- [X] T001 `server/src/main/resources/application.yml`에 예약 작업 스레드 수 3(`spring.task.scheduling.pool.size`)과 `gachibook.notification`의 작업 주기를 더한다: 전날 안내는 KST 매일 10:00~11:50에 10분마다, 기한 임박은 10분마다, 정리는 매일 04:30. 이유를 주석으로 남긴다(research R6, R10, R11)
 
 ---
 
@@ -39,12 +39,12 @@ description: "009 알림 구현 작업 목록"
 
 **Purpose**: 알림을 저장하고, 문구를 만들고, 설정을 읽는 부품을 만든다.
 
-- [ ] T002 마이그레이션 `server/src/main/resources/db/migration/V<다음>__notification.sql`: data-model 1·5장의 `notification`, `notification_setting`과 1장의 인덱스를 만든다. 열은 문서 그대로다: `inbox` `varchar(10)`, `kind` `varchar(30)`, `message` `varchar(300)`, `detail` `varchar(500)`, `target_path` `varchar(200)` "`/`로 시작한다", `dedupe_key` `varchar(60)` "겹칠 수 없다", `push_status` `varchar(10)`. `member_id`, `booking_id`, `announcement_id`에는 "외래 키를 두지 않는다". 같은 커밋에서 테스트 기반 `{test}support/MemberApiTestBase.java`의 `truncate` 목록에 두 테이블을 더한다(`notification_setting`이 `member`를 외래 키로 가리켜 함께 비우지 않으면 거절된다). 회원을 `delete`로 지우는 `{test}terms/TermsConsentServiceTest.java`도 남은 설정 때문에 실패하지 않게 `notification_setting`을 먼저 비운다
-- [ ] T003 [P] 문구 테스트 `{test}notification/core/NotificationMessageTest.java`를 먼저 쓴다: contracts/messages.md의 종류마다 문구, 푸시 제목, 경로가 표와 같다. 단회형과 "외 N회", 과정형 전날 안내의 회차, 받침이 있는 제목·없는 제목·한글이 아닌 제목의 조사, 001 FR-005의 일시 표기. quickstart "가장 긴 내용" 행의 길이가 열을 넘지 않는다. 어느 문구에도 손님 이름과 활동명이 들어갈 자리가 없다(research R1, R2)
-- [ ] T004 `{main}notification/core/NotificationKind.java`(data-model 2장의 종류, 알림함, 푸시를 끌 수 있는지), `Inbox.java`, `NotificationMessage.java`(문구와 경로), `{main}common/time/KoreanDateTime.java`(일시 표기)를 만든다(T003)
-- [ ] T005 엔티티와 저장소 `{main}notification/core/Notification.java`, `PushStatus.java`, `NotificationRepository.java`, `{main}notification/inbox/NotificationSetting.java`, `NotificationSettingRepository.java`를 만든다. 설정은 "행이 없으면 둘 다 켜진 것이다"(T002, T004)
-- [ ] T006 저장 `{main}notification/core/NotificationRecorder.java`: 부른 쪽의 트랜잭션 안에서만 쓴다(`MANDATORY`). 받는 회원이 `DELETED`가 아니면 `notification`에만 저장하고, 끈 종류는 `push_status`를 `NONE`으로 한다. 저장한 뒤 이벤트 `NotificationSaved`를 내어, 커밋된 뒤 할 일을 단위 B가 붙이게 한다. `dedupe_key`가 있는 알림은 `on conflict do nothing`으로 저장해, 이미 있으면 트랜잭션을 망가뜨리지 않고 넘어가고 이벤트도 내지 않는다(T005, research R1, R10, FR-002, FR-005)
-- [ ] T007 테스트 기반 `{test}support/NotificationApiTestBase.java`: `BookingApiTestBase` 위에 회원의 알림을 종류, 알림함, 문구, 경로로 읽는 도우미를 둔다. 예약과 심사는 이미 있는 도우미를 쓴다(T005)
+- [X] T002 마이그레이션 `server/src/main/resources/db/migration/V<다음>__notification.sql`: data-model 1·5장의 `notification`, `notification_setting`과 1장의 인덱스를 만든다. 열은 문서 그대로다: `inbox` `varchar(10)`, `kind` `varchar(30)`, `message` `varchar(300)`, `detail` `varchar(500)`, `target_path` `varchar(200)` "`/`로 시작한다", `dedupe_key` `varchar(60)` "겹칠 수 없다", `push_status` `varchar(10)`. `member_id`, `booking_id`, `announcement_id`에는 "외래 키를 두지 않는다". 같은 커밋에서 테스트 기반 `{test}support/MemberApiTestBase.java`의 `truncate` 목록에 두 테이블을 더한다(`notification_setting`이 `member`를 외래 키로 가리켜 함께 비우지 않으면 거절된다). 회원을 `delete`로 지우는 `{test}terms/TermsConsentServiceTest.java`도 남은 설정 때문에 실패하지 않게 `notification_setting`을 먼저 비운다
+- [X] T003 [P] 문구 테스트 `{test}notification/core/NotificationMessageTest.java`를 먼저 쓴다: contracts/messages.md의 종류마다 문구, 푸시 제목, 경로가 표와 같다. 단회형과 "외 N회", 과정형 전날 안내의 회차, 받침이 있는 제목·없는 제목·한글이 아닌 제목의 조사, 001 FR-005의 일시 표기. quickstart "가장 긴 내용" 행의 길이가 열을 넘지 않는다. 어느 문구에도 손님 이름과 활동명이 들어갈 자리가 없다(research R1, R2)
+- [X] T004 `{main}notification/core/NotificationKind.java`(data-model 2장의 종류, 알림함, 푸시를 끌 수 있는지), `Inbox.java`, `NotificationMessage.java`(문구와 경로), `{main}common/time/KoreanDateTime.java`(일시 표기)를 만든다(T003)
+- [X] T005 엔티티와 저장소 `{main}notification/core/Notification.java`, `PushStatus.java`, `NotificationRepository.java`, `{main}notification/inbox/NotificationSetting.java`, `NotificationSettingRepository.java`를 만든다. 설정은 "행이 없으면 둘 다 켜진 것이다"(T002, T004)
+- [X] T006 저장 `{main}notification/core/NotificationRecorder.java`: 부른 쪽의 트랜잭션 안에서만 쓴다(`MANDATORY`). 받는 회원이 `DELETED`가 아니면 `notification`에만 저장하고, 끈 종류는 `push_status`를 `NONE`으로 한다. 저장한 뒤 이벤트 `NotificationSaved`를 내어, 커밋된 뒤 할 일을 단위 B가 붙이게 한다. `dedupe_key`가 있는 알림은 `on conflict do nothing`으로 저장해, 이미 있으면 트랜잭션을 망가뜨리지 않고 넘어가고 이벤트도 내지 않는다(T005, research R1, R10, FR-002, FR-005)
+- [X] T007 테스트 기반 `{test}support/NotificationApiTestBase.java`: `BookingApiTestBase` 위에 회원의 알림을 종류, 알림함, 문구, 경로로 읽는 도우미를 둔다. 예약과 심사는 이미 있는 도우미를 쓴다(T005)
 
 **Checkpoint**: T003과 기존 서버 테스트가 통과하고 서버가 `local`로 뜬다.
 
@@ -60,17 +60,17 @@ description: "009 알림 구현 작업 목록"
 
 ### Tests (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T008 [P] [US1] 예약 사건 테스트 `{test}notification/core/BookingNotificationTest.java`: quickstart 2장의 "예약 사건의 알림", "처리가 되돌려짐", "탈퇴 유예 중의 알림"의 노쇼 부분(푸시가 없는 것은 T027). 자동 확정된 손님과 완료에는 알림이 없고, 여러 건 확정은 예약마다 하나다(시나리오 1, 2, 6)
-- [ ] T009 [P] [US1] 심사와 정지 테스트 `{test}notification/core/HostNotificationTest.java`: quickstart "심사와 정지의 알림"과 "탈퇴 유예 중의 알림"의 정지 부분. 입점 승인·반려는 `CUSTOMER`, 나머지는 `HOST`다(FR-004)
-- [ ] T010 [P] [US1] 시간 작업 테스트 `{test}notification/job/NotificationScheduleJobTest.java`: quickstart "회차 전날 안내", "처리 기한 임박", "푸시 설정"(끈 종류의 `push_status`가 `NONE`인 것까지)과 "정리" 행. 작업은 직접 부른다. 신청할 때 이미 24시간 이내인 예약에는 임박 알림이 없고 새 예약 알림의 `detail`에 기한이 있다(시나리오 3, 8, FR-005)
+- [X] T008 [P] [US1] 예약 사건 테스트 `{test}notification/core/BookingNotificationTest.java`: quickstart 2장의 "예약 사건의 알림", "처리가 되돌려짐", "탈퇴 유예 중의 알림"의 노쇼 부분(푸시가 없는 것은 T027). 자동 확정된 손님과 완료에는 알림이 없고, 여러 건 확정은 예약마다 하나다(시나리오 1, 2, 6)
+- [X] T009 [P] [US1] 심사와 정지 테스트 `{test}notification/core/HostNotificationTest.java`: quickstart "심사와 정지의 알림"과 "탈퇴 유예 중의 알림"의 정지 부분. 입점 승인·반려는 `CUSTOMER`, 나머지는 `HOST`다(FR-004)
+- [X] T010 [P] [US1] 시간 작업 테스트 `{test}notification/job/NotificationScheduleJobTest.java`: quickstart "회차 전날 안내", "처리 기한 임박", "푸시 설정"(끈 종류의 `push_status`가 `NONE`인 것까지)과 "정리" 행. 작업은 직접 부른다. 신청할 때 이미 24시간 이내인 예약에는 임박 알림이 없고 새 예약 알림의 `detail`에 기한이 있다(시나리오 3, 8, FR-005)
 
 ### Implementation
 
-- [ ] T011 [US1] 손님에게 가는 예약 알림을 붙인다: `{main}booking/host/HostBookingService.java`(확정, 거절, 취소, 노쇼 표시와 철회), `{main}booking/job/BookingAutoTransition.java`(`expire`), `{main}booking/core/ScheduleCancellation.java`(활성이었던 예약에만). 상태가 바뀐 뒤 같은 트랜잭션에서 T006을 부른다(T006, T008)
-- [ ] T012 [US1] 호스트에게 가는 예약 알림을 붙인다: `{main}booking/guest/BookingRequestService.java`(승인 방식과 자동 확정), `BookingChangeService.java`(취소의 사유, 인원 줄이기의 전후 인원)(T006, T008)
-- [ ] T013 [P] [US1] 심사와 정지의 알림을 붙인다: `{main}host/review/HostReviewService.java`(입점과 활동명 변경의 승인·반려), `{main}host/suspension/HostSuspensionService.java`(정지, 해제)(T006, T009)
-- [ ] T014 [US1] 시간 작업 `{main}notification/job/SessionReminderJob.java`, `BookingDueSoonJob.java`와 한 건을 처리하는 `TimedNotificationService.java`: 대상을 읽고, 한 건마다 다른 트랜잭션에서 예약을 공유 잠금해 상태를 다시 확인한 뒤 저장한다. 실패하면 예약 ID만 로그에 남기고 계속한다. ShedLock을 쓴다. 전날 안내는 정오가 지나면 만들지 않는다(T010, research R10)
-- [ ] T015 [US1] 정리 `{main}notification/job/NotificationCleanupJob.java`: 만든 지 90일이 지난 알림을 1,000건씩 나눠 지우고 잠긴 행은 건너뛴다(T010, research R11)
+- [X] T011 [US1] 손님에게 가는 예약 알림을 붙인다: `{main}booking/host/HostBookingService.java`(확정, 거절, 취소, 노쇼 표시와 철회), `{main}booking/job/BookingAutoTransition.java`(`expire`), `{main}booking/core/ScheduleCancellation.java`(활성이었던 예약에만). 상태가 바뀐 뒤 같은 트랜잭션에서 T006을 부른다(T006, T008)
+- [X] T012 [US1] 호스트에게 가는 예약 알림을 붙인다: `{main}booking/guest/BookingRequestService.java`(승인 방식과 자동 확정), `BookingChangeService.java`(취소의 사유, 인원 줄이기의 전후 인원)(T006, T008)
+- [X] T013 [P] [US1] 심사와 정지의 알림을 붙인다: `{main}host/review/HostReviewService.java`(입점과 활동명 변경의 승인·반려), `{main}host/suspension/HostSuspensionService.java`(정지, 해제)(T006, T009)
+- [X] T014 [US1] 시간 작업 `{main}notification/job/SessionReminderJob.java`, `BookingDueSoonJob.java`와 한 건을 처리하는 `TimedNotificationService.java`: 대상을 읽고, 한 건마다 다른 트랜잭션에서 예약을 공유 잠금해 상태를 다시 확인한 뒤 저장한다. 실패하면 예약 ID만 로그에 남기고 계속한다. ShedLock을 쓴다. 전날 안내는 정오가 지나면 만들지 않는다(T010, research R10)
+- [X] T015 [US1] 정리 `{main}notification/job/NotificationCleanupJob.java`: 만든 지 90일이 지난 알림을 1,000건씩 나눠 지우고 잠긴 행은 건너뛴다(T010, research R11)
 
 **Checkpoint**: T008~T010과 기존 서버 테스트가 통과한다.
 
@@ -86,16 +86,16 @@ description: "009 알림 구현 작업 목록"
 
 ### Tests (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T016 [P] [US1] 알림함 테스트 `{test}notification/inbox/NotificationInboxApiTest.java`: quickstart "알림함" 행. 손님은 커서, 호스트는 페이지 번호이고 `id` 큰 순이다. "모두 읽음"은 `lastId`까지만 바꾼다. 설정 API는 처음에 참이고 바꾼 값이 남는다(시나리오 4, 7)
-- [ ] T017 [P] [US1] 권한 테스트 `{test}notification/NotificationAccessTest.java`: quickstart "소유와 역할" 행. 이 단위의 API 전부를 목록에 넣고, 뒤의 단위는 API를 만들기 전에 이 목록에 먼저 더한다. 정지된 호스트는 쓸 수 있다
-- [ ] T018 [P] [US1] 개인정보 삭제 테스트 `{test}notification/core/NotificationPurgeTest.java`: quickstart "개인정보 삭제"의 알림 부분(일정 안내는 T061)과 "동시 처리"의 모두 읽음, 정리, 삭제. `{test}member/withdrawal/MemberPurgeJobTest.java`의 "모든 테이블" 확인에 이름을 넣은 사유의 알림을 더한다(004 SC-001)
+- [X] T016 [P] [US1] 알림함 테스트 `{test}notification/inbox/NotificationInboxApiTest.java`: quickstart "알림함" 행. 손님은 커서, 호스트는 페이지 번호이고 `id` 큰 순이다. "모두 읽음"은 `lastId`까지만 바꾼다. 설정 API는 처음에 참이고 바꾼 값이 남는다(시나리오 4, 7)
+- [X] T017 [P] [US1] 권한 테스트 `{test}notification/NotificationAccessTest.java`: quickstart "소유와 역할" 행. 이 단위의 API 전부를 목록에 넣고, 뒤의 단위는 API를 만들기 전에 이 목록에 먼저 더한다. 정지된 호스트는 쓸 수 있다
+- [X] T018 [P] [US1] 개인정보 삭제 테스트 `{test}notification/core/NotificationPurgeTest.java`: quickstart "개인정보 삭제"의 알림 부분(일정 안내는 T061)과 "동시 처리"의 모두 읽음, 정리, 삭제. `{test}member/withdrawal/MemberPurgeJobTest.java`의 "모든 테이블" 확인에 이름을 넣은 사유의 알림을 더한다(004 SC-001)
 
 ### Implementation
 
-- [ ] T019 [US1] 알림함 `{main}notification/inbox/NotificationInbox.java`, `NotificationItem.java`, `NotificationCursor.java`: 목록 두 가지, 안 읽은 수, 읽음, 모두 읽음. 90일이 지난 알림은 없는 것으로 다루고, 남의 알림이나 다른 알림함의 알림은 404다. 여러 건은 번호 순서로 잠근다(T016)
-- [ ] T020 [US1] API `{main}notification/inbox/NotificationController.java`, `HostNotificationController.java`, `NotificationSettingController.java`, `HostNotificationSettingController.java`: contracts/notification-api.md 1장(스트림 제외)과 4장(T017, T019)
-- [ ] T021 [US1] 개인정보 삭제 `{main}notification/core/NotificationMemberCleanup.java`: 그 회원의 알림과 설정을 지우고, 그 회원이 예약한 건과 그 회원이 호스트인 프로그램의 예약에 관한 다른 회원의 알림은 번호 순서로 잠가 `detail`을 비운다. `{main}member/withdrawal/MemberPurgeService.java`가 사유를 비운 뒤에 부른다(T018, data-model 7장)
-- [ ] T022 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만들고 contracts/notification-api.md 1·4장과 대조한다
+- [X] T019 [US1] 알림함 `{main}notification/inbox/NotificationInbox.java`, `NotificationItem.java`, `NotificationCursor.java`: 목록 두 가지, 안 읽은 수, 읽음, 모두 읽음. 90일이 지난 알림은 없는 것으로 다루고, 남의 알림이나 다른 알림함의 알림은 404다. 여러 건은 번호 순서로 잠근다(T016)
+- [X] T020 [US1] API `{main}notification/inbox/NotificationController.java`, `HostNotificationController.java`, `NotificationSettingController.java`, `HostNotificationSettingController.java`: contracts/notification-api.md 1장(스트림 제외)과 4장(T017, T019)
+- [X] T021 [US1] 개인정보 삭제 `{main}notification/core/NotificationMemberCleanup.java`: 그 회원의 알림과 설정을 지우고, 그 회원이 예약한 건과 그 회원이 호스트인 프로그램의 예약에 관한 다른 회원의 알림은 번호 순서로 잠가 `detail`을 비운다. `{main}member/withdrawal/MemberPurgeService.java`가 사유를 비운 뒤에 부른다(T018, data-model 7장)
+- [X] T022 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만들고 contracts/notification-api.md 1·4장과 대조한다
 
 **Checkpoint**: T016~T018과 기존 서버 테스트가 모두 통과한다. 화면 없이 확정부터 읽음까지 API로 된다.
 

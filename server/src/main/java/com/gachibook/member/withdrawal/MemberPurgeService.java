@@ -8,6 +8,7 @@ import com.gachibook.member.account.Member;
 import com.gachibook.member.account.MemberRepository;
 import com.gachibook.member.auth.MemberSessionService;
 import com.gachibook.member.passwordreset.PasswordResetRepository;
+import com.gachibook.notification.core.NotificationMemberCleanup;
 import com.gachibook.program.ProgramHostEvents;
 import com.gachibook.terms.TermsConsentService;
 import java.time.Clock;
@@ -29,11 +30,13 @@ public class MemberPurgeService {
     private final HostMemberCleanup hostCleanup;
     private final ProgramHostEvents programs;
     private final BookingMemberCleanup bookings;
+    private final NotificationMemberCleanup notifications;
     private final Clock clock;
 
     public MemberPurgeService(MemberRepository members, MemberSessionService sessions, PasswordResetRepository resets,
             TermsConsentService consents, LoginFailureLimiter limiter, HostMemberCleanup hostCleanup,
-            ProgramHostEvents programs, BookingMemberCleanup bookings, Clock clock) {
+            ProgramHostEvents programs, BookingMemberCleanup bookings, NotificationMemberCleanup notifications,
+            Clock clock) {
         this.members = members;
         this.sessions = sessions;
         this.resets = resets;
@@ -42,6 +45,7 @@ public class MemberPurgeService {
         this.hostCleanup = hostCleanup;
         this.programs = programs;
         this.bookings = bookings;
+        this.notifications = notifications;
         this.clock = clock;
     }
 
@@ -69,9 +73,10 @@ public class MemberPurgeService {
         resets.deleteByMemberId(memberId);
         consents.deleteAll(memberId);
         hostCleanup.deleteAll(memberId);
-        // 잠그는 순서는 program → program_schedule → booking_history (008 research R2)
+        // 잠그는 순서는 program → program_schedule → booking_history → notification (008 research R2, 009 data-model 7장)
         programs.deleteAll(memberId);
         bookings.eraseReasons(memberId);
+        notifications.deleteAll(memberId);
         due.get().erase(now);
         // 같은 이메일로 이어서 가입할 수 있게 비운 이메일을 먼저 반영
         members.flush();

@@ -24,6 +24,7 @@ const menuOf = (host: MyHost | null | undefined): MenuGroup[] => [
       { href: '/host/programs', label: '프로그램' },
       // 호스트인지 확인하기 전에는 건수를 부르지 않음
       { href: HOST_BOOKINGS_PATH, label: '예약', count: host && <PendingBookingCount /> },
+      { href: '/host/notices', label: '공지' },
       { href: '/host/profile', label: '호스트 프로필' },
     ],
   },

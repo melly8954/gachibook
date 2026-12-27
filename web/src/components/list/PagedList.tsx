@@ -22,24 +22,20 @@ type PagedListProps<T> = {
   /** 비어 있으면 검색 조건 칸을 두지 않는다 */
   filters: FilterField[];
   query: UseQueryResult<PagedResult<T>>;
-  columns: Column<T>[];
-  rowKey: (row: T) => React.Key;
-  /** 여러 건 고르기 */
-  selection?: Selection<T>;
   empty: React.ReactNode;
-};
+} & (
+  | {
+      columns: Column<T>[];
+      rowKey: (row: T) => React.Key;
+      /** 여러 건 고르기 */
+      selection?: Selection<T>;
+    }
+  /** 표 대신 그릴 목록 */
+  | { renderItems: (items: T[]) => React.ReactNode }
+);
 
 /** 페이지 번호로 나누는 관리 목록. 조건, 정렬, 페이지는 주소에 담긴다 (001 FR-007, FR-008, FR-018, FR-019) */
-export function PagedList<T>({
-  caption,
-  control,
-  filters,
-  query,
-  columns,
-  rowKey,
-  selection,
-  empty,
-}: PagedListProps<T>) {
+export function PagedList<T>({ caption, control, filters, query, empty, ...content }: PagedListProps<T>) {
   const { params, spec, setPage, setSize, setSort, setFilters, resetFilters } = control;
 
   useListReturn(query.data !== undefined);
@@ -97,14 +93,10 @@ export function PagedList<T>({
             >
               {result.items.length === 0 ? (
                 empty
+              ) : 'renderItems' in content ? (
+                content.renderItems(result.items)
               ) : (
-                <DataTable
-                  caption={caption}
-                  columns={columns}
-                  rows={result.items}
-                  rowKey={rowKey}
-                  selection={selection}
-                />
+                <DataTable caption={caption} rows={result.items} {...content} />
               )}
               {result.totalPages > 0 && (
                 <div className="flex items-center justify-between border-t border-divider px-4 py-3">

@@ -3,9 +3,14 @@ const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 /** 손님 화면의 일시 표기. 예: 12월 20일 (일) 오후 2:00. 올해가 아니면 연도를 붙인다 (001 FR-005) */
 export function formatDateTime(value: string, now: Date = new Date()): string {
-  const { year, month, day, weekday } = toKst(new Date(value));
+  return `${formatDay(value, now)} (${WEEKDAYS[toKst(new Date(value)).weekday]}) ${formatTime(value)}`;
+}
+
+/** 손님 화면에서 일시의 날짜만 적는 표기. 예: 12월 20일. 올해가 아니면 연도를 붙인다 (001 FR-005) */
+export function formatDay(value: string, now: Date = new Date()): string {
+  const { year, month, day } = toKst(new Date(value));
   const yearPart = year === toKst(now).year ? '' : `${year}년 `;
-  return `${yearPart}${month}월 ${day}일 (${WEEKDAYS[weekday]}) ${formatTime(value)}`;
+  return `${yearPart}${month}월 ${day}일`;
 }
 
 /** 손님 화면의 시각 표기. 예: 오후 2:00 (001 FR-005) */

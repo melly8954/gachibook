@@ -112,6 +112,8 @@ public enum ErrorCode {
             "기한이 지나 처리할 수 없습니다."),
     EXPORT_LIMIT_EXCEEDED(HttpStatus.UNPROCESSABLE_CONTENT, "한 번에 내려받을 수 있는 건수를 넘었어요. 조건을 좁혀 주세요.",
             "한 번에 내려받을 수 있는 건수를 넘었습니다. 조건을 좁혀 주십시오."),
+    RECOMMENDATION_DUPLICATED(HttpStatus.UNPROCESSABLE_CONTENT, "이미 추천에 있는 프로그램이에요.",
+            "이미 추천에 있는 프로그램입니다."),
     /** 일시 장애로 판단되면 상태만 503으로 바꿔 쓴다 */
     TEMPORARY_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 생겼어요. 잠시 뒤 다시 시도해 주세요.",
             "일시적인 오류가 발생했습니다. 잠시 뒤 다시 시도해 주십시오.");
