@@ -44,10 +44,7 @@ public record ScheduleDetail(
             Instant now) {
         ScheduleStatus status = schedule.statusAt(now);
         Duration duration = Duration.ofMinutes(program.getDurationMinutes());
-        // 작성 중 프로그램은 예약 마감이 비어 있을 수 있음. 그동안은 시작할 때 마감하는 것으로 봄
-        int closeHours = program.getBookingCloseHours() == null ? 0 : program.getBookingCloseHours();
-        // 006 FR-012: 마감은 저장하지 않고 프로그램의 지금 값으로 계산해 모든 예정 일정에 바로 적용
-        Instant closeAt = schedule.getFirstStartAt().minus(Duration.ofHours(closeHours));
+        Instant closeAt = SessionRules.closeAt(schedule.getFirstStartAt(), program);
         return new ScheduleDetail(schedule.getId(), status, schedule.isStartedAt(now),
                 status == ScheduleStatus.UPCOMING && !closeAt.isAfter(now),
                 schedule.getStartAts().stream().map(startAt -> new Session(startAt, startAt.plus(duration))).toList(),

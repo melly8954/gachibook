@@ -9,7 +9,7 @@ import { useListReturn } from '@/lib/list/listReturn';
 import type { ListParamsControl } from '@/lib/list/useListParams';
 
 import { AppliedConditions } from './AppliedConditions';
-import { DataTable, type Column } from './DataTable';
+import { DataTable, type Column, type Selection } from './DataTable';
 import { FilterPanel, type FilterField } from './FilterPanel';
 import { Pagination } from './Pagination';
 import { QueryView } from './QueryView';
@@ -24,11 +24,22 @@ type PagedListProps<T> = {
   query: UseQueryResult<PagedResult<T>>;
   columns: Column<T>[];
   rowKey: (row: T) => React.Key;
+  /** 여러 건 고르기 */
+  selection?: Selection<T>;
   empty: React.ReactNode;
 };
 
 /** 페이지 번호로 나누는 관리 목록. 조건, 정렬, 페이지는 주소에 담긴다 (001 FR-007, FR-008, FR-018, FR-019) */
-export function PagedList<T>({ caption, control, filters, query, columns, rowKey, empty }: PagedListProps<T>) {
+export function PagedList<T>({
+  caption,
+  control,
+  filters,
+  query,
+  columns,
+  rowKey,
+  selection,
+  empty,
+}: PagedListProps<T>) {
   const { params, spec, setPage, setSize, setSort, setFilters, resetFilters } = control;
 
   useListReturn(query.data !== undefined);
@@ -41,13 +52,13 @@ export function PagedList<T>({ caption, control, filters, query, columns, rowKey
     }
   });
 
-  const conditions = filters.flatMap(({ name, label, options }) => {
+  const conditions = filters.flatMap(({ name, label, options, alwaysChosen, conditionLabel = label }) => {
     const value = filterValue(params, name, spec);
-    if (!value) {
+    if (!value || alwaysChosen) {
       return [];
     }
     const valueLabel = options?.find((option) => option.value === value)?.label ?? value;
-    return [{ label: `${label}: ${valueLabel}`, onRemove: () => setFilters({ [name]: '' }) }];
+    return [{ label: `${conditionLabel}: ${valueLabel}`, onRemove: () => setFilters({ [name]: '' }) }];
   });
 
   return (
@@ -87,7 +98,13 @@ export function PagedList<T>({ caption, control, filters, query, columns, rowKey
               {result.items.length === 0 ? (
                 empty
               ) : (
-                <DataTable caption={caption} columns={columns} rows={result.items} rowKey={rowKey} />
+                <DataTable
+                  caption={caption}
+                  columns={columns}
+                  rows={result.items}
+                  rowKey={rowKey}
+                  selection={selection}
+                />
               )}
               {result.totalPages > 0 && (
                 <div className="flex items-center justify-between border-t border-divider px-4 py-3">

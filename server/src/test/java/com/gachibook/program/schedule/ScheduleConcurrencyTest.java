@@ -23,7 +23,7 @@ class ScheduleConcurrencyTest extends ProgramApiTestBase {
     @BeforeEach
     void program() throws Exception {
         host = host();
-        form = fullForm();
+        form = with(fullForm(), "bookingCloseHours", 3);
         program = created(host, form);
     }
 

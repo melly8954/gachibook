@@ -48,6 +48,7 @@ const SPEC: ListSpec = {
 
 const DELETE_BLOCKED: Record<string, string> = {
   PUBLIC: '공개 중인 프로그램은 삭제할 수 없어요. 먼저 비공개로 바꿔 주세요.',
+  ACTIVE_BOOKING: '진행 중인 예약이 있어 삭제할 수 없어요. 예약이 모두 끝난 뒤에 다시 시도해 주세요.',
   DRAFT_HAS_SCHEDULE: '일정이 남아 있어 삭제할 수 없어요. 일정을 먼저 삭제해 주세요.',
 };
 
@@ -203,6 +204,12 @@ function ProgramList() {
               ) : (
                 `${upcomingScheduleCount.toLocaleString('ko-KR')}개`
               ),
+          },
+          {
+            key: 'pendingBookings',
+            header: '처리 대기',
+            align: 'right',
+            render: ({ pendingBookingCount }) => `${pendingBookingCount.toLocaleString('ko-KR')}건`,
           },
           {
             key: 'price',

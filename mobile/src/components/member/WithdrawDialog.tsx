@@ -1,7 +1,8 @@
 import type { components } from '@gachibook/api-types';
 import { formatDateTime } from '@gachibook/shared';
-import { isBlockedByPublicProgram, WITHDRAW_PHRASE } from '@gachibook/shared/member';
+import { WITHDRAW_PHRASE, withdrawalBlockers, type WithdrawalBlocker } from '@gachibook/shared/member';
 import { useQuery } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
@@ -12,10 +13,19 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { useActionError } from '@/lib/api/useActionError';
+import { BOOKINGS_PATH } from '@/lib/booking/bookings';
 
 type Schedule = components['schemas']['WithdrawalSchedule'];
 
 const API = '/api/me/withdrawal';
+
+// 004 FR-004: 탈퇴를 막는 이유. 호스트 센터는 PC 웹에만 있음
+const BLOCKERS: Record<WithdrawalBlocker, string> = {
+  ACTIVE_BOOKING: '진행 중인 예약이 있어요. 예약을 취소하거나 끝난 뒤에 탈퇴할 수 있어요.',
+  HOST_ACTIVE_BOOKING:
+    '호스트로 받은 예약이 남아 있어요. PC 웹의 호스트 센터에서 확인하고, 예약이 모두 끝난 뒤에 탈퇴해 주세요.',
+  PUBLIC_PROGRAM: '공개 중인 프로그램이 있어요. PC 웹의 호스트 센터에서 먼저 비공개로 바꿔 주세요.',
+};
 
 type WithdrawDialogProps = {
   onClose: () => void;
@@ -24,9 +34,10 @@ type WithdrawDialogProps = {
 
 /** 탈퇴 확인 창. 삭제 예정 시각은 서버가 정한 값을 보이고, 정한 문구를 입력해야 탈퇴한다 (004 FR-004, 001 FR-010) */
 export function WithdrawDialog({ onClose, onWithdrawn }: WithdrawDialogProps) {
+  const router = useRouter();
   const showActionError = useActionError();
   const [sending, setSending] = useState(false);
-  const [blocked, setBlocked] = useState(false);
+  const [blocked, setBlocked] = useState<WithdrawalBlocker[]>([]);
   const form = useForm({ defaultValues: { phrase: '' } });
   const agreed = useWatch({ control: form.control, name: 'phrase' }).trim() === WITHDRAW_PHRASE;
   const schedule = useQuery({ queryKey: [API], queryFn: () => apiFetch<Schedule>(API), gcTime: 0 });
@@ -37,8 +48,9 @@ export function WithdrawDialog({ onClose, onWithdrawn }: WithdrawDialogProps) {
       const { deletionScheduledAt } = await apiFetch<Schedule>(API, { method: 'POST' });
       await onWithdrawn(deletionScheduledAt);
     } catch (error) {
-      if (isBlockedByPublicProgram(error)) {
-        setBlocked(true);
+      const blockers = withdrawalBlockers(error);
+      if (blockers.length > 0) {
+        setBlocked(blockers);
         return;
       }
       // 짧은 안내는 열린 창 뒤에 가려지므로 창을 닫고 알림
@@ -47,14 +59,26 @@ export function WithdrawDialog({ onClose, onWithdrawn }: WithdrawDialogProps) {
     }
   };
 
-  if (blocked) {
+  if (blocked.length > 0) {
     return (
-      <ConfirmDialog
-        open
-        title="지금은 탈퇴할 수 없어요"
-        body="공개 중인 프로그램이 있어요. PC 웹의 호스트 센터에서 먼저 비공개로 바꿔 주세요."
-        onClose={onClose}
-      />
+      <ConfirmDialog open title="지금은 탈퇴할 수 없어요" onClose={onClose}>
+        {blocked.map((blocker) => (
+          <AppText key={blocker} tone="muted">
+            {BLOCKERS[blocker]}
+          </AppText>
+        ))}
+        {blocked.includes('ACTIVE_BOOKING') && (
+          <Button
+            className="mt-2"
+            onPress={() => {
+              onClose();
+              router.dismissTo(BOOKINGS_PATH);
+            }}
+          >
+            내 예약 보기
+          </Button>
+        )}
+      </ConfirmDialog>
     );
   }
   return (
