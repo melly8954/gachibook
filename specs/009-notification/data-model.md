@@ -41,14 +41,15 @@
 | `SCHEDULE_ANNOUNCEMENT` | `CUSTOMER` | | |
 | `NO_SHOW_MARKED`, `NO_SHOW_WITHDRAWN` | `CUSTOMER` | | |
 | `HOST_APPLICATION_APPROVED`, `HOST_APPLICATION_REJECTED` | `CUSTOMER` | | |
+| `NOTICE`(010) | `CUSTOMER` | | |
 | `BOOKING_REQUESTED`, `BOOKING_AUTO_CONFIRMED` | `HOST` | | |
 | `BOOKING_CANCELLED_BY_GUEST`, `BOOKING_PEOPLE_REDUCED` | `HOST` | | |
 | `BOOKING_DUE_SOON` | `HOST` | 예 | `BOOKING_DUE_SOON:{예약 ID}` |
 | `NAME_CHANGE_APPROVED`, `NAME_CHANGE_REJECTED` | `HOST` | | |
 | `HOST_SUSPENDED`, `HOST_RELEASED` | `HOST` | | |
 | `PROGRAM_HIDDEN`, `PROGRAM_HIDING_RELEASED` | `HOST` | | |
+| `HOST_NOTICE`(010) | `HOST` | | |
 
-- 공지(010)의 종류는 그 spec이 더한다.
 - 문구와 연결 대상은 [contracts/messages.md](contracts/messages.md)에 있다.
 
 ## 3. 알림 받을 기기 `notification_device`

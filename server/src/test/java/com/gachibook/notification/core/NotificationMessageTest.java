@@ -87,7 +87,11 @@ class NotificationMessageTest {
                         "/host/programs/3"),
                 new Expected(NotificationMessage.programHidingReleased(3, "도자기 체험"),
                         NotificationKind.PROGRAM_HIDING_RELEASED, "도자기 체험 프로그램의 운영자 비공개가 해제됐어요.",
-                        "다시 공개하면 손님에게 보여요.", "/host/programs/3"));
+                        "다시 공개하면 손님에게 보여요.", "/host/programs/3"),
+                new Expected(NotificationMessage.notice(3, "서비스 점검 안내"), NotificationKind.NOTICE,
+                        "서비스 점검 안내 공지가 올라왔어요.", null, "/notices/3"),
+                new Expected(NotificationMessage.hostNotice(3, "정산 일정 안내"), NotificationKind.HOST_NOTICE,
+                        "정산 일정 안내 공지가 올라왔어요.", null, "/host/notices?open=3"));
     }
 
     @ParameterizedTest

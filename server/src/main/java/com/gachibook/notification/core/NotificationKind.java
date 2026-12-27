@@ -13,6 +13,7 @@ public enum NotificationKind {
     NO_SHOW_WITHDRAWN(Inbox.CUSTOMER, "노쇼 철회"),
     HOST_APPLICATION_APPROVED(Inbox.CUSTOMER, "입점 승인"),
     HOST_APPLICATION_REJECTED(Inbox.CUSTOMER, "입점 반려"),
+    NOTICE(Inbox.CUSTOMER, "공지사항"),
 
     BOOKING_REQUESTED(Inbox.HOST, "새 예약 신청"),
     BOOKING_AUTO_CONFIRMED(Inbox.HOST, "새 예약"),
@@ -24,7 +25,8 @@ public enum NotificationKind {
     HOST_SUSPENDED(Inbox.HOST, "활동 정지"),
     HOST_RELEASED(Inbox.HOST, "활동 정지 해제"),
     PROGRAM_HIDDEN(Inbox.HOST, "프로그램 비공개"),
-    PROGRAM_HIDING_RELEASED(Inbox.HOST, "프로그램 비공개 해제");
+    PROGRAM_HIDING_RELEASED(Inbox.HOST, "프로그램 비공개 해제"),
+    HOST_NOTICE(Inbox.HOST, "공지사항");
 
     private final Inbox inbox;
     private final String pushTitle;

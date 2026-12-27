@@ -27,6 +27,10 @@ class PushDeliveryRepository {
     record Ticket(long id, long deviceId, String ticketId, Instant createdAt) {
     }
 
+    // 많은 회원에게 한꺼번에 가므로, 예약 알림을 늦추지 않게 뒤로 미루는 종류 (009 quickstart 4장)
+    private static final List<String> LATER_KINDS =
+            List.of(NotificationKind.NOTICE.name(), NotificationKind.HOST_NOTICE.name());
+
     private final JdbcClient jdbc;
 
     PushDeliveryRepository(JdbcClient jdbc) {
@@ -36,8 +40,8 @@ class PushDeliveryRepository {
     List<Waiting> lockWaiting(int size) {
         return jdbc.sql("""
                 select id, member_id, inbox from notification where push_status = 'WAITING'
-                 order by id limit :size for update skip locked""")
-                .param("size", size).query(Waiting.class).list();
+                 order by kind in (:laterKinds), id limit :size for update skip locked""")
+                .param("laterKinds", LATER_KINDS).param("size", size).query(Waiting.class).list();
     }
 
     void markQueued(Collection<Long> notificationIds) {
@@ -63,7 +67,8 @@ class PushDeliveryRepository {
                   left join notification_device d on d.id = p.device_id
                  where p.status = 'PENDING' and p.next_attempt_at <= :now
                    and (d.id is null or (d.channel = 'APP') = :app)
-                 order by p.id limit :size for update of p skip locked""")
+                 order by n.kind in (:laterKinds), p.id limit :size for update of p skip locked""")
+                .param("laterKinds", LATER_KINDS)
                 .param("now", Timestamp.from(now)).param("app", route == PushRoute.APP).param("size", size)
                 .query(Due.class).list();
     }

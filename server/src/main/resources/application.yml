@@ -67,6 +67,9 @@ gachibook:
     # 올리는 사진 한 장의 최대 용량 (001 FR-021). 요청 전체의 한도도 이 값으로 계산한다.
     # 아래 두 값보다 작아야 한다: server.tomcat.max-swallow-size, web/next.config의 proxyClientMaxBodySize
     max-file-size: 10MB
+  notice:
+    # 게시 시각이 된 운영 안내의 알림. "지금 게시"도 이 작업이 보낸다 (010 research R9)
+    alert-cron: "0 * * * * *"
   # 시각은 한국 시각이다
   notification:
     # 10시에 서버가 꺼져 있었어도 보내도록 정오 전까지 되풀이. 이미 만든 것은 다시 만들지 않는다 (009 research R10)
