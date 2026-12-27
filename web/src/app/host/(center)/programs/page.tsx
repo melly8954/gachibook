@@ -21,11 +21,20 @@ import { useMyHost } from '@/components/host/HostCenter';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { EmptyState } from '@/components/list/EmptyState';
 import { PagedList, type PagedResult } from '@/components/list/PagedList';
+import { RowMenu } from '@/components/list/RowMenu';
 import { TruncatedText } from '@/components/list/TruncatedText';
-import { Button, ButtonLink } from '@/components/ui/Button';
+import { Switch } from '@/components/form/Switch';
+import { ButtonLink } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { useProcess } from '@/lib/api/useProcess';
-import { programApi, programPath, PROGRAMS_API, PROGRAMS_PATH, type ProgramDetail } from '@/lib/host/programs';
+import {
+  programApi,
+  programPath,
+  PROGRAMS_API,
+  PROGRAMS_PATH,
+  schedulesPath,
+  type ProgramDetail,
+} from '@/lib/host/programs';
 import { isInitialFilters, toApiQuery, type ListSpec } from '@/lib/list/listParams';
 import { toOptions } from '@/lib/list/toOptions';
 import { useListParams } from '@/lib/list/useListParams';
@@ -47,6 +56,22 @@ const DELETE_BLOCKED: Record<string, string> = {
 function deleteBlockedMessage({ code, details }: ApiClientError): string | null {
   const [reason] = (details as { reasons?: string[] } | null)?.reasons ?? [];
   return code === 'PROGRAM_DELETE_BLOCKED' ? (DELETE_BLOCKED[reason] ?? null) : null;
+}
+
+// 006 H-03: 작성 중은 채울 항목이 있을 수 있어 상세에서 공개하고, 운영자 비공개는 호스트가 바꿀 수 없음
+const isSwitchable = ({ status }: ProgramSummary) => status === 'PUBLIC' || status === 'PRIVATE';
+
+/** 공개 여부를 바꾸면 손님에게 어떻게 보이는지 */
+function visibilityResult({ status, categoryHidden, upcomingScheduleCount }: ProgramSummary): string {
+  if (status === 'PUBLIC') {
+    return '손님 화면에서 보이지 않게 돼요. 언제든 다시 공개할 수 있어요.';
+  }
+  if (categoryHidden) {
+    return '카테고리가 숨겨져 있어, 공개해도 손님에게 보이지 않아요.';
+  }
+  return upcomingScheduleCount === 0
+    ? '예약 가능한 일정이 없어요. 일정을 등록해야 손님이 목록과 검색에서 볼 수 있어요.'
+    : '손님 화면에 바로 보여요.';
 }
 
 /** H-03 프로그램 목록 (006 FR-005, FR-010, FR-011) */
@@ -83,9 +108,11 @@ function ProgramList() {
     placeholderData: keepPreviousData,
   });
   const [deleting, setDeleting] = useState<ProgramSummary | null>(null);
-  const { run, pending, conflict, reloadLatest } = useProcess<'copy' | 'delete'>({
+  const [switching, setSwitching] = useState<ProgramSummary | null>(null);
+  const { run, pending, conflict, reloadLatest } = useProcess<'copy' | 'delete' | 'visibility'>({
     reload: [PROGRAMS_API],
     statusLabels: STATUS_LABELS.program,
+    staleCodes: ['PROGRAM_OPERATOR_HIDDEN'],
   });
 
   const copy = async ({ id }: ProgramSummary) => {
@@ -101,6 +128,15 @@ function ProgramList() {
       toMessage: deleteBlockedMessage,
     });
     setDeleting(null);
+  };
+
+  const switchVisibility = async ({ id, version, status }: ProgramSummary) => {
+    if (status === 'PUBLIC') {
+      await run('visibility', `${programApi(id)}/unpublication`, '프로그램을 비공개로 바꿨어요.');
+    } else {
+      await run('visibility', `${programApi(id)}/publication`, '프로그램을 공개했어요.', { json: { version } });
+    }
+    setSwitching(null);
   };
 
   return (
@@ -139,10 +175,22 @@ function ProgramList() {
           {
             key: 'status',
             header: '상태',
-            render: ({ status, categoryHidden }) => (
+            render: (program) => (
               <span className="flex flex-col items-start">
-                <StatusBadge tone={PROGRAM_TONES[status]} label={STATUS_LABELS.program[status]} />
-                {categoryHidden && <span className="text-admin-caption text-text-muted">카테고리 숨김</span>}
+                {isSwitchable(program) ? (
+                  <span className="flex items-center gap-2">
+                    <Switch
+                      checked={program.status === 'PUBLIC'}
+                      label={`${program.title} 공개`}
+                      disabled={pending !== null || (suspended && program.status !== 'PUBLIC')}
+                      onChange={() => setSwitching(program)}
+                    />
+                    {STATUS_LABELS.program[program.status]}
+                  </span>
+                ) : (
+                  <StatusBadge tone={PROGRAM_TONES[program.status]} label={STATUS_LABELS.program[program.status]} />
+                )}
+                {program.categoryHidden && <span className="text-admin-caption text-text-muted">카테고리 숨김</span>}
               </span>
             ),
           },
@@ -178,14 +226,17 @@ function ProgramList() {
           {
             key: 'actions',
             header: '관리',
+            pinned: true,
             render: (program) => (
               <span className="flex gap-1.5">
-                <Button disabled={suspended || pending !== null} onClick={() => void copy(program)}>
-                  복제
-                </Button>
-                <Button disabled={pending !== null} onClick={() => setDeleting(program)}>
-                  삭제
-                </Button>
+                <ButtonLink href={schedulesPath(program.id)}>일정 관리</ButtonLink>
+                <RowMenu
+                  label={`${program.title} 더 보기`}
+                  items={[
+                    { label: '복제', disabled: suspended || pending !== null, onSelect: () => void copy(program) },
+                    { label: '삭제', disabled: pending !== null, onSelect: () => setDeleting(program) },
+                  ]}
+                />
               </span>
             ),
           },
@@ -198,6 +249,18 @@ function ProgramList() {
           )
         }
       />
+      <ConfirmDialog
+        open={switching !== null}
+        title={switching?.status === 'PUBLIC' ? '프로그램을 비공개로 바꿀까요?' : '프로그램을 공개할까요?'}
+        confirmLabel={switching?.status === 'PUBLIC' ? '비공개로 바꾸기' : '공개하기'}
+        confirmVariant="primary"
+        pending={pending === 'visibility'}
+        onConfirm={() => switching && void switchVisibility(switching)}
+        onClose={() => setSwitching(null)}
+      >
+        <p className="font-bold wrap-anywhere text-text">{switching?.title}</p>
+        <p>{switching && visibilityResult(switching)}</p>
+      </ConfirmDialog>
       <ConfirmDialog
         open={deleting !== null}
         title="프로그램을 삭제할까요?"

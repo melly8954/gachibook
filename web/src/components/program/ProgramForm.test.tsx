@@ -202,3 +202,10 @@ it('활성 예약이 있으면 장소와 소요 시간을 잠그고, 저장하�
     durationMinutes: 150,
   });
 });
+
+it('제목의 글자 수를 앞뒤 공백을 빼고 보인다', () => {
+  open({ title: '도자기' });
+  expect(screen.getByText('3 / 60자')).toBeTruthy();
+  fireEvent.change(field(/^제목/), { target: { value: ' 도자기 반 ' } });
+  expect(screen.getByText('5 / 60자')).toBeTruthy();
+});

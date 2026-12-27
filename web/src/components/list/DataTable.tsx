@@ -6,7 +6,12 @@ export type Column<T> =
   /** 이름, 제목, 사유처럼 길이가 정해지지 않은 글. 길면 줄인다 */
   | (ColumnBase & { text: (row: T) => string; href?: (row: T) => string })
   /** 번호, 일시, 금액, 연락처, 상태. 줄이지 않는다 */
-  | (ColumnBase & { render: (row: T, index: number) => React.ReactNode; align?: 'right' });
+  | (ColumnBase & {
+      render: (row: T, index: number) => React.ReactNode;
+      align?: 'right';
+      /** 표를 가로로 스크롤해도 오른쪽에 남는 열. 맨 끝 열에만 쓴다 */
+      pinned?: boolean;
+    });
 
 /** 여러 건 고르기 (ui-design 8장) */
 export type Selection<T> = {
@@ -30,7 +35,7 @@ type DataTableProps<T> = {
 };
 
 const ROW_CLASS =
-  'border-t border-divider has-[[data-row-link]]:cursor-pointer has-[[data-row-link]]:hover:bg-surface';
+  'group border-t border-divider has-[[data-row-link]]:cursor-pointer has-[[data-row-link]]:hover:bg-surface';
 
 /** 관리 화면의 표. 본문보다 넓으면 표만 가로로 스크롤한다 (ui-design 8장) */
 export function DataTable<T>({ caption, columns, rows, rowKey, selection }: DataTableProps<T>) {
@@ -46,7 +51,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey, selection }: Data
               </th>
             )}
             {columns.map((column) => (
-              <th key={column.key} scope="col" className={`h-11 px-4 text-admin-subtitle ${alignClass(column)}`}>
+              <th key={column.key} scope="col" className={`h-11 px-4 text-admin-subtitle ${alignClass(column)} ${isPinned(column) ? 'sticky right-0 border-l border-divider bg-surface' : ''}`}>
                 {column.header}
               </th>
             ))}
@@ -63,7 +68,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey, selection }: Data
                 </td>
               )}
               {columns.map((column) => (
-                <td key={column.key} className={`h-11 px-4 ${alignClass(column)}`}>
+                <td key={column.key} className={`h-11 px-4 ${alignClass(column)} ${isPinned(column) ? 'sticky right-0 border-l border-divider bg-card group-has-[[data-row-link]]:group-hover:bg-surface' : ''}`}>
                   <CellContent column={column} row={row} index={index} />
                 </td>
               ))}
@@ -151,5 +156,7 @@ export function CellContent<T>({ column, row, index }: { column: Column<T>; row:
     column.render(row, index)
   );
 }
+
+const isPinned = (column: object) => 'pinned' in column && column.pinned === true;
 
 export const alignClass = (column: object) => ('align' in column && column.align === 'right' ? 'text-right' : 'text-left');
