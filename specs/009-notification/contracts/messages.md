@@ -16,14 +16,14 @@
 | `BOOKING_EXPIRED` | 자동 거절(008) | 예약 거절 | {제목} 예약이 기한 안에 확정되지 않아 거절됐어요. | | `/bookings/{id}` |
 | `BOOKING_CANCELLED_BY_HOST` | 호스트의 예약 취소(008) | 예약 취소 | 호스트가 {제목} 예약을 취소했어요. | 사유 | `/bookings/{id}` |
 | `SCHEDULE_CANCELLED` | 일정 취소(006, 008) | 일정 취소 | {제목} {일시} 일정이 취소됐어요. | 사유 | `/bookings/{id}` |
-| `SESSION_REMINDER` | 예약 작업 | 내일 일정 안내 | 내일 {그 회차의 시각}에 {제목}이(가) 있어요. | 도로명주소와 상세 주소 | `/bookings/{id}` |
+| `SESSION_REMINDER` | 예약 작업 | 내일 일정 안내 | 내일 {그 회차의 일시}에 {제목}이(가) 있어요. | 도로명주소와 상세 주소 | `/bookings/{id}` |
 | `SCHEDULE_ANNOUNCEMENT` | 일정 안내 보내기 | 호스트 안내 | {제목}의 호스트가 안내를 보냈어요. | 안내 글 | `/bookings/{id}` |
 | `NO_SHOW_MARKED` | 노쇼 표시(008) | 노쇼 표시 | {제목} 예약이 노쇼로 표시됐어요. | | `/bookings/{id}` |
 | `NO_SHOW_WITHDRAWN` | 노쇼 철회(008) | 노쇼 철회 | {제목} 예약의 노쇼 표시가 철회됐어요. | | `/bookings/{id}` |
 | `HOST_APPLICATION_APPROVED` | 입점 승인(005) | 입점 승인 | 호스트 입점이 승인됐어요. | | `/me/host-application` |
 | `HOST_APPLICATION_REJECTED` | 입점 반려(005) | 입점 반려 | 호스트 입점 신청이 반려됐어요. | 사유 | `/me/host-application` |
 
-- 과정형의 `SESSION_REMINDER`는 제목 뒤에 몇 회차인지 붙인다(예: "내일 오후 2:00에 4주 도자기 정규반 2회차가 있어요.").
+- 과정형의 `SESSION_REMINDER`는 제목 뒤에 몇 회차인지 붙인다(예: "내일 12월 28일 (월) 오후 2:00에 4주 도자기 정규반 2회차가 있어요.").
 - 조사는 제목의 마지막 글자에 맞춘다. 한글이 아니면 "이(가)"로 쓴다.
 - 자동 확정된 예약은 신청 화면이 결과를 바로 보이므로 손님에게 알리지 않는다(FR-001).
 
