@@ -11,6 +11,7 @@ import com.gachibook.notification.core.NotificationRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Sort;
@@ -62,6 +63,13 @@ public class NotificationInbox {
     @Transactional(readOnly = true)
     public long countUnread(long memberId, Inbox inbox) {
         return notifications.countUnread(memberId, inbox, expiredUntil());
+    }
+
+    /** 화면에 바로 보낼 새 알림. 그 사이 지워졌으면 비어 있다 */
+    @Transactional(readOnly = true)
+    public Optional<ArrivedNotification> findArrived(long id) {
+        return notifications.findById(id).map(saved -> new ArrivedNotification(saved.getInbox(),
+                NotificationItem.of(saved), countUnread(saved.getMemberId(), saved.getInbox())));
     }
 
     /** 읽음으로 바꾸고 남은 안 읽은 수를 돌려줌. 이미 읽었어도 같다 */

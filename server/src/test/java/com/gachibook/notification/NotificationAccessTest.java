@@ -22,7 +22,8 @@ class NotificationAccessTest extends NotificationApiTestBase {
         return List.of(new Api("GET", NOTIFICATIONS, null), new Api("GET", NOTIFICATIONS + "/unread-count", null),
                 new Api("POST", NOTIFICATIONS + "/{id}/read", "{}"),
                 new Api("POST", NOTIFICATIONS + "/read-all", "{\"lastId\":{id}}"), new Api("GET", SETTINGS, null),
-                new Api("PUT", SETTINGS, "{\"sessionReminderPush\":false}"));
+                new Api("PUT", SETTINGS, "{\"sessionReminderPush\":false}"), new Api("GET", PUBLIC_KEY, null),
+                new Api("PUT", APP_DEVICE, "{\"token\":\"ExponentPushToken[a]\"}"));
     }
 
     private static List<Api> hostApis() {
@@ -59,6 +60,21 @@ class NotificationAccessTest extends NotificationApiTestBase {
         expectUntouched();
         setHostStatus(EMAIL, "SUSPENDED");
         expectOk(call(api, id, bearer(host)));
+    }
+
+    // 웹 로그인만 쓸 수 있어 앱으로 부르는 위의 목록과 나눔
+    @Test
+    void 브라우저_등록도_영역에_맞는_회원만_쓸_수_있다() throws Exception {
+        host();
+        newMember(GUEST);
+        expectError(registerBrowser(new Web(), BROWSER, endpoint("a")), 401, "UNAUTHENTICATED");
+        expectError(registerBrowser(new Web(), HOST_BROWSER, endpoint("a")), 401, "UNAUTHENTICATED");
+        Web guest = browser(GUEST, false);
+        expectOk(registerBrowser(guest, BROWSER, endpoint("a")));
+        expectError(registerBrowser(guest, HOST_BROWSER, endpoint("b")), 403, "FORBIDDEN");
+        assertThat(count("notification_device")).isEqualTo(1);
+        setHostStatus(EMAIL, "SUSPENDED");
+        expectOk(registerBrowser(browser(EMAIL, false), HOST_BROWSER, endpoint("b")));
     }
 
     @Test

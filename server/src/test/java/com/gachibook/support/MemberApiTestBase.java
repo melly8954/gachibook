@@ -71,7 +71,8 @@ public abstract class MemberApiTestBase extends HttpTestBase {
                 truncate member, member_session, password_reset, email_verification, mail_send_limit,
                          terms_consent, login_failure, host, host_review, host_name,
                          host_suspension, program, program_image, program_schedule, schedule_session, booking,
-                         booking_history, notification, notification_setting, banner, recommended_program""").update();
+                         booking_history, notification, notification_setting, notification_device, push_delivery,
+                         banner, recommended_program""").update();
         mails.clear();
     }
 

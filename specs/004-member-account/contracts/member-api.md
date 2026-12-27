@@ -29,13 +29,14 @@
 | `POST /api/auth/signup` | 아래 | 201, 로그인 응답 |
 | `POST /api/auth/login` | `email`, `password`, `remember` | 200, 로그인 응답 |
 | `POST /api/auth/withdrawal-cancellation` | `email`, `password`, `remember` | 200, 로그인 응답. 탈퇴를 철회하고 로그인한다 |
-| `POST /api/auth/refresh` | 앱만 `refreshToken` | 200, 로그인 응답. 유효하지 않으면 401 `UNAUTHENTICATED` |
+| `POST /api/auth/refresh` | 앱만 `refreshToken`. 선택 `background` | 200, 로그인 응답. 유효하지 않으면 401 `UNAUTHENTICATED` |
 | `POST /api/auth/logout` | 앱만 `refreshToken` | 200, `null`. 로그인하지 않았어도 성공이다 |
 | `POST /api/auth/password-resets` | `email` | 200, `resendAfterSeconds`. 가입 여부와 관계없이 같다 |
 | `POST /api/auth/password-resets/verify` | `token` | 200, `null`. 토큰을 쓰지 않는다 |
 | `POST /api/auth/password-resets/confirm` | `token`, `newPassword` | 200, `null`. 모든 기기가 로그아웃된다 |
 
 - 앱의 `remember`는 무시한다. 앱은 늘 유지한다.
+- 갱신의 `background`가 `true`면 새 토큰을 주되 로그인을 연장하지 않는다. 실시간 연결을 이어 갈 때만 쓴다(009 research R9).
 - 철회 API는 탈퇴 유예가 아닌 계정이면 로그인과 똑같이 처리한다. 다른 기기에서 먼저 철회한 경우다.
 
 가입 요청:

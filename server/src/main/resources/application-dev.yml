@@ -10,5 +10,10 @@ gachibook:
     type: juso
   mail:
     type: resend
+  push:
+    app:
+      type: expo
+    web:
+      type: webpush
   # 메일에 넣는 링크의 웹 주소
   web-base-url: ${WEB_BASE_URL}

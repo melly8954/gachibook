@@ -23,6 +23,12 @@ gachibook:
   mail:
     # 메일을 보내지 않고 서버 로그에 남김
     type: log
+  push:
+    # 푸시를 보내지 않고 알림 번호와 채널만 서버 로그에 남김. 실제로 보낼 때만 .env에서 expo, webpush로 변경
+    app:
+      type: log
+    web:
+      type: log
   # 메일에 넣는 링크의 웹 주소. 휴대폰에서 링크를 열 때는 PC의 IP로 변경
   web-base-url: ${WEB_BASE_URL:http://localhost:3000}
   storage:

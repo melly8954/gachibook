@@ -2017,6 +2017,22 @@
         "required" : [ "data", "error", "success" ],
         "type" : "object"
       },
+      "ApiResultWebPushKey" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/WebPushKey"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
       "ApiResultWithdrawalSchedule" : {
         "properties" : {
           "data" : {
@@ -2031,6 +2047,16 @@
           }
         },
         "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "AppDeviceForm" : {
+        "properties" : {
+          "token" : {
+            "description" : "Expo 푸시 토큰",
+            "type" : "string"
+          }
+        },
+        "required" : [ "token" ],
         "type" : "object"
       },
       "BannerForm" : {
@@ -2337,6 +2363,24 @@
           }
         },
         "required" : [ "cancelled", "firstSessionStartAt", "id", "sessionCount" ],
+        "type" : "object"
+      },
+      "BrowserSubscriptionForm" : {
+        "properties" : {
+          "auth" : {
+            "description" : "PushSubscription의 keys.auth",
+            "type" : "string"
+          },
+          "endpoint" : {
+            "description" : "PushSubscription의 endpoint",
+            "type" : "string"
+          },
+          "p256dh" : {
+            "description" : "PushSubscription의 keys.p256dh",
+            "type" : "string"
+          }
+        },
+        "required" : [ "auth", "endpoint", "p256dh" ],
         "type" : "object"
       },
       "BulkConfirmForm" : {
@@ -5449,6 +5493,10 @@
       },
       "RefreshTokenForm" : {
         "properties" : {
+          "background" : {
+            "description" : "실시간 연결을 이어 가는 갱신이면 true. 로그인을 연장하지 않는다",
+            "type" : "boolean"
+          },
           "refreshToken" : {
             "description" : "앱만 보낸다. 웹은 쿠키를 읽는다",
             "type" : "string"
@@ -5819,6 +5867,16 @@
           }
         },
         "required" : [ "height", "imageId", "url", "width" ],
+        "type" : "object"
+      },
+      "WebPushKey" : {
+        "properties" : {
+          "publicKey" : {
+            "description" : "브라우저가 구독할 때 쓰는 키. null이면 브라우저 알림을 쓸 수 없는 환경이다",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "publicKey" ],
         "type" : "object"
       },
       "WithdrawalSchedule" : {
@@ -10873,6 +10931,44 @@
         "tags" : [ "host-notice-controller" ]
       }
     },
+    "/api/host/notification-devices/browser" : {
+      "put" : {
+        "operationId" : "registerHostBrowserDevice",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BrowserSubscriptionForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultVoid"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "host-notification-device-controller" ]
+      }
+    },
     "/api/host/notification-settings" : {
       "get" : {
         "operationId" : "getHostNotificationSettings",
@@ -11018,6 +11114,34 @@
           }
         },
         "tags" : [ "host-notification-controller" ]
+      }
+    },
+    "/api/host/notifications/stream" : {
+      "get" : {
+        "operationId" : "streamHostNotifications",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/event-stream" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "connected, notification, closed 이벤트"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "notification-stream-controller" ]
       }
     },
     "/api/host/notifications/unread-count" : {
@@ -12284,6 +12408,82 @@
         "tags" : [ "notice-controller" ]
       }
     },
+    "/api/notification-devices/app" : {
+      "put" : {
+        "operationId" : "registerAppDevice",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AppDeviceForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultVoid"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "notification-device-controller" ]
+      }
+    },
+    "/api/notification-devices/browser" : {
+      "put" : {
+        "operationId" : "registerBrowserDevice",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BrowserSubscriptionForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultVoid"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "notification-device-controller" ]
+      }
+    },
     "/api/notifications" : {
       "get" : {
         "operationId" : "getNotifications",
@@ -12356,6 +12556,34 @@
           }
         },
         "tags" : [ "notification-controller" ]
+      }
+    },
+    "/api/notifications/stream" : {
+      "get" : {
+        "operationId" : "streamNotifications",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/event-stream" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "connected, notification, closed 이벤트"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "notification-stream-controller" ]
       }
     },
     "/api/notifications/unread-count" : {
@@ -12691,6 +12919,34 @@
           }
         },
         "tags" : [ "terms-controller" ]
+      }
+    },
+    "/api/web-push/public-key" : {
+      "get" : {
+        "operationId" : "getWebPushPublicKey",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultWebPushKey"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "notification-device-controller" ]
       }
     }
   }
