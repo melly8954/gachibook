@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { mockApi, mockHostLogin, ok } from './mockApi';
 
-const PROGRAMS = (['PUBLIC', 'PRIVATE', 'DRAFT', 'OPERATOR_HIDDEN'] as const).map((status, index) => ({
+const PROGRAMS = (['PUBLIC', 'DRAFT', 'OPERATOR_HIDDEN', 'PRIVATE'] as const).map((status, index) => ({
   id: index + 1,
   title: `도자기 클래스 ${index + 1} ${'흙으로 컵과 접시를 만드는 '.repeat(3)}`.trim(),
   coverImageUrl: null,
