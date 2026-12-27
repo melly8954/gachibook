@@ -43,6 +43,13 @@ public class Notice extends MutableEntity {
     // 작성 중이면 null
     private Instant publishAt;
 
+    // 게시 시각이 되면 알림을 보낼지. 게시되기 전 마지막 저장에서 정한다 (010 research R9)
+    @Column(nullable = false)
+    private boolean notifyDue;
+
+    // 알림 보낸 시각. NoticeRepository.markNotified만 바꾼다
+    private Instant notifiedAt;
+
     // 본문에 있는 사진의 번호. 사진 정리와 응답에 쓴다 (010 research R6)
     @ElementCollection
     @CollectionTable(name = "notice_image", joinColumns = @JoinColumn(name = "notice_id"))
@@ -66,6 +73,8 @@ public class Notice extends MutableEntity {
         this.audience = audience;
         this.pinned = pinned;
         this.operational = operational;
+        // 게시한 뒤에 끄면 보내지 않고, 다시 켜도 보내지 않음 (010 research R9)
+        this.notifyDue = notifyDue && operational;
         this.imageIds.retainAll(imageIds);
         this.imageIds.addAll(imageIds);
     }
@@ -74,6 +83,7 @@ public class Notice extends MutableEntity {
         requireUnpublished(now);
         this.status = NoticeStatus.DRAFT;
         this.publishAt = null;
+        this.notifyDue = false;
     }
 
     /** @param at 지금이면 바로 게시, 뒤이면 게시 예약 */
@@ -81,6 +91,7 @@ public class Notice extends MutableEntity {
         requireUnpublished(now);
         this.status = NoticeStatus.PUBLISHED;
         this.publishAt = at;
+        this.notifyDue = operational;
     }
 
     void hide(Instant now) {
@@ -101,6 +112,11 @@ public class Notice extends MutableEntity {
     boolean isUnpublished(Instant now) {
         NoticeDisplayStatus current = statusAt(now);
         return current == NoticeDisplayStatus.DRAFT || current == NoticeDisplayStatus.SCHEDULED;
+    }
+
+    /** 지금 알림을 보낼 공지인지 여부. 숨긴 동안은 아니다 (010 research R9) */
+    public boolean isAlertDue(Instant now) {
+        return notifyDue && statusAt(now) == NoticeDisplayStatus.PUBLISHED;
     }
 
     NoticeDisplayStatus statusAt(Instant now) {
@@ -135,6 +151,15 @@ public class Notice extends MutableEntity {
 
     public Instant getPublishAt() {
         return publishAt;
+    }
+
+    public boolean isNotifyDue() {
+        return notifyDue;
+    }
+
+    /** 알림을 보내지 않았으면 null */
+    public Instant getNotifiedAt() {
+        return notifiedAt;
     }
 
     public Set<Long> getImageIds() {

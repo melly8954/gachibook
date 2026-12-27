@@ -28,6 +28,8 @@
 | `notify_due` | `boolean`, 기본 `false` | 게시 시각이 되면 알림을 보낼지 |
 | `notified_at` | `timestamptz`, 없을 수 있음 | 알림 보낸 시각. 있으면 `notify_due`는 `false`다(DB 제약) |
 
+인덱스: (`publish_at`, `id`), `notify_due`인 행만.
+
 ### 상태
 
 게시 예약은 `PUBLISHED`이고 `publish_at`이 지금보다 뒤인 것이다(R3).

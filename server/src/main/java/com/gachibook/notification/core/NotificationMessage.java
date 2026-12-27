@@ -161,6 +161,22 @@ public record NotificationMessage(NotificationKind kind, String message, String 
         return toHostProfile(NotificationKind.HOST_RELEASED, "활동 정지가 해제됐어요.", null);
     }
 
+    /** 전체 대상 운영 안내 공지 (010 FR-003) */
+    public static NotificationMessage notice(long noticeId, String title) {
+        return new NotificationMessage(NotificationKind.NOTICE, noticeText(title), null, "/notices/" + noticeId, null,
+                null);
+    }
+
+    /** 호스트 대상 운영 안내 공지 (010 FR-003) */
+    public static NotificationMessage hostNotice(long noticeId, String title) {
+        return new NotificationMessage(NotificationKind.HOST_NOTICE, noticeText(title), null,
+                "/host/notices?open=" + noticeId, null, null);
+    }
+
+    private static String noticeText(String title) {
+        return "%s 공지가 올라왔어요.".formatted(title);
+    }
+
     private static NotificationMessage toGuest(NotificationKind kind, BookingInfo booking, String message,
             String detail) {
         return new NotificationMessage(kind, message, detail, guestPath(booking), booking.id(), null);

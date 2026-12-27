@@ -87,3 +87,15 @@ it.each([
   renderInHostCenter(<Page />);
   expect((await findSwitch()).disabled).toBe(disabled);
 });
+
+// 006 FR-011
+it.each([
+  ['PRIVATE', ['복제', '삭제']],
+  ['OPERATOR_HIDDEN', ['삭제']],
+])('%s 상태의 더 보기에는 %s만 있다', async (status, items) => {
+  stubServer(page({ ...PROGRAM, status }));
+  renderInHostCenter(<Page />);
+  const row = (await screen.findByRole('link', { name: '도자기 클래스' })).closest('tr')!;
+  const names = within(row).getAllByRole('button', { hidden: true }).map(({ textContent }) => textContent);
+  expect(names.filter((name) => name === '복제' || name === '삭제')).toEqual(items);
+});

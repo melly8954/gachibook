@@ -22,6 +22,7 @@
 | `NO_SHOW_WITHDRAWN` | 노쇼 철회(008) | 노쇼 철회 | {제목} 예약의 노쇼 표시가 철회됐어요. | | `/bookings/{id}` |
 | `HOST_APPLICATION_APPROVED` | 입점 승인(005) | 입점 승인 | 호스트 입점이 승인됐어요. | | `/me/host-application` |
 | `HOST_APPLICATION_REJECTED` | 입점 반려(005) | 입점 반려 | 호스트 입점 신청이 반려됐어요. | 사유 | `/me/host-application` |
+| `NOTICE` | 전체 대상 운영 안내의 게시(010) | 공지사항 | {공지 제목} 공지가 올라왔어요. | | `/notices/{id}` |
 
 - 과정형의 `SESSION_REMINDER`는 제목 뒤에 몇 회차인지 붙인다(예: "내일 12월 28일 (월) 오후 2:00에 4주 도자기 정규반 2회차가 있어요.").
 - 조사는 제목의 마지막 글자에 맞춘다. 한글이 아니면 "이(가)"로 쓴다.
@@ -40,5 +41,6 @@
 | `NAME_CHANGE_REJECTED` | 활동명 변경 반려(005) | 활동명 변경 반려 | 활동명 변경 요청이 반려됐어요. | 사유 | `/host/profile` |
 | `HOST_SUSPENDED` | 활동 정지(005) | 활동 정지 | 호스트 활동이 정지됐어요. | 사유 | `/host/profile` |
 | `HOST_RELEASED` | 정지 해제(005) | 활동 정지 해제 | 활동 정지가 해제됐어요. | | `/host/profile` |
+| `HOST_NOTICE` | 호스트 대상 운영 안내의 게시(010) | 공지사항 | {공지 제목} 공지가 올라왔어요. | | `/host/notices?open={id}` |
 
 - 부르는 곳은 008 [integration.md](../../008-booking/contracts/integration.md) 3장과 005 [host-api.md](../../005-host-onboarding/contracts/host-api.md) 5장의 서비스 메서드다. 여러 건 확정과 예약 작업은 한 건을 처리하는 메서드를 부르므로 따로 붙이지 않는다.

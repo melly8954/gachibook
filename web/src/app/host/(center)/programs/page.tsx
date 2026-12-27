@@ -233,7 +233,10 @@ function ProgramList() {
                 <RowMenu
                   label={`${program.title} 더 보기`}
                   items={[
-                    { label: '복제', disabled: suspended || pending !== null, onSelect: () => void copy(program) },
+                    // 006 FR-011: 운영자가 비공개한 프로그램은 복제할 수 없음
+                    ...(program.status === 'OPERATOR_HIDDEN'
+                      ? []
+                      : [{ label: '복제', disabled: suspended || pending !== null, onSelect: () => void copy(program) }]),
                     { label: '삭제', disabled: pending !== null, onSelect: () => setDeleting(program) },
                   ]}
                 />

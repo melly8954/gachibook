@@ -84,7 +84,11 @@ class NotificationMessageTest {
                 new Expected(NotificationMessage.hostSuspended("사정"), NotificationKind.HOST_SUSPENDED,
                         "호스트 활동이 정지됐어요.", "사정", "/host/profile"),
                 new Expected(NotificationMessage.hostReleased(), NotificationKind.HOST_RELEASED,
-                        "활동 정지가 해제됐어요.", null, "/host/profile"));
+                        "활동 정지가 해제됐어요.", null, "/host/profile"),
+                new Expected(NotificationMessage.notice(3, "서비스 점검 안내"), NotificationKind.NOTICE,
+                        "서비스 점검 안내 공지가 올라왔어요.", null, "/notices/3"),
+                new Expected(NotificationMessage.hostNotice(3, "정산 일정 안내"), NotificationKind.HOST_NOTICE,
+                        "정산 일정 안내 공지가 올라왔어요.", null, "/host/notices?open=3"));
     }
 
     @ParameterizedTest
