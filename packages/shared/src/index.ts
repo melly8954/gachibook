@@ -14,6 +14,7 @@ export { formatPhone } from './format/phone';
 export { formatPrice } from './format/price';
 export { formatPriceRange } from './format/priceRange';
 export { formatSessions } from './program/sessions';
+export { BANNER_INTERVAL_MS, bannerAt, bannerPath, bannerSlot, isBannerRatio, stepBanner } from './home/banner';
 export { categoryOrder } from './program/categoryOrder';
 export { formatDuration } from './program/duration';
 export { appliedConditions } from './program/appliedConditions';
@@ -38,7 +39,7 @@ export {
   RECENT_SEARCHES_KEY,
   removeRecentSearch,
 } from './program/recentSearches';
-export { BOOKING_REASON_LABELS, NOTICE_AUDIENCE_LABELS, PROGRAM_LABELS, STATUS_LABELS } from './status/labels';
+export { BANNER_LINK_LABELS, BOOKING_REASON_LABELS, NOTICE_AUDIENCE_LABELS, PROGRAM_LABELS, STATUS_LABELS } from './status/labels';
 export { IMAGE_RULES } from './image/rules';
 export { bodyImageIds, imageMarkdown } from './richText/bodyImageIds';
 export { parseRichText } from './richText/parseRichText';
