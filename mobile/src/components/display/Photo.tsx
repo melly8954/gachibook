@@ -3,16 +3,8 @@ import ImageIcon from 'lucide-react-native/icons/image';
 import { useState } from 'react';
 import { Image, View } from 'react-native';
 
+import { categoryBackground } from '@/components/category/CategoryIcon';
 import { useColors } from '@/lib/theme/useColors';
-
-const BACKGROUNDS = [
-  'bg-category-1',
-  'bg-category-2',
-  'bg-category-3',
-  'bg-category-4',
-  'bg-category-5',
-  'bg-category-6',
-];
 
 type PhotoProps = {
   src: string | null | undefined;
@@ -34,7 +26,7 @@ export function Photo({ src, alt, categoryOrder = 0, icon: Icon = ImageIcon, cla
         accessible
         accessibilityRole="image"
         accessibilityLabel={alt}
-        className={`items-center justify-center ${BACKGROUNDS[categoryOrder % BACKGROUNDS.length]} ${className}`}
+        className={`items-center justify-center ${categoryBackground(categoryOrder)} ${className}`}
       >
         <Icon color={colors.text} size={40} />
       </View>
