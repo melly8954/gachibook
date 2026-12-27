@@ -143,7 +143,8 @@ public class NoticeQuery {
         return hasStatus(NoticeDisplayStatus.PUBLISHED, now);
     }
 
-    private static BooleanExpression isVisibleToGuest(Instant now) {
+    /** 손님에게 보이는 조건. {@code QNotice.notice}의 조회에 붙인다 */
+    public static BooleanExpression isVisibleToGuest(Instant now) {
         return isPublished(now).and(notice.audience.eq(NoticeAudience.ALL));
     }
 

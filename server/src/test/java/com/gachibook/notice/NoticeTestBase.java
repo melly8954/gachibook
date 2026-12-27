@@ -57,7 +57,7 @@ abstract class NoticeTestBase extends ApiTestBase {
     // 다른 테스트가 사진을 지울 수 있게 남기지 않음
     @AfterEach
     void clearNotices() {
-        jdbc.execute("truncate notice, notice_image restart identity");
+        jdbc.execute("truncate notice, notice_image, banner restart identity");
     }
 
     /** 게시 중인 전체 공지 */

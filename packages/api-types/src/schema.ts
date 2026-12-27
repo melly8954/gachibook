@@ -132,6 +132,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/banners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminBanners"];
+        put?: never;
+        post: operations["createBanner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/banners/next-order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getNextBannerOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/banners/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminBanner"];
+        put: operations["updateBanner"];
+        post?: never;
+        delete: operations["deleteBanner"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/bookings": {
         parameters: {
             query?: never;
@@ -740,6 +788,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/program-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getProgramOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/programs": {
         parameters: {
             query?: never;
@@ -831,6 +895,54 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/recommended-programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getRecommendations"];
+        put?: never;
+        post: operations["createRecommendation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/recommended-programs/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["reorderRecommendations"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/recommended-programs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateRecommendation"];
+        post?: never;
+        delete: operations["deleteRecommendation"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1116,6 +1228,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getCategories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getHome"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1902,6 +2030,40 @@ export interface components {
             roadAddress: string;
             zipCode: string;
         };
+        AdminBanner: {
+            /** @description 이미지 설명 문구 */
+            altText: string;
+            /** Format: int32 */
+            displayOrder: number;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: int64 */
+            id: number;
+            image: components["schemas"]["UploadedImage"];
+            link: components["schemas"]["AdminBannerLink"];
+            /** Format: date-time */
+            startsAt: string;
+            /** @enum {string} */
+            status: "ENDED" | "UPCOMING" | "TARGET_HIDDEN" | "LIVE";
+            /**
+             * Format: int64
+             * @description 동시 수정 확인용
+             */
+            version: number;
+        };
+        AdminBannerLink: {
+            /**
+             * Format: int64
+             * @description 연결하지 않았거나 대상이 지워졌으면 null
+             */
+            id: number | null;
+            /** @description 연결하지 않았거나 대상이 지워졌으면 null */
+            name: string | null;
+            /** @enum {string} */
+            type: "NONE" | "PROGRAM" | "CATEGORY" | "NOTICE";
+            /** @description 대상이 지금 손님에게 보이는지 */
+            visible: boolean;
+        };
         AdminBookedProgram: {
             coverImageUrl: string | null;
             deleted: boolean;
@@ -2274,6 +2436,12 @@ export interface components {
             field: string;
             message: string;
         };
+        ApiResultAdminBanner: {
+            data: components["schemas"]["AdminBanner"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultAdminBookingDetail: {
             data: components["schemas"]["AdminBookingDetail"];
             error: null;
@@ -2382,6 +2550,12 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultHome: {
+            data: components["schemas"]["Home"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultHostApplicationView: {
             data: components["schemas"]["HostApplicationView"];
             error: null;
@@ -2472,6 +2646,12 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultNextBannerOrder: {
+            data: components["schemas"]["NextBannerOrder"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultOperatorDetail: {
             data: components["schemas"]["OperatorDetail"];
             error: null;
@@ -2486,6 +2666,12 @@ export interface components {
         };
         ApiResultPageResponseAddressItem: {
             data: components["schemas"]["PageResponseAddressItem"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultPageResponseAdminBanner: {
+            data: components["schemas"]["PageResponseAdminBanner"];
             error: null;
             /** @constant */
             success: true;
@@ -2604,6 +2790,12 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultProgramOptionList: {
+            data: components["schemas"]["ProgramOptionList"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultProgramRegionList: {
             data: components["schemas"]["ProgramRegionList"];
             error: null;
@@ -2636,6 +2828,18 @@ export interface components {
         };
         ApiResultPublicTerms: {
             data: components["schemas"]["PublicTerms"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultRecommendation: {
+            data: components["schemas"]["Recommendation"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultRecommendationList: {
+            data: components["schemas"]["RecommendationList"];
             error: null;
             /** @constant */
             success: true;
@@ -2675,6 +2879,29 @@ export interface components {
             error: null;
             /** @constant */
             success: true;
+        };
+        BannerForm: {
+            altText: string;
+            /** Format: int32 */
+            displayOrder: number;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: int64 */
+            imageId: number;
+            /**
+             * Format: int64
+             * @description 연결 대상의 번호. 연결하지 않거나, 대상이 지워진 배너를 그대로 둘 때는 null
+             */
+            linkId?: number | null;
+            /** @enum {string} */
+            linkType: "NONE" | "PROGRAM" | "CATEGORY" | "NOTICE";
+            /** Format: date-time */
+            startsAt: string;
+            /**
+             * Format: int64
+             * @description 화면에서 본 버전. 수정할 때만 쓰고 그때는 필요하다
+             */
+            version?: number | null;
         };
         BookedHost: {
             activityName: string;
@@ -2899,6 +3126,13 @@ export interface components {
             activityName: string;
             intro: string;
             profileImageUrl: string | null;
+        };
+        Home: {
+            banners: components["schemas"]["PublicBanner"][];
+            /** @description 추천 프로그램. 6개까지 */
+            recommendedPrograms: components["schemas"]["ProgramCard"][];
+            /** @description 곧 열리는 프로그램. 5개까지 */
+            upcomingPrograms: components["schemas"]["ProgramCard"][];
         };
         HostApplicationView: {
             /** @description PENDING과 REJECTED면 그 신청, RESIGNED면 보관한 프로필, 그 밖에는 null */
@@ -3409,6 +3643,10 @@ export interface components {
             /** @enum {string} */
             status: "PENDING" | "REJECTED";
         };
+        NextBannerOrder: {
+            /** Format: int32 */
+            displayOrder: number;
+        };
         NoticeForm: {
             /** @enum {string} */
             audience: "ALL" | "HOST";
@@ -3517,6 +3755,20 @@ export interface components {
         };
         PageResponseAddressItem: {
             items: components["schemas"]["AddressItem"][];
+            /**
+             * Format: int32
+             * @description 1부터 센다
+             */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PageResponseAdminBanner: {
+            items: components["schemas"]["AdminBanner"][];
             /**
              * Format: int32
              * @description 1부터 센다
@@ -3940,6 +4192,17 @@ export interface components {
             /** @description 호스트 센터에 그대로 보인다 */
             reason: string;
         };
+        ProgramOption: {
+            hostActivityName: string | null;
+            /** Format: int64 */
+            id: number;
+            title: string;
+            /** @description 손님이 지금 상세를 볼 수 있는지 */
+            visible: boolean;
+        };
+        ProgramOptionList: {
+            items: components["schemas"]["ProgramOption"][];
+        };
         ProgramPublicationForm: {
             /** Format: int64 */
             version: number;
@@ -4001,6 +4264,23 @@ export interface components {
             title: string;
             /** @enum {string} */
             type: "SINGLE" | "COURSE";
+        };
+        PublicBanner: {
+            /** @description 이미지 설명 문구 */
+            altText: string;
+            /** Format: int64 */
+            id: number;
+            imageUrl: string;
+            link: components["schemas"]["PublicBannerLink"];
+        };
+        PublicBannerLink: {
+            /**
+             * Format: int64
+             * @description NONE이면 null
+             */
+            id: number | null;
+            /** @enum {string} */
+            type: "NONE" | "PROGRAM" | "CATEGORY" | "NOTICE";
         };
         PublicCategory: {
             /** @enum {string} */
@@ -4078,6 +4358,48 @@ export interface components {
              * @description 화면이 받은 가장 최근 알림. 그 뒤에 온 알림은 바꾸지 않는다
              */
             lastId: number;
+        };
+        Recommendation: {
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: int64 */
+            id: number;
+            program: components["schemas"]["RecommendationProgram"];
+            /** Format: date-time */
+            startsAt: string;
+            /** @enum {string} */
+            status: "DELETED" | "OPERATOR_HIDDEN" | "PRIVATE" | "CATEGORY_HIDDEN" | "ENDED" | "UPCOMING" | "NO_SCHEDULE" | "OVER_LIMIT" | "LIVE";
+            /**
+             * Format: int64
+             * @description 동시 수정 확인용
+             */
+            version: number;
+        };
+        RecommendationCreateForm: {
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: int64 */
+            programId: number;
+            /** Format: date-time */
+            startsAt: string;
+        };
+        RecommendationList: {
+            items: components["schemas"]["Recommendation"][];
+        };
+        RecommendationProgram: {
+            /** @description 호스트의 개인정보를 지웠으면 null */
+            hostActivityName: string | null;
+            /** Format: int64 */
+            id: number;
+            title: string;
+        };
+        RecommendationUpdateForm: {
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: int64 */
+            version: number;
         };
         RefreshTokenForm: {
             /** @description 앱만 보낸다. 웹은 쿠키를 읽는다 */
@@ -4502,6 +4824,200 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultLoginStageResponse"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getAdminBanners: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                sort?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponseAdminBanner"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    createBanner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BannerForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminBanner"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getNextBannerOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultNextBannerOrder"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getAdminBanner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminBanner"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    updateBanner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BannerForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminBanner"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    deleteBanner: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultVoid"];
                 };
             };
             /** @description 실패 */
@@ -6106,6 +6622,37 @@ export interface operations {
             };
         };
     };
+    getProgramOptions: {
+        parameters: {
+            query?: {
+                keyword?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultProgramOptionList"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     getAdminPrograms: {
         parameters: {
             query?: {
@@ -6294,6 +6841,169 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultPageResponseScheduleDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getRecommendations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultRecommendationList"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    createRecommendation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecommendationCreateForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultRecommendation"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    reorderRecommendations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultRecommendationList"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    updateRecommendation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecommendationUpdateForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultRecommendationList"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    deleteRecommendation: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultVoid"];
                 };
             };
             /** @description 실패 */
@@ -7016,6 +7726,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultPublicCategoryList"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getHome: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultHome"];
                 };
             };
             /** @description 실패 */

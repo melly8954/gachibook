@@ -28,7 +28,8 @@ class TermsConsentServiceTest extends TermsTestBase {
     @BeforeEach
     void member() {
         jdbc.execute("""
-                truncate program, program_image, program_schedule, schedule_session, booking, booking_history""");
+                truncate program, program_image, program_schedule, schedule_session, booking, booking_history,
+                         banner, recommended_program""");
         jdbc.execute("delete from notification_setting");
         jdbc.execute("delete from member");
         jdbc.update("""

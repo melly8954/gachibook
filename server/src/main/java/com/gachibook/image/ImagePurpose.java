@@ -8,7 +8,7 @@ public enum ImagePurpose {
 
     PROFILE(PrincipalType.MEMBER, true),
     PROGRAM(PrincipalType.MEMBER, true),
-    BANNER(PrincipalType.OPERATOR, false),
+    BANNER(PrincipalType.OPERATOR, true),
     NOTICE(PrincipalType.OPERATOR, true);
 
     private final PrincipalType uploaderType;
