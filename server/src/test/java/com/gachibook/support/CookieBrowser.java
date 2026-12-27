@@ -40,11 +40,20 @@ public class CookieBrowser {
     }
 
     public HttpResponse<String> post(String path, String body) throws Exception {
+        return post(path, body, HttpResponse.BodyHandlers.ofString());
+    }
+
+    /** 파일로 답하는 API 호출 */
+    public HttpResponse<byte[]> postForFile(String path, String body) throws Exception {
+        return post(path, body, HttpResponse.BodyHandlers.ofByteArray());
+    }
+
+    private <T> HttpResponse<T> post(String path, String body, HttpResponse.BodyHandler<T> reader) throws Exception {
         // 웹처럼 처음에 CSRF 쿠키를 받아 둠
         if (csrf && !cookies.containsKey(CSRF_COOKIE)) {
             get("/api/categories");
         }
-        return call("POST", path, body);
+        return call("POST", path, body, reader);
     }
 
     public HttpResponse<String> put(String path, String body) throws Exception {
@@ -56,7 +65,12 @@ public class CookieBrowser {
     }
 
     private HttpResponse<String> call(String method, String path, String body) throws Exception {
-        HttpResponse<String> response = http.send(method, path, request -> {
+        return call(method, path, body, HttpResponse.BodyHandlers.ofString());
+    }
+
+    private <T> HttpResponse<T> call(String method, String path, String body, HttpResponse.BodyHandler<T> reader)
+            throws Exception {
+        HttpResponse<T> response = http.send(method, path, request -> {
             String cookie = cookies.values().stream().filter(c -> covers(c.getPath(), path))
                     .map(c -> c.getName() + "=" + c.getValue()).collect(Collectors.joining("; "));
             if (!cookie.isEmpty()) {
@@ -70,7 +84,7 @@ public class CookieBrowser {
                         .method(method, HttpRequest.BodyPublishers.ofString(body));
             }
             return request;
-        });
+        }, reader);
         response.headers().allValues("Set-Cookie").stream().flatMap(c -> HttpCookie.parse(c).stream())
                 .forEach(this::store);
         return response;

@@ -78,6 +78,17 @@ public class AdminBookingQuery {
         }
     }
 
+    /** 내려받을 행. 가리기 전의 값이고 탈퇴한 회원의 것은 null이다 */
+    record ExportRow(String bookingNumber, String programTitle, String hostActivityName, Instant firstSessionStartAt,
+            String guestName, String guestPhone, int people, BookingStatus status, Instant requestedAt) {
+
+        // 개인정보가 로그에 남지 않게 함 (012 FR-005)
+        @Override
+        public String toString() {
+            return "ExportRow[가림]";
+        }
+    }
+
     private final JPAQueryFactory queries;
     private final BookingDetailReader details;
     private final Clock clock;
@@ -108,6 +119,20 @@ public class AdminBookingQuery {
                         row.get(member.phone))).toList();
         Long total = withPeople(queries.select(booking.count())).where(where).fetchOne();
         return PageResponse.from(new PageImpl<>(items, pageable, total == null ? 0 : total));
+    }
+
+    /** 내려받을 예약. 순서는 목록의 처음 정렬이다 (011 FR-005) */
+    List<ExportRow> findForExport(Condition condition, int limit) {
+        return withPeople(queries.select(booking.bookingNumber, program.content.title, host.info.activityName,
+                programSchedule.firstStartAt, member.name, member.phone, booking.people, booking.status,
+                booking.requestedAt))
+                .where(where(condition)).orderBy(booking.requestedAt.desc(), booking.id.asc()).limit(limit)
+                .fetch().stream()
+                .map(row -> new ExportRow(row.get(booking.bookingNumber), row.get(program.content.title),
+                        row.get(host.info.activityName), row.get(programSchedule.firstStartAt), row.get(member.name),
+                        row.get(member.phone), row.get(booking.people), row.get(booking.status),
+                        row.get(booking.requestedAt)))
+                .toList();
     }
 
     /** 예약 상세 */

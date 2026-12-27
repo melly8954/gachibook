@@ -2124,6 +2124,15 @@
         },
         "type" : "object"
       },
+      "BookingExportForm" : {
+        "properties" : {
+          "reason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
+        "type" : "object"
+      },
       "BookingFilterOptions" : {
         "properties" : {
           "programs" : {
@@ -3415,6 +3424,15 @@
           }
         },
         "required" : [ "consentedAt", "type", "versionNo" ],
+        "type" : "object"
+      },
+      "MemberExportForm" : {
+        "properties" : {
+          "reason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
         "type" : "object"
       },
       "MemberLoginForm" : {
@@ -6446,6 +6464,210 @@
         "tags" : [ "admin-booking-controller" ]
       }
     },
+    "/api/admin/bookings/exports" : {
+      "post" : {
+        "operationId" : "exportAdminBookings",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "activityName",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "programTitle",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "REQUESTED", "CONFIRMED", "REJECTED", "CANCELLED_BY_GUEST", "CANCELLED_BY_HOST", "COMPLETED", "NO_SHOW" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "dateBasis",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "FIRST_SESSION", "REQUESTED" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "bookingNumber",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "guestName",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "guestPhone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-booking-controller" ]
+      }
+    },
+    "/api/admin/bookings/original-exports" : {
+      "post" : {
+        "operationId" : "exportOriginalAdminBookings",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "activityName",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "programTitle",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "REQUESTED", "CONFIRMED", "REJECTED", "CANCELLED_BY_GUEST", "CANCELLED_BY_HOST", "COMPLETED", "NO_SHOW" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "dateBasis",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "FIRST_SESSION", "REQUESTED" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "bookingNumber",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "guestName",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "guestPhone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookingExportForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-booking-controller" ]
+      }
+    },
     "/api/admin/bookings/{id}" : {
       "get" : {
         "operationId" : "getAdminBooking",
@@ -7370,6 +7592,166 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResultPageResponseAdminMemberItem"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-member-controller" ]
+      }
+    },
+    "/api/admin/members/exports" : {
+      "post" : {
+        "operationId" : "exportMembers",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "name",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "email",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "joinedFrom",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "joinedTo",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "host",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "ACTIVE", "WITHDRAWING" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-member-controller" ]
+      }
+    },
+    "/api/admin/members/original-exports" : {
+      "post" : {
+        "operationId" : "exportOriginalMembers",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "name",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "email",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "joinedFrom",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "joinedTo",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "host",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "ACTIVE", "WITHDRAWING" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MemberExportForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
                 }
               }
             },

@@ -20,6 +20,7 @@ import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -54,6 +55,17 @@ public class AdminMemberQuery {
         }
     }
 
+    /** 내려받을 행. 가리기 전의 값이다 */
+    record ExportRow(String name, String email, String phone, Instant joinedAt, boolean host,
+            AdminMemberStatus status, Instant deletionScheduledAt) {
+
+        // 개인정보가 로그에 남지 않게 함 (012 FR-005)
+        @Override
+        public String toString() {
+            return "ExportRow[가림]";
+        }
+    }
+
     private final JPAQueryFactory queries;
     private final HostApplicationService applications;
     private final Clock clock;
@@ -78,6 +90,19 @@ public class AdminMemberQuery {
                 .map(row -> AdminMemberItem.of(row.get(member), isHost(row.get(host.status)))).toList();
         Long total = queries.select(member.count()).from(member).where(where).fetchOne();
         return PageResponse.from(new PageImpl<>(items, pageable, total == null ? 0 : total));
+    }
+
+    /** 내려받을 회원. 순서는 목록의 처음 정렬이다 (011 FR-005) */
+    List<ExportRow> findForExport(Condition condition, int limit) {
+        return queries.select(member.name, member.email, member.phone, member.createdAt, host.status, member.status,
+                        member.deletionScheduledAt)
+                .from(member).leftJoin(host).on(host.memberId.eq(member.id)).where(where(condition))
+                .orderBy(member.name.asc(), member.id.asc()).limit(limit)
+                .fetch().stream()
+                .map(row -> new ExportRow(row.get(member.name), row.get(member.email), row.get(member.phone),
+                        row.get(member.createdAt), isHost(row.get(host.status)),
+                        AdminMemberStatus.of(row.get(member.status)), row.get(member.deletionScheduledAt)))
+                .toList();
     }
 
     /** 회원 상세 */
