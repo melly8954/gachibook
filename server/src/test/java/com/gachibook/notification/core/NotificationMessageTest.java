@@ -81,7 +81,13 @@ class NotificationMessageTest {
                 new Expected(NotificationMessage.hostSuspended("사정"), NotificationKind.HOST_SUSPENDED,
                         "호스트 활동이 정지됐어요.", "사정", "/host/profile"),
                 new Expected(NotificationMessage.hostReleased(), NotificationKind.HOST_RELEASED,
-                        "활동 정지가 해제됐어요.", null, "/host/profile"));
+                        "활동 정지가 해제됐어요.", null, "/host/profile"),
+                new Expected(NotificationMessage.programHidden(3, "도자기 체험", "사정"),
+                        NotificationKind.PROGRAM_HIDDEN, "운영자가 도자기 체험 프로그램을 비공개했어요.", "사정",
+                        "/host/programs/3"),
+                new Expected(NotificationMessage.programHidingReleased(3, "도자기 체험"),
+                        NotificationKind.PROGRAM_HIDING_RELEASED, "도자기 체험 프로그램의 운영자 비공개가 해제됐어요.",
+                        "다시 공개하면 손님에게 보여요.", "/host/programs/3"));
     }
 
     @ParameterizedTest
