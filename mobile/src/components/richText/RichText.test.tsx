@@ -37,3 +37,28 @@ it('허용한 주소만 링크로 연다', async () => {
   await fireEvent.press(screen.getByText(/위험/));
   expect(openURL).toHaveBeenCalledTimes(1);
 });
+
+describe('본문 이미지 (010 research R6)', () => {
+  const PHOTO = { imageId: 12, url: 'http://files.example/12.jpg', width: 800, height: 400 };
+
+  it('목록에 있는 사진을 원래 비율로 그리고 설명을 읽어 준다', async () => {
+    await render(<RichText markdown={'앞 ![시간표](image:12) 뒤\n\n![없음](image:99)'} images={[PHOTO]} />);
+    const image = screen.getByRole('image', { name: '시간표' });
+    expect(image.props.source).toEqual({ uri: PHOTO.url });
+    expect(screen.getAllByRole('image')).toHaveLength(1);
+    expect(screen.getByText('앞')).toBeTruthy();
+    expect(screen.getByText('뒤')).toBeTruthy();
+  });
+
+  it('설명이 없으면 꾸밈 이미지라 읽지 않는다', async () => {
+    await render(<RichText markdown="![](image:12)" images={[PHOTO]} />);
+    expect(screen.queryByRole('image')).toBeNull();
+    expect(screen.getByRole('image', { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it('사진 목록이 없는 약관은 전처럼 이미지를 보이지 않는다', async () => {
+    await render(<RichText markdown={'본문\n\n![시간표](image:12)'} />);
+    expect(screen.getByText('본문')).toBeTruthy();
+    expect(screen.queryByRole('image', { includeHiddenElements: true })).toBeNull();
+  });
+});

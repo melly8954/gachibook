@@ -186,15 +186,15 @@ description: "010 손님 첫 화면·공지 구현 작업 목록"
 
 ### Tests for 단위 E (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T059 [P] [US1] 앱 홈 테스트 `mobile/src/components/home/HomeScreen.test.tsx`: T048, T049와 같은 행의 앱 부분. 움직임 줄이기나 화면 읽기 도구를 쓰면 멈춘 상태로 시작하고, 다른 화면이나 백그라운드에서는 넘어가지 않는다(spec C-01, R11)
-- [ ] T060 [P] [US1] `mobile/src/components/richText/RichText.test.tsx`에 이미지 블록과 약관의 결과가 그대로인지를 더한다(R6)
+- [X] T059 [P] [US1] 앱 홈 테스트 `mobile/src/components/home/HomeScreen.test.tsx`: T048, T049와 같은 행의 앱 부분. 움직임 줄이기나 화면 읽기 도구를 쓰면 멈춘 상태로 시작하고, 다른 화면이나 백그라운드에서는 넘어가지 않는다(spec C-01, R11)
+- [X] T060 [P] [US1] `mobile/src/components/richText/RichText.test.tsx`에 이미지 블록과 약관의 결과가 그대로인지를 더한다(R6)
 
 ### Implementation for 단위 E
 
-- [ ] T061 [US1] `mobile/src/components/richText/RichText.tsx`가 사진 목록을 받아 이미지 블록을 그린다(T060)
-- [ ] T062 [US1] C-12 `mobile/src/app/notices/index.tsx`, C-13 `mobile/src/app/notices/[id].tsx`와 `mobile/src/app/settings.tsx`의 "공지사항" 줄. 내용은 빈 목록과 검색 결과 없음의 안내까지 웹과 같고 다시 보일 때 새로 읽는다. 화면 참고: ui-design 6·8장, 시안 C-12·C-13(T061)
-- [ ] T063 [P] [US1] `mobile/src/components/program/ProgramCard.tsx`에 T056과 같은 두 모양을 더한다. 화면 참고: ui-design 8장 "카드"
-- [ ] T064 [US1] C-01 `mobile/src/app/(tabs)/index.tsx`, `mobile/src/components/home/HomeScreen.tsx`, `BannerCarousel.tsx`, `CategoryGrid.tsx`: 계산과 경로는 `packages/shared/src/home/banner.ts`를 쓴다. 배너의 규칙은 T057과 같고, 한 장의 폭은 화면이 아니라 배너 칸의 실제 폭이며, 움직임 줄이기와 복제본에서 원래 자리로 옮길 때는 `scrollTo`에 `animated: false`를 준다. 복제본은 `importantForAccessibility="no-hide-descendants"`와 `focusable={false}`로 막는다. `useRefetchOnFocus`로 다시 부른다. 홈의 TODO를 지운다. 화면 참고: ui-design 6·8장, 시안 C-01·C-01d(차이는 contracts/screens.md 3장)(T059, T062, T063)
+- [X] T061 [US1] `mobile/src/components/richText/RichText.tsx`가 사진 목록을 받아 이미지 블록을 그린다(T060)
+- [X] T062 [US1] C-12 `mobile/src/app/notices/index.tsx`, C-13 `mobile/src/app/notices/[id].tsx`와 `mobile/src/app/settings.tsx`의 "공지사항" 줄. 내용은 빈 목록과 검색 결과 없음의 안내까지 웹과 같고 다시 보일 때 새로 읽는다. 화면 참고: ui-design 6·8장, 시안 C-12·C-13(T061)
+- [X] T063 [P] [US1] `mobile/src/components/program/ProgramCard.tsx`에 T056과 같은 두 모양을 더한다. 화면 참고: ui-design 8장 "카드"
+- [X] T064 [US1] C-01 `mobile/src/app/(tabs)/index.tsx`, `mobile/src/components/home/HomeScreen.tsx`, `BannerCarousel.tsx`, `CategoryGrid.tsx`: 계산과 경로는 `packages/shared/src/home/banner.ts`를 쓴다. 배너의 규칙은 T057과 같고, 한 장의 폭은 화면이 아니라 배너 칸의 실제 폭이며, 움직임 줄이기와 복제본에서 원래 자리로 옮길 때는 `scrollTo`에 `animated: false`를 준다. 복제본은 `importantForAccessibility="no-hide-descendants"`와 `focusable={false}`로 막는다. `useRefetchOnFocus`로 다시 부른다. 홈의 TODO를 지운다. 화면 참고: ui-design 6·8장, 시안 C-01·C-01d(차이는 contracts/screens.md 3장)(T059, T062, T063)
 - [ ] T065 [US1] Android 실기기로 quickstart 3장의 "앱의 홈과 공지"와 배너를 손으로 미는 행을 확인하고 결과를 PR에 적는다. 다르면 `mobile/src/components/home/`을 고친다(SC-001)(T064)
 
 **Checkpoint**: T059, T060이 통과한다. 앱의 C-01, C-12, C-13을 라이트·다크로 문서, 시안과 비교했다.
