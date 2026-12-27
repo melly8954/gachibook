@@ -8,9 +8,13 @@ import com.gachibook.member.account.MemberRepository;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /** 회원 로그인 기록의 시작, 확인, 종료 (004 research R1) */
@@ -53,26 +57,57 @@ public class MemberSessionService {
         return new Login(member.getId(), session.getId(), kind, token);
     }
 
-    /** 갱신 토큰으로 로그인 확인. 유효하지 않으면 401 예외를 던진다 */
-    Login refresh(String refreshToken) {
+    /**
+     * 갱신 토큰으로 로그인 확인. 유효하지 않으면 401 예외를 던진다
+     *
+     * @param background 화면을 쓰지 않고 연결만 이어 가는 갱신이면 true. 사용 시각을 남기지 않아 로그인이 연장되지 않는다 (009 research R9)
+     */
+    Login refresh(String refreshToken, boolean background) {
         return Optional.ofNullable(refreshToken)
                 .flatMap(token -> sessions.findByRefreshTokenHash(SecretTokens.hash(token)))
-                .filter(this::use)
+                .filter(session -> background ? isValid(session) : use(session))
                 .map(session -> new Login(session.getMemberId(), session.getId(), session.getKind(), refreshToken))
                 .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHENTICATED));
     }
 
-    /** 접근 토큰이 가리키는 로그인 확인 */
-    public boolean authenticate(UUID sessionId, long memberId) {
-        return sessions.findById(sessionId).filter(session -> session.getMemberId() == memberId).filter(this::use)
+    /**
+     * 접근 토큰이 가리키는 로그인 확인
+     *
+     * @param background 사용 시각을 남기지 않을 요청이면 true
+     */
+    public boolean authenticate(UUID sessionId, long memberId, boolean background) {
+        return sessions.findById(sessionId).filter(session -> session.getMemberId() == memberId)
+                .filter(session -> background ? isValid(session) : use(session)).isPresent();
+    }
+
+    /** 아직 유효한 로그인과 그 회원의 번호. 사용 시각은 남기지 않는다 (009 research R5, R9) */
+    @Transactional(readOnly = true)
+    public Map<UUID, Long> findValid(Collection<UUID> sessionIds) {
+        if (sessionIds.isEmpty()) {
+            return Map.of();
+        }
+        Instant now = clock.instant();
+        return sessions.findWithMembers(sessionIds).stream()
+                .filter(owner -> owner.session().isValid(owner.member(), now))
+                .collect(Collectors.toMap(owner -> owner.session().getId(), owner -> owner.member().getId()));
+    }
+
+    /** 로그인 기록을 잠그고 종류를 읽기. 그 사이 끝났으면 401 예외를 던진다 */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public SessionKind lock(UUID sessionId) {
+        return sessions.findByIdForUpdate(sessionId).map(MemberSession::getKind)
+                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHENTICATED));
+    }
+
+    private boolean isValid(MemberSession session) {
+        return members.findById(session.getMemberId()).filter(member -> session.isValid(member, clock.instant()))
                 .isPresent();
     }
 
     // 유효하면 사용 시각을 남김
     private boolean use(MemberSession session) {
+        boolean valid = isValid(session);
         Instant now = clock.instant();
-        boolean valid = members.findById(session.getMemberId()).filter(member -> session.isValid(member, now))
-                .isPresent();
         if (valid && !now.isBefore(session.getLastUsedAt().plus(USE_RECORD_INTERVAL))) {
             sessions.recordUse(session.getId(), now);
         }

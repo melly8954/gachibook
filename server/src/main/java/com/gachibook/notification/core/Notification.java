@@ -49,6 +49,14 @@ public class Notification extends RecordEntity {
         return now.minus(KEEP);
     }
 
+    public long getMemberId() {
+        return memberId;
+    }
+
+    public Inbox getInbox() {
+        return inbox;
+    }
+
     public NotificationKind getKind() {
         return kind;
     }

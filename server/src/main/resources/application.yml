@@ -71,6 +71,22 @@ gachibook:
     due-soon-cron: "0 */10 * * * *"
     # 90일이 지난 알림의 삭제. 화면에는 그 전부터 보이지 않는다 (009 research R11)
     cleanup-cron: "0 30 4 * * *"
+    # 앱 푸시가 기기까지 갔는지 확인. 접수하고 15분이 지난 것만 묻는다 (009 research R7)
+    push-receipt-cron: "0 */5 * * * *"
+  push:
+    # 보내는 방법(type)은 환경마다 정한다. 기본값을 두면 운영에서 푸시가 나가지 않아도 알 수 없다 (009 research R7)
+    app:
+      expo-access-token: ${EXPO_ACCESS_TOKEN:}
+    web:
+      vapid-public-key: ${VAPID_PUBLIC_KEY:}
+      vapid-private-key: ${VAPID_PRIVATE_KEY:}
+      vapid-subject: ${VAPID_SUBJECT:}
+      # 구독 주소는 사용자가 보내는 값이라 브라우저의 푸시 서버일 때만 요청을 보냄 (009 research R8)
+      allowed-hosts:
+        - fcm.googleapis.com
+        - "*.push.apple.com"
+        - "*.notify.windows.com"
+        - updates.push.services.mozilla.com
   security:
     csrf:
       # 회원과 운영자 로그인이 함께 쓰는 이름 (002 research R3)

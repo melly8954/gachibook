@@ -2,6 +2,7 @@ package com.gachibook.support;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -38,6 +39,12 @@ public abstract class HttpTestBase extends IntegrationTestBase {
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
                 .method(method, HttpRequest.BodyPublishers.noBody());
         return CLIENT.send(customizer.apply(request).build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    /** 끝나지 않는 응답을 받는 요청. 응답 머리말이 오면 돌아온다 */
+    protected HttpResponse<InputStream> open(String path, UnaryOperator<HttpRequest.Builder> login) throws Exception {
+        return CLIENT.send(login.apply(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))).build(),
+                HttpResponse.BodyHandlers.ofInputStream());
     }
 
     protected HttpResponse<String> sendJson(String method, String path, UnaryOperator<HttpRequest.Builder> login,

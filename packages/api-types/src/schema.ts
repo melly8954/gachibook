@@ -1444,6 +1444,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/host/notification-devices/browser": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["registerHostBrowserDevice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/host/notification-settings": {
         parameters: {
             query?: never;
@@ -1486,6 +1502,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["readAllHostNotifications"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/notifications/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["streamHostNotifications"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1812,6 +1844,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/notification-devices/app": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["registerAppDevice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notification-devices/browser": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["registerBrowserDevice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/notifications": {
         parameters: {
             query?: never;
@@ -1838,6 +1902,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["readAllNotifications"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["streamNotifications"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1948,6 +2028,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getTerms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/web-push/public-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getWebPushPublicKey"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2810,11 +2906,21 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultWebPushKey: {
+            data: components["schemas"]["WebPushKey"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultWithdrawalSchedule: {
             data: components["schemas"]["WithdrawalSchedule"];
             error: null;
             /** @constant */
             success: true;
+        };
+        AppDeviceForm: {
+            /** @description Expo 푸시 토큰 */
+            token: string;
         };
         BannerForm: {
             altText: string;
@@ -2950,6 +3056,14 @@ export interface components {
             id: number;
             /** Format: int32 */
             sessionCount: number;
+        };
+        BrowserSubscriptionForm: {
+            /** @description PushSubscription의 keys.auth */
+            auth: string;
+            /** @description PushSubscription의 endpoint */
+            endpoint: string;
+            /** @description PushSubscription의 keys.p256dh */
+            p256dh: string;
         };
         BulkConfirmForm: {
             /** @description 겹친 ID는 하나로 본다 */
@@ -4332,6 +4446,8 @@ export interface components {
             version: number;
         };
         RefreshTokenForm: {
+            /** @description 실시간 연결을 이어 가는 갱신이면 true. 로그인을 연장하지 않는다 */
+            background?: boolean;
             /** @description 앱만 보낸다. 웹은 쿠키를 읽는다 */
             refreshToken?: string;
         };
@@ -4502,6 +4618,10 @@ export interface components {
              * @description 방향을 반영한 뒤의 가로 픽셀
              */
             width: number;
+        };
+        WebPushKey: {
+            /** @description 브라우저가 구독할 때 쓰는 키. null이면 브라우저 알림을 쓸 수 없는 환경이다 */
+            publicKey: string | null;
         };
         WithdrawalSchedule: {
             /**
@@ -8060,6 +8180,39 @@ export interface operations {
             };
         };
     };
+    registerHostBrowserDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrowserSubscriptionForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultVoid"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     getHostNotificationSettings: {
         parameters: {
             query?: never;
@@ -8174,6 +8327,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultUnreadCount"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    streamHostNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description connected, notification, closed 이벤트 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
                 };
             };
             /** @description 실패 */
@@ -9217,6 +9399,72 @@ export interface operations {
             };
         };
     };
+    registerAppDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppDeviceForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultVoid"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    registerBrowserDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrowserSubscriptionForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultVoid"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     getNotifications: {
         parameters: {
             query?: {
@@ -9268,6 +9516,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultUnreadCount"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    streamNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description connected, notification, closed 이벤트 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
                 };
             };
             /** @description 실패 */
@@ -9497,6 +9774,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultPublicTerms"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getWebPushPublicKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultWebPushKey"];
                 };
             };
             /** @description 실패 */

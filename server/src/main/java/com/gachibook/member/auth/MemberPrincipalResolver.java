@@ -6,6 +6,7 @@ import com.gachibook.common.security.PrincipalType;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
@@ -15,6 +16,11 @@ import org.springframework.web.util.WebUtils;
 @Component
 public class MemberPrincipalResolver implements PrincipalResolver {
 
+    /** 새 알림을 바로 받는 연결. 열어 두기만 해도 로그인이 연장되지 않게 사용 시각을 적지 않는다 (009 FR-006, research R9) */
+    public static final String CUSTOMER_STREAM = "/api/notifications/stream";
+    public static final String HOST_STREAM = "/api/host/notifications/stream";
+
+    private static final Set<String> BACKGROUND_PATHS = Set.of(CUSTOMER_STREAM, HOST_STREAM);
     private static final String SESSION_ID = MemberPrincipalResolver.class.getName() + ".SESSION_ID";
     private static final String BEARER = "Bearer ";
 
@@ -44,8 +50,9 @@ public class MemberPrincipalResolver implements PrincipalResolver {
     }
 
     private Optional<ResolvedToken> resolve(HttpServletRequest request, String token, Source source) {
+        boolean background = BACKGROUND_PATHS.contains(request.getServletPath());
         return tokens.read(token, PrincipalType.MEMBER)
-                .filter(read -> sessions.authenticate(read.sessionId(), read.principalId()))
+                .filter(read -> sessions.authenticate(read.sessionId(), read.principalId(), background))
                 .map(read -> {
                     request.setAttribute(SESSION_ID, read.sessionId());
                     return new ResolvedToken(PrincipalType.MEMBER, read.principalId(), source);

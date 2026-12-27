@@ -109,25 +109,25 @@ description: "009 알림 구현 작업 목록"
 
 **구현 브랜치**: `feat/spec-009-server-push` (Phase 5~6을 함께)
 
-- [ ] T023 푸시 설정을 더한다: `server/build.gradle`에 `zerodep-web-push-java` 2.1.5, `server/src/main/resources/application.yml`에 `VAPID_*`, `EXPO_ACCESS_TOKEN`과 허용하는 구독 주소 목록(research R8), `application-local.yml`에 `gachibook.push.app.type: log`와 `web.type: log`, `application-dev.yml`과 `application-prod.yml`에 `expo`와 `webpush`. 개발 PC에서 실제 발송을 켜 두었어도 e2e가 푸시를 보내지 않게 `server/src/e2e/java/com/gachibook/e2e/E2eServer.java`에서 두 `type`을 `log`로 고정한다. `type`의 기본값은 두지 않는다. `.env.example`에 quickstart 1장의 서버 변수를 설명과 함께 더한다
-- [ ] T024 마이그레이션 `server/src/main/resources/db/migration/V<다음>__notification_push.sql`: data-model 3·4장의 `notification_device`(`session_id`는 `on delete cascade`, `address` `varchar(1000)` "겹칠 수 없다", (`session_id`, `channel`)은 하나), `push_delivery`("`device_id`는 외래 키를 두지 않는다", (`notification_id`, `device_id`)는 겹칠 수 없다). `{test}support/MemberApiTestBase.java`의 `truncate` 목록에 두 테이블을 더한다
-- [ ] T025 테스트 기반 `{test}support/FakePushServer.java`: 받은 요청을 모으고, 상태 코드와 지연을 정할 수 있는 JDK `HttpServer`. 앱 푸시와 브라우저 푸시가 함께 쓴다. 서버 기반 테스트에는 `FakeMailSender`처럼 `{test}support/FakePushSender.java`를 빈으로 둔다
+- [X] T023 푸시 설정을 더한다: `server/build.gradle`에 `zerodep-web-push-java` 2.1.5, `server/src/main/resources/application.yml`에 `VAPID_*`, `EXPO_ACCESS_TOKEN`과 허용하는 구독 주소 목록(research R8), `application-local.yml`에 `gachibook.push.app.type: log`와 `web.type: log`, `application-dev.yml`과 `application-prod.yml`에 `expo`와 `webpush`. 개발 PC에서 실제 발송을 켜 두었어도 e2e가 푸시를 보내지 않게 `server/src/e2e/java/com/gachibook/e2e/E2eServer.java`에서 두 `type`을 `log`로 고정한다. `type`의 기본값은 두지 않는다. `.env.example`에 quickstart 1장의 서버 변수를 설명과 함께 더한다
+- [X] T024 마이그레이션 `server/src/main/resources/db/migration/V<다음>__notification_push.sql`: data-model 3·4장의 `notification_device`(`session_id`는 `on delete cascade`, `address` `varchar(1000)` "겹칠 수 없다", (`session_id`, `channel`)은 하나), `push_delivery`("`device_id`는 외래 키를 두지 않는다", (`notification_id`, `device_id`)는 겹칠 수 없다). `{test}support/MemberApiTestBase.java`의 `truncate` 목록에 두 테이블을 더한다
+- [X] T025 테스트 기반 `{test}support/FakePushServer.java`: 받은 요청을 모으고, 상태 코드와 지연을 정할 수 있는 JDK `HttpServer`. 앱 푸시와 브라우저 푸시가 함께 쓴다. 서버 기반 테스트에는 `FakeMailSender`처럼 `{test}support/FakePushSender.java`를 빈으로 둔다
 
 ### Tests (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T026 [P] [US1] 기기 등록 테스트 `{test}notification/device/NotificationDeviceApiTest.java`: quickstart "구독 주소 제한", 되풀이 등록, 앱과 웹 로그인이 서로의 API를 부르면 400, 공개 키가 없으면 `null`. T017의 목록에 기기 API를 더한다(contracts/notification-api.md 3장)
-- [ ] T027 [P] [US1] 받을 기기 테스트 `{test}notification/delivery/PushTargetTest.java`: quickstart "받을 기기" 행 전부. 기다리는 사이 다른 회원에게 옮겨진 기기는 `SKIPPED`다. 탈퇴 유예 회원과 끈 종류에는 가지 않는다(spec Edge Cases, FR-005, FR-008, research R5)
-- [ ] T028 [P] [US1] 발송기 테스트 `{test}notification/delivery/PushDispatcherTest.java`: quickstart "발송 실패가 예약에 닿지 않음"(실시간 부분은 T037), "다시 보내기", "발송기가 둘", "없어진 기기", "로그" 행. 다섯 번 다시 보내도 실패하면 `FAILED`다(시나리오 5, research R6)
-- [ ] T029 [P] [US1] 앱 푸시 전송 테스트 `{test}common/push/ExpoAppPushSenderTest.java`: 100건씩 묶기, 접근 토큰 헤더, 접수 응답과 영수증의 `DeviceNotRegistered`, 429와 5xx, 응답 10초 초과(research R7)
-- [ ] T030 [P] [US1] 브라우저 푸시 전송 테스트 `{test}common/push/WebPushSenderTest.java`: quickstart "브라우저 알림의 암호화" 행, 404와 410, 다른 주소로 옮기라는 응답을 따르지 않는다(research R8)
+- [X] T026 [P] [US1] 기기 등록 테스트 `{test}notification/device/NotificationDeviceApiTest.java`: quickstart "구독 주소 제한", 되풀이 등록, 앱과 웹 로그인이 서로의 API를 부르면 400, 공개 키가 없으면 `null`. T017의 목록에 기기 API를 더한다(contracts/notification-api.md 3장)
+- [X] T027 [P] [US1] 받을 기기 테스트 `{test}notification/delivery/PushTargetTest.java`: quickstart "받을 기기" 행 전부. 기다리는 사이 다른 회원에게 옮겨진 기기는 `SKIPPED`다. 탈퇴 유예 회원과 끈 종류에는 가지 않는다(spec Edge Cases, FR-005, FR-008, research R5)
+- [X] T028 [P] [US1] 발송기 테스트 `{test}notification/delivery/PushDispatcherTest.java`: quickstart "발송 실패가 예약에 닿지 않음"(실시간 부분은 T037), "다시 보내기", "발송기가 둘", "없어진 기기", "로그" 행. 다섯 번 다시 보내도 실패하면 `FAILED`다(시나리오 5, research R6)
+- [X] T029 [P] [US1] 앱 푸시 전송 테스트 `{test}common/push/ExpoAppPushSenderTest.java`: 100건씩 묶기, 접근 토큰 헤더, 접수 응답과 영수증의 `DeviceNotRegistered`, 429와 5xx, 응답 10초 초과(research R7)
+- [X] T030 [P] [US1] 브라우저 푸시 전송 테스트 `{test}common/push/WebPushSenderTest.java`: quickstart "브라우저 알림의 암호화" 행, 404와 410, 다른 주소로 옮기라는 응답을 따르지 않는다(research R8)
 
 ### Implementation
 
-- [ ] T031 [P] [US1] 앱 푸시 `{main}common/push/AppPushSender.java`(인터페이스), `LogAppPushSender.java`, `ExpoAppPushSender.java`, `PushProperties.java`: 연결 3초, 응답 10초. 로그에 토큰과 문구를 남기지 않는다(T023, T029)
-- [ ] T032 [P] [US1] 브라우저 푸시 `{main}common/push/WebPushSender.java`(인터페이스), `LogWebPushSender.java`, `VapidWebPushSender.java`: 본문에 알림 번호, 제목, 글, 경로를 담는다. 로그 규칙은 T031과 같다(T023, T030)
-- [ ] T033 [US1] 기기 `{main}notification/device/NotificationDevice.java`, `DeviceChannel.java`, `NotificationDeviceRepository.java`, `NotificationDeviceService.java`, `PushEndpointRule.java`, `NotificationDeviceController.java`, `HostNotificationDeviceController.java`: 지금 요청의 로그인 기록에 등록하고, 같은 주소가 있으면 새 로그인으로 옮긴다(T024, T026)
-- [ ] T034 [US1] 발송 `{main}notification/delivery/PushDelivery.java`, `PushDeliveryRepository.java`, `PushQueue.java`(펼치기, 집기, 결과 적기. 각각 짧은 트랜잭션), `PushDispatcher.java`(앱과 브라우저마다 전용 스레드 하나. 커밋된 뒤의 `NotificationSaved`로 깨우고, 스스로는 가장 가까운 `next_attempt_at`이나 20초 가운데 이른 때에 깬다): 외부를 부르는 동안 트랜잭션을 열지 않는다. 한 번에 집는 수와 다시 보내는 간격은 research R6 그대로다. `gachibook.scheduling.enabled`가 거짓이면 스레드를 띄우지 않고 테스트가 직접 부른다(T027, T028, T031, T032, T033)
-- [ ] T035 [US1] 영수증 확인 `{main}notification/delivery/PushReceiptJob.java`: 접수 15분 뒤 1,000건씩 조회해 실패를 적고, 없어진 기기를 지운다(T028, T034, research R7)
+- [X] T031 [P] [US1] 앱 푸시 `{main}common/push/AppPushSender.java`(인터페이스), `LogAppPushSender.java`, `ExpoAppPushSender.java`, `PushProperties.java`: 연결 3초, 응답 10초. 로그에 토큰과 문구를 남기지 않는다(T023, T029)
+- [X] T032 [P] [US1] 브라우저 푸시 `{main}common/push/WebPushSender.java`(인터페이스), `LogWebPushSender.java`, `VapidWebPushSender.java`: 본문에 알림 번호, 제목, 글, 경로를 담는다. 로그 규칙은 T031과 같다(T023, T030)
+- [X] T033 [US1] 기기 `{main}notification/device/NotificationDevice.java`, `DeviceChannel.java`, `NotificationDeviceRepository.java`, `NotificationDeviceService.java`, `PushEndpointRule.java`, `NotificationDeviceController.java`, `HostNotificationDeviceController.java`: 지금 요청의 로그인 기록에 등록하고, 같은 주소가 있으면 새 로그인으로 옮긴다(T024, T026)
+- [X] T034 [US1] 발송 `{main}notification/delivery/PushDelivery.java`, `PushDeliveryRepository.java`, `PushQueue.java`(펼치기, 집기, 결과 적기. 각각 짧은 트랜잭션), `PushDispatcher.java`(앱과 브라우저마다 전용 스레드 하나. 커밋된 뒤의 `NotificationSaved`로 깨우고, 스스로는 가장 가까운 `next_attempt_at`이나 20초 가운데 이른 때에 깬다): 외부를 부르는 동안 트랜잭션을 열지 않는다. 한 번에 집는 수와 다시 보내는 간격은 research R6 그대로다. `gachibook.scheduling.enabled`가 거짓이면 스레드를 띄우지 않고 테스트가 직접 부른다(T027, T028, T031, T032, T033)
+- [X] T035 [US1] 영수증 확인 `{main}notification/delivery/PushReceiptJob.java`: 접수 15분 뒤 1,000건씩 조회해 실패를 적고, 없어진 기기를 지운다(T028, T034, research R7)
 
 **Checkpoint**: T026~T030이 통과한다.
 
@@ -143,14 +143,14 @@ description: "009 알림 구현 작업 목록"
 
 ### Tests (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T036 [P] [US1] 백그라운드 갱신 테스트 `{test}member/auth/BackgroundRefreshTest.java`: `background: true`면 유효한 로그인에 새 토큰을 주되 마지막 사용 시각이 그대로다. 되풀이해도 `WEB`은 24시간 뒤 401이다. 값이 없으면 지금과 같다(research R9)
-- [ ] T037 [P] [US1] 스트림 테스트 `{test}notification/stream/NotificationStreamTest.java`: quickstart "실시간 전달" 행 전부와 "발송 실패가 예약에 닿지 않음"의 끊긴 연결. 응답 헤더 `no-cache, no-transform`, 15초 줄, 두 알림함이 섞이지 않는 것도 본다. T017의 목록에 스트림 API를 더한다
+- [X] T036 [P] [US1] 백그라운드 갱신 테스트 `{test}member/auth/BackgroundRefreshTest.java`: `background: true`면 유효한 로그인에 새 토큰을 주되 마지막 사용 시각이 그대로다. 되풀이해도 `WEB`은 24시간 뒤 401이다. 값이 없으면 지금과 같다(research R9)
+- [X] T037 [P] [US1] 스트림 테스트 `{test}notification/stream/NotificationStreamTest.java`: quickstart "실시간 전달" 행 전부와 "발송 실패가 예약에 닿지 않음"의 끊긴 연결. 응답 헤더 `no-cache, no-transform`, 15초 줄, 두 알림함이 섞이지 않는 것도 본다. T017의 목록에 스트림 API를 더한다
 
 ### Implementation
 
-- [ ] T038 [US1] `{main}member/auth/MemberSessionService.java`에서 유효한지 확인하는 일과 사용 시각을 적는 일을 나눈다. `MemberAuthController.java`의 갱신에 선택 값 `background`를 더하고, `MemberPrincipalResolver.java`는 스트림 경로의 요청이면 사용 시각을 적지 않는다. 로그인 기록 여러 개가 유효한지 한 번에 읽는 조회도 더한다. 004 `specs/004-member-account/contracts/member-api.md`의 갱신 API에 `background`를 적는다(T036)
-- [ ] T039 [US1] 스트림 `{main}notification/stream/NotificationStreams.java`(회원마다 10개까지의 연결 목록, 보내는 전용 스레드, 15초 줄, 1분마다 로그인 확인)와 `NotificationStreamController.java`(손님, 호스트): 커밋된 뒤의 `NotificationSaved`로 보낸다. 이벤트는 contracts/notification-api.md 2장이다(T037, T038)
-- [ ] T040 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만들고 contracts/notification-api.md 1~4장과 대조한다
+- [X] T038 [US1] `{main}member/auth/MemberSessionService.java`에서 유효한지 확인하는 일과 사용 시각을 적는 일을 나눈다. `MemberAuthController.java`의 갱신에 선택 값 `background`를 더하고, `MemberPrincipalResolver.java`는 스트림 경로의 요청이면 사용 시각을 적지 않는다. 로그인 기록 여러 개가 유효한지 한 번에 읽는 조회도 더한다. 004 `specs/004-member-account/contracts/member-api.md`의 갱신 API에 `background`를 적는다(T036)
+- [X] T039 [US1] 스트림 `{main}notification/stream/NotificationStreams.java`(회원마다 10개까지의 연결 목록, 보내는 전용 스레드, 15초 줄, 1분마다 로그인 확인)와 `NotificationStreamController.java`(손님, 호스트): 커밋된 뒤의 `NotificationSaved`로 보낸다. 이벤트는 contracts/notification-api.md 2장이다(T037, T038)
+- [X] T040 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만들고 contracts/notification-api.md 1~4장과 대조한다
 
 **Checkpoint**: T036, T037과 기존 서버 테스트가 모두 통과한다. `local` 서버와 `next build`·`next start`로 띄운 웹을 거쳐 `curl -N`으로 이벤트가 바로 오고 30초 넘게 끊기지 않는 것을 확인했다.
 

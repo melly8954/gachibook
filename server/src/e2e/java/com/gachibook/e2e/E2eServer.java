@@ -26,6 +26,9 @@ public final class E2eServer {
         System.setProperty("gachibook.login.fixed-code", "");
         // 승인키와 외부 서비스 없이 돌도록 코드에 넣어 둔 주소에서 찾음 (006 research R7)
         System.setProperty("gachibook.address.type", "sample");
+        // 개발 PC에서 실제 발송을 켜 두었어도 e2e는 푸시를 보내지 않음 (009 T023)
+        System.setProperty("gachibook.push.app.type", "log");
+        System.setProperty("gachibook.push.web.type", "log");
         stopOnRequest(Integer.parseInt(System.getenv("E2E_STOP_PORT")));
         GachibookApplication.main(args);
     }

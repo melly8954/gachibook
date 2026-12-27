@@ -1,15 +1,32 @@
 package com.gachibook.member.auth;
 
+import com.gachibook.member.account.Member;
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface MemberSessionRepository extends JpaRepository<MemberSession, UUID> {
 
     Optional<MemberSession> findByRefreshTokenHash(byte[] refreshTokenHash);
+
+    record SessionOwner(MemberSession session, Member member) {
+    }
+
+    @Query("""
+            select new com.gachibook.member.auth.MemberSessionRepository$SessionOwner(s, m)
+              from MemberSession s join Member m on m.id = s.memberId where s.id in :ids""")
+    List<SessionOwner> findWithMembers(Collection<UUID> ids);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from MemberSession s where s.id = :id")
+    Optional<MemberSession> findByIdForUpdate(UUID id);
 
     @Modifying
     @Query("update MemberSession s set s.lastUsedAt = :now where s.id = :id and s.lastUsedAt < :now")

@@ -40,7 +40,9 @@ public class MemberAuthController {
         }
     }
 
-    public record RefreshTokenForm(@Schema(description = "앱만 보낸다. 웹은 쿠키를 읽는다") String refreshToken) {
+    public record RefreshTokenForm(
+            @Schema(description = "앱만 보낸다. 웹은 쿠키를 읽는다") String refreshToken,
+            @Schema(description = "실시간 연결을 이어 가는 갱신이면 true. 로그인을 연장하지 않는다") Boolean background) {
 
         @Override
         public String toString() {
@@ -83,7 +85,8 @@ public class MemberAuthController {
     @PostMapping("/refresh")
     ResponseEntity<ApiResult<LoginResponse>> refreshMemberToken(@RequestBody(required = false) RefreshTokenForm form,
             HttpServletRequest request) {
-        return responses.loggedIn(request, HttpStatus.OK, sessions.refresh(refreshToken(request, form)));
+        boolean background = form != null && Boolean.TRUE.equals(form.background());
+        return responses.loggedIn(request, HttpStatus.OK, sessions.refresh(refreshToken(request, form), background));
     }
 
     /** 로그아웃 */
