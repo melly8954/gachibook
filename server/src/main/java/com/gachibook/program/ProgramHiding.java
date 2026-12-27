@@ -1,0 +1,56 @@
+package com.gachibook.program;
+
+import com.gachibook.common.persistence.AlreadyProcessedException;
+import com.gachibook.common.response.BusinessException;
+import com.gachibook.common.response.ErrorCode;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 운영자의 프로그램 비공개와 해제 (011 FR-001, research R1)
+ *
+ * <p>호스트가 그사이 내용을 고쳤다고 막히지 않게 버전은 받지 않는다. 이미 들어온 예약은 바꾸지 않는다(011 research R2).
+ * 009의 알림, 012의 작업 기록을 같은 트랜잭션에 더할 수 있게 처리마다 메서드 하나로 끝낸다(011 integration 3장).
+ */
+@Service
+@Transactional
+public class ProgramHiding {
+
+    // ProgramDisplayStatus에 더하면 목록의 상태 조건으로 보낼 수 있게 되므로 따로 둠
+    private enum Removed {
+        DELETED
+    }
+
+    private final ProgramRepository programs;
+
+    public ProgramHiding(ProgramRepository programs) {
+        this.programs = programs;
+    }
+
+    /** 비공개. 공개나 비공개인 프로그램만 할 수 있다 */
+    public void hide(long id, String reason, long operatorId) {
+        Program program = lock(id);
+        if (!program.isHidable()) {
+            throw new AlreadyProcessedException(program.getDisplayStatus());
+        }
+        program.hideByOperator(reason.strip());
+    }
+
+    /** 비공개 해제. 비공개로 남고 다시 공개하는 것은 호스트다 */
+    public void release(long id, long operatorId) {
+        Program program = lock(id);
+        if (!program.isHidingReleasable()) {
+            throw new AlreadyProcessedException(program.getDisplayStatus());
+        }
+        program.releaseHiding();
+    }
+
+    // 신청은 같은 행을 공유 잠금하고 공개와 정지는 배타 잠금하므로 이 행만 잠그면 엇갈리지 않음 (008 research R2)
+    private Program lock(long id) {
+        Program program = programs.findForUpdate(id).orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+        if (program.isDeleted()) {
+            throw new AlreadyProcessedException(Removed.DELETED);
+        }
+        return program;
+    }
+}

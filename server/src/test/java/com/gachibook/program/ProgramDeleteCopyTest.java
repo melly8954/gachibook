@@ -2,6 +2,7 @@ package com.gachibook.program;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.gachibook.common.security.Role;
 import com.gachibook.support.ConcurrentRequests;
 import com.gachibook.support.ConcurrentRequests.Sql;
 import com.gachibook.support.ProgramApiTestBase;
@@ -72,7 +73,6 @@ class ProgramDeleteCopyTest extends ProgramApiTestBase {
         long id = published(host, form);
         newSchedule(id, Duration.ofDays(1));
         hideCategory((long) form.get("categoryId"));
-        hideByOperator(id, "사유");
         JsonNode source = detail(host, id);
 
         JsonNode copy = expectCreated(copy(host, id));
@@ -95,6 +95,23 @@ class ProgramDeleteCopyTest extends ProgramApiTestBase {
         // 원본의 사진을 빼도 복제본에 남음
         expectOk(update(host, id, with(form, "imageIds", List.of(newImage()))));
         assertThat(detail(host, copyId).get("images")).isEqualTo(source.get("images"));
+    }
+
+    // 006 FR-011, 011 research R3: 복제로 비공개를 피하지 못하게 함
+    @Test
+    void 운영자가_비공개한_동안에는_복제할_수_없다() throws Exception {
+        App host = host();
+        Staff staff = staff(Role.OPERATIONS);
+        long id = published(host, fullForm());
+        expectNull(hide(staff, id, "신고된 내용"));
+
+        JsonNode error = expectError(copy(host, id), 422, "PROGRAM_OPERATOR_HIDDEN");
+        assertThat(error.get("message").asString()).isEqualTo("운영자가 비공개한 프로그램이라 복제할 수 없어요.");
+        assertThat(error.at("/details/reason").asString()).isEqualTo("신고된 내용");
+        assertThat(count("program")).isEqualTo(1);
+
+        expectNull(releaseHiding(staff, id));
+        expectCreated(copy(host, id));
     }
 
     @Test

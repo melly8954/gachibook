@@ -27,6 +27,10 @@ export const STATUS_LABELS = {
     COMPLETED: '완료',
     NO_SHOW: '노쇼',
   },
+  // 개인정보를 지운 회원은 목록에 없으므로 이름을 두지 않음 (011 research R5)
+  member: { ACTIVE: '활성', WITHDRAWING: '탈퇴 유예' },
+  // 예약 이력에서 상태나 인원을 바꾼 주체 (008 FR-007)
+  bookingActor: { GUEST: '손님', HOST: '호스트', SYSTEM: '시스템' },
   operator: { ACTIVE: '활성', INACTIVE: '비활성' },
   operatorOtp: { OTP_ENROLLED: '등록됨', OTP_NOT_ENROLLED: '미등록' },
 } as const satisfies Record<string, Record<string, string>>;

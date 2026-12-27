@@ -19,6 +19,7 @@ import tools.jackson.databind.JsonNode;
 public abstract class ProgramApiTestBase extends HostApiTestBase {
 
     protected static final String PROGRAMS = "/api/host/programs";
+    protected static final String ADMIN_PROGRAMS = "/api/admin/programs";
     protected static final String ADDRESS = "경기도 성남시 분당구 불정로 6";
     protected static final String SEJONG = "세종특별자치시 한누리대로 2130";
 
@@ -162,7 +163,18 @@ public abstract class ProgramApiTestBase extends HostApiTestBase {
         return jdbc.sql("select " + column + " from program where id = ?").param(id).query(type).list().getFirst();
     }
 
-    /** 운영자가 비공개한 상태로 바꿈. API는 011이 만든다 */
+    /** 운영자의 비공개 */
+    protected HttpResponse<String> hide(Staff staff, long id, String reason) throws Exception {
+        return staff.post(ADMIN_PROGRAMS + "/" + id + "/hiding",
+                reason == null ? "{}" : body(Map.of("reason", reason)));
+    }
+
+    /** 운영자의 비공개 해제 */
+    protected HttpResponse<String> releaseHiding(Staff staff, long id) throws Exception {
+        return staff.post(ADMIN_PROGRAMS + "/" + id + "/hiding-release", null);
+    }
+
+    /** 운영자가 비공개한 상태로 바꿈. 비공개 자체를 확인하지 않는 테스트가 쓴다 */
     protected void hideByOperator(long id, String reason) {
         jdbc.sql("""
                 update program set operator_hidden_reason = ?,

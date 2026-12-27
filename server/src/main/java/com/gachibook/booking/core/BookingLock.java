@@ -66,13 +66,6 @@ public class BookingLock {
         return bookings.findForUpdate(id).orElseThrow(BookingLock::notFound);
     }
 
-    /** 확정할 예약. 운영자 비공개와 엇갈리지 않게 프로그램도 잠근다 */
-    public Booking lockHostedWithProgram(long hostMemberId, long id) {
-        long programId = bookings.findHostedProgramId(id, hostMemberId).orElseThrow(BookingLock::notFound);
-        programs.findForShare(programId);
-        return bookings.findForUpdate(id).orElseThrow(BookingLock::notFound);
-    }
-
     private static BusinessException notFound() {
         return new BusinessException(ErrorCode.NOT_FOUND);
     }

@@ -218,6 +218,14 @@ public abstract class MemberApiTestBase extends HttpTestBase {
         return member;
     }
 
+    /** 개인정보를 지운 상태로 바꿈 */
+    protected void erase(long memberId) {
+        assertThat(jdbc.sql("""
+                update member set status = 'DELETED', deleted_at = now(), withdrawn_at = now(),
+                       deletion_scheduled_at = now(), email = null, password_hash = null, name = null, phone = null
+                 where id = ?""").param(memberId).update()).isEqualTo(1);
+    }
+
     protected void expectLoggedOut(Client client) throws Exception {
         expectError(client.me(), 401, "UNAUTHENTICATED");
         expectError(client.refresh(), 401, "UNAUTHENTICATED");

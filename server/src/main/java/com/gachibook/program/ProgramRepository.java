@@ -19,6 +19,11 @@ public interface ProgramRepository extends JpaRepository<Program, Long> {
     @Query("select p from Program p where p.id = :id and p.hostMemberId = :memberId and p.deletedAt is null")
     Optional<Program> findOwnedForUpdate(long id, long memberId);
 
+    /** 호스트를 가리지 않는 잠금. 운영자의 처리에만 쓴다 (011 research R1) */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Program p where p.id = :id")
+    Optional<Program> findForUpdate(long id);
+
     /** 공개 상태와 내용이 바뀌지 않게만 하는 잠금. 다른 공유 잠금과는 서로 기다리지 않는다 (008 research R2) */
     @Lock(LockModeType.PESSIMISTIC_READ)
     @Query("select p from Program p where p.id = :id")

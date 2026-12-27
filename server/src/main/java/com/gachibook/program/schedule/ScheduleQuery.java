@@ -8,8 +8,10 @@ import com.gachibook.common.paging.PageQuery;
 import com.gachibook.common.paging.PageResponse;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
+import com.gachibook.program.Program;
 import com.gachibook.program.ProgramContent;
 import com.gachibook.program.ProgramLock;
+import com.gachibook.program.ProgramRepository;
 import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
@@ -37,14 +39,16 @@ public class ScheduleQuery {
 
     private final JPAQueryFactory queries;
     private final ProgramLock lock;
+    private final ProgramRepository programs;
     private final ProgramScheduleRepository schedules;
     private final BookingPresence bookings;
     private final Clock clock;
 
-    public ScheduleQuery(EntityManager entityManager, ProgramLock lock, ProgramScheduleRepository schedules,
-            BookingPresence bookings, Clock clock) {
+    public ScheduleQuery(EntityManager entityManager, ProgramLock lock, ProgramRepository programs,
+            ProgramScheduleRepository schedules, BookingPresence bookings, Clock clock) {
         this.queries = new JPAQueryFactory(entityManager);
         this.lock = lock;
+        this.programs = programs;
         this.schedules = schedules;
         this.bookings = bookings;
         this.clock = clock;
@@ -52,8 +56,18 @@ public class ScheduleQuery {
 
     /** 자기 프로그램의 일정 한 쪽 */
     public PageResponse<ScheduleDetail> find(long memberId, long programId, Tab tab, PageQuery page) {
+        return find(programId, lock.findOwned(memberId, programId).getContent(), tab, page);
+    }
+
+    /** 운영자가 보는 일정 한 쪽. 호스트와 삭제 여부를 가리지 않는다 (011 A-11) */
+    public PageResponse<ScheduleDetail> findForOperator(long programId, Tab tab, PageQuery page) {
+        Program found = programs.findById(programId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+        return find(programId, found.getContent(), tab, page);
+    }
+
+    private PageResponse<ScheduleDetail> find(long programId, ProgramContent program, Tab tab, PageQuery page) {
         Pageable pageable = page.toPageable(Set.of(), Sort.unsorted());
-        ProgramContent program = lock.findOwned(memberId, programId).getContent();
         Instant now = clock.instant();
         BooleanExpression where = programSchedule.programId.eq(programId).and(conditionOf(tab, now));
         List<ProgramSchedule> found = queries.selectFrom(programSchedule).where(where)
