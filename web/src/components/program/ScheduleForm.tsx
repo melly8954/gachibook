@@ -69,6 +69,8 @@ type ScheduleFormProps = {
   durationMinutes: number;
   /** 없으면 빈 양식 */
   defaultValues?: ScheduleValues;
+  /** 활성 예약이 있어 회차 일시를 바꿀 수 없음 (006 FR-007) */
+  sessionsLocked?: boolean;
   submitLabel: string;
   submitDisabled?: boolean;
   /** 저장 버튼 옆에 둘 다른 동작 */
@@ -83,6 +85,7 @@ export function ScheduleForm({
   type,
   durationMinutes,
   defaultValues = newValues(type),
+  sessionsLocked = false,
   submitLabel,
   submitDisabled,
   children,
@@ -108,9 +111,13 @@ export function ScheduleForm({
     >
       <Panel title="회차">
         <p className="text-text-muted">
-          {type === 'COURSE' && '과정형 프로그램이라 회차를 2개 이상 넣어요. '}첫 회차는 지금부터 1년 안이어야 해요.
+          {sessionsLocked ? (
+            '진행 중인 예약이 있어 회차 일시를 바꿀 수 없어요. 정원만 고칠 수 있어요.'
+          ) : (
+            <>{type === 'COURSE' && '과정형 프로그램이라 회차를 2개 이상 넣어요. '}첫 회차는 지금부터 1년 안이어야 해요.</>
+          )}
         </p>
-        <Sessions type={type} durationMinutes={durationMinutes} />
+        <Sessions type={type} durationMinutes={durationMinutes} locked={sessionsLocked} />
       </Panel>
       <Panel title="정원">
         <div className="max-w-[420px]">
@@ -131,7 +138,9 @@ export function ScheduleForm({
   );
 }
 
-function Sessions({ type, durationMinutes }: Pick<ScheduleFormProps, 'type' | 'durationMinutes'>) {
+type SessionsProps = Pick<ScheduleFormProps, 'type' | 'durationMinutes'> & { locked: boolean };
+
+function Sessions({ type, durationMinutes, locked }: SessionsProps) {
   const { getValues, getFieldState, formState } = useFormContext<ScheduleValues>();
   const { fields, append, remove } = useFieldArray<ScheduleValues, 'sessions'>({ name: 'sessions' });
   const listError = getFieldState('sessions', formState).error;
@@ -144,13 +153,14 @@ function Sessions({ type, durationMinutes }: Pick<ScheduleFormProps, 'type' | 'd
             key={id}
             index={index}
             durationMinutes={durationMinutes}
-            onRemove={type === 'COURSE' ? () => remove(index) : undefined}
+            locked={locked}
+            onRemove={type === 'COURSE' && !locked ? () => remove(index) : undefined}
             removable={fields.length > COURSE_MIN_SESSIONS}
           />
         ))}
       </ol>
       {message && <FieldError id="sessions-error">{message}</FieldError>}
-      {type === 'COURSE' && (
+      {type === 'COURSE' && !locked && (
         <div>
           <Button
             disabled={fields.length >= MAX_SESSIONS}
@@ -169,15 +179,22 @@ function Sessions({ type, durationMinutes }: Pick<ScheduleFormProps, 'type' | 'd
   );
 }
 
-type SessionRowProps = { index: number; durationMinutes: number; onRemove?: () => void; removable: boolean };
+type SessionRowProps = {
+  index: number;
+  durationMinutes: number;
+  locked: boolean;
+  onRemove?: () => void;
+  removable: boolean;
+};
 
-function SessionRow({ index, durationMinutes, onRemove, removable }: SessionRowProps) {
+function SessionRow({ index, durationMinutes, locked, onRemove, removable }: SessionRowProps) {
   const errorId = useId();
   const { register, getFieldState, formState } = useFormContext<ScheduleValues>();
   const session = useWatch<ScheduleValues, `sessions.${number}`>({ name: `sessions.${index}` });
   const error = getFieldState(`sessions.${index}.date`, formState).error?.message;
   const name = `${index + 1}회차`;
   const control = {
+    disabled: locked,
     'aria-required': true,
     'aria-invalid': error ? true : undefined,
     'aria-describedby': error ? errorId : undefined,

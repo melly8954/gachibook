@@ -1,6 +1,6 @@
 'use client';
 
-import { formatAdminDateTime, STATUS_LABELS } from '@gachibook/shared';
+import { type ApiClientError, formatAdminDateTime, STATUS_LABELS } from '@gachibook/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
@@ -21,6 +21,7 @@ import { canAddSchedule, IncompleteProgram } from '@/components/program/Incomple
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { useProcess } from '@/lib/api/useProcess';
+import { PENDING_BOOKINGS_API, scheduleBookingsPath } from '@/lib/host/bookings';
 import {
   programApi,
   programPath,
@@ -85,6 +86,12 @@ function NewScheduleLink({ program }: { program: ProgramDetail }) {
   ) : null;
 }
 
+const people = (count: number) => `${count.toLocaleString('ko-KR')}명`;
+
+/** 정원이 자리를 차지한 인원보다 작다는 안내는 정원 칸의 오류로 온다 (008 contracts/integration.md 2장) */
+const capacityMessage = ({ fieldErrors }: ApiClientError) =>
+  fieldErrors?.find(({ field }) => field === 'capacity')?.message ?? null;
+
 const firstStart = ({ sessions }: ScheduleDetail) => formatAdminDateTime(sessions[0].startAt);
 
 type Action = 'capacity' | 'cancel' | 'delete';
@@ -106,7 +113,8 @@ function ScheduleList({ program }: { program: ProgramDetail }) {
   const [schedule, setSchedule] = useState<ScheduleDetail | null>(null);
   const [action, setAction] = useState<Action | null>(null);
   const { run, pending, conflict, reloadLatest } = useProcess<Action>({
-    reload: [api],
+    // 일정을 취소하면 처리 대기 신청도 함께 취소됨
+    reload: [api, PENDING_BOOKINGS_API],
     statusLabels: STATUS_LABELS.schedule,
     staleCodes: ['SCHEDULE_ALREADY_STARTED'],
   });
@@ -145,7 +153,12 @@ function ScheduleList({ program }: { program: ProgramDetail }) {
         filters={[]}
         rowKey={({ id }) => id}
         columns={[
-          { key: 'start', header: program.type === 'COURSE' ? '첫 회차 일시' : '회차 일시', render: firstStart },
+          {
+            key: 'start',
+            header: program.type === 'COURSE' ? '첫 회차 일시' : '회차 일시',
+            text: firstStart,
+            href: ({ id }) => scheduleBookingsPath(program.id, id),
+          },
           ...(program.type === 'COURSE'
             ? [{ key: 'sessions', header: '회차', render: ({ sessions }: ScheduleDetail) => `${sessions.length}회차` }]
             : []),
@@ -153,7 +166,20 @@ function ScheduleList({ program }: { program: ProgramDetail }) {
             key: 'capacity',
             header: '정원',
             align: 'right',
-            render: ({ capacity }) => `${capacity.toLocaleString('ko-KR')}명`,
+            render: ({ capacity }) => people(capacity),
+          },
+          { key: 'taken', header: '자리 차지', align: 'right', render: ({ takenSeats }) => people(takenSeats) },
+          {
+            key: 'remaining',
+            header: '잔여',
+            align: 'right',
+            render: ({ remainingSeats }) => `${remainingSeats.toLocaleString('ko-KR')}석`,
+          },
+          {
+            key: 'pendingBookings',
+            header: '처리 대기',
+            align: 'right',
+            render: ({ pendingBookingCount }) => `${pendingBookingCount.toLocaleString('ko-KR')}건`,
           },
           {
             key: 'status',
@@ -189,9 +215,12 @@ function ScheduleList({ program }: { program: ProgramDetail }) {
                   <ButtonLink href={`${schedulesPath(program.id)}/new?copyFrom=${row.id}`} disabled={suspended}>
                     복사
                   </ButtonLink>
-                  <Button disabled={busy} onClick={act('delete')}>
-                    삭제
-                  </Button>
+                  {/* 006 FR-007: 예약을 받은 적이 있으면 삭제할 수 없음 */}
+                  {row.deletable && (
+                    <Button disabled={busy} onClick={act('delete')}>
+                      삭제
+                    </Button>
+                  )}
                 </span>
               );
             },
@@ -220,6 +249,7 @@ function ScheduleList({ program }: { program: ProgramDetail }) {
               void process('/capacity', '정원을 바꿨어요.', {
                 method: 'PUT',
                 json: { capacity, version: schedule.version },
+                toMessage: capacityMessage,
               })
             }
             onClose={close}
@@ -237,6 +267,11 @@ function ScheduleList({ program }: { program: ProgramDetail }) {
             onClose={close}
           >
             <p className="font-bold text-text">{firstStart(schedule)}</p>
+            {schedule.hasActiveBooking && (
+              <p className="font-bold text-text">
+                {`이 일정의 예약(${people(schedule.takenSeats)})도 모두 함께 취소돼요.`}
+              </p>
+            )}
             <p>취소하면 되돌릴 수 없어요. 사유는 예약한 손님에게 그대로 보여요.</p>
           </ReasonDialog>
           <ConfirmDialog

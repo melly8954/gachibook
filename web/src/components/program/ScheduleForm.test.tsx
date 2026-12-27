@@ -109,3 +109,20 @@ it('한국 시각으로 보내고, 서버가 준 회차 오류를 그 회차에 
     version: 2,
   });
 });
+
+it('활성 예약이 있으면 회차를 잠그고 정원만 바꿔 저장한다', async () => {
+  const onSave = open({ defaultValues: toScheduleValues(SCHEDULE), sessionsLocked: true });
+  expect(screen.getByLabelText<HTMLInputElement>('1회차 날짜').disabled).toBe(true);
+  expect(screen.getByLabelText<HTMLInputElement>('2회차 시작 시각').disabled).toBe(true);
+  expect(screen.queryByRole('button', { name: '회차 추가' })).toBeNull();
+  expect(screen.queryByRole('button', { name: /지우기$/ })).toBeNull();
+  fireEvent.change(screen.getByLabelText(/^정원/), { target: { value: '12' } });
+  fireEvent.click(screen.getByRole('button', { name: '등록' }));
+  await waitFor(() =>
+    expect(onSave).toHaveBeenCalledWith({
+      sessions: [{ startAt: '2027-01-13T19:00:00+09:00' }, { startAt: '2027-01-20T19:30:00+09:00' }],
+      capacity: 12,
+      version: 2,
+    }),
+  );
+});
