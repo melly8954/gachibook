@@ -32,7 +32,7 @@ Assumptions "다른 spec과의 관계"에 적었다.
 | [009-notification](../specs/009-notification/spec.md) | 알림: 알림함, 앱 푸시, 브라우저 알림, 알림 설정, 호스트의 일정 안내 |
 | [010-home-content](../specs/010-home-content/spec.md) | 손님 첫 화면·공지: 손님 첫 화면, 배너, 추천 프로그램, 공지 |
 | [011-operations](../specs/011-operations/spec.md) | 운영 관리: 관리자 콘솔 대시보드, 전체 호스트·프로그램·예약 조회, 운영자 비공개, 회원 조회, 개인정보 가림, 목록 내려받기 |
-| [012-audit-log](../specs/012-audit-log/spec.md) | 운영 기록: 운영자 작업 기록, 개인정보 접근 기록, 파기 기록, 최고 관리자용 조회 화면 |
+| [012-audit-log](../specs/012-audit-log/spec.md) | 운영 기록: 운영자 작업 기록, 개인정보 접근 기록(호스트의 예약자 조회 포함), 파기 기록, 최고 관리자용 조회 화면 |
 
 ## 관련 문서 (docs/ 밖)
 
