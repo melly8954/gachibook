@@ -54,7 +54,8 @@ test('일정을 고르고 로그인해 신청한 예약을 호스트가 확정�
   await expect(row(page, title)).toBeHidden();
   await expect(page.getByRole('link', { name: '예약', exact: true })).toBeVisible();
 
-  await guest.getByRole('link', { name: title }).click();
+  // 새 알림의 안내에도 같은 제목의 링크가 있어 본문에서 고름
+  await guest.getByRole('main').getByRole('link', { name: title }).click();
   await expect(guest.getByText('확정됨')).toBeVisible();
   await expect(guest.getByText('02-123-4567')).toBeVisible();
   await guest.context().close();

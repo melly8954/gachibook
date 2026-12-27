@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/embed/map', headers: [{ key: 'Content-Security-Policy', value: "frame-ancestors 'none'" }] },
+      // 고친 서비스 워커가 바로 쓰이게 브라우저가 오래 저장하지 않게 함 (009 research R8)
+      { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
     ];
   },
   // 개발에서 웹과 API를 같은 출처로 보이게 하는 전달 (001 research R2)

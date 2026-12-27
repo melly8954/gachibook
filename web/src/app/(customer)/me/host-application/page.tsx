@@ -81,7 +81,7 @@ function State({ application }: { application: HostApplication }) {
         <div className="flex flex-col gap-6">
           <Status icon={Clock} tone="bg-badge-yellow text-badge-yellow-text" title="심사 중이에요">
             {requestedAt && `${formatDateTime(requestedAt)}에 신청했어요. `}
-            결과는 이 화면에서 볼 수 있어요.
+            결과는 알림으로 알려 드릴게요.
           </Status>
           {content && <Content content={content} />}
         </div>

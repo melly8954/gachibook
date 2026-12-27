@@ -15,6 +15,8 @@ export { formatPrice } from './format/price';
 export { formatPriceRange } from './format/priceRange';
 export { formatSessions } from './program/sessions';
 export { BANNER_INTERVAL_MS, bannerAt, bannerPath, bannerSlot, isBannerRatio, stepBanner } from './home/banner';
+export { openNotificationStream, type ArrivedNotification } from './notification/eventStream';
+export { formatUnreadCount } from './notification/unreadCount';
 export { categoryOrder } from './program/categoryOrder';
 export { formatDuration } from './program/duration';
 export { appliedConditions } from './program/appliedConditions';
