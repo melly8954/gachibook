@@ -131,7 +131,7 @@ description: "012 운영 기록 구현 작업 목록"
 ### Implementation for US3
 
 - [ ] T039 [US3] 정리 부품이 실제로 지운 항목을 돌려주게 한다: `{main}host/profile/HostMemberCleanup.java`, `{main}program/ProgramHostEvents.java`, `{main}booking/core/BookingMemberCleanup.java`, `{main}notification/core/NotificationMemberCleanup.java`. 항목은 `{main}audit/purge/PurgedItem.java`에 data-model 3장의 표대로 둔다(T034)
-- [ ] T040 [US3] `{main}audit/purge/`의 `AuditEraser.java`(그 회원의 `reason`과 `changes` 비우기), `PurgeRecorder.java`를 만들고 `{main}member/withdrawal/MemberPurgeService.java`의 `members.flush()` 뒤에 비우기, 파기 기록 순서로 붙인다(T034, T035, T039, data-model 6장)
+- [ ] T040 [US3] `{main}audit/purge/`의 `PurgeRecorder.java`를 만들고 `{main}member/withdrawal/MemberPurgeService.java`의 비우기(`AuditEraser`, 단위 A에서 만듦) 뒤에 붙인다(T034, T035, T039, data-model 6장)
 - [ ] T041 [P] [US3] `{main}audit/job/AuditCleanupJob.java`: 매일 04:50 KST, ShedLock, 1,000건씩. 기준 시각은 DB의 `now()`다. 주기는 `server/src/main/resources/application.yml`의 `gachibook.audit.cleanup-cron`에 둔다. `{main}notification/job/NotificationCleanupJob.java`의 방식을 따른다(T036, research R4)
 - [ ] T042 [P] [US3] 파기 기록 조회 `{main}audit/admin/PurgeLogQuery.java`, `PurgeLogItem.java`, `PurgeLogController.java`: 계약 3장(T037)
 - [ ] T043 [US3] T038이 찾은 빠진 기록을 채운다. 기록할지 문서에 없는 API가 나오면 integration을 먼저 고치고 사용자에게 보고한다(T033, T038, T042)
@@ -186,7 +186,7 @@ description: "012 운영 기록 구현 작업 목록"
 
 - 단위 나누기는 2026-12-28에 사용자가 확인했다.
 - 단위는 A → B → C → D 순서로 진행한다. B와 C는 A의 테이블과 부품을 쓰고, C의 누락 방지 테스트는 A와 B의 기록이 모두 있어야 통과한다.
-- 단위 C 전에는 탈퇴한 회원의 사유와 전후 값이 비워지지 않는다. 012가 끝나기 전에는 운영에 배포하지 않으므로(spec Assumptions) 문제가 되지 않는다.
+- 탈퇴한 회원의 사유와 전후 값 비우기(`AuditEraser`)는 단위 A에 넣는다. 작업 기록이 생기는 순간부터 004의 삭제 테스트(`MemberPurgeJobTest`)가 기록에 남은 글을 찾기 때문이다.
 - 단위 A와 B는 앞선 spec의 서비스를 두루 고친다. 같은 때 진행하는 다른 브랜치가 있으면 나중에 병합하는 쪽이 맞춘다.
 
 ### Within Each Unit
