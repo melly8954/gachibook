@@ -88,21 +88,21 @@ description: "010 손님 첫 화면·공지 구현 작업 목록"
 
 ### Tests for 단위 B (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T018 [P] [US1] 본문 해석 테스트 `packages/shared/src/richText/parseRichText.test.ts`에 quickstart 3장의 "본문 이미지의 해석" 행을 더하고, 본문에서 번호를 찾는 함수의 테스트 `packages/shared/src/richText/bodyImageIds.test.ts`를 쓴다. 서버의 T009와 같은 입력을 쓴다(R6)
-- [ ] T019 [P] [US1] A-19 테스트 `web/src/components/notice/NoticeForm.test.tsx`: 상태별 버튼과 게시 시각 칸, 이미지 넣기(설명을 받고, 비우면 꾸밈 이미지)와 미리보기, 게시 전 공지만 삭제, 삭제의 확인 창, `ALREADY_PROCESSED`일 때 입력 유지(spec A-19, contracts/screens.md 2장)
-- [ ] T020 [P] [US1] H-10 테스트 `web/src/app/host/(center)/notices/page.test.tsx`: `open`으로 연 공지가 첫 쪽에 없어도 펼쳐지고, 404면 안내하고 목록은 그대로다. 호스트 대상 표시(R4, spec H-10)
+- [X] T018 [P] [US1] 본문 해석 테스트 `packages/shared/src/richText/parseRichText.test.ts`에 quickstart 3장의 "본문 이미지의 해석" 행을 더하고, 본문에서 번호를 찾는 함수의 테스트 `packages/shared/src/richText/bodyImageIds.test.ts`를 쓴다. 서버의 T009와 같은 입력을 쓴다(R6)
+- [X] T019 [P] [US1] A-19 테스트 `web/src/components/notice/NoticeForm.test.tsx`: 상태별 버튼과 게시 시각 칸, 이미지 넣기(설명을 받고, 비우면 꾸밈 이미지)와 미리보기, 게시 전 공지만 삭제, 삭제의 확인 창, `ALREADY_PROCESSED`일 때 입력 유지(spec A-19, contracts/screens.md 2장)
+- [X] T020 [P] [US1] H-10 테스트 `web/src/app/host/(center)/notices/page.test.tsx`: `open`으로 연 공지가 첫 쪽에 없어도 펼쳐지고, 404면 안내하고 목록은 그대로다. 호스트 대상 표시(R4, spec H-10)
 
 ### Implementation for 단위 B
 
-- [ ] T021 [US1] `packages/shared/src/richText/types.ts`에 이미지 블록을, `parseRichText.ts`에 사진 목록 옵션을 더하고 `bodyImageIds.ts`를 만들어 `packages/shared/src/index.ts`에서 내보낸다. "문단 안의 이미지 가운데 `image:<번호>`이고 목록에 있는 것만 이미지 블록으로 바꾼다." 목록을 넘기지 않으면 약관의 결과가 그대로다(T018, R6)
-- [ ] T022 [US1] `web/src/components/richText/RichText.tsx`가 사진 목록을 받아 이미지 블록을 그린다. 크기를 미리 잡아 불러오는 동안 글이 밀리지 않게 한다. 약관 화면은 고치지 않는다(T021)
-- [ ] T023 [P] [US1] `packages/shared/src/status/labels.ts`에 공지의 보이는 상태 이름(작성 중, 게시 예약, 게시, 숨김)과 대상 이름을 더하고, 색은 `web/src/components/display/noticeStatusTone.ts`에 둔다. 화면 참고: ui-design 2장(001 FR-014)
-- [ ] T024 [US1] A-18 `web/src/app/admin/(console)/notices/page.tsx`: 조건 네 가지와 표. 목록이 비었거나 검색 결과가 없을 때의 안내를 둔다(001 FR-013). `web/src/components/admin/AdminMenu.tsx`의 CMS 묶음에 "공지"를 카테고리 다음, 약관 앞에 더한다. 화면 참고: ui-design 6장·8장 표, 시안 A-18(차이는 contracts/screens.md 3장)(T023)
-- [ ] T025 [US1] A-19 `web/src/app/admin/(console)/notices/new/page.tsx`, `notices/[id]/page.tsx`, `web/src/components/notice/NoticeForm.tsx`: 본문 옆 미리보기는 `web/src/components/terms/TermsForm.tsx`의 방식을 따르고, 미리보기에 넘기는 사진은 T021의 함수로 찾은 것만이다. "이미지 넣기"는 본문 칸 위에 두고 `NOTICE`로 올려 커서 자리에 넣는다. 저장은 아래 고정 막대, 삭제와 숨김은 제목 줄이다. 이탈 경고와 동시 수정 안내를 둔다. 운영 안내 칸에는 서비스 이용에 필요한 안내에만 쓰고 이벤트·홍보에는 쓰지 않는다고 적는다. 알림이 간다는 안내와 인원은 단위 F가 더한다. 화면 참고: ui-design 6·8장, 시안 A-19(차이는 contracts/screens.md 3장)(T019, T022, T023)
-- [ ] T026 [P] [US1] C-12 `web/src/app/(customer)/notices/page.tsx`: 제목 검색은 `keyword` 쿼리에 담고 `CursorList`로 잇는다. 게시일은 날짜만("12월 18일", 올해가 아니면 연도). 목록이 비었거나 검색 결과가 없을 때의 안내를 둔다(001 FR-013). 화면 참고: ui-design 6·8장, 시안 C-12·CW-12
-- [ ] T027 [US1] C-13 `web/src/app/(customer)/notices/[id]/page.tsx`: 볼 수 없으면 E-01, `{id}`가 숫자가 아니어도 E-01이다. 화면 참고: ui-design 6·8장, 시안 C-13·CW-13(T022)
-- [ ] T028 [US1] H-10 `web/src/app/host/(center)/notices/page.tsx`: `keyword`, `page`, `size`, `open`을 주소에 담고 펼칠 때 상세를 부른다. 목록이 비었거나 검색 결과가 없을 때의 안내를 둔다(001 FR-013). `web/src/components/host/HostCenter.tsx`의 메뉴 "예약" 다음에 "공지"를 더한다. 화면 참고: ui-design 6·8장, 시안 H-10(차이는 contracts/screens.md 3장)(T020, T022, T023)
-- [ ] T029 [P] [US1] 웹 설정 `web/src/app/(customer)/settings/page.tsx`의 "안내"에 "공지사항" 줄을 약관 앞에 더한다(004 C-17, contracts/screens.md 1장)
+- [X] T021 [US1] `packages/shared/src/richText/types.ts`에 이미지 블록을, `parseRichText.ts`에 사진 목록 옵션을 더하고 `bodyImageIds.ts`를 만들어 `packages/shared/src/index.ts`에서 내보낸다. "문단 안의 이미지 가운데 `image:<번호>`이고 목록에 있는 것만 이미지 블록으로 바꾼다." 목록을 넘기지 않으면 약관의 결과가 그대로다(T018, R6)
+- [X] T022 [US1] `web/src/components/richText/RichText.tsx`가 사진 목록을 받아 이미지 블록을 그린다. 크기를 미리 잡아 불러오는 동안 글이 밀리지 않게 한다. 약관 화면은 고치지 않는다(T021)
+- [X] T023 [P] [US1] `packages/shared/src/status/labels.ts`에 공지의 보이는 상태 이름(작성 중, 게시 예약, 게시, 숨김)과 대상 이름을 더하고, 색은 `web/src/components/display/noticeStatusTone.ts`에 둔다. 화면 참고: ui-design 2장(001 FR-014)
+- [X] T024 [US1] A-18 `web/src/app/admin/(console)/notices/page.tsx`: 조건 네 가지와 표. 목록이 비었거나 검색 결과가 없을 때의 안내를 둔다(001 FR-013). `web/src/components/admin/AdminMenu.tsx`의 CMS 묶음에 "공지"를 카테고리 다음, 약관 앞에 더한다. 화면 참고: ui-design 6장·8장 표, 시안 A-18(차이는 contracts/screens.md 3장)(T023)
+- [X] T025 [US1] A-19 `web/src/app/admin/(console)/notices/new/page.tsx`, `notices/[id]/page.tsx`, `web/src/components/notice/NoticeForm.tsx`: 본문 옆 미리보기는 `web/src/components/terms/TermsForm.tsx`의 방식을 따르고, 미리보기에 넘기는 사진은 T021의 함수로 찾은 것만이다. "이미지 넣기"는 본문 칸 위에 두고 `NOTICE`로 올려 커서 자리에 넣는다. 저장은 아래 고정 막대, 삭제와 숨김은 제목 줄이다. 이탈 경고와 동시 수정 안내를 둔다. 운영 안내 칸에는 서비스 이용에 필요한 안내에만 쓰고 이벤트·홍보에는 쓰지 않는다고 적는다. 알림이 간다는 안내와 인원은 단위 F가 더한다. 화면 참고: ui-design 6·8장, 시안 A-19(차이는 contracts/screens.md 3장)(T019, T022, T023)
+- [X] T026 [P] [US1] C-12 `web/src/app/(customer)/notices/page.tsx`: 제목 검색은 `keyword` 쿼리에 담고 `CursorList`로 잇는다. 게시일은 날짜만("12월 18일", 올해가 아니면 연도). 목록이 비었거나 검색 결과가 없을 때의 안내를 둔다(001 FR-013). 화면 참고: ui-design 6·8장, 시안 C-12·CW-12
+- [X] T027 [US1] C-13 `web/src/app/(customer)/notices/[id]/page.tsx`: 볼 수 없으면 E-01, `{id}`가 숫자가 아니어도 E-01이다. 화면 참고: ui-design 6·8장, 시안 C-13·CW-13(T022)
+- [X] T028 [US1] H-10 `web/src/app/host/(center)/notices/page.tsx`: `keyword`, `page`, `size`, `open`을 주소에 담고 펼칠 때 상세를 부른다. 목록이 비었거나 검색 결과가 없을 때의 안내를 둔다(001 FR-013). `web/src/components/host/HostCenter.tsx`의 메뉴 "예약" 다음에 "공지"를 더한다. 화면 참고: ui-design 6·8장, 시안 H-10(차이는 contracts/screens.md 3장)(T020, T022, T023)
+- [X] T029 [P] [US1] 웹 설정 `web/src/app/(customer)/settings/page.tsx`의 "안내"에 "공지사항" 줄을 약관 앞에 더한다(004 C-17, contracts/screens.md 1장)
 
 **Checkpoint**: T018~T020이 통과한다. C-12, C-13을 라이트·다크, 휴대폰 폭과 넓은 화면으로, A-18, A-19, H-10을 라이트로 문서, 시안과 비교했다([docs/ui/README.md](../../docs/ui/README.md)).
 

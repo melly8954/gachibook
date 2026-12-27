@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatAdminDateTime, formatDateTime } from './dateTime';
+import { formatAdminDateTime, formatDateTime, formatDay } from './dateTime';
 import { formatMoney } from './money';
 import { formatPrice } from './price';
 
@@ -34,6 +34,8 @@ describe('일시 표기', () => {
 
     expect(formatDateTime('2027-01-01T10:00:00+09:00', newYearInKst)).toBe('1월 1일 (금) 오전 10:00');
     expect(formatDateTime('2026-12-31T10:00:00+09:00', newYearInKst)).toBe('2026년 12월 31일 (목) 오전 10:00');
+    expect(formatDay('2026-12-31T15:00:00Z', newYearInKst)).toBe('1월 1일');
+    expect(formatDay('2026-12-31T14:59:00Z', newYearInKst)).toBe('2026년 12월 31일');
   });
 
   it('관리 화면은 숫자 형식이다', () => {
