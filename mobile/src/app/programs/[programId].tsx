@@ -20,15 +20,22 @@ import { Photo } from '@/components/display/Photo';
 import { ErrorPanel } from '@/components/error/ErrorPanel';
 import { NotFound } from '@/components/error/NotFound';
 import { useToast } from '@/components/feedback/Toast';
+import { BottomBar } from '@/components/layout/BottomBar';
 import { Screen } from '@/components/layout/Screen';
+import { Section } from '@/components/layout/Section';
 import { QueryView } from '@/components/list/QueryView';
 import { PlaceMap } from '@/components/program/PlaceMap';
 import { ProgramPhotos } from '@/components/program/ProgramPhotos';
 import { ScheduleList } from '@/components/program/ScheduleList';
 import { AppText } from '@/components/ui/AppText';
+import { Button } from '@/components/ui/Button';
+import { useLoginRedirect } from '@/lib/api/ApiProvider';
 import { apiFetch } from '@/lib/api/client';
+import { bookPath } from '@/lib/booking/bookings';
 import { config } from '@/lib/config';
 import { useSeen } from '@/lib/list/useSeen';
+import { readTokens } from '@/lib/member/tokenStore';
+import { isId } from '@/lib/route/isId';
 import { useColors } from '@/lib/theme/useColors';
 
 type Schemas = components['schemas'];
@@ -39,8 +46,7 @@ const CATEGORIES_API = '/api/categories';
 /** C-03 프로그램 상세 (007 FR-001~FR-003) */
 export default function ProgramScreen() {
   const { programId } = useLocalSearchParams<{ programId: string }>();
-  // 서버가 읽을 수 있는 번호만 받음
-  if (!/^[1-9]\d{0,17}$/.test(programId)) {
+  if (!isId(programId)) {
     return (
       <Screen>
         <NotFound />
@@ -55,6 +61,9 @@ function ProgramDetail({ programId }: { programId: string }) {
   const query = useQuery({ queryKey: [api], queryFn: () => apiFetch<Program>(api) });
   const { seen, scrollProps, onTargetLayout } = useSeen();
   const { error } = query;
+  const [chosenId, setChosenId] = useState<number | null>(null);
+  // 고른 뒤 다시 받은 일정이 마감됐으면 고르지 않은 것으로 봄
+  const selectedId = query.data?.schedules.find(({ id, status }) => id === chosenId && status === 'OPEN')?.id ?? null;
   // 상태 코드로는 없는 프로그램과 같아 코드를 먼저 봄 (007 contracts/screens.md 3장)
   if (error instanceof ApiClientError && error.code === 'PROGRAM_UNAVAILABLE') {
     return <Unavailable categoryId={(error.details as { categoryId: number | null } | null)?.categoryId ?? null} />;
@@ -63,9 +72,18 @@ function ProgramDetail({ programId }: { programId: string }) {
     <Screen scroll={false} action={query.data && <ShareButton program={query.data} />}>
       <ScrollView {...scrollProps} contentContainerClassName="grow p-4">
         <QueryView query={query}>
-          {(program) => <Content program={program} mapSeen={seen} onMapLayout={onTargetLayout} />}
+          {(program) => (
+            <Content
+              program={program}
+              selectedId={selectedId}
+              onSelect={setChosenId}
+              mapSeen={seen}
+              onMapLayout={onTargetLayout}
+            />
+          )}
         </QueryView>
       </ScrollView>
+      {query.data && <BookButton programId={programId} scheduleId={selectedId} />}
     </Screen>
   );
 }
@@ -91,17 +109,42 @@ function Unavailable({ categoryId }: { categoryId: number | null }) {
   );
 }
 
-type ContentProps = { program: Program; mapSeen: boolean; onMapLayout: ViewProps['onLayout'] };
+/** 예약 신청(C-04)으로 가는 버튼. 일정을 골라야 누를 수 있다 */
+function BookButton({ programId, scheduleId }: { programId: string; scheduleId: number | null }) {
+  const router = useRouter();
+  const { openLogin } = useLoginRedirect();
+  const book = async () => {
+    const path = bookPath(programId, scheduleId!);
+    // 001 FR-023: 로그인 전이면 이 화면 위에 로그인 화면을 열어, 로그인한 뒤에도 뒤로 가면 이 화면이 나오게 함
+    if ((await readTokens()) === null) {
+      openLogin(path);
+    } else {
+      router.push(path);
+    }
+  };
+  return (
+    <BottomBar>
+      <Button variant="primary" disabled={scheduleId === null} onPress={() => void book()}>
+        예약하기
+      </Button>
+    </BottomBar>
+  );
+}
 
-function Content({ program, mapSeen, onMapLayout }: ContentProps) {
+type ContentProps = {
+  program: Program;
+  selectedId: number | null;
+  onSelect: (scheduleId: number) => void;
+  mapSeen: boolean;
+  onMapLayout: ViewProps['onLayout'];
+};
+
+function Content({ program, selectedId, onSelect, mapSeen, onMapLayout }: ContentProps) {
   const { category, host, place, schedules } = program;
   const categories = useQuery({
     queryKey: [CATEGORIES_API],
     queryFn: () => apiFetch<Schemas['PublicCategoryList']>(CATEGORIES_API),
   });
-  const [chosenId, setChosenId] = useState<number | null>(null);
-  // 고른 뒤 다시 받은 일정이 마감됐으면 고르지 않은 것으로 봄
-  const selectedId = schedules.find(({ id, status }) => id === chosenId && status === 'OPEN')?.id ?? null;
   const duration = formatDuration(program.durationMinutes);
 
   return (
@@ -141,7 +184,7 @@ function Content({ program, mapSeen, onMapLayout }: ContentProps) {
         </View>
       </View>
       <Section title="일정 선택">
-        <ScheduleList schedules={schedules} selectedId={selectedId} onSelect={setChosenId} />
+        <ScheduleList schedules={schedules} selectedId={selectedId} onSelect={onSelect} />
         <AppText variant="caption" tone="muted">
           {BOOKING_POLICY.payment}
         </AppText>
@@ -195,17 +238,6 @@ function Info({ name, children }: { name: string; children: string }) {
         {name}
       </AppText>
       <AppText className="flex-1">{children}</AppText>
-    </View>
-  );
-}
-
-function Section({ title, onLayout, children }: Pick<ViewProps, 'onLayout' | 'children'> & { title: string }) {
-  return (
-    <View onLayout={onLayout} className="gap-3">
-      <AppText accessibilityRole="header" variant="title">
-        {title}
-      </AppText>
-      {children}
     </View>
   );
 }
