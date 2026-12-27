@@ -24,6 +24,8 @@ public enum NotificationKind {
     NAME_CHANGE_REJECTED(Inbox.HOST, "활동명 변경 반려"),
     HOST_SUSPENDED(Inbox.HOST, "활동 정지"),
     HOST_RELEASED(Inbox.HOST, "활동 정지 해제"),
+    PROGRAM_HIDDEN(Inbox.HOST, "프로그램 비공개"),
+    PROGRAM_HIDING_RELEASED(Inbox.HOST, "프로그램 비공개 해제"),
     HOST_NOTICE(Inbox.HOST, "공지사항");
 
     private final Inbox inbox;

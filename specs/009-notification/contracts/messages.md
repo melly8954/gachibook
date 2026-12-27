@@ -41,6 +41,8 @@
 | `NAME_CHANGE_REJECTED` | 활동명 변경 반려(005) | 활동명 변경 반려 | 활동명 변경 요청이 반려됐어요. | 사유 | `/host/profile` |
 | `HOST_SUSPENDED` | 활동 정지(005) | 활동 정지 | 호스트 활동이 정지됐어요. | 사유 | `/host/profile` |
 | `HOST_RELEASED` | 정지 해제(005) | 활동 정지 해제 | 활동 정지가 해제됐어요. | | `/host/profile` |
+| `PROGRAM_HIDDEN` | 운영자의 프로그램 비공개(011) | 프로그램 비공개 | 운영자가 {제목} 프로그램을 비공개했어요. | 사유 | `/host/programs/{id}` |
+| `PROGRAM_HIDING_RELEASED` | 비공개 해제(011) | 프로그램 비공개 해제 | {제목} 프로그램의 운영자 비공개가 해제됐어요. | 다시 공개하면 손님에게 보여요. | `/host/programs/{id}` |
 | `HOST_NOTICE` | 호스트 대상 운영 안내의 게시(010) | 공지사항 | {공지 제목} 공지가 올라왔어요. | | `/host/notices?open={id}` |
 
 - 부르는 곳은 008 [integration.md](../../008-booking/contracts/integration.md) 3장과 005 [host-api.md](../../005-host-onboarding/contracts/host-api.md) 5장의 서비스 메서드다. 여러 건 확정과 예약 작업은 한 건을 처리하는 메서드를 부르므로 따로 붙이지 않는다.

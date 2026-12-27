@@ -148,6 +148,18 @@ public record NotificationMessage(NotificationKind kind, String message, String 
         return toHostProfile(NotificationKind.HOST_RELEASED, "활동 정지가 해제됐어요.", null);
     }
 
+    /** @param title 지금의 프로그램 제목 */
+    public static NotificationMessage programHidden(long programId, String title, String reason) {
+        return toHostProgram(NotificationKind.PROGRAM_HIDDEN, programId,
+                "운영자가 %s 프로그램을 비공개했어요.".formatted(title), reason);
+    }
+
+    /** @param title 지금의 프로그램 제목 */
+    public static NotificationMessage programHidingReleased(long programId, String title) {
+        return toHostProgram(NotificationKind.PROGRAM_HIDING_RELEASED, programId,
+                "%s 프로그램의 운영자 비공개가 해제됐어요.".formatted(title), "다시 공개하면 손님에게 보여요.");
+    }
+
     /** 전체 대상 운영 안내 공지 (010 FR-003) */
     public static NotificationMessage notice(long noticeId, String title) {
         return new NotificationMessage(NotificationKind.NOTICE, noticeText(title), null, "/notices/" + noticeId, null,
@@ -177,6 +189,11 @@ public record NotificationMessage(NotificationKind kind, String message, String 
 
     private static NotificationMessage toHostProfile(NotificationKind kind, String message, String detail) {
         return new NotificationMessage(kind, message, detail, HOST_PROFILE_PATH, null, null);
+    }
+
+    private static NotificationMessage toHostProgram(NotificationKind kind, long programId, String message,
+            String detail) {
+        return new NotificationMessage(kind, message, detail, "/host/programs/" + programId, null, null);
     }
 
     private static String guestPath(BookingInfo booking) {
