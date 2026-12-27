@@ -19,10 +19,13 @@ import { ErrorPanel } from '@/components/error/ErrorPanel';
 import { useToast } from '@/components/feedback/Toast';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { QueryView } from '@/components/list/QueryView';
+import { BottomAction } from '@/components/member/BottomAction';
 import { PlaceMap } from '@/components/program/PlaceMap';
 import { ProgramPhotos } from '@/components/program/ProgramPhotos';
 import { ScheduleList } from '@/components/program/ScheduleList';
+import { ButtonLink } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
+import { bookPath } from '@/lib/booking/bookings';
 
 type Schemas = components['schemas'];
 type Program = Schemas['ProgramView'];
@@ -65,7 +68,7 @@ function Content({ program }: { program: Program }) {
   return (
     <>
       <ScreenHeader action={<ShareButton programId={program.id} />} />
-      <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:gap-x-10">
+      <div className="flex flex-col gap-8 max-md:pb-20 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:gap-x-10">
         <div className="flex min-w-0 flex-col gap-6">
           <div className="-mx-4 max-md:-mt-4 md:mx-0">
             <ProgramPhotos
@@ -112,6 +115,15 @@ function Content({ program }: { program: Program }) {
             <h2 className="text-title">일정 선택</h2>
             <ScheduleList schedules={schedules} selectedId={selectedId} onSelect={setChosenId} />
             <p className="text-caption text-text-muted">{BOOKING_POLICY.payment}</p>
+            <BottomAction ownSpace>
+              <ButtonLink
+                href={selectedId === null ? '#' : bookPath(program.id, selectedId)}
+                variant="primary"
+                disabled={selectedId === null}
+              >
+                예약하기
+              </ButtonLink>
+            </BottomAction>
           </div>
         </div>
 

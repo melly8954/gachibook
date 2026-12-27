@@ -11,8 +11,15 @@ export const withRetryTime = (error: unknown): unknown =>
     return seconds ? `여러 번 틀려 잠시 막혔어요. ${remainingTime(seconds)} 뒤에 다시 시도해 주세요.` : blocked.message;
   });
 
-/** 공개 프로그램이 있어 탈퇴가 거절됐는지 (006 program-api 5장) */
+/** 탈퇴를 막는 이유 (004 FR-004) */
+export type WithdrawalBlocker = 'PUBLIC_PROGRAM' | 'ACTIVE_BOOKING' | 'HOST_ACTIVE_BOOKING';
+
+/** 탈퇴가 거절된 이유. 다른 오류면 비어 있다 (006 program-api 5장) */
+export const withdrawalBlockers = (error: unknown): WithdrawalBlocker[] =>
+  error instanceof ApiClientError && error.code === 'MEMBER_WITHDRAWAL_BLOCKED'
+    ? ((error.details as { reasons?: WithdrawalBlocker[] } | null)?.reasons ?? [])
+    : [];
+
+/** 공개 프로그램이 있어 탈퇴가 거절됐는지 */
 export const isBlockedByPublicProgram = (error: unknown): boolean =>
-  error instanceof ApiClientError &&
-  error.code === 'MEMBER_WITHDRAWAL_BLOCKED' &&
-  Boolean((error.details as { reasons?: string[] } | null)?.reasons?.includes('PUBLIC_PROGRAM'));
+  withdrawalBlockers(error).includes('PUBLIC_PROGRAM');

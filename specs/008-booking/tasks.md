@@ -166,19 +166,19 @@ description: "008 예약 구현 작업 목록"
 
 ### Tests for 단위 C ⚠️
 
-- [ ] T042 [P] [US1] 예상 금액 테스트 `packages/shared/src/booking/estimatedAmount.test.ts`를 먼저 쓰고 `estimatedAmount.ts`를 만들어 `packages/shared/src/index.ts`에서 내보낸다. 0원도 확인한다(FR-013, research R4)
-- [ ] T043 [P] [US1] C-04 테스트 `web/src/app/(customer)/programs/[programId]/book/BookingForm.test.tsx`: 인원과 예상 금액, `people`이 없거나 클 때의 시작값, `BOOKING_CAPACITY_EXCEEDED`와 `BOOKING_PRICE_CHANGED` 뒤의 모습, 처리 중 버튼 막힘, 이탈 경고와 "머무르기" 뒤 인원 유지, 신청한 뒤에는 경고 없음(spec C-04, contracts/screens.md 2·4장)
-- [ ] T044 [P] [US3] C-06 테스트 `web/src/app/(customer)/bookings/[id]/BookingDetail.test.tsx`: 일곱 상태의 동작과 기한, 취소 기한이 지난 확정됨의 연락 안내, 자동 거절 기한이 지난 신청됨, 삭제됨, 비워진 주소와 준비물(spec C-06)
+- [X] T042 [P] [US1] 예상 금액 테스트 `packages/shared/src/booking/estimatedAmount.test.ts`를 먼저 쓰고 `estimatedAmount.ts`를 만들어 `packages/shared/src/index.ts`에서 내보낸다. 0원도 확인한다(FR-013, research R4)
+- [X] T043 [P] [US1] C-04 테스트 `web/src/app/(customer)/programs/[programId]/book/BookingForm.test.tsx`: 인원과 예상 금액, `people`이 없거나 클 때의 시작값, `BOOKING_CAPACITY_EXCEEDED`와 `BOOKING_PRICE_CHANGED` 뒤의 모습, 처리 중 버튼 막힘, 이탈 경고와 "머무르기" 뒤 인원 유지, 신청한 뒤에는 경고 없음(spec C-04, contracts/screens.md 2·4장)
+- [X] T044 [P] [US3] C-06 테스트 `web/src/app/(customer)/bookings/[id]/BookingDetail.test.tsx`: 일곱 상태의 동작과 기한, 취소 기한이 지난 확정됨의 연락 안내, 자동 거절 기한이 지난 신청됨, 삭제됨, 비워진 주소와 준비물(spec C-06)
 
 ### Implementation for 단위 C
 
-- [ ] T045 [US1] 예약 상태 일곱 이름과 프로그램의 "삭제됨"을 `packages/shared/src/status/labels.ts`에 더하고, 색은 `web/src/components/display/bookingStatusTone.ts`에 둔다. 화면 참고: ui-design 2장(001 FR-014)
-- [ ] T046 [P] [US1] 인원 고르기 부품 `web/src/components/form/PeopleStepper.tsx`. C-04와 인원 줄이기가 함께 쓴다. 화면 참고: ui-design 8장 "수 고르기"
-- [ ] T047 [US1] C-04 `web/src/app/(customer)/programs/[programId]/book/page.tsx`, `BookingForm.tsx`, `BookingResult.tsx`: 표시 항목은 spec C-04, 응답별 처리는 contracts/screens.md 2장. 인원은 화면 상태가 기준이고 주소가 따라간다. 취소 규정과 현장 결제 안내는 007의 `packages/shared/src/copy/bookingPolicy.ts`, 회차 표기는 `packages/shared/src/program/sessions.ts`, 가격은 006의 `packages/shared/src/format/price.ts`를 쓴다. 브라우저 알림 권유는 009가 더한다. 화면 참고: ui-design 5·6·8·9장, 시안 C-04·C-04r·CW-04·CW-04r(T042, T043, T045, T046, research R13)
-- [ ] T048 [US1] 007의 C-03 `web/src/app/(customer)/programs/[programId]/page.tsx`에 "예약하기" 버튼을 더한다. 고른 일정은 `web/src/components/program/ScheduleList.tsx`가 알려 준다. 일정을 고르기 전에는 누를 수 없고, 고른 일정으로 C-04를 연다. 화면 참고: ui-design 6·8장, 시안 C-03·CW-03(T047, 007 research R13)
-- [ ] T049 [US1] C-05 `web/src/app/(customer)/bookings/page.tsx`: 탭 3개를 주소에 담고 `CursorList`로 잇는다. 001이 `web/src/components/layout/customerTabs.ts`에 임시로 둔 경로를 확정한다. 화면 참고: ui-design 6·8장, 시안 C-05·C-05e·CW-05·CW-05e(T045)
-- [ ] T050 [US3] C-06 `web/src/app/(customer)/bookings/[id]/page.tsx`, `BookingDetail.tsx`, `CancelDialog.tsx`, `ReducePeopleDialog.tsx`: 지도는 007의 `web/src/components/program/PlaceMap.tsx`에 `roadAddress`를 넘긴다. 취소 창에서 사유를 고르며 비워도 된다. 기타 글을 적던 창을 닫을 때는 이탈 경고를 띄운다(contracts/screens.md 4장). 인원 줄이기는 바뀔 금액과 다시 늘릴 수 없음을 알리고, `CONFLICT_MODIFIED`면 다시 읽는다. 화면 참고: ui-design 6·8·9장, 시안 C-06·C-06c·CW-06·CW-06c(T044, T046)
-- [ ] T051 [P] [US3] 웹 C-18의 탈퇴 창 `web/src/app/(customer)/me/edit/WithdrawDialog.tsx`에 활성 예약(손님, 호스트) 때문에 탈퇴할 수 없다는 이유와 내 예약·호스트 센터로 가는 수단을 더한다(004 FR-004)
+- [X] T045 [US1] 예약 상태 일곱 이름과 프로그램의 "삭제됨"을 `packages/shared/src/status/labels.ts`에 더하고, 색은 `web/src/components/display/bookingStatusTone.ts`에 둔다. 화면 참고: ui-design 2장(001 FR-014)
+- [X] T046 [P] [US1] 인원 고르기 부품 `web/src/components/form/PeopleStepper.tsx`. C-04와 인원 줄이기가 함께 쓴다. 화면 참고: ui-design 8장 "수 고르기"
+- [X] T047 [US1] C-04 `web/src/app/(customer)/programs/[programId]/book/page.tsx`, `BookingForm.tsx`, `BookingResult.tsx`: 표시 항목은 spec C-04, 응답별 처리는 contracts/screens.md 2장. 인원은 화면 상태가 기준이고 주소가 따라간다. 취소 규정과 현장 결제 안내는 007의 `packages/shared/src/copy/bookingPolicy.ts`, 회차 표기는 `packages/shared/src/program/sessions.ts`, 가격은 006의 `packages/shared/src/format/price.ts`를 쓴다. 브라우저 알림 권유는 009가 더한다. 화면 참고: ui-design 5·6·8·9장, 시안 C-04·C-04r·CW-04·CW-04r(T042, T043, T045, T046, research R13)
+- [X] T048 [US1] 007의 C-03 `web/src/app/(customer)/programs/[programId]/page.tsx`에 "예약하기" 버튼을 더한다. 고른 일정은 `web/src/components/program/ScheduleList.tsx`가 알려 준다. 일정을 고르기 전에는 누를 수 없고, 고른 일정으로 C-04를 연다. 화면 참고: ui-design 6·8장, 시안 C-03·CW-03(T047, 007 research R13)
+- [X] T049 [US1] C-05 `web/src/app/(customer)/bookings/page.tsx`: 탭 3개를 주소에 담고 `CursorList`로 잇는다. 001이 `web/src/components/layout/customerTabs.ts`에 임시로 둔 경로를 확정한다. 화면 참고: ui-design 6·8장, 시안 C-05·C-05e·CW-05·CW-05e(T045)
+- [X] T050 [US3] C-06 `web/src/app/(customer)/bookings/[id]/page.tsx`, `BookingDetail.tsx`, `CancelDialog.tsx`, `ReducePeopleDialog.tsx`: 지도는 007의 `web/src/components/program/PlaceMap.tsx`에 `roadAddress`를 넘긴다. 취소 창에서 사유를 고르며 비워도 된다. 기타 글을 적던 창을 닫을 때는 이탈 경고를 띄운다(contracts/screens.md 4장). 인원 줄이기는 바뀔 금액과 다시 늘릴 수 없음을 알리고, `CONFLICT_MODIFIED`면 다시 읽는다. 화면 참고: ui-design 6·8·9장, 시안 C-06·C-06c·CW-06·CW-06c(T044, T046)
+- [X] T051 [P] [US3] 웹 C-18의 탈퇴 창 `web/src/app/(customer)/me/edit/WithdrawDialog.tsx`에 활성 예약(손님, 호스트) 때문에 탈퇴할 수 없다는 이유와 내 예약·호스트 센터로 가는 수단을 더한다(004 FR-004)
 
 **Checkpoint**: T042~T044가 통과한다. C-04~C-06을 라이트·다크, 휴대폰 폭과 넓은 화면으로 문서, 시안과 비교했다([docs/ui/README.md](../../docs/ui/README.md)).
 

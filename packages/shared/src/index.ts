@@ -1,6 +1,7 @@
 export { errorKind, type ErrorKind } from './api/errorKind';
 export { asFieldError, FORM_TOP, retryAfterSeconds } from './api/asFieldError';
 export { ApiClientError, parseResponse } from './api/parseResponse';
+export { estimatedAmount } from './booking/estimatedAmount';
 export { BOOKING_POLICY } from './copy/bookingPolicy';
 export { POLITE_COPY } from './copy/politeCopy';
 export { formatBusinessNumber } from './format/businessNumber';
@@ -37,7 +38,7 @@ export {
   RECENT_SEARCHES_KEY,
   removeRecentSearch,
 } from './program/recentSearches';
-export { PROGRAM_LABELS, STATUS_LABELS } from './status/labels';
+export { BOOKING_REASON_LABELS, PROGRAM_LABELS, STATUS_LABELS } from './status/labels';
 export { IMAGE_RULES } from './image/rules';
 export { parseRichText } from './richText/parseRichText';
 export type { RichAlign, RichBlock, RichInline, RichText } from './richText/types';
