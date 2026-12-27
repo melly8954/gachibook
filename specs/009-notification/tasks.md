@@ -166,22 +166,22 @@ description: "009 알림 구현 작업 목록"
 
 ### Tests ⚠️
 
-- [ ] T041 [P] [US1] 스트림 해석 테스트 `packages/shared/src/notification/eventStream.test.ts`를 먼저 쓴다: 나뉘어 온 줄, 빈 줄과 `:` 줄, 45초 무응답, 다시 연결 간격(1초부터 두 배씩, 최대 30초), 401 뒤 `background` 갱신 한 번, `closed` 뒤 멈춤(quickstart 3장, contracts/notification-api.md 2장)
-- [ ] T042 [P] [US1] 브라우저 알림 켜기 테스트 `web/src/components/notification/BrowserPushButton.test.tsx`: contracts/screens.md 3장의 상태 다섯 가지. 누를 때만 허용을 묻는다. 찾은 등록의 `scope`가 다르면 꺼진 것으로 본다. 같은 회원이 다시 로그인하면 묻지 않고 등록하고, 다른 회원이면 구독을 없앤다(research R5, R8)
-- [ ] T043 [US1] Playwright `web/e2e/notification.spec.ts`: quickstart 3장의 첫 행. 실제 서버를 쓰고 `web/e2e/members.ts`, `programs.ts`의 도우미로 회원과 프로그램을 만든다
+- [X] T041 [P] [US1] 스트림 해석 테스트 `packages/shared/src/notification/eventStream.test.ts`를 먼저 쓴다: 나뉘어 온 줄, 빈 줄과 `:` 줄, 45초 무응답, 다시 연결 간격(1초부터 두 배씩, 최대 30초), 401 뒤 `background` 갱신 한 번, `closed` 뒤 멈춤(quickstart 3장, contracts/notification-api.md 2장)
+- [X] T042 [P] [US1] 브라우저 알림 켜기 테스트 `web/src/components/notification/BrowserPushButton.test.tsx`: contracts/screens.md 3장의 상태 다섯 가지. 누를 때만 허용을 묻는다. 찾은 등록의 `scope`가 다르면 꺼진 것으로 본다. 같은 회원이 다시 로그인하면 묻지 않고 등록하고, 다른 회원이면 구독을 없앤다(research R5, R8)
+- [X] T043 [US1] Playwright `web/e2e/notification.spec.ts`: quickstart 3장의 첫 행. 실제 서버를 쓰고 `web/e2e/members.ts`, `programs.ts`의 도우미로 회원과 프로그램을 만든다
 
 ### Implementation
 
-- [ ] T044 [US1] `packages/shared/src/notification/eventStream.ts`(플랫폼의 `fetch`를 받아 연결, 해석, 다시 연결)와 `unreadCount.ts`("99+")를 만들고 `packages/shared/src/index.ts`에서 내보낸다(T041)
-- [ ] T045 [US1] 웹 데이터 `web/src/lib/notification/notifications.ts`(조회 키, 목록, 안 읽은 수, 읽음)와 `web/src/lib/api/client.ts`의 `background` 갱신. 갱신은 이미 있는 "한 번만 보내기"를 함께 쓴다(T044)
-- [ ] T046 [US1] 짧은 안내 `web/src/components/feedback/Toast.tsx`에 알림 종류를 더한다: 종 아이콘, 두 줄까지, 약 3초, 안내 전체가 링크. 기존 성공과 실패는 그대로다. 화면 참고: ui-design 7장
-- [ ] T047 [US1] 실시간 연결 `web/src/components/notification/NotificationStream.tsx`: 손님 뼈대(로그인했을 때)와 `web/src/components/host/HostCenter.tsx`(호스트일 때)에 하나씩 둔다. 탭이 보일 때만 연결하고, 로그아웃하면 바로 끊고, 다시 로그인한 것이 확인되면 연결한다. 안내를 누르면 읽음으로 바꾸고 이동한다. `web/src/lib/form/useLeaveGuard.ts`는 링크만 막고 `router.push`는 막지 않으므로, 안내를 링크로 만들어 저장하지 않은 입력이 있으면 경고가 먼저 뜨게 한다. 경고에서 머무르면 읽음으로 바꾸지 않는다. 주소의 `#notification=ID`를 읽음으로 바꾸고 지운다(T045, T046, contracts/screens.md 2장, research R4)
-- [ ] T048 [US1] 알림 아이콘 `web/src/components/notification/NotificationBell.tsx`를 `web/src/components/layout/CustomerFrame.tsx`와 `ScreenHeader.tsx`(탭 화면만), `web/src/components/host/HostCenter.tsx`의 상단 바에 두고, 호스트 센터 메뉴에 "알림함"과 안 읽은 수를 더한다. 휴대폰 폭에서 아이콘이 둘이어도 제목이 가운데에 온다. 화면 참고: ui-design 6장과 8장 "알림 (알림함)", 시안 C-16·CW-16·H-11(T045)
-- [ ] T049 [US1] 목록의 줄 `web/src/components/notification/NotificationRow.tsx`와 C-16 `web/src/app/(customer)/notifications/page.tsx`: `CursorList`, 안 읽은 수와 "모두 읽음", 빈 목록의 프로그램 둘러보기, 끝의 90일 안내. 로그인하지 않았으면 C-07을 거친다. 화면 참고: ui-design 6장과 8장 "알림 (알림함)", 시안 C-16·CW-16(차이는 contracts/screens.md 4장)(T045)
-- [ ] T050 [US1] H-11 `web/src/app/host/(center)/notifications/page.tsx`: `PagedList`와 T049의 줄, 제목 줄의 "모두 읽음". 화면 참고: ui-design 8장 "알림 (알림함)", 시안 H-11(차이는 contracts/screens.md 4장)(T048, T049)
-- [ ] T051 [US1] 브라우저 알림 `web/public/sw.js`(보이기와 열기만. 알림 번호를 `tag`로 쓴다), `web/src/lib/notification/browserPush.ts`(영역마다 등록, 구독, 켠 회원 번호, 로그아웃 때 해제), `web/src/components/notification/BrowserPushButton.tsx`. 로그아웃은 `web/src/lib/member/session.ts`에 잇는다. `sw.js`는 브라우저가 오래 저장하지 않게 응답 헤더를 `web/next.config.ts`에 둔다(T042, T045, research R5, R8)
-- [ ] T052 [US1] 브라우저 알림 켜기와 푸시 설정을 화면에 둔다: C-16과 H-11의 목록 위, C-17 `web/src/app/(customer)/settings/page.tsx`(로그인했을 때 회차 전날 안내 푸시), H-09 `web/src/app/host/(center)/profile/page.tsx`(처리 기한 임박 푸시), C-04 결과 `web/src/app/(customer)/programs/[programId]/book/BookingResult.tsx`의 권유(브라우저마다 한 번). 설정은 `web/src/components/form/Switch.tsx`를 쓴다. 화면 참고: ui-design 8·9장, 시안 C-17·CW-17·H-09·C-04r·CW-04r(T049, T050, T051, FR-005, FR-008)
-- [ ] T053 [P] [US1] C-14 `web/src/app/(customer)/me/host-application/page.tsx`의 심사 중에 "결과는 알림으로 알려 드릴게요"를 더한다. 화면 참고: 시안 C-14(005 screens가 넘긴 것)
+- [X] T044 [US1] `packages/shared/src/notification/eventStream.ts`(플랫폼의 `fetch`를 받아 연결, 해석, 다시 연결)와 `unreadCount.ts`("99+")를 만들고 `packages/shared/src/index.ts`에서 내보낸다(T041)
+- [X] T045 [US1] 웹 데이터 `web/src/lib/notification/notifications.ts`(조회 키, 목록, 안 읽은 수, 읽음)와 `web/src/lib/api/client.ts`의 `background` 갱신. 갱신은 이미 있는 "한 번만 보내기"를 함께 쓴다(T044)
+- [X] T046 [US1] 짧은 안내 `web/src/components/feedback/Toast.tsx`에 알림 종류를 더한다: 종 아이콘, 두 줄까지, 약 3초, 안내 전체가 링크. 기존 성공과 실패는 그대로다. 화면 참고: ui-design 7장
+- [X] T047 [US1] 실시간 연결 `web/src/components/notification/NotificationStream.tsx`: 손님 뼈대(로그인했을 때)와 `web/src/components/host/HostCenter.tsx`(호스트일 때)에 하나씩 둔다. 탭이 보일 때만 연결하고, 로그아웃하면 바로 끊고, 다시 로그인한 것이 확인되면 연결한다. 안내를 누르면 읽음으로 바꾸고 이동한다. `web/src/lib/form/useLeaveGuard.ts`는 링크만 막고 `router.push`는 막지 않으므로, 안내를 링크로 만들어 저장하지 않은 입력이 있으면 경고가 먼저 뜨게 한다. 경고에서 머무르면 읽음으로 바꾸지 않는다. 주소의 `#notification=ID`를 읽음으로 바꾸고 지운다(T045, T046, contracts/screens.md 2장, research R4)
+- [X] T048 [US1] 알림 아이콘 `web/src/components/notification/NotificationBell.tsx`를 `web/src/components/layout/CustomerFrame.tsx`와 `ScreenHeader.tsx`(탭 화면만), `web/src/components/host/HostCenter.tsx`의 상단 바에 두고, 호스트 센터 메뉴에 "알림함"과 안 읽은 수를 더한다. 휴대폰 폭에서 아이콘이 둘이어도 제목이 가운데에 온다. 화면 참고: ui-design 6장과 8장 "알림 (알림함)", 시안 C-16·CW-16·H-11(T045)
+- [X] T049 [US1] 목록의 줄 `web/src/components/notification/NotificationRow.tsx`와 C-16 `web/src/app/(customer)/notifications/page.tsx`: `CursorList`, 안 읽은 수와 "모두 읽음", 빈 목록의 프로그램 둘러보기, 끝의 90일 안내. 로그인하지 않았으면 C-07을 거친다. 화면 참고: ui-design 6장과 8장 "알림 (알림함)", 시안 C-16·CW-16(차이는 contracts/screens.md 4장)(T045)
+- [X] T050 [US1] H-11 `web/src/app/host/(center)/notifications/page.tsx`: `PagedList`와 T049의 줄, 제목 줄의 "모두 읽음". 화면 참고: ui-design 8장 "알림 (알림함)", 시안 H-11(차이는 contracts/screens.md 4장)(T048, T049)
+- [X] T051 [US1] 브라우저 알림 `web/public/sw.js`(보이기와 열기만. 알림 번호를 `tag`로 쓴다), `web/src/lib/notification/browserPush.ts`(영역마다 등록, 구독, 켠 회원 번호, 로그아웃 때 해제), `web/src/components/notification/BrowserPushButton.tsx`. 로그아웃은 `web/src/lib/member/session.ts`에 잇는다. `sw.js`는 브라우저가 오래 저장하지 않게 응답 헤더를 `web/next.config.ts`에 둔다(T042, T045, research R5, R8)
+- [X] T052 [US1] 브라우저 알림 켜기와 푸시 설정을 화면에 둔다: C-16과 H-11의 목록 위, C-17 `web/src/app/(customer)/settings/page.tsx`(로그인했을 때 회차 전날 안내 푸시), H-09 `web/src/app/host/(center)/profile/page.tsx`(처리 기한 임박 푸시), C-04 결과 `web/src/app/(customer)/programs/[programId]/book/BookingResult.tsx`의 권유(브라우저마다 한 번). 설정은 `web/src/components/form/Switch.tsx`를 쓴다. 화면 참고: ui-design 8·9장, 시안 C-17·CW-17·H-09·C-04r·CW-04r(T049, T050, T051, FR-005, FR-008)
+- [X] T053 [P] [US1] C-14 `web/src/app/(customer)/me/host-application/page.tsx`의 심사 중에 "결과는 알림으로 알려 드릴게요"를 더한다. 화면 참고: 시안 C-14(005 screens가 넘긴 것)
 
 **Checkpoint**: T041~T043이 통과한다. 손님 화면은 라이트·다크와 두 폭으로, 호스트 화면은 라이트로 문서, 시안과 비교했다([docs/ui/README.md](../../docs/ui/README.md)). Chrome과 Edge에서 quickstart 3장의 브라우저 알림 행을 직접 확인했다.
 

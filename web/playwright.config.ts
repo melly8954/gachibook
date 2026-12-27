@@ -11,7 +11,7 @@ const CHROME = { ...devices['Desktop Chrome'], channel: process.env.E2E_CHANNEL 
 const OPERATOR_FIRST_LOGIN = 'operator-first-login.spec.ts';
 // 최고 관리자의 승인이 필요한 테스트
 const GUEST_PROGRAM = ['program-search.spec.ts', 'program-detail.spec.ts', 'program-preview.spec.ts'];
-const APPROVED_HOST = ['host-onboarding.spec.ts', 'host-program.spec.ts', 'booking.spec.ts', 'home-content.spec.ts', ...GUEST_PROGRAM];
+const APPROVED_HOST = ['host-onboarding.spec.ts', 'host-program.spec.ts', 'booking.spec.ts', 'home-content.spec.ts', 'notification.spec.ts', ...GUEST_PROGRAM];
 
 const randomKey = () => randomBytes(32).toString('base64');
 

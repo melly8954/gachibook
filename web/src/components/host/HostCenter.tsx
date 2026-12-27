@@ -9,10 +9,13 @@ import { Forbidden } from '@/components/error/Forbidden';
 import { SaveBarArea } from '@/components/form/SaveBar';
 import { ManageFrame, type MenuGroup } from '@/components/layout/ManageFrame';
 import { Skeleton } from '@/components/list/Skeleton';
+import { NotificationBell, UnreadMenuCount } from '@/components/notification/NotificationBell';
+import { NotificationStream } from '@/components/notification/NotificationStream';
 import { ButtonLink } from '@/components/ui/Button';
 import { AREAS } from '@/lib/area/area';
 import { HOST_BOOKINGS_PATH } from '@/lib/host/bookings';
 import { HOST_QUERY_KEY, readHost, type MyHost } from '@/lib/host/session';
+import { HOST_NOTIFICATIONS_PATH } from '@/lib/notification/notifications';
 
 import { PendingBookingCount } from './PendingBookingCount';
 import { SuspensionNotice } from './SuspensionNotice';
@@ -26,6 +29,7 @@ const menuOf = (host: MyHost | null | undefined): MenuGroup[] => [
       { href: HOST_BOOKINGS_PATH, label: '예약', count: host && <PendingBookingCount /> },
       { href: '/host/notices', label: '공지' },
       { href: '/host/profile', label: '호스트 프로필' },
+      { href: HOST_NOTIFICATIONS_PATH, label: '알림함', count: host && <UnreadMenuCount /> },
     ],
   },
 ];
@@ -50,9 +54,11 @@ export function HostCenter({ children }: { children: React.ReactNode }) {
           <ButtonLink href={AREAS.customer.home} variant="text">
             손님 화면으로
           </ButtonLink>
+          {host && <NotificationBell />}
         </>
       }
     >
+      {host && <NotificationStream />}
       {host === null && <Forbidden />}
       {host === undefined &&
         (error && errorKind(error) !== 'login' ? (
