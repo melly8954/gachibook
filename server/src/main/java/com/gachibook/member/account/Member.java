@@ -128,6 +128,15 @@ public class Member extends MutableEntity {
         return phone;
     }
 
+    public MemberStatus getStatus() {
+        return status;
+    }
+
+    /** 탈퇴를 신청한 시각. 활성 회원이면 null */
+    public Instant getWithdrawnAt() {
+        return withdrawnAt;
+    }
+
     /** 삭제 예정 시각. 활성 회원이면 null */
     public Instant getDeletionScheduledAt() {
         return deletionScheduledAt;

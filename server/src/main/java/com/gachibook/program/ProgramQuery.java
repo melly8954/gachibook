@@ -123,8 +123,8 @@ public class ProgramQuery {
         return toDetail(lock.findOwned(memberId, id));
     }
 
-    /** 저장까지 마친 프로그램의 상세 */
-    ProgramDetail toDetail(Program found) {
+    /** 이미 읽은 프로그램의 상세. 볼 수 있는 사람인지는 부르는 쪽이 확인한다 */
+    public ProgramDetail toDetail(Program found) {
         Long categoryId = found.getContent().getCategoryId();
         Category used = categoryId == null ? null : categories.findById(categoryId).orElse(null);
         return ProgramDetail.of(found, used, imagesOf(found), guestViewOf(found),

@@ -27,6 +27,10 @@ export const STATUS_LABELS = {
     COMPLETED: '완료',
     NO_SHOW: '노쇼',
   },
+  // 개인정보를 지운 회원은 목록에 없으므로 이름을 두지 않음 (011 research R5)
+  member: { ACTIVE: '활성', WITHDRAWING: '탈퇴 유예' },
+  // 예약 이력에서 상태나 인원을 바꾼 주체 (008 FR-007)
+  bookingActor: { GUEST: '손님', HOST: '호스트', SYSTEM: '시스템' },
   // 저장된 상태가 아니라 보는 시각으로 정한 상태 (010 FR-003)
   notice: { DRAFT: '작성 중', SCHEDULED: '게시 예약', PUBLISHED: '게시', HIDDEN: '숨김' },
   operator: { ACTIVE: '활성', INACTIVE: '비활성' },

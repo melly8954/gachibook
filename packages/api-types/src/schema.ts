@@ -180,6 +180,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminBookings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/bookings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/categories": {
         parameters: {
             query?: never;
@@ -436,6 +468,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMembers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/members/{memberId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMember"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/members/{memberId}/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getBookingsOfMember"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/notices": {
         parameters: {
             query?: never;
@@ -652,6 +732,102 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getProgramOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminPrograms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/programs/filter-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminProgramFilterOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/programs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminProgram"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/programs/{id}/hiding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["hideProgram"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/programs/{id}/hiding-release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["releaseProgramHiding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/programs/{id}/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminProgramSchedules"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1824,6 +2000,103 @@ export interface components {
             /** @description 대상이 지금 손님에게 보이는지 */
             visible: boolean;
         };
+        AdminBookedProgram: {
+            coverImageUrl: string | null;
+            deleted: boolean;
+            /** Format: int64 */
+            id: number;
+            title: string;
+        };
+        AdminBookingDetail: {
+            bookingNumber: string;
+            /** Format: int64 */
+            estimatedAmount: number;
+            /** @description 탈퇴한 회원이면 null */
+            guest: components["schemas"]["BookingGuest"] | null;
+            /** @description 최신순 */
+            histories: components["schemas"]["AdminBookingHistory"][];
+            /** @description 탈퇴한 회원이면 null */
+            host: components["schemas"]["BookingHost"] | null;
+            /** Format: int64 */
+            id: number;
+            /**
+             * Format: int32
+             * @description 신청한 인원
+             */
+            initialPeople: number;
+            /**
+             * Format: date-time
+             * @description 상태나 인원이 마지막으로 바뀐 시각
+             */
+            lastChangedAt: string;
+            /** Format: int32 */
+            people: number;
+            program: components["schemas"]["AdminBookedProgram"];
+            /** @description 거절되거나 취소된 사유. 없으면 null */
+            reason: components["schemas"]["BookingReasonView"] | null;
+            /**
+             * Format: date-time
+             * @description 자동 거절 기한. 신청됨에만 있음
+             */
+            rejectDueAt: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            /** @description 시간 순서 */
+            sessionStartAts: string[];
+            /** @enum {string} */
+            status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELLED_BY_GUEST" | "CANCELLED_BY_HOST" | "COMPLETED" | "NO_SHOW";
+            /**
+             * Format: int32
+             * @description 신청 당시 1인당 가격
+             */
+            unitPrice: number;
+        };
+        AdminBookingHistory: {
+            /** @enum {string} */
+            actor: "GUEST" | "HOST" | "SYSTEM";
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * @description 바뀐 것
+             * @enum {string}
+             */
+            kind: "STATUS" | "PEOPLE";
+            /**
+             * Format: int32
+             * @description 바뀐 뒤의 인원
+             */
+            people: number;
+            /** @description 없거나 지워졌으면 null */
+            reason: components["schemas"]["BookingReasonView"] | null;
+            /**
+             * @description 바뀐 뒤의 상태
+             * @enum {string}
+             */
+            status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELLED_BY_GUEST" | "CANCELLED_BY_HOST" | "COMPLETED" | "NO_SHOW";
+        };
+        AdminBookingItem: {
+            bookingNumber: string;
+            /** Format: date-time */
+            firstSessionStartAt: string;
+            /** @description 탈퇴한 회원이면 null */
+            guestName: string | null;
+            /** @description 탈퇴한 회원이면 null */
+            hostActivityName: string | null;
+            /** Format: int64 */
+            id: number;
+            /** @description 탈퇴한 회원이면 null */
+            maskedGuestPhone: string | null;
+            /** Format: int32 */
+            people: number;
+            programDeleted: boolean;
+            programTitle: string;
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: int32 */
+            sessionCount: number;
+            /** @enum {string} */
+            status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELLED_BY_GUEST" | "CANCELLED_BY_HOST" | "COMPLETED" | "NO_SHOW";
+        };
         AdminCategory: {
             hidden: boolean;
             /** @enum {string} */
@@ -1846,6 +2119,52 @@ export interface components {
         };
         AdminCategoryList: {
             items: components["schemas"]["AdminCategory"][];
+        };
+        AdminMemberDetail: {
+            /** @description 동의한 시각의 최신순 */
+            consents: components["schemas"]["MemberConsent"][];
+            /**
+             * Format: date-time
+             * @description 탈퇴 유예에만 있음
+             */
+            deletionScheduledAt: string | null;
+            email: string;
+            /** @description 호스트 상세가 있는지 */
+            hostRecorded: boolean;
+            /** @enum {string} */
+            hostState: "NONE" | "PENDING" | "REJECTED" | "APPROVED" | "SUSPENDED" | "RESIGNED";
+            /** Format: date-time */
+            joinedAt: string;
+            /** Format: int64 */
+            memberId: number;
+            name: string;
+            /** @description 숫자만 */
+            phone: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "WITHDRAWING";
+            /**
+             * Format: date-time
+             * @description 탈퇴 유예에만 있음
+             */
+            withdrawnAt: string | null;
+        };
+        AdminMemberItem: {
+            /**
+             * Format: date-time
+             * @description 탈퇴 유예에만 있음
+             */
+            deletionScheduledAt: string | null;
+            /** @description 활동 중이거나 정지된 호스트인지 */
+            host: boolean;
+            /** Format: date-time */
+            joinedAt: string;
+            maskedEmail: string;
+            maskedPhone: string;
+            /** Format: int64 */
+            memberId: number;
+            name: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "WITHDRAWING";
         };
         AdminNotice: {
             /** @enum {string} */
@@ -1912,6 +2231,80 @@ export interface components {
             gaps: components["schemas"]["PriceRangeGap"][];
             items: components["schemas"]["AdminPriceRange"][];
         };
+        AdminProgramDetail: {
+            /** @description 지금 할 수 있는 처리 */
+            availableActions: ("HIDE" | "RELEASE")[];
+            /** Format: int32 */
+            bookingCloseHours: number | null;
+            category: components["schemas"]["ProgramCategory"] | null;
+            /** @enum {string|null} */
+            confirmMode: "AUTO" | "APPROVAL" | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            deletedAt: string | null;
+            detailAddress: string | null;
+            /** Format: int32 */
+            durationMinutes: number | null;
+            /** @enum {string|null} */
+            guestVisibility: "VISIBLE" | "CATEGORY_HIDDEN" | "NO_UPCOMING_SCHEDULE" | null;
+            hasActiveBooking: boolean;
+            hasSchedule: boolean;
+            /** @description 탈퇴한 회원이면 null */
+            hostActivityName: string | null;
+            /** Format: int64 */
+            hostMemberId: number;
+            /** Format: int64 */
+            id: number;
+            /** @description 첫 번째가 대표 사진 */
+            images: components["schemas"]["UploadedImage"][];
+            inclusions: string | null;
+            intro: string | null;
+            /** @enum {string|null} */
+            level: "INTRO" | "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | null;
+            materials: string | null;
+            /** Format: int32 */
+            maxPartySize: number | null;
+            operatorHiddenReason: string | null;
+            /** Format: int32 */
+            price: number | null;
+            roadAddress: string | null;
+            sido: string | null;
+            sigungu: string | null;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLIC" | "PRIVATE" | "OPERATOR_HIDDEN";
+            title: string;
+            /** @enum {string|null} */
+            type: "SINGLE" | "COURSE" | null;
+            zipCode: string | null;
+        };
+        AdminProgramFilterOptions: {
+            /** @description 표시 순서. 숨긴 것도 있다 */
+            categories: components["schemas"]["ProgramCategory"][];
+        };
+        AdminProgramItem: {
+            categoryHidden: boolean;
+            categoryName: string | null;
+            coverImageUrl: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            deletedAt: string | null;
+            /**
+             * @description 손님에게 보이는지. 공개가 아니면 null
+             * @enum {string|null}
+             */
+            guestVisibility: "VISIBLE" | "CATEGORY_HIDDEN" | "NO_UPCOMING_SCHEDULE" | null;
+            /** @description 탈퇴한 회원이면 null */
+            hostActivityName: string | null;
+            /** Format: int64 */
+            hostMemberId: number;
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLIC" | "PRIVATE" | "OPERATOR_HIDDEN";
+            title: string;
+        };
         AdminTermsSummary: {
             /** Format: date */
             effectiveDate: string;
@@ -1956,7 +2349,7 @@ export interface components {
         };
         ApiError: {
             /** @enum {string} */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_BLOCKED" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "HOST_RESIGN_BLOCKED" | "HOST_SUSPENDED" | "PROGRAM_OPERATOR_HIDDEN" | "PROGRAM_DELETE_BLOCKED" | "SCHEDULE_PROGRAM_INCOMPLETE" | "SCHEDULE_ALREADY_STARTED" | "SCHEDULE_HAS_BOOKING" | "PROGRAM_UNAVAILABLE" | "CATEGORY_IN_USE" | "BOOKING_OWN_PROGRAM" | "BOOKING_DUPLICATED" | "BOOKING_UNAVAILABLE" | "BOOKING_PRICE_CHANGED" | "BOOKING_PEOPLE_LIMIT_EXCEEDED" | "BOOKING_CAPACITY_EXCEEDED" | "BOOKING_DEADLINE_PASSED" | "RECOMMENDATION_DUPLICATED" | "TEMPORARY_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_BLOCKED" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "HOST_RESIGN_BLOCKED" | "HOST_SUSPENDED" | "PROGRAM_OPERATOR_HIDDEN" | "PROGRAM_DELETE_BLOCKED" | "SCHEDULE_PROGRAM_INCOMPLETE" | "SCHEDULE_ALREADY_STARTED" | "SCHEDULE_HAS_BOOKING" | "PROGRAM_UNAVAILABLE" | "CATEGORY_IN_USE" | "BOOKING_OWN_PROGRAM" | "BOOKING_DUPLICATED" | "BOOKING_UNAVAILABLE" | "BOOKING_PRICE_CHANGED" | "BOOKING_PEOPLE_LIMIT_EXCEEDED" | "BOOKING_CAPACITY_EXCEEDED" | "BOOKING_DEADLINE_PASSED" | "EXPORT_LIMIT_EXCEEDED" | "RECOMMENDATION_DUPLICATED" | "TEMPORARY_ERROR";
             /** @description 코드별 추가 값. 없으면 null */
             details: {
                 [key: string]: unknown;
@@ -1985,6 +2378,12 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultAdminBookingDetail: {
+            data: components["schemas"]["AdminBookingDetail"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultAdminCategory: {
             data: components["schemas"]["AdminCategory"];
             error: null;
@@ -1997,6 +2396,12 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultAdminMemberDetail: {
+            data: components["schemas"]["AdminMemberDetail"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultAdminNotice: {
             data: components["schemas"]["AdminNotice"];
             error: null;
@@ -2005,6 +2410,18 @@ export interface components {
         };
         ApiResultAdminPriceRangeList: {
             data: components["schemas"]["AdminPriceRangeList"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultAdminProgramDetail: {
+            data: components["schemas"]["AdminProgramDetail"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultAdminProgramFilterOptions: {
+            data: components["schemas"]["AdminProgramFilterOptions"];
             error: null;
             /** @constant */
             success: true;
@@ -2195,8 +2612,26 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultPageResponseAdminBookingItem: {
+            data: components["schemas"]["PageResponseAdminBookingItem"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultPageResponseAdminMemberItem: {
+            data: components["schemas"]["PageResponseAdminMemberItem"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultPageResponseAdminNoticeSummary: {
             data: components["schemas"]["PageResponseAdminNoticeSummary"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultPageResponseAdminProgramItem: {
+            data: components["schemas"]["PageResponseAdminProgramItem"];
             error: null;
             /** @constant */
             success: true;
@@ -2233,6 +2668,12 @@ export interface components {
         };
         ApiResultPageResponseHostSummary: {
             data: components["schemas"]["PageResponseHostSummary"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultPageResponseMemberBookingItem: {
+            data: components["schemas"]["PageResponseMemberBookingItem"];
             error: null;
             /** @constant */
             success: true;
@@ -2456,6 +2897,19 @@ export interface components {
             sessionStartAts: string[];
             /** Format: int32 */
             unitPrice: number;
+        };
+        BookingGuest: {
+            email: string;
+            /** Format: int64 */
+            memberId: number;
+            name: string;
+            /** @description 숫자만 */
+            phone: string;
+        };
+        BookingHost: {
+            activityName: string;
+            /** Format: int64 */
+            memberId: number;
         };
         BookingPeopleForm: {
             /**
@@ -2962,6 +3416,31 @@ export interface components {
             accessToken: string;
             refreshToken: string;
         };
+        MemberBookingItem: {
+            bookingNumber: string;
+            /** Format: date-time */
+            firstSessionStartAt: string;
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            people: number;
+            programDeleted: boolean;
+            programTitle: string;
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: int32 */
+            sessionCount: number;
+            /** @enum {string} */
+            status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELLED_BY_GUEST" | "CANCELLED_BY_HOST" | "COMPLETED" | "NO_SHOW";
+        };
+        MemberConsent: {
+            /** Format: date-time */
+            consentedAt: string;
+            /** @enum {string} */
+            type: "TERMS_OF_SERVICE" | "PRIVACY_CONSENT" | "PRIVACY_POLICY";
+            /** Format: int32 */
+            versionNo: number;
+        };
         MemberLoginForm: {
             /** Format: email */
             email: string;
@@ -3232,8 +3711,50 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
+        PageResponseAdminBookingItem: {
+            items: components["schemas"]["AdminBookingItem"][];
+            /**
+             * Format: int32
+             * @description 1부터 센다
+             */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PageResponseAdminMemberItem: {
+            items: components["schemas"]["AdminMemberItem"][];
+            /**
+             * Format: int32
+             * @description 1부터 센다
+             */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
         PageResponseAdminNoticeSummary: {
             items: components["schemas"]["AdminNoticeSummary"][];
+            /**
+             * Format: int32
+             * @description 1부터 센다
+             */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PageResponseAdminProgramItem: {
+            items: components["schemas"]["AdminProgramItem"][];
             /**
              * Format: int32
              * @description 1부터 센다
@@ -3318,6 +3839,20 @@ export interface components {
         };
         PageResponseHostSummary: {
             items: components["schemas"]["HostSummary"][];
+            /**
+             * Format: int32
+             * @description 1부터 센다
+             */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PageResponseMemberBookingItem: {
+            items: components["schemas"]["MemberBookingItem"][];
             /**
              * Format: int32
              * @description 1부터 센다
@@ -3582,6 +4117,10 @@ export interface components {
              * @description 화면에서 본 버전. 수정할 때만 쓰고 그때는 필요하다
              */
             version?: number | null;
+        };
+        ProgramHidingForm: {
+            /** @description 호스트 센터에 그대로 보인다 */
+            reason: string;
         };
         ProgramOption: {
             hostActivityName: string | null;
@@ -4422,6 +4961,79 @@ export interface operations {
             };
         };
     };
+    getAdminBookings: {
+        parameters: {
+            query?: {
+                activityName?: string;
+                programTitle?: string;
+                status?: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELLED_BY_GUEST" | "CANCELLED_BY_HOST" | "COMPLETED" | "NO_SHOW";
+                dateBasis?: "FIRST_SESSION" | "REQUESTED";
+                from?: string;
+                to?: string;
+                bookingNumber?: string;
+                guestName?: string;
+                guestPhone?: string;
+                page?: number;
+                size?: number;
+                sort?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponseAdminBookingItem"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getAdminBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminBookingDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     getAdminCategories: {
         parameters: {
             query?: never;
@@ -5004,6 +5616,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultVoid"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getMembers: {
+        parameters: {
+            query?: {
+                name?: string;
+                email?: string;
+                joinedFrom?: string;
+                joinedTo?: string;
+                host?: boolean;
+                status?: "ACTIVE" | "WITHDRAWING";
+                page?: number;
+                size?: number;
+                sort?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponseAdminMemberItem"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminMemberDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getBookingsOfMember: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                memberId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponseMemberBookingItem"];
                 };
             };
             /** @description 실패 */
@@ -5696,6 +6412,207 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultProgramOptionList"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getAdminPrograms: {
+        parameters: {
+            query?: {
+                tab?: "OPERATING" | "DELETED";
+                activityName?: string;
+                status?: "DRAFT" | "PUBLIC" | "PRIVATE" | "OPERATOR_HIDDEN";
+                categoryId?: number;
+                title?: string;
+                createdFrom?: string;
+                createdTo?: string;
+                page?: number;
+                size?: number;
+                sort?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponseAdminProgramItem"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getAdminProgramFilterOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminProgramFilterOptions"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getAdminProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminProgramDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    hideProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgramHidingForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultVoid"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    releaseProgramHiding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultVoid"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getAdminProgramSchedules: {
+        parameters: {
+            query?: {
+                tab?: "UPCOMING" | "PAST" | "CANCELLED";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponseScheduleDetail"];
                 };
             };
             /** @description 실패 */

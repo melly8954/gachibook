@@ -4,6 +4,7 @@ import static com.gachibook.member.account.QMember.member;
 
 import com.gachibook.common.time.ClockConfig;
 import com.gachibook.member.account.MemberStatus;
+import com.gachibook.member.account.QMember;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.Expressions;
 import com.querydsl.core.types.dsl.StringPath;
@@ -18,7 +19,12 @@ public final class HostConditions {
 
     /** 있는 회원. 삭제 예정 시각이 지났으면 예약 작업이 지우기 전이어도 없는 것으로 본다 (004 research R8) */
     public static BooleanExpression memberExists(Instant now) {
-        return member.status.eq(MemberStatus.ACTIVE).or(member.deletionScheduledAt.gt(now));
+        return memberExists(member, now);
+    }
+
+    /** 한 조회에 회원이 둘 나올 때의 {@link #memberExists(Instant)} */
+    public static BooleanExpression memberExists(QMember of, Instant now) {
+        return of.status.eq(MemberStatus.ACTIVE).or(of.deletionScheduledAt.gt(now));
     }
 
     /** 활동명에 찾는 말이 들어 있음. 두 쪽 모두 비교용 값으로 바꿔 본다 */

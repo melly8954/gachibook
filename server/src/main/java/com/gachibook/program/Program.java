@@ -20,6 +20,9 @@ import org.hibernate.annotations.DynamicUpdate;
 @DynamicUpdate
 public class Program extends MutableEntity {
 
+    /** 운영자 비공개 사유의 최대 길이 */
+    public static final int OPERATOR_HIDDEN_REASON_MAX_LENGTH = 500;
+
     @Column(nullable = false, updatable = false)
     private long hostMemberId;
 
@@ -42,8 +45,8 @@ public class Program extends MutableEntity {
 
     private Instant firstPublishedAt;
 
-    // 값이 있으면 운영자 비공개. 011이 적는다
-    @Column(length = 500)
+    // 값이 있으면 운영자 비공개
+    @Column(length = OPERATOR_HIDDEN_REASON_MAX_LENGTH)
     private String operatorHiddenReason;
 
     private Instant deletedAt;
@@ -77,6 +80,17 @@ public class Program extends MutableEntity {
 
     void unpublish() {
         this.status = ProgramStatus.PRIVATE;
+    }
+
+    /** 운영자 비공개. 공개 중이면 함께 내린다 (011 data-model 1장) */
+    void hideByOperator(String reason) {
+        this.status = ProgramStatus.PRIVATE;
+        this.operatorHiddenReason = reason;
+    }
+
+    /** 운영자 비공개 해제. 비공개로 남는다 */
+    void releaseHiding() {
+        this.operatorHiddenReason = null;
     }
 
     void markDeleted(Instant now) {
@@ -117,6 +131,16 @@ public class Program extends MutableEntity {
                 : ProgramDisplayStatus.OPERATOR_HIDDEN;
     }
 
+    /** 운영자가 비공개할 수 있는지 여부. 작성 중은 손님에게 보인 적이 없어 뺀다 (011 research R1) */
+    public boolean isHidable() {
+        return !isDeleted() && operatorHiddenReason == null && status != ProgramStatus.DRAFT;
+    }
+
+    /** 운영자 비공개를 해제할 수 있는지 여부 */
+    public boolean isHidingReleasable() {
+        return !isDeleted() && operatorHiddenReason != null;
+    }
+
     /** 한 번이라도 공개한 프로그램인지 여부 */
     public boolean wasPublished() {
         return firstPublishedAt != null;
@@ -124,6 +148,11 @@ public class Program extends MutableEntity {
 
     public String getOperatorHiddenReason() {
         return operatorHiddenReason;
+    }
+
+    /** 삭제 표시한 시각. 삭제하지 않았으면 null */
+    public Instant getDeletedAt() {
+        return deletedAt;
     }
 
     public boolean isDeleted() {
