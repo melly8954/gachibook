@@ -89,18 +89,18 @@ description: "011 운영 관리 구현 작업 목록"
 
 ### Tests for 내려받기 (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T019 [P] [US1] 엑셀 테스트 `{test}common/export/ExcelFileTest.java`: 인원만 숫자이고 나머지는 글이다. 연락처의 앞자리 0과 `=1+1`이 글로 남는다. 암호를 건 파일은 맞는 비밀번호로만 열리고, 만든 뒤 임시 파일이 남지 않는다. 연락처의 하이픈은 `{test}common/export/PhoneFormatTest.java`에서 `packages/shared/src/format/phone.test.ts`와 같은 예로 본다(research R7)
-- [ ] T020 [P] [US1] 내려받기 테스트 `{test}admin/ExportApiTest.java`: quickstart "가린 파일", "원본 파일", "상한" 행을 회원과 예약에 모두 확인한다. 사유는 1~500자이고, 헤더, 열, 칸에 적는 값은 계약 4장과 같다. 탈퇴한 회원의 예약도 넣는다. 0건이면 머리 행만 있는 파일이다(FR-005)
-- [ ] T021 [P] [US1] 상태 이름 테스트 `{test}common/export/StatusNameTest.java`: 서버의 이름과 `packages/shared/src/status/labels.ts`가 같다(T002, research R7)
-- [ ] T022 [US1] `{test}admin/OperationsAccessTest.java`에 내려받기 API 4개를 더한다. 원본 2개는 운영 담당도 403이다(T005, 시나리오 7)
+- [X] T019 [P] [US1] 엑셀 테스트 `{test}common/export/ExcelFileTest.java`: 인원만 숫자이고 나머지는 글이다. 연락처의 앞자리 0과 `=1+1`이 글로 남는다. 암호를 건 파일은 맞는 비밀번호로만 열리고, 만든 뒤 임시 파일이 남지 않는다. 연락처의 하이픈은 `{test}common/export/PhoneFormatTest.java`에서 `packages/shared/src/format/phone.test.ts`와 같은 예로 본다(research R7)
+- [X] T020 [P] [US1] 내려받기 테스트 `{test}admin/ExportApiTest.java`: quickstart "가린 파일", "원본 파일", "상한" 행을 회원과 예약에 모두 확인한다. 사유는 1~500자이고, 헤더, 열, 칸에 적는 값은 계약 4장과 같다. 탈퇴한 회원의 예약도 넣는다. 0건이면 머리 행만 있는 파일이다(FR-005)
+- [X] T021 [P] [US1] 상태 이름 테스트 `{test}common/export/StatusNameTest.java`: 서버의 이름과 `packages/shared/src/status/labels.ts`가 같다(T002, research R7)
+- [X] T022 [US1] `{test}admin/OperationsAccessTest.java`에 내려받기 API 4개를 더한다. 원본 2개는 운영 담당도 403이다(T005, 시나리오 7)
 
 ### Implementation for 내려받기
 
-- [ ] T023 [US1] `server/build.gradle`에 `org.apache.poi:poi-ooxml:6.0.1`을 더하고 기존 의존성의 버전이 바뀌지 않는지 확인한다(research R7)
-- [ ] T024 [US1] `{main}common/export/`의 `ExcelFile.java`(표 만들기, agile AES-256·SHA-512 암호화), `ExportResponse.java`(계약 4장의 헤더), `ExportLimit.java`(설정값, 기본 10,000), `PhoneFormat.java`(원본 연락처에 하이픈 넣기. `packages/shared/src/format/phone.ts`와 같은 규칙)를 만든다. 메모리에서 모두 만들고 `SXSSF`는 쓰지 않는다. 상한은 `server/src/main/resources/application.yml`에 둔다(T019, T023, research R7)
-- [ ] T025 [US1] 회원 내려받기 `{main}member/admin/MemberExportService.java`와 예약 내려받기 `{main}booking/admin/BookingExportService.java`: 목록과 같은 조건 코드로 상한보다 한 건 더 읽고, 넘으면 `EXPORT_LIMIT_EXCEEDED`와 `limit`이다. 칸에 적는 값은 계약 4장을 따른다. 조회와 파일 만들기를 트랜잭션 하나에서 하고 커밋한 뒤 응답한다. 운영자, 조건, 건수, 원본 여부, 사유가 그 메서드에 모두 있어야 한다. 원본의 비밀번호는 `{main}common/login/TemporaryPasswordGenerator.java`로 매번 만들고 저장하거나 로그에 남기지 않는다(T001, T015, T017, T020, T021, T024, research R8, R9)
-- [ ] T026 [US1] `{main}member/admin/AdminMemberController.java`와 `{main}booking/admin/AdminBookingController.java`에 `POST …/exports`(`@BackofficeOnly`)와 `POST …/original-exports`(`@SuperAdminOnly`, 본문 `reason`)를 더한다(T022, T025, 계약 1·3·4장)
-- [ ] T027 [US1] 로그 테스트 `{test}admin/OperationsLogTest.java`: 검색, 상세, 내려받기를 한 뒤 서버 로그에 이름, 이메일, 연락처, 열기 비밀번호가 없다(T026, quickstart "로그")
+- [X] T023 [US1] `server/build.gradle`에 `org.apache.poi:poi-ooxml:6.0.1`을 더하고 기존 의존성의 버전이 바뀌지 않는지 확인한다(research R7)
+- [X] T024 [US1] `{main}common/export/`의 `ExcelFile.java`(표 만들기, agile AES-256·SHA-512 암호화), `ExportResponse.java`(계약 4장의 헤더), `ExportLimit.java`(설정값, 기본 10,000), `PhoneFormat.java`(원본 연락처에 하이픈 넣기. `packages/shared/src/format/phone.ts`와 같은 규칙)를 만든다. 메모리에서 모두 만들고 `SXSSF`는 쓰지 않는다. 상한은 `server/src/main/resources/application.yml`에 둔다(T019, T023, research R7)
+- [X] T025 [US1] 회원 내려받기 `{main}member/admin/MemberExportService.java`와 예약 내려받기 `{main}booking/admin/BookingExportService.java`: 목록과 같은 조건 코드로 상한보다 한 건 더 읽고, 넘으면 `EXPORT_LIMIT_EXCEEDED`와 `limit`이다. 칸에 적는 값은 계약 4장을 따른다. 조회와 파일 만들기를 트랜잭션 하나에서 하고 커밋한 뒤 응답한다. 운영자, 조건, 건수, 원본 여부, 사유가 그 메서드에 모두 있어야 한다. 원본의 비밀번호는 `{main}common/login/TemporaryPasswordGenerator.java`로 매번 만들고 저장하거나 로그에 남기지 않는다(T001, T015, T017, T020, T021, T024, research R8, R9)
+- [X] T026 [US1] `{main}member/admin/AdminMemberController.java`와 `{main}booking/admin/AdminBookingController.java`에 `POST …/exports`(`@BackofficeOnly`)와 `POST …/original-exports`(`@SuperAdminOnly`, 본문 `reason`)를 더한다(T022, T025, 계약 1·3·4장)
+- [X] T027 [US1] 로그 테스트 `{test}admin/OperationsLogTest.java`: 검색, 상세, 내려받기를 한 뒤 서버 로그에 이름, 이메일, 연락처, 열기 비밀번호가 없다(T026, quickstart "로그")
 
 **Checkpoint**: T019~T022, T027이 통과한다.
 
