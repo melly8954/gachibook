@@ -30,6 +30,7 @@ import { AddressDialog } from './AddressDialog';
 type Category = components['schemas']['PublicCategory'];
 
 const MAX_IMAGES = 10;
+const TITLE_MAX_LENGTH = 60;
 const INTRO_MAX_LENGTH = 3000;
 const SUPPLIES_MAX_LENGTH = 1000;
 
@@ -58,7 +59,7 @@ const INT_MAX = 2_147_483_647;
  * 작성 중에는 제목만 있으면 되고(006 FR-005), 공개에 필요한 항목은 서버가 확인한다.
  */
 const schema = z.object({
-  title: text(60, '제목은 60자까지 쓸 수 있어요.').refine((value) => value.trim(), '제목을 입력해 주세요.'),
+  title: text(TITLE_MAX_LENGTH, '제목은 60자까지 쓸 수 있어요.').refine((value) => value.trim(), '제목을 입력해 주세요.'),
   intro: text(INTRO_MAX_LENGTH, '소개는 3,000자까지 쓸 수 있어요.'),
   categoryId: z.string(),
   roadAddress: z.string(),
@@ -67,12 +68,12 @@ const schema = z.object({
   price: count(0, INT_MAX, '가격은 0원 이상의 숫자로 입력해 주세요.'),
   type: z.string(),
   level: z.string(),
-  durationMinutes: count(1, 1440, '소요 시간은 1~1,440분으로 입력해 주세요.'),
+  durationMinutes: count(1, 1440, '소요 시간은 1~1440분(24시간)으로 입력해 주세요.'),
   inclusions: text(SUPPLIES_MAX_LENGTH, '포함 사항은 1,000자까지 쓸 수 있어요.'),
   materials: text(SUPPLIES_MAX_LENGTH, '준비물은 1,000자까지 쓸 수 있어요.'),
   confirmMode: z.string(),
   maxPartySize: count(1, INT_MAX, '최대 인원은 1명 이상의 숫자로 입력해 주세요.'),
-  bookingCloseHours: count(0, 168, '예약 마감은 0~168시간 전으로 입력해 주세요.'),
+  bookingCloseHours: count(0, 168, '예약 마감은 0~168시간(7일) 전으로 입력해 주세요.'),
   version: z.number(),
 });
 type Values = z.infer<typeof schema>;
@@ -249,7 +250,7 @@ export function ProgramForm({ initial, categories, suspended, onCreated }: Progr
         </Banner>
       )}
       <Panel title="기본 정보">
-        <TextField name="title" label="제목" required />
+        <TitleField />
         <CategoryField categories={categories} current={program?.category ?? null} />
         <SegmentField
           name="type"
@@ -283,7 +284,7 @@ export function ProgramForm({ initial, categories, suspended, onCreated }: Progr
           name="bookingCloseHours"
           label="예약 마감"
           unit="시간 전"
-          hint="첫 회차 시작 0~168시간 전에 마감해요. 바꾸면 모든 예정 일정에 바로 적용돼요."
+          hint="첫 회차 시작 0~168시간(7일) 전에 마감해요. 바꾸면 모든 예정 일정에 바로 적용돼요."
         />
         <SegmentField
           name="confirmMode"
@@ -296,7 +297,7 @@ export function ProgramForm({ initial, categories, suspended, onCreated }: Progr
       </Panel>
       <Panel title="상세">
         <SegmentField name="level" label="난이도" options={PROGRAM_LABELS.level} required className="max-w-[420px]" />
-        <NumberField name="durationMinutes" label="소요 시간" unit="분" hint="회차 하나의 시간이에요. 1~1,440분으로 입력해 주세요." />
+        <NumberField name="durationMinutes" label="소요 시간" unit="분" hint="회차 하나의 시간이에요. 1~1440분(24시간)으로 입력해 주세요." />
         <LongTextField name="inclusions" label="포함 사항" rows={3} max={SUPPLIES_MAX_LENGTH} />
         <LongTextField name="materials" label="준비물" rows={3} max={SUPPLIES_MAX_LENGTH} />
       </Panel>
@@ -443,14 +444,19 @@ function CategoryField({ categories, current }: { categories: Category[]; curren
   );
 }
 
+// 서버와 같이 앞뒤 공백을 빼고 글자 단위로 셈
+const lengthHint = (value: string, max: number) =>
+  `${[...value.trim()].length.toLocaleString('ko-KR')} / ${max.toLocaleString('ko-KR')}자`;
+
+function TitleField() {
+  const value = useWatch<Values, 'title'>({ name: 'title' });
+  return <TextField name="title" label="제목" required hint={lengthHint(value, TITLE_MAX_LENGTH)} />;
+}
+
 function LongTextField({ name, max, ...props }: { name: 'intro' | 'inclusions' | 'materials'; max: number } & Omit<React.ComponentProps<typeof TextAreaField>, 'name'>) {
   const value = useWatch<Values, typeof name>({ name });
   return (
-    <TextAreaField
-      {...props}
-      name={name}
-      hint={`${[...value.trim()].length.toLocaleString('ko-KR')} / ${max.toLocaleString('ko-KR')}자`}
-    />
+    <TextAreaField {...props} name={name} hint={lengthHint(value, max)} />
   );
 }
 
