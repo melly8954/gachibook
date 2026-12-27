@@ -1,5 +1,13 @@
 package com.gachibook.operator.account;
 
+import com.gachibook.audit.action.ActionRecorder;
+import com.gachibook.audit.action.AuditAction;
+import com.gachibook.audit.action.AuditChange;
+import com.gachibook.audit.action.AuditChanges;
+import com.gachibook.audit.action.AuditTarget;
+import com.gachibook.audit.action.AuditValues;
+import com.gachibook.common.export.StatusName;
+import com.gachibook.common.export.ValueName;
 import com.gachibook.common.login.TemporaryPasswordGenerator;
 import com.gachibook.common.persistence.AlreadyProcessedException;
 import com.gachibook.common.persistence.ConstraintViolations;
@@ -11,8 +19,10 @@ import com.gachibook.common.security.Role;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -21,8 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 최고 관리자의 운영자 계정 관리 (002 FR-002, FR-005, FR-006)
  *
- * <p>{@code requesterId}는 요청한 최고 관리자다. 012가 같은 트랜잭션에 운영 기록을 더할 수 있게 각 처리를 메서드 하나로 끝낸다
- * (operator-api 5장).
+ * <p>{@code requesterId}는 요청한 최고 관리자다. 작업 기록은 각 처리와 같은 트랜잭션에서 남긴다(012 FR-006).
  */
 @Service
 @Transactional
@@ -40,11 +49,14 @@ public class OperatorAccountService {
 
     private final OperatorAccountRepository accounts;
     private final PasswordEncoder passwords;
+    private final ActionRecorder audit;
     private final Clock clock;
 
-    public OperatorAccountService(OperatorAccountRepository accounts, PasswordEncoder passwords, Clock clock) {
+    public OperatorAccountService(OperatorAccountRepository accounts, PasswordEncoder passwords, ActionRecorder audit,
+            Clock clock) {
         this.accounts = accounts;
         this.passwords = passwords;
+        this.audit = audit;
         this.clock = clock;
     }
 
@@ -55,7 +67,7 @@ public class OperatorAccountService {
     }
 
     /** 만들기. 임시 비밀번호는 돌려주는 값에서만 볼 수 있다 */
-    public TempPassword create(OperatorCreateForm form) {
+    public TempPassword create(OperatorCreateForm form, long requesterId) {
         requireAllowed(form.roles());
         if (accounts.existsByEmail(form.email())) {
             throw emailDuplicated();
@@ -70,6 +82,9 @@ public class OperatorAccountService {
             // 앞의 확인과 저장 사이에 같은 이메일이 먼저 저장된 경우
             throw ConstraintViolations.isViolationOf(e, EMAIL_UNIQUE) ? emailDuplicated() : e;
         }
+        audit.record(requesterId, AuditAction.OPERATOR_CREATED, target(account, account.getName()),
+                AuditChanges.created(new AuditValues().add("이름", account.getName()).add("이메일", account.getEmail())
+                        .add("역할", names(account.getRoles()))));
         return new TempPassword(account.getId(), tempPassword, expiresAt);
     }
 
@@ -82,6 +97,10 @@ public class OperatorAccountService {
         if (!form.roles().equals(Set.copyOf(account.getRoles()))) {
             denySelf(id, requesterId);
         }
+        // 자기 이름을 고칠 때도 처리할 때의 이름이 남게 고치기 전에 기록 (012 FR-009)
+        audit.record(requesterId, AuditAction.OPERATOR_UPDATED, target(account, form.name()),
+                AuditChanges.between(editable(account.getName(), account.getRoles()),
+                        editable(form.name(), form.roles())));
         account.update(form.name(), form.roles());
         return saved(account, requesterId);
     }
@@ -93,6 +112,8 @@ public class OperatorAccountService {
         String tempPassword = TemporaryPasswordGenerator.generate();
         Instant expiresAt = clock.instant().plus(TEMP_PASSWORD_LIFETIME);
         account.resetPassword(passwords.encode(tempPassword), expiresAt);
+        audit.record(requesterId, AuditAction.OPERATOR_PASSWORD_RESET, target(account, account.getName()),
+                AuditChanges.secret("비밀번호"));
         return new TempPassword(id, tempPassword, expiresAt);
     }
 
@@ -104,6 +125,8 @@ public class OperatorAccountService {
             throw new AlreadyProcessedException(Status.OTP_NOT_ENROLLED);
         }
         account.resetOtp();
+        audit.record(requesterId, AuditAction.OPERATOR_OTP_RESET, target(account, account.getName()),
+                AuditChanges.secret("OTP"));
         return saved(account, requesterId);
     }
 
@@ -116,6 +139,7 @@ public class OperatorAccountService {
             throw new AlreadyProcessedException(Status.INACTIVE);
         }
         account.deactivate();
+        recordActive(account, AuditAction.OPERATOR_DEACTIVATED, requesterId);
         return saved(account, requesterId);
     }
 
@@ -126,7 +150,26 @@ public class OperatorAccountService {
             throw new AlreadyProcessedException(Status.ACTIVE);
         }
         account.activate();
+        recordActive(account, AuditAction.OPERATOR_ACTIVATED, requesterId);
         return saved(account, requesterId);
+    }
+
+    private void recordActive(OperatorAccount account, AuditAction action, long requesterId) {
+        audit.record(requesterId, action, target(account, account.getName()), List.of(new AuditChange("상태",
+                StatusName.ofOperator(!account.isActive()), StatusName.ofOperator(account.isActive()))));
+    }
+
+    private static AuditTarget target(OperatorAccount account, String name) {
+        return AuditTarget.of(account.getId(), name + " (" + account.getEmail() + ")");
+    }
+
+    private static AuditValues editable(String name, Collection<Role> roles) {
+        return new AuditValues().add("이름", name).add("역할", names(roles));
+    }
+
+    // 화면처럼 정해진 순서로 적어, 순서만 다른 역할이 바뀐 것으로 남지 않게 함
+    private static String names(Collection<Role> roles) {
+        return roles.stream().sorted().map(ValueName::ofRole).collect(Collectors.joining(", "));
     }
 
     // 002 research R5: 두 최고 관리자가 동시에 서로를 내려 모두 사라지는 것을 막음.

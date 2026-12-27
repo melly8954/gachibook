@@ -1,9 +1,17 @@
 package com.gachibook.notice;
 
+import com.gachibook.audit.action.ActionRecorder;
+import com.gachibook.audit.action.AuditAction;
+import com.gachibook.audit.action.AuditChanges;
+import com.gachibook.audit.action.AuditTarget;
+import com.gachibook.audit.action.AuditValues;
+import com.gachibook.common.export.StatusName;
+import com.gachibook.common.export.ValueName;
 import com.gachibook.common.persistence.VersionCheck;
 import com.gachibook.common.response.ApiError;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
+import com.gachibook.common.time.KoreanDateTime;
 import com.gachibook.notice.NoticeForm.Publish;
 import java.time.Clock;
 import java.time.Instant;
@@ -15,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 공지의 변경 (010 FR-003, A-19)
  *
- * <p>012가 같은 트랜잭션에 작업 기록을 더할 수 있게 변경은 공개 메서드에서만 하고, 메서드 하나가 트랜잭션 하나다.
+ * <p>작업 기록을 같은 트랜잭션에 남기도록(012 FR-006) 변경은 공개 메서드에서만 하고, 메서드 하나가 트랜잭션 하나다.
  */
 @Service
 public class NoticeService {
@@ -25,17 +33,19 @@ public class NoticeService {
 
     private final NoticeRepository notices;
     private final NoticeImages images;
+    private final ActionRecorder audit;
     private final Clock clock;
 
-    public NoticeService(NoticeRepository notices, NoticeImages images, Clock clock) {
+    public NoticeService(NoticeRepository notices, NoticeImages images, ActionRecorder audit, Clock clock) {
         this.notices = notices;
         this.images = images;
+        this.audit = audit;
         this.clock = clock;
     }
 
     /** 등록 */
     @Transactional
-    public AdminNotice create(NoticeForm form) {
+    public AdminNotice create(NoticeForm form, long operatorId) {
         Instant now = clock.instant();
         if (form.publish() == null) {
             throw publishMissing();
@@ -43,12 +53,15 @@ public class NoticeService {
         Notice notice = new Notice(form.title(), form.body(), form.audience(), form.pinned(), form.operational(),
                 images.lockAttachable(form.body()));
         apply(form.publish(), notice, now);
-        return save(notice, now);
+        AdminNotice created = save(notice, now);
+        audit.record(operatorId, AuditAction.NOTICE_CREATED, target(notice),
+                AuditChanges.created(valuesOf(notice, now)));
+        return created;
     }
 
     /** 수정. 게시한 뒤에는 게시 시각과 상태를 바꾸지 않는다 */
     @Transactional
-    public AdminNotice update(long id, NoticeForm form) {
+    public AdminNotice update(long id, NoticeForm form, long operatorId) {
         if (form.version() == null) {
             throw invalid("version", "화면에서 본 버전이 필요합니다.");
         }
@@ -61,43 +74,68 @@ public class NoticeService {
         if (form.publish() == null && notice.isUnpublished(now)) {
             throw publishMissing();
         }
+        AuditValues before = valuesOf(notice, now);
         notice.write(form.title(), form.body(), form.audience(), form.pinned(), form.operational(),
                 images.lockAttachable(form.body()));
         // 알림을 보낼지는 새로 쓴 운영 안내 여부로 정하므로 쓴 다음에 함 (010 research R9)
         if (form.publish() != null) {
             apply(form.publish(), notice, now);
         }
-        return save(notice, now);
+        return saveChanged(notice, before, AuditAction.NOTICE_UPDATED, now, operatorId);
     }
 
     /** 숨김 */
     @Transactional
-    public AdminNotice hide(long id, long version) {
+    public AdminNotice hide(long id, long version, long operatorId) {
         Notice notice = lock(id);
         Instant now = clock.instant();
+        AuditValues before = valuesOf(notice, now);
         // 버전도 다르면 상태가 맞지 않는 것을 먼저 알림 (010 home-api 4장)
         notice.hide(now);
         VersionCheck.requireSame(notice, version);
-        return save(notice, now);
+        return saveChanged(notice, before, AuditAction.NOTICE_HIDDEN, now, operatorId);
     }
 
     /** 다시 보이기 */
     @Transactional
-    public AdminNotice show(long id, long version) {
+    public AdminNotice show(long id, long version, long operatorId) {
         Notice notice = lock(id);
         Instant now = clock.instant();
+        AuditValues before = valuesOf(notice, now);
         notice.show(now);
         VersionCheck.requireSame(notice, version);
-        return save(notice, now);
+        return saveChanged(notice, before, AuditAction.NOTICE_SHOWN, now, operatorId);
     }
 
     /** 게시 전 공지의 삭제 */
     @Transactional
-    public void delete(long id, long version) {
+    public void delete(long id, long version, long operatorId) {
         Notice notice = lock(id);
-        notice.requireUnpublished(clock.instant());
+        Instant now = clock.instant();
+        notice.requireUnpublished(now);
         VersionCheck.requireSame(notice, version);
         notices.delete(notice);
+        audit.record(operatorId, AuditAction.NOTICE_DELETED, target(notice),
+                AuditChanges.deleted(valuesOf(notice, now)));
+    }
+
+    private AdminNotice saveChanged(Notice notice, AuditValues before, AuditAction action, Instant now,
+            long operatorId) {
+        AdminNotice saved = save(notice, now);
+        audit.record(operatorId, action, target(notice), AuditChanges.between(before, valuesOf(notice, now)));
+        return saved;
+    }
+
+    private static AuditTarget target(Notice notice) {
+        return AuditTarget.of(notice.getId(), notice.getTitle());
+    }
+
+    private static AuditValues valuesOf(Notice notice, Instant now) {
+        return new AuditValues().add("제목", notice.getTitle()).add("대상", ValueName.ofAudience(notice.getAudience()))
+                .add("상단 고정", notice.isPinned()).add("운영 안내", notice.isOperational())
+                .add("상태", StatusName.ofNotice(notice.statusAt(now)))
+                .add("게시 시각", notice.getPublishAt() == null ? null : KoreanDateTime.forAdmin(notice.getPublishAt()))
+                .add("본문", notice.getBody());
     }
 
     // 잠금을 기다리는 동안 게시 시각이 될 수 있어, 부르는 쪽은 잠근 뒤에 지금 시각을 구함 (010 research R3)

@@ -3,11 +3,13 @@ package com.gachibook.home.banner;
 import com.gachibook.common.paging.PageQuery;
 import com.gachibook.common.paging.PageResponse;
 import com.gachibook.common.response.ApiResult;
+import com.gachibook.common.security.AuthenticatedPrincipal;
 import com.gachibook.common.security.CmsOnly;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -57,20 +59,23 @@ public class AdminBannerController {
     /** 등록 */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    ApiResult<AdminBanner> createBanner(@Valid @RequestBody BannerForm form) {
-        return ApiResult.ok(service.create(form));
+    ApiResult<AdminBanner> createBanner(@Valid @RequestBody BannerForm form,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return ApiResult.ok(service.create(form, principal.id()));
     }
 
     /** 수정 */
     @PutMapping("/{id}")
-    ApiResult<AdminBanner> updateBanner(@PathVariable long id, @Valid @RequestBody BannerForm form) {
-        return ApiResult.ok(service.update(id, form));
+    ApiResult<AdminBanner> updateBanner(@PathVariable long id, @Valid @RequestBody BannerForm form,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return ApiResult.ok(service.update(id, form, principal.id()));
     }
 
     /** 삭제 */
     @DeleteMapping("/{id}")
-    ApiResult<Void> deleteBanner(@PathVariable long id, @RequestParam long version) {
-        service.delete(id, version);
+    ApiResult<Void> deleteBanner(@PathVariable long id, @RequestParam long version,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        service.delete(id, version, principal.id());
         return ApiResult.ok();
     }
 }

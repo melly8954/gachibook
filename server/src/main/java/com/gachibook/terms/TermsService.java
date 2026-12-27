@@ -1,5 +1,11 @@
 package com.gachibook.terms;
 
+import com.gachibook.audit.action.ActionRecorder;
+import com.gachibook.audit.action.AuditAction;
+import com.gachibook.audit.action.AuditChanges;
+import com.gachibook.audit.action.AuditTarget;
+import com.gachibook.audit.action.AuditValues;
+import com.gachibook.common.export.ValueName;
 import com.gachibook.common.paging.PageQuery;
 import com.gachibook.common.paging.PageResponse;
 import com.gachibook.common.persistence.ConstraintViolations;
@@ -20,7 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
-// 012가 같은 트랜잭션에 운영 기록을 더할 수 있게 변경은 공개 메서드에서만 함 (003 research R7)
+// 작업 기록을 같은 트랜잭션에 남기도록 변경은 공개 메서드에서만 함 (003 research R7, 012 FR-006)
 @Service
 public class TermsService {
 
@@ -31,11 +37,14 @@ public class TermsService {
 
     private final TermsVersionRepository versions;
     private final TransactionTemplate transaction;
+    private final ActionRecorder audit;
     private final Clock clock;
 
-    public TermsService(TermsVersionRepository versions, TransactionTemplate transaction, Clock clock) {
+    public TermsService(TermsVersionRepository versions, TransactionTemplate transaction, ActionRecorder audit,
+            Clock clock) {
         this.versions = versions;
         this.transaction = transaction;
+        this.audit = audit;
         this.clock = clock;
     }
 
@@ -72,9 +81,9 @@ public class TermsService {
 
     /** 새 버전 등록. 시행 예정 버전은 종류마다 하나만 둔다 (003 FR-002) */
     // 저장이 겹쳐 실패한 트랜잭션에서는 먼저 저장된 버전을 조회할 수 없어 트랜잭션을 메서드 안에서 연다
-    public AdminTermsVersion create(TermsCreateForm form) {
+    public AdminTermsVersion create(TermsCreateForm form, long operatorId) {
         try {
-            return transaction.execute(status -> insert(form));
+            return transaction.execute(status -> insert(form, operatorId));
         } catch (DataIntegrityViolationException e) {
             if (ConstraintViolations.isViolationOf(e, TYPE_NO_UNIQUE)) {
                 throw upcomingExists(findUpcoming(form.type(), today()).map(TermsVersion::getId).orElse(null));
@@ -86,23 +95,36 @@ public class TermsService {
 
     /** 시행 예정 버전 수정 */
     @Transactional
-    public AdminTermsVersion update(long id, TermsUpdateForm form) {
+    public AdminTermsVersion update(long id, TermsUpdateForm form, long operatorId) {
         TermsVersion terms = findUpcomingForUpdate(id, form.version());
         requireNotice(form.effectiveDate(), today());
+        AuditValues before = valuesOf(terms);
         terms.change(form.body(), form.effectiveDate());
         // 응답에 올라간 버전을 담기 위해 먼저 저장
         versions.flush();
+        audit.record(operatorId, AuditAction.TERMS_UPDATED, target(terms),
+                AuditChanges.between(before, valuesOf(terms)));
         return AdminTermsVersion.of(terms, TermsStatus.UPCOMING);
     }
 
     /** 시행 예정 버전 삭제 */
     @Transactional
-    public void delete(long id, long version) {
-        versions.delete(findUpcomingForUpdate(id, version));
+    public void delete(long id, long version, long operatorId) {
+        TermsVersion terms = findUpcomingForUpdate(id, version);
+        versions.delete(terms);
+        audit.record(operatorId, AuditAction.TERMS_DELETED, target(terms), AuditChanges.deleted(valuesOf(terms)));
+    }
+
+    private static AuditTarget target(TermsVersion terms) {
+        return AuditTarget.of(terms.getId(), ValueName.ofTerms(terms.getType()) + " v" + terms.getVersionNo());
+    }
+
+    private static AuditValues valuesOf(TermsVersion terms) {
+        return new AuditValues().add("시행일", terms.getEffectiveDate().toString()).add("본문", terms.getBody());
     }
 
     // 003 research R2: 시행 예정 여부와 다음 번호를 한 번 읽은 행으로 정해야, 동시에 등록할 때 반드시 같은 번호가 되어 하나만 저장된다
-    private AdminTermsVersion insert(TermsCreateForm form) {
+    private AdminTermsVersion insert(TermsCreateForm form, long operatorId) {
         Optional<TermsVersion> latest = versions.findFirstByTypeOrderByVersionNoDesc(form.type());
         LocalDate today = today();
         latest.filter(terms -> terms.isUpcoming(today)).ifPresent(terms -> {
@@ -112,6 +134,7 @@ public class TermsService {
         int nextNo = latest.map(TermsVersion::getVersionNo).orElse(0) + 1;
         TermsVersion created = versions.saveAndFlush(
                 new TermsVersion(form.type(), nextNo, form.body(), form.effectiveDate()));
+        audit.record(operatorId, AuditAction.TERMS_CREATED, target(created), AuditChanges.created(valuesOf(created)));
         return AdminTermsVersion.of(created, TermsStatus.UPCOMING);
     }
 

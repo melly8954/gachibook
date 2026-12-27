@@ -42,8 +42,9 @@ public class OperatorAccountController {
     /** 만들기 */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    ApiResult<TempPassword> createOperator(@Valid @RequestBody OperatorCreateForm form) {
-        return ApiResult.ok(service.create(form));
+    ApiResult<TempPassword> createOperator(@Valid @RequestBody OperatorCreateForm form,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return ApiResult.ok(service.create(form, principal.id()));
     }
 
     /** 상세 조회 */

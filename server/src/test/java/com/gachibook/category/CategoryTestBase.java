@@ -4,6 +4,7 @@ import static com.gachibook.common.security.PrincipalType.OPERATOR;
 
 import com.gachibook.common.security.Role;
 import com.gachibook.support.ApiTestBase;
+import com.gachibook.support.OperatorRows;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -29,6 +30,7 @@ abstract class CategoryTestBase extends ApiTestBase {
         operators.put(CONTENT, Role.CONTENT);
         operators.put(OPERATIONS, Role.OPERATIONS);
         operators.put(SUPER_ADMIN, Role.SUPER_ADMIN);
+        OperatorRows.create(jdbc, CONTENT, OPERATIONS, SUPER_ADMIN);
         jdbc.execute("""
                 truncate category, program, program_image, program_schedule, schedule_session, booking,
                          booking_history, banner, recommended_program, schedule_announcement

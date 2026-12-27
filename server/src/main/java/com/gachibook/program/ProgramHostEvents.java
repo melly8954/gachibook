@@ -41,9 +41,15 @@ public class ProgramHostEvents {
         return programs.existsByHostMemberIdAndStatus(memberId, ProgramStatus.PUBLIC);
     }
 
-    /** 공개한 프로그램을 모두 비공개로 바꾸기. 정지를 해제해도 되돌리지 않는다 (005 FR-003) */
-    public void unpublishAll(long memberId) {
-        programs.findPublicForUpdate(memberId).forEach(Program::unpublish);
+    /**
+     * 공개한 프로그램을 모두 비공개로 바꾸기. 정지를 해제해도 되돌리지 않는다 (005 FR-003)
+     *
+     * @return 비공개로 바꾼 프로그램의 제목. 정지의 작업 기록에 적는다 (012 research R6)
+     */
+    public List<String> unpublishAll(long memberId) {
+        List<Program> published = programs.findPublicForUpdate(memberId);
+        published.forEach(Program::unpublish);
+        return published.stream().map(program -> program.getContent().getTitle()).toList();
     }
 
     /**

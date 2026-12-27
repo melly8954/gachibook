@@ -4,6 +4,7 @@ import static com.gachibook.common.security.PrincipalType.OPERATOR;
 
 import com.gachibook.common.security.Role;
 import com.gachibook.support.ApiTestBase;
+import com.gachibook.support.OperatorRows;
 import java.net.http.HttpResponse;
 import java.time.LocalDate;
 import java.util.List;
@@ -45,6 +46,7 @@ abstract class TermsTestBase extends ApiTestBase {
         operators.put(CONTENT, Role.CONTENT);
         operators.put(OPERATIONS, Role.OPERATIONS);
         operators.put(SUPER_ADMIN, Role.SUPER_ADMIN);
+        OperatorRows.create(jdbc, CONTENT, OPERATIONS, SUPER_ADMIN);
         clock.setTo(TODAY.atTime(12, 0));
         jdbc.execute("truncate terms_consent, terms_version restart identity");
         serviceV1 = insert(SERVICE, 1, LocalDate.of(2026, 12, 24));
