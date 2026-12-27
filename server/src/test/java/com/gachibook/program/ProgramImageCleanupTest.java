@@ -36,6 +36,7 @@ class ProgramImageCleanupTest extends ProgramApiTestBase {
         jdbc.sql("update host set profile_image_id = null").update();
         jdbc.sql("delete from program_image").update();
         jdbc.sql("delete from notice_image").update();
+        jdbc.sql("delete from banner").update();
         jdbc.sql("delete from stored_image").update();
     }
 

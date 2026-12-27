@@ -118,29 +118,29 @@ description: "010 손님 첫 화면·공지 구현 작업 목록"
 
 ### 단위 C의 테이블과 테스트 기반
 
-- [ ] T030 [US1] 마이그레이션 `server/src/main/resources/db/migration/V<다음>__home_content.sql`: data-model 3·4장의 `banner`, `recommended_program`을 만든다. `alt_text` `varchar(100)` "비어 있을 수 없다", `link_type` `varchar(10)`(`NONE`, `PROGRAM`, `CATEGORY`, `NOTICE`), "`link_type`과 맞지 않는 대상 열은 비어 있다", "`ends_at`이 뒤", `banner.display_order` "1~9999. 겹칠 수 있다", `recommended_program.program_id` "유일"을 제약으로 둔다. 배너의 대상 셋은 `on delete set null`, 추천은 `on delete cascade`다. `category`나 `program`을 비우는 기존 테스트의 `truncate`(`{test}category/CategoryTestBase.java`, `{test}support/MemberApiTestBase.java`, `{test}image/ImageUploadValidationTest.java`, `{test}terms/TermsConsentServiceTest.java` 등)를 모두 찾아 새 테이블을 함께 적는다. T005에서 고친 `delete from stored_image` 테스트 세 개는 그 앞에서 `banner`도 비운다
-- [ ] T031 [US1] 테스트 기반 `{test}home/HomeTestBase.java`: `{test}support/ProgramApiTestBase.java` 위에 배너, 추천, 상태별 프로그램과 공지를 만드는 도우미를 둔다(T030)
+- [X] T030 [US1] 마이그레이션 `server/src/main/resources/db/migration/V<다음>__home_content.sql`: data-model 3·4장의 `banner`, `recommended_program`을 만든다. `alt_text` `varchar(100)` "비어 있을 수 없다", `link_type` `varchar(10)`(`NONE`, `PROGRAM`, `CATEGORY`, `NOTICE`), "`link_type`과 맞지 않는 대상 열은 비어 있다", "`ends_at`이 뒤", `banner.display_order` "1~9999. 겹칠 수 있다", `recommended_program.program_id` "유일"을 제약으로 둔다. 배너의 대상 셋은 `on delete set null`, 추천은 `on delete cascade`다. `category`나 `program`을 비우는 기존 테스트의 `truncate`(`{test}category/CategoryTestBase.java`, `{test}support/MemberApiTestBase.java`, `{test}image/ImageUploadValidationTest.java`, `{test}terms/TermsConsentServiceTest.java` 등)를 모두 찾아 새 테이블을 함께 적는다. T005에서 고친 `delete from stored_image` 테스트 세 개는 그 앞에서 `banner`도 비운다
+- [X] T031 [US1] 테스트 기반 `{test}home/HomeTestBase.java`: `{test}support/ProgramApiTestBase.java` 위에 배너, 추천, 상태별 프로그램과 공지를 만드는 도우미를 둔다(T030)
 
 ### Tests for 단위 C (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T032 [P] [US1] 배너 노출 테스트 `{test}home/banner/BannerVisibilityTest.java`: quickstart 1장의 "배너 기간", "배너의 대상" 행. A-15의 `status`와 홈의 결과가 같다(시나리오 1, R1)
-- [ ] T033 [P] [US1] 배너 관리 테스트 `{test}home/banner/AdminBannerApiTest.java`: quickstart 1장의 "배너 입력" 행. 등록, 수정, 삭제, 처음 순서 값, 순서가 같으면 먼저 등록한 것이 앞. 대상을 바꾸지 않는 수정은 대상이 삭제 표시됐거나, 호스트 대상으로 바뀐 공지이거나, `linkId`가 `null`이어도 된다(R10, contracts/home-api.md 3장)
-- [ ] T034 [P] [US1] 대상 삭제 테스트 `{test}home/HomeTargetDeletionTest.java`: quickstart 1장의 "대상이 지워짐" 행. 예약 기록이 있는 프로그램의 추천 줄은 `hostActivityName`이 `null`인 `DELETED`로 남고 빼기와 순서 바꾸기가 된다(R2, 004 SC-001)
-- [ ] T035 [P] [US1] 추천 관리 테스트 `{test}home/recommend/AdminRecommendationApiTest.java`: quickstart 1장의 "추천 순서" 행과 추가, 기간 수정, 빼기. 작성 중과 삭제 표시된 프로그램은 추가할 수 없다. `program-options`는 제목이나 활동명으로 20개까지이고 `visible`은 배너의 조건과 같다(R7)
-- [ ] T036 [P] [US1] 홈 테스트 `{test}home/HomeApiTest.java`: quickstart 1장의 "추천의 노출", "추천 상태와 홈의 일치", "곧 열리는 프로그램", "홈의 조회 수" 행(시나리오 2, FR-004, R7, R8)
-- [ ] T037 [P] [US1] 권한 테스트 `{test}home/HomeAccessTest.java`: quickstart 1장의 "권한" 행 가운데 홈, 배너, 추천, `program-options`(001 FR-023, 002 FR-001)
-- [ ] T038 [P] [US1] 배너 사진 테스트: `{test}image/ImageResizeTest.java`의 "배너는 줄인 사진을 만들지 않는다"를 반대로 바꾸고, `{test}home/banner/BannerImageCleanupTest.java`에 quickstart 1장 "사진 정리" 행의 배너 부분을 쓴다(R5)
+- [X] T032 [P] [US1] 배너 노출 테스트 `{test}home/banner/BannerVisibilityTest.java`: quickstart 1장의 "배너 기간", "배너의 대상" 행. A-15의 `status`와 홈의 결과가 같다(시나리오 1, R1)
+- [X] T033 [P] [US1] 배너 관리 테스트 `{test}home/banner/AdminBannerApiTest.java`: quickstart 1장의 "배너 입력" 행. 등록, 수정, 삭제, 처음 순서 값, 순서가 같으면 먼저 등록한 것이 앞. 대상을 바꾸지 않는 수정은 대상이 삭제 표시됐거나, 호스트 대상으로 바뀐 공지이거나, `linkId`가 `null`이어도 된다(R10, contracts/home-api.md 3장)
+- [X] T034 [P] [US1] 대상 삭제 테스트 `{test}home/HomeTargetDeletionTest.java`: quickstart 1장의 "대상이 지워짐" 행. 예약 기록이 있는 프로그램의 추천 줄은 `hostActivityName`이 `null`인 `DELETED`로 남고 빼기와 순서 바꾸기가 된다(R2, 004 SC-001)
+- [X] T035 [P] [US1] 추천 관리 테스트 `{test}home/recommend/AdminRecommendationApiTest.java`: quickstart 1장의 "추천 순서" 행과 추가, 기간 수정, 빼기. 작성 중과 삭제 표시된 프로그램은 추가할 수 없다. `program-options`는 제목이나 활동명으로 20개까지이고 `visible`은 배너의 조건과 같다(R7)
+- [X] T036 [P] [US1] 홈 테스트 `{test}home/HomeApiTest.java`: quickstart 1장의 "추천의 노출", "추천 상태와 홈의 일치", "곧 열리는 프로그램", "홈의 조회 수" 행(시나리오 2, FR-004, R7, R8)
+- [X] T037 [P] [US1] 권한 테스트 `{test}home/HomeAccessTest.java`: quickstart 1장의 "권한" 행 가운데 홈, 배너, 추천, `program-options`(001 FR-023, 002 FR-001)
+- [X] T038 [P] [US1] 배너 사진 테스트: `{test}image/ImageResizeTest.java`의 "배너는 줄인 사진을 만들지 않는다"를 반대로 바꾸고, `{test}home/banner/BannerImageCleanupTest.java`에 quickstart 1장 "사진 정리" 행의 배너 부분을 쓴다(R5)
 
 ### Implementation for 단위 C
 
-- [ ] T039 [US1] 배너 `{main}home/banner/Banner.java`, `BannerLinkType.java`, `BannerStatus.java`, `BannerRepository.java`: R1 표의 순서(`ENDED`, `UPCOMING`, `TARGET_HIDDEN`, `LIVE`)로 상태를 정한다. 프로그램의 조건은 `{main}program/GuestVisibility.java`의 `exceptSchedule()`이다(T030, T032)
-- [ ] T040 [US1] `{main}image/ImagePurpose.java`의 `BANNER`를 줄인 사진을 만드는 용도로 바꾸고 `ImageCleanup.java`, `ImageCleanupJob.java`에 배너에 없는 `BANNER` 사진의 정리를 더한다(T038, T039)
-- [ ] T041 [US1] `{main}home/banner/BannerService.java`, `BannerQuery.java`, `AdminBannerController.java`(`@CmsOnly`, API 6개): 사진을 붙일 때 공유 잠금하고, 목록은 800px, 상세는 1,600px 주소를 준다. 변경하는 공개 메서드 하나가 트랜잭션 하나다(T033, T034, T039, T040)
-- [ ] T042 [US1] 추천 `{main}home/recommend/RecommendedProgram.java`, `RecommendationStatus.java`, `RecommendedProgramRepository.java`, `RecommendationQuery.java`: R7 표의 순서로 줄의 상태를 정한다. 프로그램과 호스트가 없는 줄도 빠지지 않게 외부 조인한다. 보이는 조건은 `GuestVisibility.all(now)`다(T030, T034, T036)
-- [ ] T043 [US1] `{main}home/recommend/RecommendationService.java`, `AdminRecommendationController.java`(API 5개), `ProgramOptionQuery.java`와 `GET /api/admin/program-options`: 순서는 `{main}common/persistence/OrderChange.java`, 유일 제약 위반(`ConstraintViolations`)은 `RECOMMENDATION_DUPLICATED`로 답한다(T001, T035, T042)
-- [ ] T044 [US1] `{main}program/search/ProgramSearchService.java`에 "예약 가능한 것만"과 "가까운 일정순"의 앞 N개를 건수 없이 주는 메서드를 더한다. 시각은 인자로 받는다(T036, R8)
-- [ ] T045 [US1] `{main}home/HomeService.java`, `HomeController.java`(`GET /api/home`): 한 시각으로 배너, 추천 6개(`{main}program/search/ProgramCardService.java`의 카드), 곧 열리는 프로그램 5개를 만든다. `PublicApis.java`에 한 줄 더한다. 캐시를 두지 않는다(T036, T037, T041, T043, T044)
-- [ ] T046 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만들고 contracts/home-api.md와 같은지 확인한다(T045)
+- [X] T039 [US1] 배너 `{main}home/banner/Banner.java`, `BannerLinkType.java`, `BannerStatus.java`, `BannerRepository.java`: R1 표의 순서(`ENDED`, `UPCOMING`, `TARGET_HIDDEN`, `LIVE`)로 상태를 정한다. 프로그램의 조건은 `{main}program/GuestVisibility.java`의 `exceptSchedule()`이다(T030, T032)
+- [X] T040 [US1] `{main}image/ImagePurpose.java`의 `BANNER`를 줄인 사진을 만드는 용도로 바꾸고 `ImageCleanup.java`, `ImageCleanupJob.java`에 배너에 없는 `BANNER` 사진의 정리를 더한다(T038, T039)
+- [X] T041 [US1] `{main}home/banner/BannerService.java`, `BannerQuery.java`, `AdminBannerController.java`(`@CmsOnly`, API 6개): 사진을 붙일 때 공유 잠금하고, 목록은 800px, 상세는 1,600px 주소를 준다. 변경하는 공개 메서드 하나가 트랜잭션 하나다(T033, T034, T039, T040)
+- [X] T042 [US1] 추천 `{main}home/recommend/RecommendedProgram.java`, `RecommendationStatus.java`, `RecommendedProgramRepository.java`, `RecommendationQuery.java`: R7 표의 순서로 줄의 상태를 정한다. 프로그램과 호스트가 없는 줄도 빠지지 않게 외부 조인한다. 보이는 조건은 `GuestVisibility.all(now)`다(T030, T034, T036)
+- [X] T043 [US1] `{main}home/recommend/RecommendationService.java`, `AdminRecommendationController.java`(API 5개), `ProgramOptionQuery.java`와 `GET /api/admin/program-options`: 순서는 `{main}common/persistence/OrderChange.java`, 유일 제약 위반(`ConstraintViolations`)은 `RECOMMENDATION_DUPLICATED`로 답한다(T001, T035, T042)
+- [X] T044 [US1] `{main}program/search/ProgramSearchService.java`에 "예약 가능한 것만"과 "가까운 일정순"의 앞 N개를 건수 없이 주는 메서드를 더한다. 시각은 인자로 받는다(T036, R8)
+- [X] T045 [US1] `{main}home/HomeService.java`, `HomeController.java`(`GET /api/home`): 한 시각으로 배너, 추천 6개(`{main}program/search/ProgramCardService.java`의 카드), 곧 열리는 프로그램 5개를 만든다. `PublicApis.java`에 한 줄 더한다. 캐시를 두지 않는다(T036, T037, T041, T043, T044)
+- [X] T046 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만들고 contracts/home-api.md와 같은지 확인한다(T045)
 
 **Checkpoint**: T032~T038과 기존 서버 테스트가 통과한다. quickstart 1장의 모든 행이 통과한다.
 

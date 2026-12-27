@@ -17,6 +17,70 @@
         "required" : [ "jibunAddress", "roadAddress", "zipCode" ],
         "type" : "object"
       },
+      "AdminBanner" : {
+        "properties" : {
+          "altText" : {
+            "description" : "이미지 설명 문구",
+            "type" : "string"
+          },
+          "displayOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "image" : {
+            "$ref" : "#/components/schemas/UploadedImage"
+          },
+          "link" : {
+            "$ref" : "#/components/schemas/AdminBannerLink"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "ENDED", "UPCOMING", "TARGET_HIDDEN", "LIVE" ],
+            "type" : "string"
+          },
+          "version" : {
+            "description" : "동시 수정 확인용",
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "altText", "displayOrder", "endsAt", "id", "image", "link", "startsAt", "status", "version" ],
+        "type" : "object"
+      },
+      "AdminBannerLink" : {
+        "properties" : {
+          "id" : {
+            "description" : "연결하지 않았거나 대상이 지워졌으면 null",
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "name" : {
+            "description" : "연결하지 않았거나 대상이 지워졌으면 null",
+            "type" : [ "string", "null" ]
+          },
+          "type" : {
+            "enum" : [ "NONE", "PROGRAM", "CATEGORY", "NOTICE" ],
+            "type" : "string"
+          },
+          "visible" : {
+            "description" : "대상이 지금 손님에게 보이는지",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "id", "name", "type", "visible" ],
+        "type" : "object"
+      },
       "AdminBookedProgram" : {
         "properties" : {
           "coverImageUrl" : {
@@ -785,6 +849,22 @@
         "required" : [ "field", "message" ],
         "type" : "object"
       },
+      "ApiResultAdminBanner" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AdminBanner"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
       "ApiResultAdminBookingDetail" : {
         "properties" : {
           "data" : {
@@ -1073,6 +1153,22 @@
         "required" : [ "data", "error", "success" ],
         "type" : "object"
       },
+      "ApiResultHome" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/Home"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
       "ApiResultHostApplicationView" : {
         "properties" : {
           "data" : {
@@ -1313,6 +1409,22 @@
         "required" : [ "data", "error", "success" ],
         "type" : "object"
       },
+      "ApiResultNextBannerOrder" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/NextBannerOrder"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
       "ApiResultOperatorDetail" : {
         "properties" : {
           "data" : {
@@ -1349,6 +1461,22 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/PageResponseAddressItem"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultPageResponseAdminBanner" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PageResponseAdminBanner"
           },
           "error" : {
             "type" : "null"
@@ -1665,6 +1793,22 @@
         "required" : [ "data", "error", "success" ],
         "type" : "object"
       },
+      "ApiResultProgramOptionList" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/ProgramOptionList"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
       "ApiResultProgramRegionList" : {
         "properties" : {
           "data" : {
@@ -1749,6 +1893,38 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/PublicTerms"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultRecommendation" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/Recommendation"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultRecommendationList" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/RecommendationList"
           },
           "error" : {
             "type" : "null"
@@ -1855,6 +2031,48 @@
           }
         },
         "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "BannerForm" : {
+        "properties" : {
+          "altText" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "displayOrder" : {
+            "format" : "int32",
+            "maximum" : 9999,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "imageId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "linkId" : {
+            "description" : "연결 대상의 번호. 연결하지 않거나, 대상이 지워진 배너를 그대로 둘 때는 null",
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "linkType" : {
+            "enum" : [ "NONE", "PROGRAM", "CATEGORY", "NOTICE" ],
+            "type" : "string"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "description" : "화면에서 본 버전. 수정할 때만 쓰고 그때는 필요하다",
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "altText", "displayOrder", "endsAt", "imageId", "linkType", "startsAt" ],
         "type" : "object"
       },
       "BookedHost" : {
@@ -2354,6 +2572,32 @@
           }
         },
         "required" : [ "activityName", "intro", "profileImageUrl" ],
+        "type" : "object"
+      },
+      "Home" : {
+        "properties" : {
+          "banners" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PublicBanner"
+            },
+            "type" : "array"
+          },
+          "recommendedPrograms" : {
+            "description" : "추천 프로그램. 6개까지",
+            "items" : {
+              "$ref" : "#/components/schemas/ProgramCard"
+            },
+            "type" : "array"
+          },
+          "upcomingPrograms" : {
+            "description" : "곧 열리는 프로그램. 5개까지",
+            "items" : {
+              "$ref" : "#/components/schemas/ProgramCard"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "banners", "recommendedPrograms", "upcomingPrograms" ],
         "type" : "object"
       },
       "HostApplicationView" : {
@@ -3495,6 +3739,16 @@
         "required" : [ "activityName", "rejectReason", "requestedAt", "status" ],
         "type" : "object"
       },
+      "NextBannerOrder" : {
+        "properties" : {
+          "displayOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "displayOrder" ],
+        "type" : "object"
+      },
       "NoticeForm" : {
         "properties" : {
           "audience" : {
@@ -3772,6 +4026,35 @@
           "items" : {
             "items" : {
               "$ref" : "#/components/schemas/AddressItem"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "description" : "1부터 센다",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalElements", "totalPages" ],
+        "type" : "object"
+      },
+      "PageResponseAdminBanner" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AdminBanner"
             },
             "type" : "array"
           },
@@ -4661,6 +4944,38 @@
         "required" : [ "reason" ],
         "type" : "object"
       },
+      "ProgramOption" : {
+        "properties" : {
+          "hostActivityName" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "visible" : {
+            "description" : "손님이 지금 상세를 볼 수 있는지",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "hostActivityName", "id", "title", "visible" ],
+        "type" : "object"
+      },
+      "ProgramOptionList" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProgramOption"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
       "ProgramPublicationForm" : {
         "properties" : {
           "version" : {
@@ -4802,6 +5117,41 @@
           }
         },
         "required" : [ "category", "confirmMode", "durationMinutes", "host", "id", "images", "inclusions", "intro", "level", "materials", "place", "previewImageUrl", "price", "schedules", "title", "type" ],
+        "type" : "object"
+      },
+      "PublicBanner" : {
+        "properties" : {
+          "altText" : {
+            "description" : "이미지 설명 문구",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "imageUrl" : {
+            "type" : "string"
+          },
+          "link" : {
+            "$ref" : "#/components/schemas/PublicBannerLink"
+          }
+        },
+        "required" : [ "altText", "id", "imageUrl", "link" ],
+        "type" : "object"
+      },
+      "PublicBannerLink" : {
+        "properties" : {
+          "id" : {
+            "description" : "NONE이면 null",
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "type" : {
+            "enum" : [ "NONE", "PROGRAM", "CATEGORY", "NOTICE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "type" ],
         "type" : "object"
       },
       "PublicCategory" : {
@@ -4982,6 +5332,101 @@
           }
         },
         "required" : [ "lastId" ],
+        "type" : "object"
+      },
+      "Recommendation" : {
+        "properties" : {
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "program" : {
+            "$ref" : "#/components/schemas/RecommendationProgram"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "DELETED", "OPERATOR_HIDDEN", "PRIVATE", "CATEGORY_HIDDEN", "ENDED", "UPCOMING", "NO_SCHEDULE", "OVER_LIMIT", "LIVE" ],
+            "type" : "string"
+          },
+          "version" : {
+            "description" : "동시 수정 확인용",
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "endsAt", "id", "program", "startsAt", "status", "version" ],
+        "type" : "object"
+      },
+      "RecommendationCreateForm" : {
+        "properties" : {
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "programId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "endsAt", "programId", "startsAt" ],
+        "type" : "object"
+      },
+      "RecommendationList" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Recommendation"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "RecommendationProgram" : {
+        "properties" : {
+          "hostActivityName" : {
+            "description" : "호스트의 개인정보를 지웠으면 null",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "hostActivityName", "id", "title" ],
+        "type" : "object"
+      },
+      "RecommendationUpdateForm" : {
+        "properties" : {
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "endsAt", "startsAt", "version" ],
         "type" : "object"
       },
       "RefreshTokenForm" : {
@@ -5639,6 +6084,247 @@
           }
         },
         "tags" : [ "operator-auth-controller" ]
+      }
+    },
+    "/api/admin/banners" : {
+      "get" : {
+        "operationId" : "getAdminBanners",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultPageResponseAdminBanner"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-banner-controller" ]
+      },
+      "post" : {
+        "operationId" : "createBanner",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BannerForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultAdminBanner"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-banner-controller" ]
+      }
+    },
+    "/api/admin/banners/next-order" : {
+      "get" : {
+        "operationId" : "getNextBannerOrder",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultNextBannerOrder"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-banner-controller" ]
+      }
+    },
+    "/api/admin/banners/{id}" : {
+      "delete" : {
+        "operationId" : "deleteBanner",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "version",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultVoid"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-banner-controller" ]
+      },
+      "get" : {
+        "operationId" : "getAdminBanner",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultAdminBanner"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-banner-controller" ]
+      },
+      "put" : {
+        "operationId" : "updateBanner",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BannerForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultAdminBanner"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-banner-controller" ]
       }
     },
     "/api/admin/bookings" : {
@@ -7662,6 +8348,42 @@
         "tags" : [ "admin-price-range-controller" ]
       }
     },
+    "/api/admin/program-options" : {
+      "get" : {
+        "operationId" : "getProgramOptions",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "keyword",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultProgramOptionList"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-program-option-controller" ]
+      }
+    },
     "/api/admin/programs" : {
       "get" : {
         "operationId" : "getAdminPrograms",
@@ -7977,6 +8699,198 @@
           }
         },
         "tags" : [ "admin-program-controller" ]
+      }
+    },
+    "/api/admin/recommended-programs" : {
+      "get" : {
+        "operationId" : "getRecommendations",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultRecommendationList"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-recommendation-controller" ]
+      },
+      "post" : {
+        "operationId" : "createRecommendation",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecommendationCreateForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultRecommendation"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-recommendation-controller" ]
+      }
+    },
+    "/api/admin/recommended-programs/order" : {
+      "put" : {
+        "operationId" : "reorderRecommendations",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OrderChange"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultRecommendationList"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-recommendation-controller" ]
+      }
+    },
+    "/api/admin/recommended-programs/{id}" : {
+      "delete" : {
+        "operationId" : "deleteRecommendation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "version",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultVoid"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-recommendation-controller" ]
+      },
+      "put" : {
+        "operationId" : "updateRecommendation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecommendationUpdateForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultRecommendationList"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-recommendation-controller" ]
       }
     },
     "/api/admin/terms" : {
@@ -8853,6 +9767,34 @@
           }
         },
         "tags" : [ "category-controller" ]
+      }
+    },
+    "/api/home" : {
+      "get" : {
+        "operationId" : "getHome",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultHome"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "home-controller" ]
       }
     },
     "/api/host/activity-name-request" : {

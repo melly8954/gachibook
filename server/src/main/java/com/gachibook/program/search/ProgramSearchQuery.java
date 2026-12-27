@@ -7,6 +7,7 @@ import static com.gachibook.program.QProgram.program;
 import static com.gachibook.program.schedule.QProgramSchedule.programSchedule;
 
 import com.gachibook.booking.core.BookingStatus;
+import com.gachibook.common.search.SearchKeyword;
 import com.gachibook.program.GuestVisibility;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.Tuple;
@@ -15,7 +16,6 @@ import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.CaseBuilder;
 import com.querydsl.core.types.dsl.DateTimeExpression;
 import com.querydsl.core.types.dsl.Expressions;
-import com.querydsl.core.types.dsl.StringExpression;
 import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
@@ -139,14 +139,10 @@ class ProgramSearchQuery {
     }
 
     private static BooleanExpression contains(String word) {
-        return normalized(program.content.title).containsIgnoreCase(word)
-                .or(normalized(program.content.intro).containsIgnoreCase(word))
+        // 제목과 소개는 자모가 나뉜 한글로 저장됐을 수 있음 (007 research R3)
+        return SearchKeyword.normalized(program.content.title).containsIgnoreCase(word)
+                .or(SearchKeyword.normalized(program.content.intro).containsIgnoreCase(word))
                 .or(host.info.activityName.containsIgnoreCase(word));
-    }
-
-    // 제목과 소개는 자모가 나뉜 한글로 저장됐을 수 있음 (007 research R3)
-    private static StringExpression normalized(StringExpression text) {
-        return Expressions.stringTemplate("function('normalize', {0})", text);
     }
 
     private static OrderSpecifier<?>[] orderOf(ProgramSort sort, DateTimeExpression<Instant> bookableAt,

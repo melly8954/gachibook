@@ -121,14 +121,15 @@ class ImageResizeTest extends ApiTestBase {
                 .isEqualTo(new SizedImage(data.get("url").asString(), 2000, 1000));
     }
 
+    // 010 research R5
     @Test
-    void 배너는_줄인_사진을_만들지_않는다() throws Exception {
+    void 배너도_줄인_사진_두_장을_만든다() throws Exception {
         JsonNode data = expectCreated(sendFile("/api/admin/images", "BANNER",
                 TestImages.encode("jpeg", 2000, 1000), bearer(OPERATOR, 1)));
 
-        assertThat(resized(data)).isFalse();
-        assertThat(getFile(sized(data, 800)).statusCode()).isEqualTo(404);
-        assertThat(getFile(sized(data, 1600)).statusCode()).isEqualTo(404);
+        assertThat(resized(data)).isTrue();
+        assertThat(getFile(sized(data, 800)).statusCode()).isEqualTo(200);
+        assertThat(getFile(sized(data, 1600)).statusCode()).isEqualTo(200);
     }
 
     // 010 research R5
