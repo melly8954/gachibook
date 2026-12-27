@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { ThemePicker } from '@/components/theme/ThemePicker';
 
-/** C-17 설정 (001 FR-020, 003 FR-002, 010 FR-003). 로그인 전에도 연다 */
+import { NotificationSettings } from './NotificationSettings';
+
+/** C-17 설정 (001 FR-020, 003 FR-002, 009 FR-005, 010 FR-003). 로그인 전에도 연다 */
 export default function Page() {
   return (
     <div className="mx-auto max-w-[760px]">
@@ -15,6 +17,7 @@ export default function Page() {
           <ThemePicker />
           <p className="text-caption text-text-muted">이 기기에만 적용돼요.</p>
         </section>
+        <NotificationSettings />
         <section className="flex flex-col gap-2">
           <h2 className="text-subtitle">안내</h2>
           <div>

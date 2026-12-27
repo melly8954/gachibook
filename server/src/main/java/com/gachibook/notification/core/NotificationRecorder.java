@@ -4,7 +4,9 @@ import com.gachibook.member.account.MemberRepository;
 import com.gachibook.member.account.MemberStatus;
 import com.gachibook.notification.inbox.NotificationSettingRepository;
 import java.sql.Timestamp;
+import java.sql.Types;
 import java.time.Clock;
+import java.util.Collection;
 import java.util.Optional;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -55,6 +57,28 @@ public class NotificationRecorder {
                 .param("pushStatus", pushStatusOf(memberId, message.kind()).name())
                 .param("createdAt", Timestamp.from(clock.instant())).query(Long.class).optional();
         id.ifPresent(saved -> events.publishEvent(new NotificationSaved(saved, memberId)));
+    }
+
+    /**
+     * 여러 회원의 알림함에 같은 알림을 한 번에 저장. 받을 회원은 부르는 쪽이 고른다
+     *
+     * <p>회원의 푸시 설정과 이미 만든 알림을 확인하지 않으므로, 끌 수 있거나 한 번만 만드는 종류에는 쓰지 않는다.
+     */
+    public void recordAll(Collection<Long> memberIds, NotificationMessage message) {
+        if (message.kind().isPushOptional() || message.dedupeKey() != null) {
+            throw new IllegalArgumentException("한 명씩 저장해야 하는 종류: " + message.kind());
+        }
+        jdbc.sql("""
+                insert into notification (member_id, inbox, kind, message, detail, target_path, push_status, created_at)
+                select member_id, :inbox, :kind, :message, :detail, :targetPath, :pushStatus, :createdAt
+                  from unnest(cast(:memberIds as bigint[])) as member_id
+                returning id, member_id""")
+                .param("memberIds", memberIds.toArray(Long[]::new)).param("inbox", message.kind().getInbox().name())
+                .param("kind", message.kind().name()).param("message", message.message())
+                .param("detail", message.detail(), Types.VARCHAR).param("targetPath", message.targetPath())
+                .param("pushStatus", PushStatus.WAITING.name()).param("createdAt", Timestamp.from(clock.instant()))
+                .query((row, number) -> new NotificationSaved(row.getLong("id"), row.getLong("member_id"))).list()
+                .forEach(events::publishEvent);
     }
 
     private PushStatus pushStatusOf(long memberId, NotificationKind kind) {

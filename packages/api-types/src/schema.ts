@@ -596,6 +596,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/notices/recipient-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getNoticeRecipientCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/notices/{id}": {
         parameters: {
             query?: never;
@@ -2335,6 +2351,13 @@ export interface components {
             id: number;
             /** @description 본문의 image:<번호>가 가리키는 사진 */
             images: components["schemas"]["UploadedImage"][];
+            /**
+             * Format: date-time
+             * @description 알림 보낸 시각. 보내지 않았으면 null
+             */
+            notifiedAt: string | null;
+            /** @description 보낼 알림이 남았는지 여부. 숨긴 공지면 다시 보인 뒤에 보낸다 */
+            notifyDue: boolean;
             /** @description 운영 안내 */
             operational: boolean;
             pinned: boolean;
@@ -2357,6 +2380,13 @@ export interface components {
             audience: "ALL" | "HOST";
             /** Format: int64 */
             id: number;
+            /**
+             * Format: date-time
+             * @description 알림 보낸 시각. 보내지 않았으면 null
+             */
+            notifiedAt: string | null;
+            /** @description 보낼 알림이 남았는지 여부. 숨긴 공지면 다시 보인 뒤에 보낸다 */
+            notifyDue: boolean;
             /** @description 운영 안내 */
             operational: boolean;
             pinned: boolean;
@@ -2744,6 +2774,12 @@ export interface components {
         };
         ApiResultNextBannerOrder: {
             data: components["schemas"]["NextBannerOrder"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultNoticeRecipientCount: {
+            data: components["schemas"]["NoticeRecipientCount"];
             error: null;
             /** @constant */
             success: true;
@@ -3776,6 +3812,10 @@ export interface components {
              */
             version?: number | null;
         };
+        NoticeRecipientCount: {
+            /** Format: int64 */
+            count: number;
+        };
         NoticeVisibilityForm: {
             /** Format: int64 */
             version: number;
@@ -3788,7 +3828,7 @@ export interface components {
             /** Format: int64 */
             id: number;
             /** @enum {string} */
-            kind: "BOOKING_CONFIRMED" | "BOOKING_REJECTED" | "BOOKING_EXPIRED" | "BOOKING_CANCELLED_BY_HOST" | "SCHEDULE_CANCELLED" | "SESSION_REMINDER" | "NO_SHOW_MARKED" | "NO_SHOW_WITHDRAWN" | "HOST_APPLICATION_APPROVED" | "HOST_APPLICATION_REJECTED" | "BOOKING_REQUESTED" | "BOOKING_AUTO_CONFIRMED" | "BOOKING_CANCELLED_BY_GUEST" | "BOOKING_PEOPLE_REDUCED" | "BOOKING_DUE_SOON" | "NAME_CHANGE_APPROVED" | "NAME_CHANGE_REJECTED" | "HOST_SUSPENDED" | "HOST_RELEASED";
+            kind: "BOOKING_CONFIRMED" | "BOOKING_REJECTED" | "BOOKING_EXPIRED" | "BOOKING_CANCELLED_BY_HOST" | "SCHEDULE_CANCELLED" | "SESSION_REMINDER" | "NO_SHOW_MARKED" | "NO_SHOW_WITHDRAWN" | "HOST_APPLICATION_APPROVED" | "HOST_APPLICATION_REJECTED" | "NOTICE" | "BOOKING_REQUESTED" | "BOOKING_AUTO_CONFIRMED" | "BOOKING_CANCELLED_BY_GUEST" | "BOOKING_PEOPLE_REDUCED" | "BOOKING_DUE_SOON" | "NAME_CHANGE_APPROVED" | "NAME_CHANGE_REJECTED" | "HOST_SUSPENDED" | "HOST_RELEASED" | "HOST_NOTICE";
             message: string;
             read: boolean;
             /** @description 누르면 여는 웹의 경로 */
@@ -6138,6 +6178,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultAdminNotice"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getNoticeRecipientCount: {
+        parameters: {
+            query: {
+                audience: "ALL" | "HOST";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultNoticeRecipientCount"];
                 };
             };
             /** @description 실패 */

@@ -57,7 +57,7 @@ test('겸직 계정을 만들고, 그 계정이 처음 로그인을 마치면 �
   await page.getByRole('button', { name: '계정 만들기' }).click();
 
   const dialog = page.getByRole('dialog', { name: '임시 비밀번호' });
-  const tempPassword = await dialog.getByTestId('temp-password').innerText();
+  const tempPassword = await dialog.getByTestId('one-time-password').innerText();
   await dialog.getByRole('button', { name: '닫기' }).click();
   await expect(page.getByRole('heading', { name: BOTH.name })).toBeVisible();
   await expect(page.getByText(tempPassword)).toHaveCount(0);
@@ -101,7 +101,7 @@ async function openAs(browser: Browser, admin: Page, name: string, role: string)
   await admin.getByRole('textbox', { name: '이름' }).fill(name);
   await admin.getByRole('textbox', { name: '이메일' }).fill(email);
   await admin.getByRole('button', { name: '계정 만들기' }).click();
-  const tempPassword = await admin.getByTestId('temp-password').innerText();
+  const tempPassword = await admin.getByTestId('one-time-password').innerText();
 
   const page = await (await browser.newContext()).newPage();
   await page.goto('/admin/login');
@@ -163,6 +163,9 @@ test('콘텐츠 담당은 CMS 화면을 쓰고, 운영 담당은 볼 수 없다'
     '대시보드',
     '입점 신청',
     '호스트',
+    '회원',
+    '프로그램',
+    '예약',
   ]);
   const forbidden = [
     '/admin/categories',

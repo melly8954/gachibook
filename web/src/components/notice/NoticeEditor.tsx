@@ -2,7 +2,7 @@
 
 import { errorKind, STATUS_LABELS, type ApiClientError } from '@gachibook/shared';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { NOTICE_TONES } from '@/components/display/noticeStatusTone';
 import { StatusBadge } from '@/components/display/StatusBadge';
@@ -83,6 +83,9 @@ function Editor({ api, initial }: { api: string; initial: AdminNotice }) {
   /** 최신 내용으로 양식을 새로 그린 횟수 */
   const [reloads, setReloads] = useState(0);
   const { version } = notice;
+  // 010 FR-003: 알림이 나가기 전에 숨긴 운영 안내는 다시 보일 때 알림을 보냄
+  const alertsWhenShown = notice.status === 'HIDDEN' && notice.notifyDue;
+  const alertHintId = useId();
 
   const process = async (action: Action, work: () => Promise<void>) => {
     setPending(action);
@@ -154,8 +157,14 @@ function Editor({ api, initial }: { api: string; initial: AdminNotice }) {
                 숨김
               </Button>
             )}
+            {alertsWhenShown && (
+              <p id={alertHintId} className="flex items-center text-admin-caption text-text-muted">
+                다시 보이게 하면 대상 회원에게 알림이 갑니다.
+              </p>
+            )}
             {notice.status === 'HIDDEN' && (
               <Button
+                aria-describedby={alertsWhenShown ? alertHintId : undefined}
                 disabled={pending !== null}
                 loading={pending === 'show'}
                 onClick={() => void changeVisibility('show', '공지를 다시 보이게 했습니다.')}

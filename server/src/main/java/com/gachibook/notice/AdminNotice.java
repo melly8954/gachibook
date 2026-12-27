@@ -18,11 +18,15 @@ public record AdminNotice(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) NoticeDisplayStatus status,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = {"string", "null"}, format = "date-time",
                 description = "작성 중이면 null") Instant publishAt,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED,
+                description = "보낼 알림이 남았는지 여부. 숨긴 공지면 다시 보인 뒤에 보낸다") boolean notifyDue,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = {"string", "null"}, format = "date-time",
+                description = "알림 보낸 시각. 보내지 않았으면 null") Instant notifiedAt,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "동시 수정 확인용") long version) {
 
     static AdminNotice of(Notice notice, List<UploadedImage> images, Instant now) {
         return new AdminNotice(notice.getId(), notice.getTitle(), notice.getBody(), images, notice.getAudience(),
                 notice.isPinned(), notice.isOperational(), notice.statusAt(now), notice.getPublishAt(),
-                notice.getVersion());
+                notice.isNotifyDue(), notice.getNotifiedAt(), notice.getVersion());
     }
 }

@@ -24,6 +24,7 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 
 import { NOTICES_PATH, type AdminNotice } from './adminNotice';
 import { ImageInsertDialog } from './ImageInsertDialog';
+import { NoticeAlertInfo } from './NoticeAlertInfo';
 
 type NoticeRequest = components['schemas']['NoticeForm'];
 
@@ -131,11 +132,14 @@ export function NoticeForm({ notice, onSave, onReload }: NoticeFormProps) {
             </div>
           )}
           <CheckboxField name="pinned" label="상단 고정" hint="목록의 맨 위에 먼저 보입니다." />
-          <CheckboxField
-            name="operational"
-            label="운영 안내"
-            hint="서비스 이용에 필요한 안내에만 씁니다. 이벤트·홍보에는 쓰지 않습니다."
-          />
+          <div className="flex flex-col gap-1.5">
+            <CheckboxField
+              name="operational"
+              label="운영 안내"
+              hint="서비스 이용에 필요한 안내에만 씁니다. 이벤트·홍보에는 쓰지 않습니다."
+            />
+            <NoticeAlertInfo published={unpublished ? undefined : notice} />
+          </div>
         </div>
         <BodyFields savedImages={notice?.images} />
       </div>

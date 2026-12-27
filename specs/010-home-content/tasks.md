@@ -211,21 +211,21 @@ description: "010 손님 첫 화면·공지 구현 작업 목록"
 
 ### 단위 F의 테이블
 
-- [ ] T066 [US1] 마이그레이션 `server/src/main/resources/db/migration/V<다음>__notice_alert.sql`: `notify_due` "`boolean`, 기본 `false`", `notified_at`과 "있으면 `notify_due`는 `false`다(DB 제약)"를 더한다. 게시 예약 상태인 운영 안내 공지만 `true`로 채운다(data-model 1장)
+- [X] T066 [US1] 마이그레이션 `server/src/main/resources/db/migration/V<다음>__notice_alert.sql`: `notify_due` "`boolean`, 기본 `false`", `notified_at`과 "있으면 `notify_due`는 `false`다(DB 제약)"를 더한다. 게시 예약 상태인 운영 안내 공지만 `true`로 채운다(data-model 1장)
 
 ### Tests for 단위 F (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T067 [P] [US1] 알림 테스트 `{test}notice/alert/NoticeAlertJobTest.java`: quickstart 2장의 "예약 공지의 알림", "보내지 않는 경우", "숨겼다 다시 보임", "알림과 `version`", "함께 처리" 행. 작업은 직접 부른다(R9)
-- [ ] T068 [P] [US1] 받는 사람 테스트 `{test}notice/alert/NoticeRecipientTest.java`: quickstart 2장의 "받는 사람" 행. 인원 API는 최고 관리자와 콘텐츠 담당만 부른다
-- [ ] T069 [P] [US1] 마이그레이션 테스트 `{test}notice/alert/NoticeAlertMigrationTest.java`: quickstart 2장의 "마이그레이션 때 있던 공지" 행
+- [X] T067 [P] [US1] 알림 테스트 `{test}notice/alert/NoticeAlertJobTest.java`: quickstart 2장의 "예약 공지의 알림", "보내지 않는 경우", "숨겼다 다시 보임", "알림과 `version`", "함께 처리" 행. 작업은 직접 부른다(R9)
+- [X] T068 [P] [US1] 받는 사람 테스트 `{test}notice/alert/NoticeRecipientTest.java`: quickstart 2장의 "받는 사람" 행. 인원 API는 최고 관리자와 콘텐츠 담당만 부른다
+- [X] T069 [P] [US1] 마이그레이션 테스트 `{test}notice/alert/NoticeAlertMigrationTest.java`: quickstart 2장의 "마이그레이션 때 있던 공지" 행
 
 ### Implementation for 단위 F
 
-- [ ] T070 [US1] `{main}notice/Notice.java`와 `NoticeService.java`가 R9 표대로 `notify_due`를 바꾼다. 숨김과 다시 보이기는 바꾸지 않는다. 관리자 응답에 `notifyDue`, `notifiedAt`을 더한다(T066, T067)
-- [ ] T071 [US1] `{main}notice/alert/NoticeRecipients.java`와 `GET /api/admin/notices/recipient-count`: 전체 공지는 `ACTIVE` 회원, 호스트 대상은 그 가운데 호스트가 `ACTIVE`이거나 `SUSPENDED`인 회원이다. 보내기와 인원 세기가 같은 조건을 쓴다(T068)
-- [ ] T072 [US1] `{main}notice/alert/NoticeAlertSender.java`(한 건을 잠그고 다시 확인해 009의 알림함 메서드를 같은 트랜잭션에서 부른다. 두 열만 update 문으로 바꾸고 `version`과 `updated_at`은 올리지 않는다)와 `NoticeAlertJob.java`(1분마다, ShedLock). 한 건이 실패해도 나머지는 계속하고 공지 ID만 로그에 남긴다. 연결 주소는 전체 공지 C-13, 호스트 대상 `/host/notices?open={id}`다(T069, T070, T071)
-- [ ] T073 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다(T072)
-- [ ] T074 [US1] A-19 `web/src/components/notice/NoticeForm.tsx`와 `NoticeForm.test.tsx`: 운영 안내를 켜면 대상과 인원을 보이고, 예약이면 보낼 때의 인원과 다를 수 있다고 적는다. 이미 게시된 공지는 새로 켜도 알림이 가지 않는다는 안내, 숨긴 공지의 `notifyDue`가 참이면 "다시 보이기" 옆의 안내를 둔다. 화면 참고: ui-design 8장(spec A-19, contracts/screens.md 2장)(T073)
+- [X] T070 [US1] `{main}notice/Notice.java`와 `NoticeService.java`가 R9 표대로 `notify_due`를 바꾼다. 숨김과 다시 보이기는 바꾸지 않는다. 관리자 응답에 `notifyDue`, `notifiedAt`을 더한다(T066, T067)
+- [X] T071 [US1] `{main}notice/alert/NoticeRecipients.java`와 `GET /api/admin/notices/recipient-count`: 전체 공지는 `ACTIVE` 회원, 호스트 대상은 그 가운데 호스트가 `ACTIVE`이거나 `SUSPENDED`인 회원이다. 보내기와 인원 세기가 같은 조건을 쓴다(T068)
+- [X] T072 [US1] `{main}notice/alert/NoticeAlertSender.java`(한 건을 잠그고 다시 확인해 009의 알림함 메서드를 같은 트랜잭션에서 부른다. 두 열만 update 문으로 바꾸고 `version`과 `updated_at`은 올리지 않는다)와 `NoticeAlertJob.java`(1분마다, ShedLock). 한 건이 실패해도 나머지는 계속하고 공지 ID만 로그에 남긴다. 연결 주소는 전체 공지 C-13, 호스트 대상 `/host/notices?open={id}`다(T069, T070, T071)
+- [X] T073 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다(T072)
+- [X] T074 [US1] A-19 `web/src/components/notice/NoticeForm.tsx`와 `NoticeForm.test.tsx`: 운영 안내를 켜면 대상과 인원을 보이고, 예약이면 보낼 때의 인원과 다를 수 있다고 적는다. 이미 게시된 공지는 새로 켜도 알림이 가지 않는다는 안내, 숨긴 공지의 `notifyDue`가 참이면 "다시 보이기" 옆의 안내를 둔다. 화면 참고: ui-design 8장(spec A-19, contracts/screens.md 2장)(T073)
 
 **Checkpoint**: T067~T069와 기존 서버 테스트가 통과한다. quickstart 2장의 모든 행이 통과한다.
 
