@@ -10,6 +10,7 @@ import { Facts, Panel } from '@/components/admin/Panel';
 import { useToast } from '@/components/feedback/Toast';
 import { AppForm } from '@/components/form/AppForm';
 import { TextField } from '@/components/form/fields';
+import { SaveBar } from '@/components/form/SaveBar';
 import { SubmitButton } from '@/components/form/SubmitButton';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { withRetryTime } from '@/lib/admin/loginErrors';
@@ -130,9 +131,9 @@ function PasswordForm({ onSubmit, warnOnLeave }: PasswordFormProps) {
         autoComplete="new-password"
         required
       />
-      <div>
+      <SaveBar>
         <SubmitButton>비밀번호 변경</SubmitButton>
-      </div>
+      </SaveBar>
     </AppForm>
   );
 }

@@ -16,6 +16,9 @@ type DataTableProps<T> = {
   rowKey: (row: T) => React.Key;
 };
 
+const ROW_CLASS =
+  'border-t border-divider has-[[data-row-link]]:cursor-pointer has-[[data-row-link]]:hover:bg-surface';
+
 /** 관리 화면의 표. 본문보다 넓으면 표만 가로로 스크롤한다 (ui-design 8장) */
 export function DataTable<T>({ caption, columns, rows, rowKey }: DataTableProps<T>) {
   return (
@@ -33,7 +36,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey }: DataTableProps<
         </thead>
         <tbody>
           {rows.map((row, index) => (
-            <tr key={rowKey(row)} className="border-t border-divider">
+            <tr key={rowKey(row)} onClick={openDetail} className={ROW_CLASS}>
               {columns.map((column) => (
                 <td key={column.key} className={`h-11 px-4 ${alignClass(column)}`}>
                   <CellContent column={column} row={row} index={index} />
@@ -45,6 +48,24 @@ export function DataTable<T>({ caption, columns, rows, rowKey }: DataTableProps<
       </table>
     </div>
   );
+}
+
+/** 상세 링크가 있는 행은 어디를 눌러도 그 링크를 누른 것과 같다 (001 FR-008) */
+function openDetail(event: React.MouseEvent<HTMLTableRowElement>) {
+  const row = event.currentTarget;
+  const target = event.target as Element;
+  const cell = target.closest('td');
+  if (!cell || !row.contains(cell) || target.closest('a')) {
+    return;
+  }
+  // 버튼이나 다른 링크를 누르려다 빗나간 때와 글을 끌어서 고른 때에는 옮기지 않음
+  if (cell.querySelector('a:not([data-row-link]), button, input, select') || window.getSelection()?.toString()) {
+    return;
+  }
+  const { ctrlKey, metaKey, shiftKey } = event;
+  row
+    .querySelector('[data-row-link]')
+    ?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey, metaKey, shiftKey }));
 }
 
 export function CellContent<T>({ column, row, index }: { column: Column<T>; row: T; index: number }) {

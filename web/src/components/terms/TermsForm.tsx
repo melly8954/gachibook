@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 import { AppForm } from '@/components/form/AppForm';
 import { SelectField, TextAreaField, TextField } from '@/components/form/fields';
+import { SaveBar } from '@/components/form/SaveBar';
 import { SubmitButton } from '@/components/form/SubmitButton';
 import { RichText } from '@/components/richText/RichText';
 import { ButtonLink } from '@/components/ui/Button';
@@ -90,10 +91,10 @@ export function TermsForm({ typeFixed = false, submitLabel, cancelHref, notice, 
           <Preview />
         </div>
       </div>
-      <div className="flex justify-end gap-2">
+      <SaveBar>
         <ButtonLink href={cancelHref}>취소</ButtonLink>
         <SubmitButton>{submitLabel}</SubmitButton>
-      </div>
+      </SaveBar>
     </AppForm>
   );
 }

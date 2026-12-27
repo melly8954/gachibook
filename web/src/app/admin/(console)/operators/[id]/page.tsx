@@ -16,6 +16,7 @@ import { ConflictNotice, isConflict } from '@/components/feedback/ConflictNotice
 import { useToast } from '@/components/feedback/Toast';
 import { AppForm } from '@/components/form/AppForm';
 import { TextField } from '@/components/form/fields';
+import { SaveBar } from '@/components/form/SaveBar';
 import { SubmitButton } from '@/components/form/SubmitButton';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { QueryView } from '@/components/list/QueryView';
@@ -165,7 +166,7 @@ function Operator({ api, detail, reload }: OperatorProps) {
 
   return (
     <>
-      <PageHeader title={detail.name} crumb="시스템 › 운영자 계정" />
+      <PageHeader title={detail.name} crumb="시스템 › 운영자 계정" back={{ href: '/admin/operators' }} />
       <div className="flex flex-col gap-5">
         <Panel title="계정">
           <Facts
@@ -189,9 +190,9 @@ function Operator({ api, detail, reload }: OperatorProps) {
           >
             <TextField name="name" label="이름" required />
             <RolesField disabledReason={self ? '본인의 역할은 바꿀 수 없습니다.' : undefined} />
-            <div>
+            <SaveBar>
               <SubmitButton>저장</SubmitButton>
-            </div>
+            </SaveBar>
           </AppForm>
         </Panel>
         <Panel title="보안 조치">
