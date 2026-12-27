@@ -51,6 +51,9 @@ class MemberPurgeJobTest extends BookingApiTestBase {
         time.advance(Duration.ofDays(7).minusSeconds(1));
         job.run();
         assertThat(found()).isNotEmpty();
+        // 호스트가 쓴 거절 사유는 손님의 알림에, 손님으로서 쓴 취소 사유는 호스트의 알림에 있음 (009 data-model 7장)
+        assertThat(jdbc.sql("select count(*) from notification where detail like '%남궁지움%' and booking_id is not null")
+                .query(Integer.class).single()).isEqualTo(2);
         assertThat(count("terms_consent")).isEqualTo(2);
 
         time.advance(Duration.ofSeconds(1));
@@ -62,6 +65,8 @@ class MemberPurgeJobTest extends BookingApiTestBase {
                 "host_review", "host_name", "host_suspension", "program_image")) {
             assertThat(count(table)).as(table).isZero();
         }
+        assertThat(jdbc.sql("select count(*) from notification where member_id = ?").param(id).query(Integer.class)
+                .single()).isZero();
         // 예약을 받은 프로그램과 그 일정만 남음 (006 research R9)
         assertThat(count("program")).isEqualTo(1);
         assertThat(count("program_schedule")).isEqualTo(1);
