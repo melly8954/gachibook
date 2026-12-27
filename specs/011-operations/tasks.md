@@ -116,26 +116,26 @@ description: "011 운영 관리 구현 작업 목록"
 
 ### Tests for 웹 (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T028 [P] [US1] `web/src/lib/api/client.test.ts`에 `apiDownload` 테스트를 더한다: 만료된 토큰의 갱신, CSRF 재시도, 실패 래퍼를 다른 API와 같은 오류로 던지기, 한글 파일 이름과 비밀번호 헤더 읽기(research R11)
-- [ ] T029 [P] [US1] 내려받기 버튼 테스트 `web/src/components/admin/ExportButtons.test.tsx`: 0건과 만드는 중에 두 버튼이 막힘, 상한 안내, 적용하지 않은 조건은 빠짐, 원본은 최고 관리자에게만 보임, 비밀번호 창을 닫으면 다시 볼 수 없음(contracts/screens.md 2장)
-- [ ] T030 [P] [US1] 메뉴와 대시보드 테스트 `web/src/components/admin/AdminMenu.test.tsx`: 백오피스에 입점 신청, 호스트, 회원, 프로그램, 예약 순서로 보이고 콘텐츠 담당에게는 없다. 대시보드는 세 역할 모두에게 자리만 보인다(FR-002, 시나리오 4, 002 FR-003)
-- [ ] T031 [P] [US1] `web/src/app/host/(center)/programs/page.test.tsx`에 운영자 비공개인 행에는 복제가 없는 것을 더한다(006 FR-011)
-- [ ] T032 [P] [US1] 비공개 흐름 `web/e2e/admin-operations.spec.ts`: quickstart 2장의 첫 행. A-10에서 찾아 비공개하고, H-04의 사유와 H-08의 확정을 보고, 해제한 뒤 호스트가 다시 공개한다. 준비는 `web/e2e/programs.ts`와 `hosts.ts`의 도우미를 쓴다
-- [ ] T033 [P] [US1] 원본 내려받기 흐름 `web/e2e/admin-export.spec.ts`: quickstart 2장의 둘째 행
+- [X] T028 [P] [US1] `web/src/lib/api/client.test.ts`에 `apiDownload` 테스트를 더한다: 만료된 토큰의 갱신, CSRF 재시도, 실패 래퍼를 다른 API와 같은 오류로 던지기, 한글 파일 이름과 비밀번호 헤더 읽기(research R11)
+- [X] T029 [P] [US1] 내려받기 버튼 테스트 `web/src/components/admin/ExportButtons.test.tsx`: 0건과 만드는 중에 두 버튼이 막힘, 상한 안내, 적용하지 않은 조건은 빠짐, 원본은 최고 관리자에게만 보임, 비밀번호 창을 닫으면 다시 볼 수 없음(contracts/screens.md 2장)
+- [X] T030 [P] [US1] 메뉴와 대시보드 테스트 `web/src/components/admin/AdminMenu.test.tsx`: 백오피스에 입점 신청, 호스트, 회원, 프로그램, 예약 순서로 보이고 콘텐츠 담당에게는 없다. 대시보드는 세 역할 모두에게 자리만 보인다(FR-002, 시나리오 4, 002 FR-003)
+- [X] T031 [P] [US1] `web/src/app/host/(center)/programs/page.test.tsx`에 운영자 비공개인 행에는 복제가 없는 것을 더한다(006 FR-011)
+- [X] T032 [P] [US1] 비공개 흐름 `web/e2e/admin-operations.spec.ts`: quickstart 2장의 첫 행. A-10에서 찾아 비공개하고, H-04의 사유와 H-08의 확정을 보고, 해제한 뒤 호스트가 다시 공개한다. 준비는 `web/e2e/programs.ts`와 `hosts.ts`의 도우미를 쓴다
+- [X] T033 [P] [US1] 원본 내려받기 흐름 `web/e2e/admin-export.spec.ts`: quickstart 2장의 둘째 행
 
 ### Implementation for 웹
 
-- [ ] T034 [US1] `web/src/lib/api/client.ts`에 `apiDownload`를 더한다. 토큰 갱신과 CSRF 재시도는 `apiFetch`와 같은 코드를 쓴다(T028)
-- [ ] T035 [US1] `web/src/components/admin/ExportButtons.tsx`와 비밀번호를 한 번 보이는 창: 사유는 `web/src/components/feedback/ReasonDialog.tsx`로 받고, 창은 `web/src/components/admin/TempPasswordDialog.tsx`의 방식을 따른다. 비밀번호는 상태로만 들고 주소나 브라우저 저장소에 두지 않는다. 화면 참고: ui-design 8장(T029, T034, research R8)
-- [ ] T036 [US1] `web/src/components/admin/AdminMenu.tsx`에 회원, 프로그램, 예약을 더하고 A-02 `{console}page.tsx`의 대시보드 자리를 만든다. 지표는 두지 않는다. 화면 참고: 시안 A-02(T030)
-- [ ] T037 [US1] A-08 `{console}members/page.tsx`: 조건, 표시, 정렬은 spec A-08. 목록은 `web/src/components/list/PagedList.tsx`를 쓰고 `{console}hosts/page.tsx`의 구성을 따른다. 화면 참고: 시안 A-08, ui-design 2·8장(T002, T035, T036)
-- [ ] T038 [US1] A-09 `{console}members/[memberId]/page.tsx`: 기본 정보, 상태, 입점 상태와 A-07 링크, 예약 이력(누르면 A-13), 약관 동의 기록. 없는 회원은 404 화면이다. 화면 참고: 시안 A-09(T037)
-- [ ] T039 [US1] A-10 `{console}programs/page.tsx`: 탭 둘, 조건, 손님에게 보이는지, 삭제됨 탭의 삭제 시각. 처음 열면 조건이 없다. 화면 참고: 시안 A-10, contracts/screens.md 3장(T036)
-- [ ] T040 [US1] A-11 `{console}programs/[id]/page.tsx`: 프로그램 정보와 일정 탭(읽기 전용), 사유, 비공개와 해제. 버튼은 `availableActions`를 따르고 확인 창과 결과 안내는 contracts/screens.md 2장과 같다. 화면 참고: 시안 A-11(T039)
-- [ ] T041 [US1] A-12 `{console}bookings/page.tsx`: 조건, 표시, 정렬은 spec A-12. 예약 번호, 이름, 연락처 칸을 나누고 처음 열면 신청 최신순이다. 화면 참고: 시안 A-12(T035, T036)
-- [ ] T042 [US1] A-13 `{console}bookings/[id]/page.tsx`: 예약 정보 전체와 상태 이력. 처리 동작은 없다. 탈퇴한 회원은 링크 없이 "탈퇴한 회원"으로 보인다. 화면 참고: 시안 A-13(T041)
-- [ ] T043 [P] [US1] A-07 `{console}hosts/[memberId]/page.tsx`에 A-09로 가는 링크를, 프로그램 목록에 A-11로 가는 링크를 더한다(005 research "넘기는 것", 006 research R13)
-- [ ] T044 [P] [US1] H-03 `web/src/app/host/(center)/programs/page.tsx`: 운영자 비공개인 행의 복제를 보이지 않는다(T031)
+- [X] T034 [US1] `web/src/lib/api/client.ts`에 `apiDownload`를 더한다. 토큰 갱신과 CSRF 재시도는 `apiFetch`와 같은 코드를 쓴다(T028)
+- [X] T035 [US1] `web/src/components/admin/ExportButtons.tsx`와 비밀번호를 한 번 보이는 창: 사유는 `web/src/components/feedback/ReasonDialog.tsx`로 받고, 창은 `web/src/components/admin/TempPasswordDialog.tsx`의 방식을 따른다. 비밀번호는 상태로만 들고 주소나 브라우저 저장소에 두지 않는다. 화면 참고: ui-design 8장(T029, T034, research R8)
+- [X] T036 [US1] `web/src/components/admin/AdminMenu.tsx`에 회원, 프로그램, 예약을 더하고 A-02 `{console}page.tsx`의 대시보드 자리를 만든다. 지표는 두지 않는다. 화면 참고: 시안 A-02(T030)
+- [X] T037 [US1] A-08 `{console}members/page.tsx`: 조건, 표시, 정렬은 spec A-08. 목록은 `web/src/components/list/PagedList.tsx`를 쓰고 `{console}hosts/page.tsx`의 구성을 따른다. 화면 참고: 시안 A-08, ui-design 2·8장(T002, T035, T036)
+- [X] T038 [US1] A-09 `{console}members/[memberId]/page.tsx`: 기본 정보, 상태, 입점 상태와 A-07 링크, 예약 이력(누르면 A-13), 약관 동의 기록. 없는 회원은 404 화면이다. 화면 참고: 시안 A-09(T037)
+- [X] T039 [US1] A-10 `{console}programs/page.tsx`: 탭 둘, 조건, 손님에게 보이는지, 삭제됨 탭의 삭제 시각. 처음 열면 조건이 없다. 화면 참고: 시안 A-10, contracts/screens.md 3장(T036)
+- [X] T040 [US1] A-11 `{console}programs/[id]/page.tsx`: 프로그램 정보와 일정 탭(읽기 전용), 사유, 비공개와 해제. 버튼은 `availableActions`를 따르고 확인 창과 결과 안내는 contracts/screens.md 2장과 같다. 화면 참고: 시안 A-11(T039)
+- [X] T041 [US1] A-12 `{console}bookings/page.tsx`: 조건, 표시, 정렬은 spec A-12. 예약 번호, 이름, 연락처 칸을 나누고 처음 열면 신청 최신순이다. 화면 참고: 시안 A-12(T035, T036)
+- [X] T042 [US1] A-13 `{console}bookings/[id]/page.tsx`: 예약 정보 전체와 상태 이력. 처리 동작은 없다. 탈퇴한 회원은 링크 없이 "탈퇴한 회원"으로 보인다. 화면 참고: 시안 A-13(T041)
+- [X] T043 [P] [US1] A-07 `{console}hosts/[memberId]/page.tsx`에 A-09로 가는 링크를, 프로그램 목록에 A-11로 가는 링크를 더한다(005 research "넘기는 것", 006 research R13)
+- [X] T044 [P] [US1] H-03 `web/src/app/host/(center)/programs/page.tsx`: 운영자 비공개인 행의 복제를 보이지 않는다(T031)
 
 **Checkpoint**: T028~T033이 통과한다. 화면마다 문서, 시안과 비교했고 다른 점은 contracts/screens.md 3장에 있는 것뿐이다.
 

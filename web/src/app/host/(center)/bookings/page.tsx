@@ -16,7 +16,14 @@ import { TruncatedText } from '@/components/list/TruncatedText';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { useProcess } from '@/lib/api/useProcess';
-import { guestLabel, HOST_BOOKINGS_API, hostBookingPath, PENDING_BOOKINGS_API } from '@/lib/host/bookings';
+import {
+  DATE_BASIS_LABELS,
+  guestLabel,
+  HOST_BOOKINGS_API,
+  hostBookingPath,
+  PENDING_BOOKINGS_API,
+  scheduleLabel,
+} from '@/lib/host/bookings';
 import { ALL, isInitialFilters, toApiQuery, type ListParams, type ListSpec, type SortOption } from '@/lib/list/listParams';
 import { toOptions } from '@/lib/list/toOptions';
 import { useListParams } from '@/lib/list/useListParams';
@@ -25,7 +32,6 @@ type Schemas = components['schemas'];
 type Booking = Schemas['HostBookingItem'];
 
 const OPTIONS_API = `${HOST_BOOKINGS_API}/filter-options`;
-const DATE_BASIS_LABELS = { FIRST_SESSION: '첫 회차 일시', REQUESTED: '신청 시각' };
 const BY_FIRST_SESSION: SortOption = { value: 'firstSessionStartAt,asc', label: '첫 회차 가까운 순' };
 const BY_REQUESTED_AT: SortOption = { value: 'requestedAt,desc', label: '신청 시각 최신순' };
 
@@ -84,9 +90,6 @@ function Bookings() {
 const Header = ({ children }: { children?: React.ReactNode }) => (
   <PageHeader title="예약" crumb="호스트 센터" actions={children} />
 );
-
-const scheduleLabel = ({ firstSessionStartAt, sessionCount }: Pick<Booking, 'firstSessionStartAt' | 'sessionCount'>) =>
-  formatAdminDateTime(firstSessionStartAt) + (sessionCount > 1 ? ` 외 ${sessionCount - 1}회` : '');
 
 const confirmedMessage = ({ confirmedCount, skippedCount }: Schemas['BulkConfirmResult']) =>
   [

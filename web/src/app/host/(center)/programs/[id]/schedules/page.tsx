@@ -1,12 +1,10 @@
 'use client';
 
-import { type ApiClientError, formatAdminDateTime, STATUS_LABELS } from '@gachibook/shared';
+import { type ApiClientError, STATUS_LABELS } from '@gachibook/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 
-import { SCHEDULE_TONES } from '@/components/display/programStatusTone';
-import { StatusBadge } from '@/components/display/StatusBadge';
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { ConflictNotice } from '@/components/feedback/ConflictNotice';
 import { ReasonDialog } from '@/components/feedback/ReasonDialog';
@@ -18,6 +16,14 @@ import { QueryView } from '@/components/list/QueryView';
 import { Tabs } from '@/components/list/Tabs';
 import { CapacityDialog } from '@/components/program/CapacityDialog';
 import { canAddSchedule, IncompleteProgram } from '@/components/program/IncompleteProgram';
+import {
+  firstStart,
+  people,
+  SCHEDULE_COLUMNS,
+  SCHEDULE_SORT_LABELS,
+  SCHEDULE_TABS,
+  type ScheduleTab,
+} from '@/components/program/scheduleTable';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { useProcess } from '@/lib/api/useProcess';
@@ -27,23 +33,13 @@ import {
   programPath,
   schedulesApi,
   schedulesPath,
-  scheduleStatus,
   type ProgramDetail,
   type ScheduleDetail,
 } from '@/lib/host/programs';
 import type { ListSpec } from '@/lib/list/listParams';
 import { useListParams } from '@/lib/list/useListParams';
 
-const TABS = { UPCOMING: '예정', PAST: '지난', CANCELLED: '취소' };
-type Tab = keyof typeof TABS;
-
-// 정렬은 탭마다 서버가 정함 (006 research R5)
-const SORT_LABELS: Record<Tab, string> = {
-  UPCOMING: '첫 회차 가까운 순',
-  PAST: '마지막 회차 최신순',
-  CANCELLED: '취소일 최신순',
-};
-const EMPTY: Record<Tab, string> = {
+const EMPTY: Record<ScheduleTab, string> = {
   UPCOMING: '예정된 일정이 없어요.',
   PAST: '지난 일정이 없어요.',
   CANCELLED: '취소한 일정이 없어요.',
@@ -86,13 +82,9 @@ function NewScheduleLink({ program }: { program: ProgramDetail }) {
   ) : null;
 }
 
-const people = (count: number) => `${count.toLocaleString('ko-KR')}명`;
-
 /** 정원이 자리를 차지한 인원보다 작다는 안내는 정원 칸의 오류로 온다 (008 contracts/integration.md 2장) */
 const capacityMessage = ({ fieldErrors }: ApiClientError) =>
   fieldErrors?.find(({ field }) => field === 'capacity')?.message ?? null;
-
-const firstStart = ({ sessions }: ScheduleDetail) => formatAdminDateTime(sessions[0].startAt);
 
 type Action = 'capacity' | 'cancel' | 'delete';
 
@@ -100,7 +92,7 @@ function ScheduleList({ program }: { program: ProgramDetail }) {
   const suspended = useSuspended();
   const control = useListParams(SPEC);
   const { page, size, filters } = control.params;
-  const tab = filters.tab in TABS ? (filters.tab as Tab) : 'UPCOMING';
+  const tab = filters.tab in SCHEDULE_TABS ? (filters.tab as ScheduleTab) : 'UPCOMING';
   const api = schedulesApi(program.id);
   const search = new URLSearchParams({ tab, page: String(page), size: String(size) }).toString();
   const query = useQuery({
@@ -132,7 +124,7 @@ function ScheduleList({ program }: { program: ProgramDetail }) {
     <>
       <Tabs
         label="일정 상태"
-        tabs={TABS}
+        tabs={SCHEDULE_TABS}
         current={tab}
         onChange={(next) => control.setFilters({ tab: next === 'UPCOMING' ? '' : next })}
       />
@@ -147,8 +139,8 @@ function ScheduleList({ program }: { program: ProgramDetail }) {
         </div>
       )}
       <PagedList
-        caption={`${TABS[tab]} 일정`}
-        control={{ ...control, spec: { ...SPEC, sorts: [{ value: '', label: SORT_LABELS[tab] }] } }}
+        caption={`${SCHEDULE_TABS[tab]} 일정`}
+        control={{ ...control, spec: { ...SPEC, sorts: [{ value: '', label: SCHEDULE_SORT_LABELS[tab] }] } }}
         query={query}
         filters={[]}
         rowKey={({ id }) => id}
@@ -162,33 +154,7 @@ function ScheduleList({ program }: { program: ProgramDetail }) {
           ...(program.type === 'COURSE'
             ? [{ key: 'sessions', header: '회차', render: ({ sessions }: ScheduleDetail) => `${sessions.length}회차` }]
             : []),
-          {
-            key: 'capacity',
-            header: '정원',
-            align: 'right',
-            render: ({ capacity }) => people(capacity),
-          },
-          { key: 'taken', header: '자리 차지', align: 'right', render: ({ takenSeats }) => people(takenSeats) },
-          {
-            key: 'remaining',
-            header: '잔여',
-            align: 'right',
-            render: ({ remainingSeats }) => `${remainingSeats.toLocaleString('ko-KR')}석`,
-          },
-          {
-            key: 'pendingBookings',
-            header: '처리 대기',
-            align: 'right',
-            render: ({ pendingBookingCount }) => `${pendingBookingCount.toLocaleString('ko-KR')}건`,
-          },
-          {
-            key: 'status',
-            header: '상태',
-            render: (row) => {
-              const status = scheduleStatus(row);
-              return <StatusBadge tone={SCHEDULE_TONES[status]} label={STATUS_LABELS.schedule[status]} />;
-            },
-          },
+          ...SCHEDULE_COLUMNS,
           {
             key: 'actions',
             header: '관리',
