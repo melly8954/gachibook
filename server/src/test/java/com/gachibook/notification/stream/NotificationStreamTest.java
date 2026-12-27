@@ -218,6 +218,21 @@ class NotificationStreamTest extends NotificationApiTestBase {
         expectCount(connect(host, HOST_STREAM), 0);
     }
 
+    // 테스트 도구가 쓰지 않는 서버를 멈춰 두었다가 다시 시작함
+    @Test
+    void 멈추면_연결을_끊고_다시_시작하면_새_연결에_보낸다() throws Exception {
+        EventStream stopped = connect(guest, STREAM);
+        expectCount(stopped, 0);
+        streams.stop();
+        assertThat(stopped.take()).isEqualTo(EventStream.END);
+        streams.start();
+
+        EventStream stream = connect(guest, STREAM);
+        expectCount(stream, 0);
+        confirmOne();
+        expect(stream, "notification");
+    }
+
     @Test
     void 되돌린_사건은_오지_않는다() throws Exception {
         EventStream stream = connect(guest, STREAM);

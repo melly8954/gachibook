@@ -8,6 +8,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.List;
 import java.util.function.UnaryOperator;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,8 +49,10 @@ public abstract class HttpTestBase extends IntegrationTestBase {
 
     /** 끝나지 않는 응답을 받는 요청. 응답 머리말이 오면 돌아온다 */
     protected HttpResponse<InputStream> open(String path, UnaryOperator<HttpRequest.Builder> login) throws Exception {
-        return CLIENT.send(login.apply(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))).build(),
-                HttpResponse.BodyHandlers.ofInputStream());
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+                // 머리말이 오지 않는 고장이 전체 테스트를 멈추지 않게 함
+                .timeout(Duration.ofSeconds(15));
+        return CLIENT.send(login.apply(request).build(), HttpResponse.BodyHandlers.ofInputStream());
     }
 
     protected HttpResponse<String> sendJson(String method, String path, UnaryOperator<HttpRequest.Builder> login,

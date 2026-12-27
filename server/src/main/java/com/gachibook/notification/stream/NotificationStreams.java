@@ -49,8 +49,8 @@ public class NotificationStreams implements SmartLifecycle {
     private final boolean scheduled;
     // 회원마다 오래된 순서
     private final Map<Long, List<Connection>> connections = new HashMap<>();
-    private final ScheduledExecutorService sender = Executors.newSingleThreadScheduledExecutor(
-            Thread.ofPlatform().name("notification-stream").factory());
+    // 멈췄다가 다시 시작할 수 있어 시작할 때마다 새로 만듦. 시작하기 전에는 null
+    private volatile ScheduledExecutorService sender;
     private volatile boolean running;
 
     public NotificationStreams(NotificationInbox notifications, MemberSessionService sessions,
@@ -61,7 +61,12 @@ public class NotificationStreams implements SmartLifecycle {
     }
 
     @Override
-    public void start() {
+    public synchronized void start() {
+        if (running) {
+            return;
+        }
+        sender = Executors.newSingleThreadScheduledExecutor(
+                Thread.ofPlatform().name("notification-stream").factory());
         running = true;
         if (scheduled) {
             repeat(this::keepAlive, KEEP_ALIVE);
@@ -76,7 +81,10 @@ public class NotificationStreams implements SmartLifecycle {
 
     // 끝나지 않는 응답이 남아 있으면 웹 서버가 끝나기를 기다리므로 먼저 모두 끊음
     @Override
-    public void stop() {
+    public synchronized void stop() {
+        if (!running) {
+            return;
+        }
         running = false;
         sender.shutdown();
         all().forEach(this::disconnect);
@@ -94,6 +102,10 @@ public class NotificationStreams implements SmartLifecycle {
         emitter.onCompletion(() -> remove(connection));
         emitter.onTimeout(() -> remove(connection));
         emitter.onError(e -> remove(connection));
+        if (!running) {
+            emitter.complete();
+            return emitter;
+        }
         List<Connection> pushedOut = add(connection);
         later(() -> {
             pushedOut.forEach(this::disconnect);
@@ -105,6 +117,7 @@ public class NotificationStreams implements SmartLifecycle {
                 throw e;
             }
         });
+        // 목록에 넣는 사이 멈췄으면 끊어 줄 곳이 없음
         if (!running) {
             disconnect(connection);
         }
