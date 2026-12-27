@@ -85,6 +85,7 @@ it('확정됨은 취소 기한과 호스트 연락처를 보인다', async () =>
 it('취소 기한이 지난 확정됨은 버튼 대신 호스트에게 연락하라고 안내한다', async () => {
   await open({ ...CONFIRMED, availableActions: [] });
   expect(screen.getByText(/호스트에게 연락해 주세요/)).toBeTruthy();
+  expect(screen.queryByText(/인원을 늘리려면/)).toBeNull();
   expect(screen.getByRole('link', { name: '010-9876-5432' })).toBeTruthy();
   expect(actions()).toEqual([]);
 });
@@ -110,6 +111,7 @@ it.each<[Booking['status'], string, Booking['reason'], string[]]>([
 it('인원이 1명이면 취소만 할 수 있다', async () => {
   await open({ people: 1, availableActions: ['CANCEL'] });
   expect(actions()).toEqual(['예약 취소']);
+  expect(screen.getByText(/인원을 늘리려면 취소한 뒤 다시 신청/)).toBeTruthy();
 });
 
 it('삭제된 프로그램은 링크가 없고, 비워진 주소와 준비물은 두지 않는다', async () => {

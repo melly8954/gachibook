@@ -19,7 +19,3 @@ export const withdrawalBlockers = (error: unknown): WithdrawalBlocker[] =>
   error instanceof ApiClientError && error.code === 'MEMBER_WITHDRAWAL_BLOCKED'
     ? ((error.details as { reasons?: WithdrawalBlocker[] } | null)?.reasons ?? [])
     : [];
-
-/** 공개 프로그램이 있어 탈퇴가 거절됐는지 */
-export const isBlockedByPublicProgram = (error: unknown): boolean =>
-  withdrawalBlockers(error).includes('PUBLIC_PROGRAM');

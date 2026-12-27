@@ -39,6 +39,7 @@ beforeEach(async () => {
   calls = [];
   answers = {
     'GET /api/me': () => ok(MEMBER),
+    'GET /api/bookings': () => ok({ items: [], nextCursor: null, totalElements: 0 }),
     'GET /api/me/withdrawal': () => ok({ deletionScheduledAt: DELETION }),
     'POST /api/me/withdrawal': () => ok({ deletionScheduledAt: DELETION }),
     'POST /api/auth/login': () => ok({ tokens: TOKENS }),
@@ -406,6 +407,25 @@ describe('C-18 회원 정보 수정', () => {
     await press('닫기');
     expect(screen.queryByText(/먼저 비공개로 바꿔 주세요/)).toBeNull();
     expect(screen.getByText('김가치')).toBeTruthy();
+  });
+
+  it('008: 활성 예약 때문에 탈퇴할 수 없으면 이유를 모두 보이고 내 예약으로 보낸다', async () => {
+    const reasons = ['ACTIVE_BOOKING', 'HOST_ACTIVE_BOOKING'];
+    answers['POST /api/me/withdrawal'] = () => fail(422, 'MEMBER_WITHDRAWAL_BLOCKED', '', { reasons });
+    const app = await open('/me/edit');
+    await screen.findByText('김가치');
+    await press('회원 탈퇴');
+    const pressLast = () => fireEvent.press(screen.getAllByRole('button', { name: '회원 탈퇴' }).at(-1)!);
+    await pressLast();
+    await screen.findByText(/2027년 1월 1일.*개인정보를 삭제해요/);
+    await type("계속하려면 '탈퇴하겠습니다'를 입력해 주세요", '탈퇴하겠습니다');
+    await pressLast();
+
+    expect(await screen.findByText(/^진행 중인 예약이 있어요/)).toBeTruthy();
+    expect(screen.getByText(/^호스트로 받은 예약이 남아 있어요/)).toBeTruthy();
+    await press('내 예약 보기');
+    await waitFor(() => expect(app.getPathname()).toBe('/bookings'));
+    expect(await screen.findByText('예정된 예약이 없어요')).toBeTruthy();
   });
 
   it('004 FR-004: 문구를 입력해야 탈퇴하고, 삭제 예정 시각을 알린 뒤 홈으로 간다', async () => {

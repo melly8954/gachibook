@@ -1,4 +1,4 @@
-import { formatDateTime, formatPhone, POLITE_COPY } from '@gachibook/shared';
+import { formatDateTime, formatPhone } from '@gachibook/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
+import { LeaveDialog } from '@/components/form/LeaveWarning';
 import { Screen } from '@/components/layout/Screen';
 import { MemberOnly } from '@/components/member/MemberOnly';
 import { PasswordForm } from '@/components/member/PasswordForm';
@@ -93,17 +94,13 @@ function Edit({ member, onWithdrawn }: { member: MyInfo; onWithdrawn: (deletionS
           }}
         />
       )}
-      <ConfirmDialog
+      <LeaveDialog
         open={leave !== null}
-        title={POLITE_COPY.leaveTitle}
-        body={POLITE_COPY.leaveBody}
-        confirmLabel="나가기"
-        closeLabel="머무르기"
-        onConfirm={() => {
+        onLeave={() => {
           setLeave(null);
           leave?.();
         }}
-        onClose={() => setLeave(null)}
+        onStay={() => setLeave(null)}
       />
     </View>
   );
