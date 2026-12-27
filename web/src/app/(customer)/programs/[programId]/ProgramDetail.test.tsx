@@ -62,9 +62,12 @@ it('표시 항목을 보이고 일정을 고를 수 있다. 적지 않은 준비
     expect(screen.getByText(text)).toBeTruthy();
   }
   expect(screen.queryByRole('heading', { name: '준비물' })).toBeNull();
+  // 008: 일정을 고르기 전에는 예약하러 갈 수 없음
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: '예약하기' }).disabled).toBe(true);
   const schedule = screen.getByRole<HTMLInputElement>('radio');
   fireEvent.click(schedule);
   expect(schedule.checked).toBe(true);
+  expect(screen.getByRole('link', { name: '예약하기' }).getAttribute('href')).toBe('/programs/12/book?scheduleId=41');
 });
 
 it.each([

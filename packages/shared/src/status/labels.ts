@@ -16,10 +16,25 @@ export const STATUS_LABELS = {
   program: { DRAFT: '작성 중', PUBLIC: '공개', PRIVATE: '비공개', OPERATOR_HIDDEN: '운영자 비공개' },
   // 예약 마감은 API의 상태 값이 아니라 예정 일정의 bookingClosed로 정함 (006 research R5)
   schedule: { UPCOMING: '예정', BOOKING_CLOSED: '예약 마감', ENDED: '종료', CANCELLED: '취소' },
-  // TODO: 예약 상태 이름 (specs/008-booking)
-  booking: {},
+  // API의 상태 값이 아니라 삭제 여부로 정함. 호스트의 상태 조건에 나오지 않게 program과 나눔 (006 FR-010)
+  deletedProgram: { DELETED: '삭제됨' },
+  booking: {
+    REQUESTED: '신청됨',
+    CONFIRMED: '확정됨',
+    REJECTED: '거절됨',
+    CANCELLED_BY_GUEST: '손님 취소',
+    CANCELLED_BY_HOST: '호스트 취소',
+    COMPLETED: '완료',
+    NO_SHOW: '노쇼',
+  },
   operator: { ACTIVE: '활성', INACTIVE: '비활성' },
   operatorOtp: { OTP_ENROLLED: '등록됨', OTP_NOT_ENROLLED: '미등록' },
+} as const satisfies Record<string, Record<string, string>>;
+
+/** 예약이 취소되거나 거절된 사유의 이름. 손님이 고르는 값은 `guest`다 (008 FR-005, FR-006) */
+export const BOOKING_REASON_LABELS = {
+  guest: { SCHEDULE_CHANGE: '일정 변경', PERSONAL: '개인 사정', OTHER_PROGRAM: '다른 프로그램 예약', OTHER: '기타' },
+  system: { EXPIRED: '기한 안에 확정되지 않음' },
 } as const satisfies Record<string, Record<string, string>>;
 
 /** 프로그램의 유형, 난이도, 확정 방식 이름 (006 FR-001~FR-003) */

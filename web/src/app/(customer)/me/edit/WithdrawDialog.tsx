@@ -2,7 +2,7 @@
 
 import type { components } from '@gachibook/api-types';
 import { formatDateTime } from '@gachibook/shared';
-import { isBlockedByPublicProgram, WITHDRAW_PHRASE } from '@gachibook/shared/member';
+import { WITHDRAW_PHRASE, withdrawalBlockers, type WithdrawalBlocker } from '@gachibook/shared/member';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
@@ -13,11 +13,32 @@ import { TextField } from '@/components/form/fields';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { useActionError } from '@/lib/api/useActionError';
+import { AREAS } from '@/lib/area/area';
+import { BOOKINGS_PATH } from '@/lib/booking/bookings';
 import { PROGRAMS_PATH } from '@/lib/host/programs';
 
 type Schedule = components['schemas']['WithdrawalSchedule'];
 
 const API = '/api/me/withdrawal';
+
+// 004 FR-004: 탈퇴를 막는 이유와 풀 수 있는 화면
+const BLOCKERS: Record<WithdrawalBlocker, { body: string; href: string; label: string }> = {
+  ACTIVE_BOOKING: {
+    body: '진행 중인 예약이 있어요. 예약을 취소하거나 끝난 뒤에 탈퇴할 수 있어요.',
+    href: BOOKINGS_PATH,
+    label: '내 예약 보기',
+  },
+  HOST_ACTIVE_BOOKING: {
+    body: '호스트로 받은 예약이 남아 있어요. 예약이 모두 끝난 뒤에 탈퇴할 수 있어요.',
+    href: AREAS.host.home,
+    label: '호스트 센터로 가기',
+  },
+  PUBLIC_PROGRAM: {
+    body: '공개 중인 프로그램이 있어요. 먼저 비공개로 바꿔 주세요.',
+    href: PROGRAMS_PATH,
+    label: '프로그램 목록 보기',
+  },
+};
 
 type WithdrawDialogProps = {
   onClose: () => void;
@@ -28,7 +49,7 @@ type WithdrawDialogProps = {
 export function WithdrawDialog({ onClose, onWithdrawn }: WithdrawDialogProps) {
   const showActionError = useActionError();
   const [sending, setSending] = useState(false);
-  const [blocked, setBlocked] = useState(false);
+  const [blocked, setBlocked] = useState<WithdrawalBlocker[]>([]);
   const form = useForm({ defaultValues: { phrase: '' } });
   const agreed = useWatch({ control: form.control, name: 'phrase' }).trim() === WITHDRAW_PHRASE;
   const schedule = useQuery({ queryKey: [API], queryFn: () => apiFetch<Schedule>(API), gcTime: 0 });
@@ -39,8 +60,9 @@ export function WithdrawDialog({ onClose, onWithdrawn }: WithdrawDialogProps) {
       const { deletionScheduledAt } = await apiFetch<Schedule>(API, { method: 'POST' });
       await onWithdrawn(deletionScheduledAt);
     } catch (error) {
-      if (isBlockedByPublicProgram(error)) {
-        setBlocked(true);
+      const blockers = withdrawalBlockers(error);
+      if (blockers.length > 0) {
+        setBlocked(blockers);
         return;
       }
       // 짧은 안내는 열린 창 뒤에 가려지므로 창을 닫고 알림
@@ -49,15 +71,22 @@ export function WithdrawDialog({ onClose, onWithdrawn }: WithdrawDialogProps) {
     }
   };
 
-  if (blocked) {
+  if (blocked.length > 0) {
     return (
       <Dialog open title="지금은 탈퇴할 수 없어요" onEscape={onClose}>
-        <p className="mt-2 text-text-muted">공개 중인 프로그램이 있어요. 먼저 비공개로 바꿔 주세요.</p>
-        <div className="mt-5 flex flex-col-reverse gap-2 md:flex-row md:justify-end">
+        <ul className="mt-2 flex flex-col gap-4">
+          {blocked.map((blocker) => {
+            const { body, href, label } = BLOCKERS[blocker];
+            return (
+              <li key={blocker} className="flex flex-col items-start gap-2">
+                <p className="text-text-muted">{body}</p>
+                <ButtonLink href={href}>{label}</ButtonLink>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-5 flex flex-col md:flex-row md:justify-end">
           <Button onClick={onClose}>닫기</Button>
-          <ButtonLink href={PROGRAMS_PATH} variant="primary">
-            프로그램 목록 보기
-          </ButtonLink>
         </div>
       </Dialog>
     );
