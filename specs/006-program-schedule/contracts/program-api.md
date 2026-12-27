@@ -113,7 +113,7 @@
 | 상태 | `code` | 언제 | `details` |
 |---|---|---|---|
 | 422 | `HOST_SUSPENDED` | 정지 중에 등록, 복제, 공개, 일정 등록 | |
-| 422 | `PROGRAM_OPERATOR_HIDDEN` | 운영자가 비공개한 프로그램의 공개 | `reason`: 비공개 사유 |
+| 422 | `PROGRAM_OPERATOR_HIDDEN` | 운영자가 비공개한 프로그램의 공개, 복제(복제는 011이 더한다) | `reason`: 비공개 사유 |
 | 422 | `PROGRAM_DELETE_BLOCKED` | 삭제할 수 없음 | `reasons`: `PUBLIC`, `DRAFT_HAS_SCHEDULE`. 008이 `ACTIVE_BOOKING`을 더한다 |
 | 422 | `SCHEDULE_PROGRAM_INCOMPLETE` | 유형이나 소요 시간이 없는 프로그램에 일정 등록 | |
 | 422 | `SCHEDULE_ALREADY_STARTED` | 첫 회차가 시작된 일정의 수정, 정원 변경, 취소 | |
