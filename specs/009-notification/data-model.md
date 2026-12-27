@@ -47,9 +47,9 @@
 | `BOOKING_DUE_SOON` | `HOST` | 예 | `BOOKING_DUE_SOON:{예약 ID}` |
 | `NAME_CHANGE_APPROVED`, `NAME_CHANGE_REJECTED` | `HOST` | | |
 | `HOST_SUSPENDED`, `HOST_RELEASED` | `HOST` | | |
+| `PROGRAM_HIDDEN`, `PROGRAM_HIDING_RELEASED` | `HOST` | | |
 | `HOST_NOTICE`(010) | `HOST` | | |
 
-- 프로그램 비공개·해제(011)의 종류는 그 spec이 더한다.
 - 문구와 연결 대상은 [contracts/messages.md](contracts/messages.md)에 있다.
 
 ## 3. 알림 받을 기기 `notification_device`

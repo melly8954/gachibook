@@ -3,6 +3,8 @@ package com.gachibook.program;
 import com.gachibook.common.persistence.AlreadyProcessedException;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
+import com.gachibook.notification.core.NotificationMessage;
+import com.gachibook.notification.core.NotificationRecorder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -10,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 운영자의 프로그램 비공개와 해제 (011 FR-001, research R1)
  *
  * <p>호스트가 그사이 내용을 고쳤다고 막히지 않게 버전은 받지 않는다. 이미 들어온 예약은 바꾸지 않는다(011 research R2).
- * 009의 알림, 012의 작업 기록을 같은 트랜잭션에 더할 수 있게 처리마다 메서드 하나로 끝낸다(011 integration 3장).
+ * 알림은 같은 트랜잭션에서 저장한다(009 FR-001). 012의 작업 기록도 함께 더할 수 있게 처리마다 메서드 하나로 끝낸다(011 integration 3장).
  */
 @Service
 @Transactional
@@ -22,9 +24,11 @@ public class ProgramHiding {
     }
 
     private final ProgramRepository programs;
+    private final NotificationRecorder notifications;
 
-    public ProgramHiding(ProgramRepository programs) {
+    public ProgramHiding(ProgramRepository programs, NotificationRecorder notifications) {
         this.programs = programs;
+        this.notifications = notifications;
     }
 
     /** 비공개. 공개나 비공개인 프로그램만 할 수 있다 */
@@ -33,7 +37,10 @@ public class ProgramHiding {
         if (!program.isHidable()) {
             throw new AlreadyProcessedException(program.getDisplayStatus());
         }
-        program.hideByOperator(reason.strip());
+        String stripped = reason.strip();
+        program.hideByOperator(stripped);
+        notifications.record(program.getHostMemberId(),
+                NotificationMessage.programHidden(id, program.getContent().getTitle(), stripped));
     }
 
     /** 비공개 해제. 비공개로 남고 다시 공개하는 것은 호스트다 */
@@ -43,6 +50,8 @@ public class ProgramHiding {
             throw new AlreadyProcessedException(program.getDisplayStatus());
         }
         program.releaseHiding();
+        notifications.record(program.getHostMemberId(),
+                NotificationMessage.programHidingReleased(id, program.getContent().getTitle()));
     }
 
     // 신청은 같은 행을 공유 잠금하고 공개와 정지는 배타 잠금하므로 이 행만 잠그면 엇갈리지 않음 (008 research R2)
