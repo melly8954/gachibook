@@ -1,10 +1,8 @@
 import type { components } from '@gachibook/api-types';
 import { formatDateTime, STATUS_LABELS } from '@gachibook/shared';
 import { useQuery } from '@tanstack/react-query';
-import { useIsFocused } from 'expo-router';
 import ExternalLink from 'lucide-react-native/icons/external-link';
-import { useEffect } from 'react';
-import { AppState, Linking, Pressable, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 
 import { StatusBadge } from '@/components/display/StatusBadge';
 import { useToast } from '@/components/feedback/Toast';
@@ -12,6 +10,7 @@ import { AppText } from '@/components/ui/AppText';
 import { apiFetch } from '@/lib/api/client';
 import { config } from '@/lib/config';
 import { useRefetchOnFocus } from '@/lib/list/useRefetchOnFocus';
+import { useRefetchOnForeground } from '@/lib/list/useRefetchOnForeground';
 import { useColors } from '@/lib/theme/useColors';
 
 type HostApplication = components['schemas']['HostApplicationView'];
@@ -53,25 +52,13 @@ function toGuide({ state, requestedAt, rejectReason }: Omit<HostApplication, 'co
 export function HostGuide({ host }: { host: boolean }) {
   const colors = useColors();
   const toast = useToast();
-  const isFocused = useIsFocused();
   const query = useQuery({
     queryKey: ['host-application'],
     queryFn: () => apiFetch<HostApplication>('/api/me/host-application'),
   });
-  const { refetch } = query;
   useRefetchOnFocus(query);
-  useEffect(() => {
-    if (!isFocused) {
-      return;
-    }
-    // 브라우저에서 신청하고 돌아오면 화면은 그대로라 다시 받지 않으므로, 앱으로 돌아온 때에 받음
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') {
-        void refetch({ cancelRefetch: false });
-      }
-    });
-    return () => subscription.remove();
-  }, [isFocused, refetch]);
+  // 브라우저에서 신청하고 돌아오면 화면은 그대로라, 앱으로 돌아온 때에도 받음
+  useRefetchOnForeground(query);
 
   // 상태를 받지 못해도 내 정보와 신청하러 가는 길은 막지 않음
   const application = query.data ?? { state: host ? 'APPROVED' : 'NONE', requestedAt: null, rejectReason: null };

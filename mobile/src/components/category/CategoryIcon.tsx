@@ -55,5 +55,17 @@ const ICONS: Record<CategoryIconName, LucideIcon> = {
   SHAPES: Shapes,
 };
 
+const BACKGROUNDS = [
+  'bg-category-1',
+  'bg-category-2',
+  'bg-category-3',
+  'bg-category-4',
+  'bg-category-5',
+  'bg-category-6',
+];
+
+/** 카테고리의 표시 순서(0부터)에 맞는 바탕색 */
+export const categoryBackground = (order: number): string => BACKGROUNDS[order % BACKGROUNDS.length];
+
 /** 대체 이미지처럼 아이콘 자체를 받는 부품에 넘길 카테고리 아이콘 */
 export const categoryIcon = (name: CategoryIconName): LucideIcon => ICONS[name];

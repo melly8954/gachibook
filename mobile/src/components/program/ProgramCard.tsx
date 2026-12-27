@@ -21,35 +21,44 @@ type ProgramCardProps = {
   program: Program;
   /** 대체 이미지의 색을 고르는 카테고리의 순서 */
   categoryOrder: number;
+  /** 홈의 모양. `narrow`는 2열인 추천, `row`는 곧 열리는 프로그램의 가로 카드다 (ui-design 8장 "카드") */
+  layout?: 'narrow' | 'row';
 };
 
 /** 프로그램 카드. 홈과 목록이 함께 쓴다 (007 "프로그램 카드") */
-export function ProgramCard({ program, categoryOrder }: ProgramCardProps) {
+export function ProgramCard({ program, categoryOrder, layout }: ProgramCardProps) {
   const router = useRouter();
   const { category, schedule, otherScheduleCount } = program;
+  const isRow = layout === 'row';
+  const isNarrow = layout === 'narrow';
+  const badges = program.badges.length > 0 && (
+    <View className={`flex-row flex-wrap gap-1 ${isRow ? '' : `absolute ${isNarrow ? 'left-2 top-2' : 'left-3 top-3'}`}`}>
+      {program.badges.map((badge) => (
+        <StatusBadge key={badge} tone={BADGE_TONES[badge]} label={STATUS_LABELS.scheduleBadge[badge]} />
+      ))}
+    </View>
+  );
   return (
     <Pressable
       accessibilityRole="link"
       onPress={() => router.push({ pathname: '/programs/[programId]', params: { programId: program.id } })}
-      className="overflow-hidden rounded-card border border-divider bg-card"
+      // 2열에서 옆 카드의 제목이 두 줄이어도 높이가 같게 늘어남
+      className={`overflow-hidden rounded-card border border-divider bg-card ${isRow ? 'flex-row gap-3 p-3' : 'grow'}`}
     >
       <Photo
         src={program.coverImageUrl}
         alt="대표 사진"
         categoryOrder={categoryOrder}
         icon={categoryIcon(category.icon)}
-        className="h-[150px] w-full"
+        className={isRow ? 'size-24 rounded-control' : `w-full ${isNarrow ? 'h-[110px]' : 'h-[150px]'}`}
       />
-      {program.badges.length > 0 && (
-        <View className="absolute left-3 top-3 flex-row flex-wrap gap-1">
-          {program.badges.map((badge) => (
-            <StatusBadge key={badge} tone={BADGE_TONES[badge]} label={STATUS_LABELS.scheduleBadge[badge]} />
-          ))}
-        </View>
-      )}
-      <View className="gap-1 px-4 pb-4 pt-3">
+      {!isRow && badges}
+      <View className={`gap-1 ${isRow ? 'flex-1' : isNarrow ? 'p-3' : 'px-4 pb-4 pt-3'}`}>
+        {isRow && badges}
         <AppText variant="caption" tone="muted">{`${category.name} · ${program.regionName}`}</AppText>
-        <AppText variant="subtitle">{program.title}</AppText>
+        <AppText variant="subtitle" numberOfLines={isNarrow ? 2 : undefined}>
+          {program.title}
+        </AppText>
         <AppText variant="caption" tone="muted">
           {`${PROGRAM_LABELS.level[program.level]} · ${formatDuration(program.durationMinutes)}`}
         </AppText>
