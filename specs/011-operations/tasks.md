@@ -31,8 +31,8 @@ description: "011 운영 관리 구현 작업 목록"
 
 **구현 브랜치**: `feat/spec-011-server-operations` (Phase 1~3을 함께)
 
-- [ ] T001 [P] `{main}common/response/ErrorCode.java`에 `EXPORT_LIMIT_EXCEEDED`(422)를 관리자용 합니다체 문구로 더한다. 조건을 좁히라고 안내한다. 복제 거절은 006의 `PROGRAM_OPERATOR_HIDDEN`을 그대로 쓴다(계약 6장)
-- [ ] T002 [P] `packages/shared/src/status/labels.ts`의 `STATUS_LABELS`에 회원 상태(활성, 탈퇴 유예)와 이력의 주체(손님, 호스트, 시스템)를 더한다(contracts/screens.md 4장)
+- [X] T001 [P] `{main}common/response/ErrorCode.java`에 `EXPORT_LIMIT_EXCEEDED`(422)를 관리자용 합니다체 문구로 더한다. 조건을 좁히라고 안내한다. 복제 거절은 006의 `PROGRAM_OPERATOR_HIDDEN`을 그대로 쓴다(계약 6장)
+- [X] T002 [P] `packages/shared/src/status/labels.ts`의 `STATUS_LABELS`에 회원 상태(활성, 탈퇴 유예)와 이력의 주체(손님, 호스트, 시스템)를 더한다(contracts/screens.md 4장)
 
 ---
 
@@ -40,8 +40,8 @@ description: "011 운영 관리 구현 작업 목록"
 
 **Purpose**: 이메일 가리기와 탈퇴한 회원의 조건을 한 곳에 둔다.
 
-- [ ] T003 [P] 이메일 가리기 테스트 `{test}common/privacy/EmailMaskTest.java`를 먼저 쓰고 `{main}common/privacy/EmailMask.java`를 만든다. `@` 앞의 처음 2글자와 `***`, 도메인이다(`ho***@example.com`). 앞이 2글자 이하이면 첫 글자만 남긴다(`h***@example.com`). 1·2·3글자를 모두 본다(FR-004, research R6)
-- [ ] T004 [P] `{main}member/account/Member.java`에 탈퇴 신청 시각을 읽는 메서드를 더한다(A-09)
+- [X] T003 [P] 이메일 가리기 테스트 `{test}common/privacy/EmailMaskTest.java`를 먼저 쓰고 `{main}common/privacy/EmailMask.java`를 만든다. `@` 앞의 처음 2글자와 `***`, 도메인이다(`ho***@example.com`). 앞이 2글자 이하이면 첫 글자만 남긴다(`h***@example.com`). 1·2·3글자를 모두 본다(FR-004, research R6)
+- [X] T004 [P] `{main}member/account/Member.java`에 탈퇴 신청 시각을 읽는 메서드를 더한다(A-09)
 
 **Checkpoint**: T003과 기존 서버 테스트가 통과한다.
 
@@ -57,23 +57,23 @@ description: "011 운영 관리 구현 작업 목록"
 
 ### Tests for US1 (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T005 [P] [US1] 권한 테스트 `{test}admin/OperationsAccessTest.java`: quickstart 1장의 "역할" 행을 Phase 3의 API 전부에 확인한다. 내려받기 API는 T022가 더한다(002 FR-001)
-- [ ] T006 [P] [US1] 비공개 테스트 `{test}program/ProgramHidingApiTest.java`: quickstart "비공개", "비공개할 수 없는 때", "해제", "이미 들어온 예약" 행. 사유는 "앞뒤 공백을 뺀 1~500자"다. 성공 응답은 `null`이다(FR-001, data-model 1장)
-- [ ] T007 [P] [US1] 동시 처리 테스트 `{test}program/ProgramHidingRaceTest.java`: quickstart "비공개와 엇갈림" 행. 비공개와 신청, 공개, 정지를 각각 동시에 부른다(008 research R2)
-- [ ] T008 [P] [US1] 복제 테스트: `{test}program/ProgramDeleteCopyTest.java`의 복제 성공 테스트에서 운영자 비공개를 빼고, 비공개 중에는 `PROGRAM_OPERATOR_HIDDEN`과 사유, 복제용 문구(계약 6장), 해제 뒤에는 201인 테스트를 더한다(006 FR-011, research R3)
-- [ ] T009 [P] [US1] 회원 조회 테스트 `{test}member/admin/AdminMemberApiTest.java`: quickstart "회원 목록", "회원 상세", "탈퇴한 회원"의 회원 부분, "가리기"의 회원 목록 부분(FR-003, FR-004, SC-001)
-- [ ] T010 [P] [US1] 프로그램 조회 테스트 `{test}program/admin/AdminProgramApiTest.java`: quickstart "프로그램 목록", "프로그램 상세", "탈퇴한 회원"의 프로그램 부분. 일정 탭 셋과 숨긴 카테고리가 든 `filter-options`도 본다(FR-001, A-10, A-11)
-- [ ] T011 [P] [US1] 예약 조회 테스트 `{test}booking/admin/AdminBookingApiTest.java`: quickstart "예약 목록과 상세", "탈퇴한 회원"의 예약 부분, "가리기"의 예약 목록 부분. 기간이 있는데 `dateBasis`가 없으면 400이다. 회원의 예약 이력도 본다(FR-001, FR-004, SC-001)
+- [X] T005 [P] [US1] 권한 테스트 `{test}admin/OperationsAccessTest.java`: quickstart 1장의 "역할" 행을 Phase 3의 API 전부에 확인한다. 내려받기 API는 T022가 더한다(002 FR-001)
+- [X] T006 [P] [US1] 비공개 테스트 `{test}program/ProgramHidingApiTest.java`: quickstart "비공개", "비공개할 수 없는 때", "해제", "이미 들어온 예약" 행. 사유는 "앞뒤 공백을 뺀 1~500자"다. 성공 응답은 `null`이다(FR-001, data-model 1장)
+- [X] T007 [P] [US1] 동시 처리 테스트 `{test}program/ProgramHidingRaceTest.java`: quickstart "비공개와 엇갈림" 행. 비공개와 신청, 공개, 정지를 각각 동시에 부른다(008 research R2)
+- [X] T008 [P] [US1] 복제 테스트: `{test}program/ProgramDeleteCopyTest.java`의 복제 성공 테스트에서 운영자 비공개를 빼고, 비공개 중에는 `PROGRAM_OPERATOR_HIDDEN`과 사유, 복제용 문구(계약 6장), 해제 뒤에는 201인 테스트를 더한다(006 FR-011, research R3)
+- [X] T009 [P] [US1] 회원 조회 테스트 `{test}member/admin/AdminMemberApiTest.java`: quickstart "회원 목록", "회원 상세", "탈퇴한 회원"의 회원 부분, "가리기"의 회원 목록 부분(FR-003, FR-004, SC-001)
+- [X] T010 [P] [US1] 프로그램 조회 테스트 `{test}program/admin/AdminProgramApiTest.java`: quickstart "프로그램 목록", "프로그램 상세", "탈퇴한 회원"의 프로그램 부분. 일정 탭 셋과 숨긴 카테고리가 든 `filter-options`도 본다(FR-001, A-10, A-11)
+- [X] T011 [P] [US1] 예약 조회 테스트 `{test}booking/admin/AdminBookingApiTest.java`: quickstart "예약 목록과 상세", "탈퇴한 회원"의 예약 부분, "가리기"의 예약 목록 부분. 기간이 있는데 `dateBasis`가 없으면 400이다. 회원의 예약 이력도 본다(FR-001, FR-004, SC-001)
 
 ### Implementation for US1
 
-- [ ] T012 [US1] 비공개와 해제 `{main}program/ProgramHiding.java`와 `Program.java`의 전이 메서드: 프로그램 행만 배타 잠금하고 data-model 1장의 표대로 바꾼다. 할 수 없으면 `AlreadyProcessedException`이고 삭제된 것은 `DELETED`다. `ProgramDisplayStatus`에 `DELETED`를 더하면 상태 조건으로 보낼 수 있게 되므로 따로 둔다. 메서드 하나가 트랜잭션 하나이고 처리하는 운영자를 인자로 받는다(T006, T007, research R1, contracts/integration.md 3장)
-- [ ] T013 [US1] `{main}program/ProgramCopy.java`: 원본을 잠근 뒤 운영자 비공개면 `PROGRAM_OPERATOR_HIDDEN`과 사유로 거절한다. 006의 문구는 "공개할 수 없어요"이므로 계약 6장의 복제용 문구를 넘긴다(T008)
-- [ ] T014 [US1] `{main}booking/host/HostBookingService.java`의 확정을 `lockHosted`로 바꾸고 `{main}booking/core/BookingLock.java`의 `lockHostedWithProgram`을 지운다. 기존 `{test}booking/host/HostBookingActionTest.java`와 `{test}booking/link/BookingRaceTest.java`가 그대로 통과해야 한다(research R2)
-- [ ] T015 [US1] 회원 조회 `{main}member/admin/AdminMemberQuery.java`(QueryDSL), `AdminMemberItem.java`, `AdminMemberDetail.java`: 계약 1장. 탈퇴한 회원은 `{main}host/profile/HostConditions.java`의 `memberExists`로 빼고, 입점 상태는 005의 계산을 쓴다. 이름순은 가나다순이다(T003, T004, T009, research R4, R5)
-- [ ] T016 [US1] 프로그램 조회 `{main}program/admin/AdminProgramQuery.java`(QueryDSL), `AdminProgramItem.java`, `AdminProgramDetail.java`와 `{main}program/schedule/ScheduleQuery.java`의 운영자용 일정 조회: 계약 2장. `guestVisibility`는 `{main}program/GuestVisibility.java`의 조건을 한 조회에 담아 행마다 따로 조회하지 않는다(T010, research R4, R10)
-- [ ] T017 [US1] 예약 조회 `{main}booking/admin/AdminBookingQuery.java`(QueryDSL), `AdminBookingItem.java`, `AdminBookingDetail.java`: 계약 3장과 1장의 회원 예약 이력. 호스트 센터의 조회식과 함께 쓰지 않는다. 연락처는 `{main}common/privacy/PhoneMask.java`로 가린다(T011, research R4, R5)
-- [ ] T018 [US1] 조회 서비스와 컨트롤러 `{main}member/admin/AdminMemberController.java`, `{main}program/admin/AdminProgramController.java`, `{main}booking/admin/AdminBookingController.java`와 각 `Admin…Service.java`: 내려받기를 뺀 API 11개에 `@BackofficeOnly`를 단다. 목록과 상세의 서비스 메서드는 보는 운영자를 인자로 받는다. `{test}common/security/AdminApiRoleTest.java`가 통과한다(T005, T012, T015, T016, T017, contracts/integration.md 3장)
+- [X] T012 [US1] 비공개와 해제 `{main}program/ProgramHiding.java`와 `Program.java`의 전이 메서드: 프로그램 행만 배타 잠금하고 data-model 1장의 표대로 바꾼다. 할 수 없으면 `AlreadyProcessedException`이고 삭제된 것은 `DELETED`다. `ProgramDisplayStatus`에 `DELETED`를 더하면 상태 조건으로 보낼 수 있게 되므로 따로 둔다. 메서드 하나가 트랜잭션 하나이고 처리하는 운영자를 인자로 받는다(T006, T007, research R1, contracts/integration.md 3장)
+- [X] T013 [US1] `{main}program/ProgramCopy.java`: 원본을 잠근 뒤 운영자 비공개면 `PROGRAM_OPERATOR_HIDDEN`과 사유로 거절한다. 006의 문구는 "공개할 수 없어요"이므로 계약 6장의 복제용 문구를 넘긴다(T008)
+- [X] T014 [US1] `{main}booking/host/HostBookingService.java`의 확정을 `lockHosted`로 바꾸고 `{main}booking/core/BookingLock.java`의 `lockHostedWithProgram`을 지운다. 기존 `{test}booking/host/HostBookingActionTest.java`와 `{test}booking/link/BookingRaceTest.java`가 그대로 통과해야 한다(research R2)
+- [X] T015 [US1] 회원 조회 `{main}member/admin/AdminMemberQuery.java`(QueryDSL), `AdminMemberItem.java`, `AdminMemberDetail.java`: 계약 1장. 탈퇴한 회원은 `{main}host/profile/HostConditions.java`의 `memberExists`로 빼고, 입점 상태는 005의 계산을 쓴다. 이름순은 가나다순이다(T003, T004, T009, research R4, R5)
+- [X] T016 [US1] 프로그램 조회 `{main}program/admin/AdminProgramQuery.java`(QueryDSL), `AdminProgramItem.java`, `AdminProgramDetail.java`와 `{main}program/schedule/ScheduleQuery.java`의 운영자용 일정 조회: 계약 2장. `guestVisibility`는 `{main}program/GuestVisibility.java`의 조건을 한 조회에 담아 행마다 따로 조회하지 않는다(T010, research R4, R10)
+- [X] T017 [US1] 예약 조회 `{main}booking/admin/AdminBookingQuery.java`(QueryDSL), `AdminBookingItem.java`, `AdminBookingDetail.java`: 계약 3장과 1장의 회원 예약 이력. 호스트 센터의 조회식과 함께 쓰지 않는다. 연락처는 `{main}common/privacy/PhoneMask.java`로 가린다(T011, research R4, R5)
+- [X] T018 [US1] 조회 서비스와 컨트롤러 `{main}member/admin/AdminMemberController.java`, `{main}program/admin/AdminProgramController.java`, `{main}booking/admin/AdminBookingController.java`와 각 `Admin…Service.java`: 내려받기를 뺀 API 11개에 `@BackofficeOnly`를 단다. 목록과 상세의 서비스 메서드는 보는 운영자를 인자로 받는다. `{test}common/security/AdminApiRoleTest.java`가 통과한다(T005, T012, T015, T016, T017, contracts/integration.md 3장)
 
 **Checkpoint**: T005~T011이 통과한다.
 

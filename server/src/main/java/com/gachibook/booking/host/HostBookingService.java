@@ -36,7 +36,7 @@ public class HostBookingService {
 
     /** 신청 확정 */
     public void confirm(long hostMemberId, long id) {
-        Booking booking = lock.lockHostedWithProgram(hostMemberId, id);
+        Booking booking = lock.lockHosted(hostMemberId, id);
         histories.save(booking.confirm(clock.instant()));
         notifications.confirmed(booking);
     }

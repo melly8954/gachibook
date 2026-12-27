@@ -4,6 +4,7 @@ import com.gachibook.category.CategoryRepository;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +39,11 @@ public class ProgramCopy {
             categories.findForShare(categoryId);
         }
         Program source = lock.lockOwned(memberId, id);
+        // 011 research R3: 복제본으로 비공개를 피하지 못하게 함
+        if (source.getOperatorHiddenReason() != null) {
+            throw new BusinessException(ErrorCode.PROGRAM_OPERATOR_HIDDEN, "운영자가 비공개한 프로그램이라 복제할 수 없어요.",
+                    Map.of("reason", source.getOperatorHiddenReason()));
+        }
         if (!Objects.equals(source.getContent().getCategoryId(), categoryId)) {
             throw new BusinessException(ErrorCode.CONFLICT_MODIFIED);
         }
