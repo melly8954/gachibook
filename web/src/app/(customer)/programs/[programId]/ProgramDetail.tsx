@@ -10,13 +10,13 @@ import {
   PROGRAM_LABELS,
 } from '@gachibook/shared';
 import { useQuery } from '@tanstack/react-query';
-import { EyeOff, Share2, UserRound } from 'lucide-react';
+import { EyeOff, Share2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { categoryIcon } from '@/components/category/CategoryIcon';
-import { Photo } from '@/components/display/Photo';
 import { ErrorPanel } from '@/components/error/ErrorPanel';
 import { useToast } from '@/components/feedback/Toast';
+import { HostIntro } from '@/components/host/HostIntro';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { QueryView } from '@/components/list/QueryView';
 import { BottomAction } from '@/components/member/BottomAction';
@@ -145,16 +145,7 @@ function Content({ program }: { program: Program }) {
             <PlaceMap roadAddress={place.roadAddress} detailAddress={place.detailAddress} />
           </Section>
           <Section title="호스트">
-            <div className="flex items-center gap-3">
-              <Photo
-                src={host.profileImageUrl}
-                alt={`${host.activityName} 프로필 사진`}
-                icon={UserRound}
-                className="size-12 shrink-0 rounded-pill"
-              />
-              <p className="min-w-0 font-bold break-words">{host.activityName}</p>
-            </div>
-            <LongText>{host.intro}</LongText>
+            <HostIntro {...host} />
           </Section>
           <Section title="취소 규정">
             <ul className="flex list-disc flex-col gap-1 pl-5">
