@@ -194,18 +194,18 @@ description: "008 예약 구현 작업 목록"
 
 ### Tests for 단위 D ⚠️
 
-- [ ] T052 [P] [US2] H-07 테스트 `web/src/app/host/(center)/bookings/page.test.tsx`: 처음 열 때 대기가 있으면 신청됨 조건, 없으면 전체. 상태를 해제하면 `status=ALL`. `confirmable`이 거짓이면 고르기 칸이 없고, 페이지나 조건을 바꾸면 고른 것이 풀리며, 결과의 두 수를 알린다(spec H-07, contracts/screens.md 2장)
-- [ ] T053 [P] [US2] H-08 테스트 `web/src/app/host/(center)/bookings/[id]/HostBookingDetail.test.tsx`: 상태마다의 버튼과 기한, 줄어든 인원의 처음 인원, 탈퇴한 회원, 자동 거절 기한이 지난 신청됨(spec H-08)
-- [ ] T054 [US1] Playwright `web/e2e/booking.spec.ts`: quickstart 2장의 첫 두 줄(신청 → 확정 → 호스트 연락처, 인원 줄이기 → 취소 → 사유 확인). 002 단위 C의 실제 서버 환경을 쓰고 테스트마다 다른 손님과 프로그램을 쓴다
+- [X] T052 [P] [US2] H-07 테스트 `web/src/app/host/(center)/bookings/page.test.tsx`: 처음 열 때 대기가 있으면 신청됨 조건, 없으면 전체. 상태를 해제하면 `status=ALL`. `confirmable`이 거짓이면 고르기 칸이 없고, 페이지나 조건을 바꾸면 고른 것이 풀리며, 결과의 두 수를 알린다(spec H-07, contracts/screens.md 2장)
+- [X] T053 [P] [US2] H-08 테스트 `web/src/app/host/(center)/bookings/[id]/HostBookingDetail.test.tsx`: 상태마다의 버튼과 기한, 줄어든 인원의 처음 인원, 탈퇴한 회원, 자동 거절 기한이 지난 신청됨(spec H-08)
+- [X] T054 [US1] Playwright `web/e2e/booking.spec.ts`: quickstart 2장의 첫 두 줄(신청 → 확정 → 호스트 연락처, 인원 줄이기 → 취소 → 사유 확인). 002 단위 C의 실제 서버 환경을 쓰고 테스트마다 다른 손님과 프로그램을 쓴다
 
 ### Implementation for 단위 D
 
-- [ ] T055 [US2] `web/src/components/list/DataTable.tsx`에 여러 건 고르기를 더한다. 행마다 고를 수 있는지를 받는다. 고르기를 쓰지 않는 기존 표는 그대로다. 화면 참고: ui-design 8장 "여러 건을 골라 처리하는 표"
-- [ ] T056 [US2] 메뉴의 "예약"과 처리 대기 건수를 호스트 센터 메뉴(`web/src/app/host/(center)/layout.tsx`)와 `web/src/components/host/PendingBookingCount.tsx`에 더한다. 005의 메뉴 옆 숫자를 쓰고, 화면을 옮길 때와 처리한 뒤 다시 읽는다. 화면 참고: ui-design 6장, 시안 H-07(009 FR-003)
-- [ ] T057 [US2] H-07 `web/src/app/host/(center)/bookings/page.tsx`: 조건, 검색, 표시 항목은 spec H-07. 프로그램과 일정은 `filter-options`로 고른다. 화면 참고: ui-design 8장 표, 시안 H-07(차이는 contracts/screens.md 3장)(T052, T055, T056)
-- [ ] T058 [US2] H-08 `web/src/app/host/(center)/bookings/[id]/page.tsx`, `HostBookingDetail.tsx`: 확정, 노쇼 표시와 철회는 확인 창 없이, 거절과 취소는 005의 `ReasonDialog`로 한다. 사유를 적던 창을 닫을 때는 이탈 경고를 띄운다(contracts/screens.md 4장). 처리한 뒤 상세와 대기 건수를 다시 읽는다. 화면 참고: ui-design 8·9장, 시안 H-08·H-08m(T053, T056)
-- [ ] T059 [US2] 006의 화면 `web/src/app/host/(center)/programs/page.tsx`, `programs/[id]/schedules/page.tsx`와 `web/src/components/program/ProgramForm.tsx`, `ScheduleForm.tsx`를 고친다: H-03의 처리 대기 신청 수, H-04의 장소와 소요 시간 잠금, H-05의 자리 차지·잔여·처리 대기 수, `deletable`일 때만 삭제, 일정을 누르면 그 일정으로 거른 H-07, H-06의 회차 일시 잠금. 일정 취소 창은 함께 취소될 예약이 있음을 알린다. 화면 참고: 시안 H-03~H-06(contracts/integration.md 2장)(T057)
-- [ ] T060 [P] [US2] H-09의 `web/src/app/host/(center)/profile/ResignSection.tsx`에 활성 예약 때문에 그만둘 수 없다는 이유를 더한다(005 FR-008)
+- [X] T055 [US2] `web/src/components/list/DataTable.tsx`에 여러 건 고르기를 더한다. 행마다 고를 수 있는지를 받는다. 고르기를 쓰지 않는 기존 표는 그대로다. 화면 참고: ui-design 8장 "여러 건을 골라 처리하는 표"
+- [X] T056 [US2] 메뉴의 "예약"과 처리 대기 건수를 호스트 센터 메뉴(`web/src/app/host/(center)/layout.tsx`)와 `web/src/components/host/PendingBookingCount.tsx`에 더한다. 005의 메뉴 옆 숫자를 쓰고, 화면을 옮길 때와 처리한 뒤 다시 읽는다. 화면 참고: ui-design 6장, 시안 H-07(009 FR-003)
+- [X] T057 [US2] H-07 `web/src/app/host/(center)/bookings/page.tsx`: 조건, 검색, 표시 항목은 spec H-07. 프로그램과 일정은 `filter-options`로 고른다. 화면 참고: ui-design 8장 표, 시안 H-07(차이는 contracts/screens.md 3장)(T052, T055, T056)
+- [X] T058 [US2] H-08 `web/src/app/host/(center)/bookings/[id]/page.tsx`, `HostBookingDetail.tsx`: 확정, 노쇼 표시와 철회는 확인 창 없이, 거절과 취소는 005의 `ReasonDialog`로 한다. 사유를 적던 창을 닫을 때는 이탈 경고를 띄운다(contracts/screens.md 4장). 처리한 뒤 상세와 대기 건수를 다시 읽는다. 화면 참고: ui-design 8·9장, 시안 H-08·H-08m(T053, T056)
+- [X] T059 [US2] 006의 화면 `web/src/app/host/(center)/programs/page.tsx`, `programs/[id]/schedules/page.tsx`와 `web/src/components/program/ProgramForm.tsx`, `ScheduleForm.tsx`를 고친다: H-03의 처리 대기 신청 수, H-04의 장소와 소요 시간 잠금, H-05의 자리 차지·잔여·처리 대기 수, `deletable`일 때만 삭제, 일정을 누르면 그 일정으로 거른 H-07, H-06의 회차 일시 잠금. 일정 취소 창은 함께 취소될 예약이 있음을 알린다. 화면 참고: 시안 H-03~H-06(contracts/integration.md 2장)(T057)
+- [X] T060 [P] [US2] H-09의 `web/src/app/host/(center)/profile/ResignSection.tsx`에 활성 예약 때문에 그만둘 수 없다는 이유를 더한다(005 FR-008)
 
 **Checkpoint**: T052~T054가 통과한다. H-07과 H-08을 라이트로 문서, 시안과 비교했다.
 
@@ -221,16 +221,16 @@ description: "008 예약 구현 작업 목록"
 
 ### Tests for 단위 E ⚠️
 
-- [ ] T061 [P] [US1] 앱 C-04 테스트 `mobile/src/components/booking/BookingForm.test.tsx`: 인원과 예상 금액, 자리가 모자랄 때와 가격이 바뀌었을 때, 처리 중 버튼 막힘, 이탈 경고(spec C-04)
+- [X] T061 [P] [US1] 앱 C-04 테스트 `mobile/src/components/booking/BookingForm.test.tsx`: 인원과 예상 금액, 자리가 모자랄 때와 가격이 바뀌었을 때, 처리 중 버튼 막힘, 이탈 경고(spec C-04)
 
 ### Implementation for 단위 E
 
-- [ ] T062 [P] [US1] 인원 고르기 `mobile/src/components/form/PeopleStepper.tsx`와 상태 색 `mobile/src/components/display/bookingStatusTone.ts`. 화면 참고: ui-design 2·8장
-- [ ] T063 [US1] C-04 `mobile/src/app/programs/[programId]/book.tsx`, `mobile/src/components/booking/BookingForm.tsx`, `BookingResult.tsx`: 내용과 응답별 처리는 웹과 같고 하단 탭을 숨긴다. 007의 `mobile/src/app/programs/[programId].tsx`와 이 화면이 모두 열리는지 확인한다. 화면 참고: ui-design 6·8·9장, 시안 C-04·C-04r(T061, T062)
-- [ ] T064 [US1] 앱의 C-03 `mobile/src/app/programs/[programId].tsx`에 "예약하기" 버튼을 더한다. 동작은 T048과 같다. 화면 참고: ui-design 6·8장, 시안 C-03(T063)
-- [ ] T065 [US1] C-05 `mobile/src/app/(tabs)/bookings.tsx`: 탭 3개, `CursorList`, 다시 보일 때 새로 읽기(`useRefetchOnFocus`). 화면 참고: ui-design 6·8장, 시안 C-05·C-05e(T062)
-- [ ] T066 [US3] C-06 `mobile/src/app/bookings/[id].tsx`, `mobile/src/components/booking/BookingDetail.tsx`와 취소·인원 줄이기 창: 취소 창을 닫을 때의 이탈 경고까지 웹과 같고 지도는 007의 `mobile/src/components/program/PlaceMap.tsx`를 쓴다. 화면 참고: ui-design 6·8·9장, 시안 C-06·C-06c(T062, T065)
-- [ ] T067 [P] [US3] 앱 C-18의 탈퇴 확인 창(`mobile/src/components/member/`)에 활성 예약 이유를 더한다. 내용은 T051과 같다
+- [X] T062 [P] [US1] 인원 고르기 `mobile/src/components/form/PeopleStepper.tsx`와 상태 색 `mobile/src/components/display/bookingStatusTone.ts`. 화면 참고: ui-design 2·8장
+- [X] T063 [US1] C-04 `mobile/src/app/programs/[programId]/book.tsx`, `mobile/src/components/booking/BookingForm.tsx`, `BookingResult.tsx`: 내용과 응답별 처리는 웹과 같고 하단 탭을 숨긴다. 007의 `mobile/src/app/programs/[programId].tsx`와 이 화면이 모두 열리는지 확인한다. 화면 참고: ui-design 6·8·9장, 시안 C-04·C-04r(T061, T062)
+- [X] T064 [US1] 앱의 C-03 `mobile/src/app/programs/[programId].tsx`에 "예약하기" 버튼을 더한다. 동작은 T048과 같다. 화면 참고: ui-design 6·8장, 시안 C-03(T063)
+- [X] T065 [US1] C-05 `mobile/src/app/(tabs)/bookings.tsx`: 탭 3개, `CursorList`, 다시 보일 때 새로 읽기(`useRefetchOnFocus`). 화면 참고: ui-design 6·8장, 시안 C-05·C-05e(T062)
+- [X] T066 [US3] C-06 `mobile/src/app/bookings/[id].tsx`, `mobile/src/components/booking/BookingDetail.tsx`와 취소·인원 줄이기 창: 취소 창을 닫을 때의 이탈 경고까지 웹과 같고 지도는 007의 `mobile/src/components/program/PlaceMap.tsx`를 쓴다. 화면 참고: ui-design 6·8·9장, 시안 C-06·C-06c(T062, T065)
+- [X] T067 [P] [US3] 앱 C-18의 탈퇴 확인 창(`mobile/src/components/member/`)에 활성 예약 이유를 더한다. 내용은 T051과 같다
 
 **Checkpoint**: T061이 통과한다. Android 실기기에서 C-04~C-06을 라이트·다크로 문서, 시안과 비교했다.
 

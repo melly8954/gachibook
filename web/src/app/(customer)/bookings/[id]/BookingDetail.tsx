@@ -2,7 +2,7 @@
 
 import type { components } from '@gachibook/api-types';
 import {
-  BOOKING_REASON_LABELS,
+  BOOKING_POLICY,
   formatDateTime,
   formatPhone,
   formatPrice,
@@ -14,6 +14,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { BookingBadge, DeletedProgramBadge } from '@/components/booking/BookingBadge';
+import { BookingReason } from '@/components/booking/BookingReason';
 import { Photo } from '@/components/display/Photo';
 import { LeaveScope } from '@/components/form/LeaveScope';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
@@ -90,7 +91,7 @@ function Content({ booking, api }: { booking: Booking; api: string }) {
             <>
               <dt>사유</dt>
               <dd className="flex flex-col gap-1">
-                <Reason reason={reason} />
+                <BookingReason reason={reason} />
               </dd>
             </>
           )}
@@ -155,16 +156,6 @@ function Content({ booking, api }: { booking: Booking; api: string }) {
   );
 }
 
-function Reason({ reason: { code, text } }: { reason: NonNullable<Booking['reason']> }) {
-  const labels: Record<string, string> = { ...BOOKING_REASON_LABELS.guest, ...BOOKING_REASON_LABELS.system };
-  return (
-    <>
-      {code && <span>{labels[code]}</span>}
-      {text && <span className="break-words whitespace-pre-line">{text}</span>}
-    </>
-  );
-}
-
 type ActionsProps = { booking: Booking; onCancel: () => void; onReduce: () => void };
 
 /** 지금 할 수 있는 동작과 기한. 할 수 없으면 이유를 알린다 (008 contracts/screens.md 2장) */
@@ -191,6 +182,7 @@ function Actions({ booking, onCancel, onReduce }: ActionsProps) {
           {guestCancelDueAt && (
             <p className="text-text-muted">{formatDateTime(guestCancelDueAt)}까지 취소할 수 있어요.</p>
           )}
+          <p className="text-text-muted">{BOOKING_POLICY.addPeople}</p>
           <div className="flex gap-2 *:flex-1">
             {availableActions.includes('REDUCE_PEOPLE') && <Button onClick={onReduce}>인원 줄이기</Button>}
             <Button onClick={onCancel}>예약 취소</Button>

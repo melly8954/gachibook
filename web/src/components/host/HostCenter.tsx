@@ -11,15 +11,19 @@ import { ManageFrame, type MenuGroup } from '@/components/layout/ManageFrame';
 import { Skeleton } from '@/components/list/Skeleton';
 import { ButtonLink } from '@/components/ui/Button';
 import { AREAS } from '@/lib/area/area';
+import { HOST_BOOKINGS_PATH } from '@/lib/host/bookings';
 import { HOST_QUERY_KEY, readHost, type MyHost } from '@/lib/host/session';
 
+import { PendingBookingCount } from './PendingBookingCount';
 import { SuspensionNotice } from './SuspensionNotice';
 
-const MENU: MenuGroup[] = [
+const menuOf = (host: MyHost | null | undefined): MenuGroup[] => [
   {
     items: [
       { href: '/host', label: '첫 화면' },
       { href: '/host/programs', label: '프로그램' },
+      // 호스트인지 확인하기 전에는 건수를 부르지 않음
+      { href: HOST_BOOKINGS_PATH, label: '예약', count: host && <PendingBookingCount /> },
       { href: '/host/profile', label: '호스트 프로필' },
     ],
   },
@@ -38,7 +42,7 @@ export function HostCenter({ children }: { children: React.ReactNode }) {
 
   return (
     <ManageFrame
-      menu={MENU}
+      menu={menuOf(host)}
       topRight={
         <>
           {host && <p className="font-bold">{host.activityName}</p>}

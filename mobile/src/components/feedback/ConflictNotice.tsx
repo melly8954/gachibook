@@ -45,7 +45,8 @@ export function ConflictNotice({ error, statusLabel, loading, onReload }: Confli
   );
 }
 
-function currentStatus({ details }: ApiClientError): string | null {
+/** 이미 처리된 건의 현재 상태 값 */
+export function currentStatus({ details }: ApiClientError): string | null {
   const status = (details as { currentStatus?: unknown } | null)?.currentStatus;
   return typeof status === 'string' ? status : null;
 }

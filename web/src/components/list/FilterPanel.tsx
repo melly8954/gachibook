@@ -16,6 +16,14 @@ export type FilterField = {
   type?: 'date';
   /** 있으면 고르기 칸, 없으면 글 입력 칸 */
   options?: { value: string; label: string }[];
+  /** 고르지 않았을 때의 항목 이름. 없으면 "전체" */
+  emptyLabel?: string;
+  /** 늘 하나가 골라져 있는 칸. "전체"가 없고, 다른 조건의 기준일 뿐이라 적용 중인 조건으로 보이지 않는다 */
+  alwaysChosen?: boolean;
+  /** 적용 중인 조건에 보일 이름. 없으면 `label` */
+  conditionLabel?: string;
+  /** 고르는 즉시 부른다. 다른 칸의 항목이 이 값에 달려 있을 때 쓴다 */
+  onChange?: (value: string) => void;
 };
 
 type FilterPanelProps = { control: ListParamsControl; fields: FilterField[] };
@@ -36,14 +44,21 @@ export function FilterPanel({ control, fields }: FilterPanelProps) {
       onSubmit={search}
       className="mb-5 flex flex-wrap items-end gap-3 rounded-admin-card border border-divider bg-card p-4"
     >
-      {fields.map(({ name, label, placeholder, type = 'text', options }) => (
+      {fields.map(({ name, label, placeholder, type = 'text', options, emptyLabel = '전체', alwaysChosen, onChange }) => (
         <div key={name} className="flex min-w-40 flex-col gap-1">
           <label htmlFor={`${id}-${name}`} className="text-admin-label">
             {label}
           </label>
           {options ? (
-            <Select id={`${id}-${name}`} name={name} defaultValue={filterValue(control.params, name, control.spec)}>
-              <option value="">전체</option>
+            <Select
+              // 항목을 늦게 받아도 주소의 값이 골라지게 다시 그림
+              key={options.map(({ value }) => value).join()}
+              id={`${id}-${name}`}
+              name={name}
+              defaultValue={filterValue(control.params, name, control.spec)}
+              onChange={(event) => onChange?.(event.target.value)}
+            >
+              {!alwaysChosen && <option value="">{emptyLabel}</option>}
               {options.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}

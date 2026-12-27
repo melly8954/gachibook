@@ -9,6 +9,7 @@ import { AppForm } from '@/components/form/AppForm';
 import { SaveBar } from '@/components/form/SaveBar';
 import { SubmitButton } from '@/components/form/SubmitButton';
 import { HostInfoFields } from '@/components/host/HostInfoFields';
+import { HostIntro } from '@/components/host/HostIntro';
 import { ImagePicker, type UploadedImage } from '@/components/image/ImagePicker';
 import { checkBusiness, hostInfoShape, toHostInfoForm, toHostInfoValues } from '@/lib/host/schema';
 
@@ -43,7 +44,7 @@ export function ProfileForm({ profile, onSave, onReload }: ProfileFormProps) {
     <AppForm
       schema={schema}
       defaultValues={toValues(profile)}
-      className="flex max-w-[560px] flex-col gap-5"
+      className="grid grid-cols-[minmax(0,560px)_minmax(0,400px)] gap-8"
       onSubmit={async (values) => {
         const saved = await onSave({
           ...toHostInfoForm(values),
@@ -55,12 +56,37 @@ export function ProfileForm({ profile, onSave, onReload }: ProfileFormProps) {
       }}
       onReload={async () => toValues(await onReload())}
     >
-      <ProfileImageField />
-      <HostInfoFields />
+      <div className="flex flex-col gap-5">
+        <ProfileImageField />
+        <HostInfoFields />
+      </div>
+      <GuestPreview activityName={profile.activityName} />
       <SaveBar>
         <SubmitButton>저장</SubmitButton>
       </SaveBar>
     </AppForm>
+  );
+}
+
+/** 저장하기 전의 입력으로 그리는, 프로그램 상세의 호스트 영역 */
+function GuestPreview({ activityName }: { activityName: string }) {
+  const images = useWatch<Values, 'images'>({ name: 'images' });
+  const intro = useWatch<Values, 'intro'>({ name: 'intro' });
+  return (
+    <aside aria-label="손님에게 보이는 모습" className="sticky top-19 flex flex-col gap-1.5 self-start">
+      <p aria-hidden className="font-bold">
+        손님에게 보이는 모습
+      </p>
+      <div className="flex flex-col gap-3 rounded-card border border-divider bg-background p-5 text-body">
+        <p className="text-title">호스트</p>
+        <HostIntro
+          activityName={activityName}
+          profileImageUrl={images[0]?.url ?? null}
+          intro={intro.trim() || '소개를 입력하면 여기에 보여요.'}
+        />
+      </div>
+      <p className="text-admin-caption text-text-muted">프로그램 상세에 이렇게 보여요. 저장해야 손님에게 반영돼요.</p>
+    </aside>
   );
 }
 
