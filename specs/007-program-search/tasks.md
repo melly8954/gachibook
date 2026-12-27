@@ -124,7 +124,7 @@ description: "007 프로그램 탐색 구현 작업 목록"
 
 **구현 브랜치**: `feat/spec-007-web-detail`
 
-- [ ] T037 [US1] 시험(research R7): 사용자가 받은 카카오 JavaScript 키로 `localhost`, PC의 IP로 연 웹, Android 실기기의 웹뷰에서 지도와 주소 검색이 되는지, 주소 검색이 어느 한도에 집계되는지, Next.js 개발 서버가 PC의 IP로 연 요청을 막는지(`allowedDevOrigins`) 확인한다. 웹뷰는 `mobile/`에서 임시 화면으로 보고 커밋하지 않는다. 결과를 `specs/007-program-search/research.md` R7에 적는다. 앱에서 안 되면 T044, T045, T056을 멈추고 사용자와 다시 정한다. 키는 문서와 커밋에 남기지 않는다. 카카오톡 링크 미리보기 수집기의 이름(User-Agent)도 카카오의 공식 문서에서 확인해 R12에 적는다. 찾지 못하면 그렇게 적고, T041은 일반 수집기로만 시험하며 카카오톡은 배포한 뒤에 확인한다
+- [X] T037 [US1] 시험(research R7): 사용자가 받은 카카오 JavaScript 키로 `localhost`, PC의 IP로 연 웹, Android 실기기의 웹뷰에서 지도와 주소 검색이 되는지, 주소 검색이 어느 한도에 집계되는지, Next.js 개발 서버가 PC의 IP로 연 요청을 막는지(`allowedDevOrigins`) 확인한다. 웹뷰는 `mobile/`에서 임시 화면으로 보고 커밋하지 않는다. 결과를 `specs/007-program-search/research.md` R7에 적는다. 앱에서 안 되면 T044, T045, T056을 멈추고 사용자와 다시 정한다. 키는 문서와 커밋에 남기지 않는다. 카카오톡 링크 미리보기 수집기의 이름(User-Agent)도 카카오의 공식 문서에서 확인해 R12에 적는다. 찾지 못하면 그렇게 적고, T041은 일반 수집기로만 시험하며 카카오톡은 배포한 뒤에 확인한다
 
 ### Tests for 단위 D ⚠️
 
