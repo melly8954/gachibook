@@ -54,7 +54,7 @@ export function BookingDetail({ id, ...map }: MapProps & { id: string }) {
 type ContentProps = MapProps & { booking: Booking; api: string; reload: () => Promise<unknown> };
 
 function Content({ booking, api, reload, mapSeen, onMapLayout }: ContentProps) {
-  const { availableActions, guestCancelDueAt, host, program, reason, roadAddress } = booking;
+  const { announcements, availableActions, guestCancelDueAt, host, program, reason, roadAddress } = booking;
   const [opened, setOpened] = useState<'cancel' | 'reduce' | null>(null);
   const [pending, setPending] = useState(false);
   const toast = useToast();
@@ -114,6 +114,21 @@ function Content({ booking, api, reload, mapSeen, onMapLayout }: ContentProps) {
         <Info name="신청 시각">{formatDateTime(booking.requestedAt)}</Info>
       </View>
 
+      {/* 009 FR-007: 최신순. 취소·거절된 예약에는 그 전에 보낸 것만 서버가 넘김 */}
+      {announcements.length > 0 && (
+        <Section title="호스트 안내">
+          <View className="gap-4">
+            {announcements.map(({ id, content, sentAt }) => (
+              <View key={id} className="gap-1">
+                <AppText variant="caption" tone="muted">
+                  {formatDateTime(sentAt)}
+                </AppText>
+                <AppText>{content}</AppText>
+              </View>
+            ))}
+          </View>
+        </Section>
+      )}
       {host && <Host host={host} />}
       {roadAddress && (
         <Section title="장소" onLayout={onMapLayout}>

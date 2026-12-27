@@ -227,20 +227,20 @@ description: "009 알림 구현 작업 목록"
 **구현 브랜치**: `feat/spec-009-app` (Phase 9와 10을 함께)
 
 - [ ] T066 [US1] `expo/fetch`의 스트림을 Android 실기기의 Expo Go에서 시험한다: 10분 넘게 받기, 뒤로 갔다 오기, 비행기 모드. 되는지를 `specs/009-notification/research.md` R9에 적는다. 안 되면 T070을 30초마다 안 읽은 수를 읽는 방식으로 바꾼다
-- [ ] T067 [US1] 개발 빌드를 준비한다: `pnpm expo install expo-notifications`, `mobile/app.config.ts`에 플러그인, `EXPO_PROJECT_ID`, `GOOGLE_SERVICES_JSON`(없으면 넣지 않아 Expo Go가 그대로 뜬다). `mobile/`의 빌드 산출물과 `google-services.json`을 `.gitignore`에 더하고, 앱 변수는 [quickstart.md](quickstart.md) 1장에 PowerShell로 넣는 방법까지 적는다. Expo와 Firebase 준비는 사용자가 한다(quickstart 1장, research R7)
+- [X] T067 [US1] 개발 빌드를 준비한다: `pnpm expo install expo-notifications`, `mobile/app.config.ts`에 플러그인, `EXPO_PROJECT_ID`, `GOOGLE_SERVICES_JSON`(없으면 넣지 않아 Expo Go가 그대로 뜬다). `mobile/`의 빌드 산출물과 `google-services.json`을 `.gitignore`에 더하고, 앱 변수는 [quickstart.md](quickstart.md) 1장에 PowerShell로 넣는 방법까지 적는다. Expo와 Firebase 준비는 사용자가 한다(quickstart 1장, research R7)
 
 ### Tests ⚠️
 
-- [ ] T068 [P] [US1] 연결 대상 테스트 `mobile/src/lib/notification/openTarget.test.ts`를 먼저 쓴다: `/bookings/{id}`는 앱 화면, `/host`로 시작하는 경로와 `/me/host-application`은 웹 주소와 `#notification=ID`. `/`로 시작하지 않는 값은 열지 않는다(research R4)
-- [ ] T069 [P] [US1] 앱 푸시 등록 테스트 `mobile/src/lib/notification/push.test.ts`: Expo Go에서는 아무것도 하지 않는다. 권한은 한 번만 묻고 채널을 먼저 만든다. 로그아웃이 서버에 닿지 않아도 등록을 해제하고, 해제하지 못하면 다음에 켤 때 이어서 한다. 보는 중에 온 손님 푸시는 이미 보인 번호면 넘어간다(research R5, R7)
+- [X] T068 [P] [US1] 연결 대상 테스트 `mobile/src/lib/notification/openTarget.test.ts`를 먼저 쓴다: `/bookings/{id}`는 앱 화면, `/host`로 시작하는 경로와 `/me/host-application`은 웹 주소와 `#notification=ID`. `/`로 시작하지 않는 값은 열지 않는다(research R4)
+- [X] T069 [P] [US1] 앱 푸시 등록 테스트 `mobile/src/lib/notification/push.test.ts`: Expo Go에서는 아무것도 하지 않는다. 권한은 한 번만 묻고 채널을 먼저 만든다. 로그아웃이 서버에 닿지 않아도 등록을 해제하고, 해제하지 못하면 다음에 켤 때 이어서 한다. 보는 중에 온 손님 푸시는 이미 보인 번호면 넘어간다(research R5, R7)
 
 ### Implementation
 
-- [ ] T070 [US1] 앱 데이터와 실시간 `mobile/src/lib/notification/notifications.ts`, `mobile/src/components/notification/NotificationStream.tsx`를 만들어 `mobile/src/app/_layout.tsx`에 두고, `mobile/src/lib/api/client.ts`에 `background` 갱신을, `mobile/src/components/feedback/Toast.tsx`에 알림 종류를 더한다. 앱이 앞에 있을 때만 연결한다. 화면 참고: ui-design 7장(T066, T068, T044)
-- [ ] T071 [US1] `mobile/src/lib/notification/openTarget.ts`와 `push.ts`: 권한, 채널, 토큰 등록, 앱을 보는 중의 처리, 눌러서 열기와 읽음. 등록은 로그인한 뒤와 앱을 켤 때, 해제는 `mobile/src/lib/member/session.ts`의 로그아웃에 잇는다(T067, T068, T069, T070)
-- [ ] T072 [US1] 알림 아이콘 `mobile/src/components/notification/NotificationBell.tsx`를 `mobile/src/components/layout/Screen.tsx`의 탭 화면에 두고, C-16 `mobile/src/app/notifications.tsx`와 `mobile/src/components/notification/NotificationRow.tsx`를 만든다. 내용과 동작은 웹과 같다. 화면 참고: ui-design 6장과 8장 "알림 (알림함)", 시안 C-16(T070)
-- [ ] T073 [P] [US1] C-17 `mobile/src/app/settings.tsx`에 회차 전날 안내 푸시를 더한다. 앱에 스위치 부품이 없으므로 `mobile/src/components/form/Switch.tsx`를 웹과 같은 모양으로 만든다. 화면 참고: ui-design 8장, 시안 C-17(FR-005)
-- [ ] T074 [P] [US1] C-06 `mobile/src/components/booking/BookingDetail.tsx`에 호스트가 보낸 안내를 더한다. 내용은 T064와 같다. 화면 참고: ui-design 8장, 시안 C-06
+- [X] T070 [US1] 앱 데이터와 실시간 `mobile/src/lib/notification/notifications.ts`, `mobile/src/components/notification/NotificationStream.tsx`를 만들어 `mobile/src/app/_layout.tsx`에 두고, `mobile/src/lib/api/client.ts`에 `background` 갱신을, `mobile/src/components/feedback/Toast.tsx`에 알림 종류를 더한다. 앱이 앞에 있을 때만 연결한다. 화면 참고: ui-design 7장(T066, T068, T044)
+- [X] T071 [US1] `mobile/src/lib/notification/openTarget.ts`와 `push.ts`: 권한, 채널, 토큰 등록, 앱을 보는 중의 처리, 눌러서 열기와 읽음. 등록은 로그인한 뒤와 앱을 켤 때, 해제는 `mobile/src/lib/member/session.ts`의 로그아웃에 잇는다(T067, T068, T069, T070)
+- [X] T072 [US1] 알림 아이콘 `mobile/src/components/notification/NotificationBell.tsx`를 `mobile/src/components/layout/Screen.tsx`의 탭 화면에 두고, C-16 `mobile/src/app/notifications.tsx`와 `mobile/src/components/notification/NotificationRow.tsx`를 만든다. 내용과 동작은 웹과 같다. 화면 참고: ui-design 6장과 8장 "알림 (알림함)", 시안 C-16(T070)
+- [X] T073 [P] [US1] C-17 `mobile/src/app/settings.tsx`에 회차 전날 안내 푸시를 더한다. 앱에 스위치 부품이 없으므로 `mobile/src/components/form/Switch.tsx`를 웹과 같은 모양으로 만든다. 화면 참고: ui-design 8장, 시안 C-17(FR-005)
+- [X] T074 [P] [US1] C-06 `mobile/src/components/booking/BookingDetail.tsx`에 호스트가 보낸 안내를 더한다. 내용은 T064와 같다. 화면 참고: ui-design 8장, 시안 C-06
 
 **Checkpoint**: T068, T069가 통과한다. Android 실기기의 개발 빌드에서 quickstart 3장의 앱 행(푸시 세 가지 상태, 비행기 모드 로그아웃, 실시간 안내, `gachibook://`)을 확인하고, C-16, C-17, C-06을 라이트·다크로 문서, 시안과 비교했다.
 

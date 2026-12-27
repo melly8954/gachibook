@@ -3,13 +3,16 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { Pressable, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
+import { NotificationSettings } from '@/components/notification/NotificationSettings';
 import { ThemePicker } from '@/components/theme/ThemePicker';
 import { AppText } from '@/components/ui/AppText';
+import { useMember } from '@/lib/member/session';
 import { useColors } from '@/lib/theme/useColors';
 
 /** C-17 설정 (001 FR-020, 003 FR-002). 로그인 전에도 연다 */
 export default function SettingsScreen() {
   const router = useRouter();
+  const { data: member } = useMember();
   return (
     <Screen title="설정">
       <View className="gap-8">
@@ -19,6 +22,11 @@ export default function SettingsScreen() {
             이 기기에만 적용돼요.
           </AppText>
         </Section>
+        {member && (
+          <Section title="알림">
+            <NotificationSettings />
+          </Section>
+        )}
         <Section title="안내">
           <View>
             <LinkRow label="공지사항" onPress={() => router.push('/notices')} />

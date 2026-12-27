@@ -1,5 +1,6 @@
 import type { components } from '@gachibook/api-types';
-import { errorKind, parseResponse } from '@gachibook/shared';
+import { ApiClientError, errorKind, parseResponse } from '@gachibook/shared';
+import { fetch as streamFetch } from 'expo/fetch';
 
 import { config } from '@/lib/config';
 import { clearTokens, readTokens, saveTokens, type LoginTokens } from '@/lib/member/tokenStore';
@@ -45,14 +46,37 @@ async function newAccessToken(used: LoginTokens): Promise<string | null> {
   return current.accessToken === used.accessToken ? refresh(used.refreshToken) : current.accessToken;
 }
 
+/** 실시간 연결의 요청. React Native의 fetch는 응답을 나누어 읽지 못해 Expo의 것을 쓴다 (009 research R9) */
+export async function openStream(path: string, signal: AbortSignal): Promise<Response> {
+  const accessToken = (await readTokens())?.accessToken;
+  const response = await streamFetch(config.apiUrl + path, {
+    credentials: 'omit',
+    signal,
+    headers: {
+      'X-Client-Type': 'APP',
+      Accept: 'text/event-stream',
+      ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+    },
+  });
+  return response as unknown as Response;
+}
+
+/** 실시간 연결이 쓰는 접근 토큰 갱신. 로그인을 연장하지 않는다 (009 research R9) */
+export async function refreshInBackground(): Promise<void> {
+  const tokens = await readTokens();
+  if (tokens === null || (await refresh(tokens.refreshToken, true)) === null) {
+    throw new ApiClientError(401, null);
+  }
+}
+
 let refreshing: { refreshToken: string; accessToken: Promise<string | null> } | null = null;
 
 /** 접근 토큰 갱신. 여러 요청이 겹쳐도 한 번만 보낸다 */
-function refresh(refreshToken: string): Promise<string | null> {
+function refresh(refreshToken: string, background = false): Promise<string | null> {
   if (refreshing?.refreshToken === refreshToken) {
     return refreshing.accessToken;
   }
-  const started = { refreshToken, accessToken: sendRefresh(refreshToken) };
+  const started = { refreshToken, accessToken: sendRefresh(refreshToken, background) };
   refreshing = started;
   const finish = () => {
     if (refreshing === started) {
@@ -63,12 +87,12 @@ function refresh(refreshToken: string): Promise<string | null> {
   return started.accessToken;
 }
 
-async function sendRefresh(refreshToken: string): Promise<string | null> {
+async function sendRefresh(refreshToken: string, background: boolean): Promise<string | null> {
   const stillLoggedIn = async () => (await readTokens())?.refreshToken === refreshToken;
   try {
     const { tokens } = await request<components['schemas']['LoginResponse']>(`${AUTH_API}refresh`, {
       method: 'POST',
-      json: { refreshToken },
+      json: { refreshToken, ...(background && { background }) },
     });
     if (tokens === null || !(await stillLoggedIn())) {
       return null;

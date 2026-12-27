@@ -3,6 +3,7 @@ import { errorKind } from '@gachibook/shared';
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { apiFetch } from '@/lib/api/client';
+import { releasePush } from '@/lib/notification/push';
 
 import { clearTokens, readTokens, saveTokens } from './tokenStore';
 
@@ -36,12 +37,21 @@ export function useSetMember() {
   return (member: MyInfo) => queryClient.setQueryData(MEMBER_QUERY_KEY, member);
 }
 
+const loginListeners = new Set<() => void>();
+
+/** 이 기기에서 새로 로그인할 때마다 부른다. 접근 토큰 갱신은 로그인이 아니다 */
+export function subscribeLogin(listener: () => void) {
+  loginListeners.add(listener);
+  return () => void loginListeners.delete(listener);
+}
+
 /** 로그인, 가입, 탈퇴 철회의 응답으로 받은 토큰을 보관한다 */
 export async function saveLogin({ tokens }: LoginResponse): Promise<void> {
   if (tokens === null) {
     throw new Error('앱의 로그인 응답에 토큰이 없음');
   }
   await saveTokens(tokens);
+  loginListeners.forEach((listener) => listener());
 }
 
 /**
@@ -86,6 +96,7 @@ export async function endLogin(queryClient: QueryClient): Promise<void> {
 export async function logout(queryClient: QueryClient): Promise<void> {
   const tokens = await readTokens();
   await endLogin(queryClient);
+  void releasePush();
   if (tokens !== null) {
     const json = { refreshToken: tokens.refreshToken };
     void apiFetch('/api/auth/logout', { method: 'POST', json }).catch(() => undefined);
