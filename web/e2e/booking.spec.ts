@@ -45,7 +45,7 @@ test('일정을 고르고 로그인해 신청한 예약을 호스트가 확정�
 
   // 처리 대기가 있어 신청됨만 걸러 열린다
   await page.getByRole('link', { name: /^예약/ }).click();
-  await expect(page.getByRole('link', { name: '예약 처리 대기 1건' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^예약 처리 대기 1 ?건$/ })).toBeVisible();
   await expect(page.getByRole('button', { name: '상태: 신청됨 해제' })).toBeVisible();
   await expect(row(page, title)).toContainText('김가치');
   await row(page, title).getByRole('checkbox').check();
@@ -86,7 +86,10 @@ test('손님이 인원을 줄이고 사유를 골라 취소하면 호스트 상�
 
   // 처리 대기가 없으므로 전체로 열린다
   await page.getByRole('link', { name: /^예약/ }).click();
+  // 프로그램 목록에도 같은 제목의 행이 있어 화면이 바뀐 뒤에 고름
+  await expect(page.getByRole('heading', { name: '예약', level: 1 })).toBeVisible();
   await row(page, title).getByRole('link').click();
+  await expect(page.getByRole('heading', { name: /^예약 B-/ })).toBeVisible();
   await expect(page.getByText('손님 취소')).toBeVisible();
   await expect(page.getByText('2명 (처음 3명)')).toBeVisible();
   await expect(page.getByText('개인 사정')).toBeVisible();

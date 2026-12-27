@@ -196,7 +196,7 @@ description: "008 예약 구현 작업 목록"
 
 - [X] T052 [P] [US2] H-07 테스트 `web/src/app/host/(center)/bookings/page.test.tsx`: 처음 열 때 대기가 있으면 신청됨 조건, 없으면 전체. 상태를 해제하면 `status=ALL`. `confirmable`이 거짓이면 고르기 칸이 없고, 페이지나 조건을 바꾸면 고른 것이 풀리며, 결과의 두 수를 알린다(spec H-07, contracts/screens.md 2장)
 - [X] T053 [P] [US2] H-08 테스트 `web/src/app/host/(center)/bookings/[id]/HostBookingDetail.test.tsx`: 상태마다의 버튼과 기한, 줄어든 인원의 처음 인원, 탈퇴한 회원, 자동 거절 기한이 지난 신청됨(spec H-08)
-- [ ] T054 [US1] Playwright `web/e2e/booking.spec.ts`: quickstart 2장의 첫 두 줄(신청 → 확정 → 호스트 연락처, 인원 줄이기 → 취소 → 사유 확인). 002 단위 C의 실제 서버 환경을 쓰고 테스트마다 다른 손님과 프로그램을 쓴다
+- [X] T054 [US1] Playwright `web/e2e/booking.spec.ts`: quickstart 2장의 첫 두 줄(신청 → 확정 → 호스트 연락처, 인원 줄이기 → 취소 → 사유 확인). 002 단위 C의 실제 서버 환경을 쓰고 테스트마다 다른 손님과 프로그램을 쓴다
 
 ### Implementation for 단위 D
 
