@@ -1,25 +1,28 @@
 package com.gachibook.image;
 
 import com.gachibook.host.profile.HostRepository;
+import com.gachibook.notice.NoticeRepository;
 import com.gachibook.program.ProgramRepository;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 쓰지 않는 사진 한 장의 삭제 (005 research R9, 006 research R8) */
+/** 쓰지 않는 사진 한 장의 삭제 (005 research R9, 006 research R8, 010 research R5) */
 @Component
 public class ImageCleanup {
 
     private final StoredImageRepository images;
     private final HostRepository hosts;
     private final ProgramRepository programs;
+    private final NoticeRepository notices;
     private final ImageFiles files;
 
     public ImageCleanup(StoredImageRepository images, HostRepository hosts, ProgramRepository programs,
-            ImageFiles files) {
+            NoticeRepository notices, ImageFiles files) {
         this.images = images;
         this.hosts = hosts;
         this.programs = programs;
+        this.notices = notices;
         this.files = files;
     }
 
@@ -41,8 +44,9 @@ public class ImageCleanup {
         return switch (image.getPurpose()) {
             case PROFILE -> hosts.existsByProfileImageId(image.getId());
             case PROGRAM -> programs.existsByImageId(image.getId());
+            case NOTICE -> notices.existsByImageId(image.getId());
             // 정리하지 않는 용도
-            case BANNER, NOTICE -> true;
+            case BANNER -> true;
         };
     }
 }

@@ -24,12 +24,14 @@ public class UploadedImages {
      * @param imageId 사진이 없으면 null이고, 그때는 null을 돌려준다
      */
     public UploadedImage find(Long imageId) {
-        return imageId == null ? null : images.findById(imageId).map(this::toProfileView).orElse(null);
+        return imageId == null ? null : images.findById(imageId)
+                .map(image -> toView(image, ImageSize.SMALL)).orElse(null);
     }
 
-    private UploadedImage toProfileView(StoredImage image) {
-        SizedImage small = files.find(image, ImageSize.SMALL);
-        return new UploadedImage(image.getId(), small.url(), small.width(), small.height());
+    /** 이미 읽은 사진을 줄인 사진의 주소와 크기로 변환 */
+    public UploadedImage toView(StoredImage image, ImageSize size) {
+        SizedImage sized = files.find(image, size);
+        return new UploadedImage(image.getId(), sized.url(), sized.width(), sized.height());
     }
 
     /** 이미 읽은 사진을 원본의 주소와 크기로 변환. 올리기 응답과 여러 장을 한 번에 조회한 곳에서 쓴다 */
