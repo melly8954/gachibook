@@ -103,6 +103,8 @@ test('정지하면 모든 화면에 안내가 보이고, 해제하면 프로필�
   // 저장하지 않은 프로필이 있어도 활동명 요청이 그 입력을 지우지 않는다
   const intro = page.getByRole('textbox', { name: '소개' });
   await intro.fill('고친 소개예요.');
+  await expect(page.getByRole('complementary', { name: '손님에게 보이는 모습' })).toContainText('고친 소개예요.');
+  await button(page, '활동명 변경 요청').click();
   await page.getByRole('textbox', { name: '새 활동명' }).fill(activityName);
   await button(page, '변경 요청').click();
   await expect(page.getByRole('textbox', { name: '새 활동명' })).toHaveAttribute('aria-invalid', 'true');
