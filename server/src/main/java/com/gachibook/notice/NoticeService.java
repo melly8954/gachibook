@@ -58,13 +58,15 @@ public class NoticeService {
             notice.requireUnpublished(now);
         }
         VersionCheck.requireSame(notice, form.version());
-        if (form.publish() != null) {
-            apply(form.publish(), notice, now);
-        } else if (notice.isUnpublished(now)) {
+        if (form.publish() == null && notice.isUnpublished(now)) {
             throw publishMissing();
         }
         notice.write(form.title(), form.body(), form.audience(), form.pinned(), form.operational(),
                 images.lockAttachable(form.body()));
+        // 알림을 보낼지는 새로 쓴 운영 안내 여부로 정하므로 쓴 다음에 함 (010 research R9)
+        if (form.publish() != null) {
+            apply(form.publish(), notice, now);
+        }
         return save(notice, now);
     }
 
