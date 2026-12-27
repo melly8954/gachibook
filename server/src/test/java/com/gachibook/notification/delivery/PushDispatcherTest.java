@@ -8,7 +8,9 @@ import com.gachibook.program.ConfirmMode;
 import com.gachibook.support.ConcurrentRequests;
 import com.gachibook.support.FakePushSender.Sent;
 import com.gachibook.support.NotificationApiTestBase;
+import java.sql.Timestamp;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -165,6 +167,40 @@ class PushDispatcherTest extends NotificationApiTestBase {
         assertThat(new HashSet<>(sent)).hasSize(300);
         assertThat(jdbc.sql("select count(*) from push_delivery where status = 'SENT'").query(Integer.class).single())
                 .isEqualTo(300);
+    }
+
+    // 009 quickstart 4장: 많은 회원에게 가는 공지가 예약 알림을 늦추지 않아야 함
+    @Test
+    void 먼저_쌓인_공지보다_예약_알림을_먼저_보낸다() {
+        newNotices(250);
+        long expandedLater = newNotification(guestId, "CUSTOMER", null);
+        queue.expand();
+        assertThat(jdbc.sql("select push_status from notification where id = ?").param(expandedLater)
+                .query(String.class).single()).isEqualTo("QUEUED");
+        assertThat(queue.claim(PushRoute.APP, 1).deliveries()).singleElement()
+                .satisfies(first -> assertThat(first.content().notificationId()).isEqualTo(expandedLater));
+
+        assertThat(dispatch()).hasSize(250);
+    }
+
+    @Test
+    void 공지의_발송_행을_모두_만들기_전에도_보내기_시작한다() {
+        newNotices(101);
+        List<Integer> waitingWhenSent = new ArrayList<>();
+        pushes.onSend(() -> waitingWhenSent.add(
+                jdbc.sql("select count(*) from notification where push_status = 'WAITING'").query(Integer.class)
+                        .single()));
+
+        assertThat(dispatch()).hasSize(101);
+        assertThat(waitingWhenSent).containsExactly(1, 0);
+    }
+
+    private void newNotices(int count) {
+        jdbc.sql("""
+                insert into notification (member_id, inbox, kind, message, target_path, push_status, created_at)
+                select ?, 'CUSTOMER', 'NOTICE', '점검 안내 공지가 올라왔어요.', '/notices/1', 'WAITING', ?
+                  from generate_series(1, ?)""")
+                .param(guestId).param(Timestamp.from(time.instant())).param(count).update();
     }
 
     @Test

@@ -150,16 +150,19 @@ public class PushDispatcher implements SmartLifecycle {
     }
 
     private void dispatch(PushRoute route, BooleanSupplier goingOn) {
-        while (goingOn.getAsBoolean() && queue.expand() > 0) {
-            // 다른 길로 보낼 발송 행도 함께 만들었으므로 그쪽도 깨움
-            Arrays.stream(PushRoute.values()).filter(other -> other != route)
-                    .forEach(other -> signals.get(other).release());
-        }
         int size = route == PushRoute.APP ? AppPushSender.MAX_MESSAGES : WEB_CLAIM_SIZE;
+        int expanded;
         Claimed claimed;
+        // 공지의 발송 행을 모두 만들 때까지 다른 알림이 기다리지 않게, 만들기와 보내기를 번갈아 함 (009 quickstart 4장)
         do {
             if (!goingOn.getAsBoolean()) {
                 return;
+            }
+            expanded = queue.expand();
+            if (expanded > 0) {
+                // 다른 길로 보낼 발송 행도 함께 만들었으므로 그쪽도 깨움
+                Arrays.stream(PushRoute.values()).filter(other -> other != route)
+                        .forEach(other -> signals.get(other).release());
             }
             claimed = queue.claim(route, size);
             if (!claimed.deliveries().isEmpty()) {
@@ -168,7 +171,7 @@ public class PushDispatcher implements SmartLifecycle {
                 results.forEach(PushDispatcher::logFailure);
                 queue.finish(results);
             }
-        } while (claimed.handled() == size);
+        } while (expanded > 0 || claimed.handled() == size);
     }
 
     private Map<PushDelivery, PushResult> sendToApps(List<PushDelivery> deliveries) {
