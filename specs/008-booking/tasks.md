@@ -240,9 +240,9 @@ description: "008 예약 구현 작업 목록"
 
 **Purpose**: 전체를 quickstart로 확인하고 문서를 맞춘다.
 
-- [ ] T068 [quickstart.md](quickstart.md) 1·2장의 모든 행이 테스트나 직접 확인에 있는지 대조하고, 빠진 것이 있으면 더한다. 웹과 앱의 같은 예약은 Android 실기기로 본다. 3장의 행은 그 spec으로 넘긴다고 PR에 적는다
-- [ ] T069 [quickstart.md](quickstart.md) 2장대로 프로그램 찾기부터 신청까지를 웹과 앱에서 한 번씩 재고 3분 이내인지 PR에 적는다(SC-001)
-- [ ] T070 `local` 서버로 신청부터 완료·노쇼까지 해 보며 서버 로그에 예약자의 이름, 연락처, 사유 글이 없는지 확인하고, 다른 점이 있으면 `specs/008-booking/quickstart.md`를 고친다(plan Constraints)
+- [X] T068 [quickstart.md](quickstart.md) 1·2장의 모든 행이 테스트나 직접 확인에 있는지 대조하고, 빠진 것이 있으면 더한다. 웹과 앱의 같은 예약은 Android 실기기로 본다. 3장의 행은 그 spec으로 넘긴다고 PR에 적는다
+- [X] T069 [quickstart.md](quickstart.md) 2장대로 프로그램 찾기부터 신청까지를 웹과 앱에서 한 번씩 재고 3분 이내인지 PR에 적는다(SC-001)
+- [X] T070 `local` 서버로 신청부터 완료·노쇼까지 해 보며 서버 로그에 예약자의 이름, 연락처, 사유 글이 없는지 확인하고, 다른 점이 있으면 `specs/008-booking/quickstart.md`를 고친다(plan Constraints)
 
 ---
 
