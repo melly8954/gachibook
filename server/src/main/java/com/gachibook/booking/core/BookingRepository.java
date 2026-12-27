@@ -47,6 +47,46 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
              group by b.scheduleId""")
     List<TakenSeats> sumActivePeople(Collection<Long> scheduleIds);
 
+    /** 예약이 없는 일정은 결과에 없다 */
+    @Query("""
+            select new com.gachibook.booking.core.ScheduleBookings(b.scheduleId,
+                       sum(case when b.status in (REQUESTED, CONFIRMED) then b.people else 0 end),
+                       sum(case when b.status = REQUESTED then 1 else 0 end),
+                       sum(case when b.status in (REQUESTED, CONFIRMED) then 1 else 0 end),
+                       count(b))
+              from Booking b
+             where b.scheduleId in :scheduleIds
+             group by b.scheduleId""")
+    List<ScheduleBookings> countBySchedule(Collection<Long> scheduleIds);
+
+    @Query("""
+            select b.id from Booking b
+             where b.scheduleId = :scheduleId and b.status in (REQUESTED, CONFIRMED) order by b.id""")
+    List<Long> findActiveIdsByScheduleId(long scheduleId);
+
+    @Query("""
+            select count(b) > 0 from Booking b join ProgramSchedule s on s.id = b.scheduleId
+             where s.programId = :programId and b.status in (REQUESTED, CONFIRMED)""")
+    boolean existsActiveInProgram(long programId);
+
+    @Query("select count(b) > 0 from Booking b where b.memberId = :memberId and b.status in (REQUESTED, CONFIRMED)")
+    boolean existsActiveByMemberId(long memberId);
+
+    @Query("""
+            select count(b) > 0 from Booking b
+              join ProgramSchedule s on s.id = b.scheduleId
+              join Program p on p.id = s.programId
+             where p.hostMemberId = :hostMemberId and b.status in (REQUESTED, CONFIRMED)""")
+    boolean existsActiveByHostMemberId(long hostMemberId);
+
+    /** 끝난 예약만 있는 프로그램도 포함한다 */
+    @Query("""
+            select distinct p.id from Booking b
+              join ProgramSchedule s on s.id = b.scheduleId
+              join Program p on p.id = s.programId
+             where p.hostMemberId = :hostMemberId""")
+    List<Long> findBookedProgramIds(long hostMemberId);
+
     /** 자동 거절 기한이 지난 신청됨 */
     @Query("select b.id from Booking b where b.status = REQUESTED and b.rejectDueAt <= :now order by b.id")
     List<Long> findExpiredIds(Instant now);

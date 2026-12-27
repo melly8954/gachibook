@@ -1458,7 +1458,7 @@ export interface components {
         };
         ApiError: {
             /** @enum {string} */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_BLOCKED" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "HOST_RESIGN_BLOCKED" | "HOST_SUSPENDED" | "PROGRAM_OPERATOR_HIDDEN" | "PROGRAM_DELETE_BLOCKED" | "SCHEDULE_PROGRAM_INCOMPLETE" | "SCHEDULE_ALREADY_STARTED" | "PROGRAM_UNAVAILABLE" | "CATEGORY_IN_USE" | "BOOKING_OWN_PROGRAM" | "BOOKING_DUPLICATED" | "BOOKING_UNAVAILABLE" | "BOOKING_PRICE_CHANGED" | "BOOKING_PEOPLE_LIMIT_EXCEEDED" | "BOOKING_CAPACITY_EXCEEDED" | "BOOKING_DEADLINE_PASSED" | "TEMPORARY_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_BLOCKED" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "HOST_RESIGN_BLOCKED" | "HOST_SUSPENDED" | "PROGRAM_OPERATOR_HIDDEN" | "PROGRAM_DELETE_BLOCKED" | "SCHEDULE_PROGRAM_INCOMPLETE" | "SCHEDULE_ALREADY_STARTED" | "SCHEDULE_HAS_BOOKING" | "PROGRAM_UNAVAILABLE" | "CATEGORY_IN_USE" | "BOOKING_OWN_PROGRAM" | "BOOKING_DUPLICATED" | "BOOKING_UNAVAILABLE" | "BOOKING_PRICE_CHANGED" | "BOOKING_PEOPLE_LIMIT_EXCEEDED" | "BOOKING_CAPACITY_EXCEEDED" | "BOOKING_DEADLINE_PASSED" | "TEMPORARY_ERROR";
             /** @description 코드별 추가 값. 없으면 null */
             details: {
                 [key: string]: unknown;
@@ -2168,7 +2168,7 @@ export interface components {
         };
         HostResignation: {
             /** @description 비어 있으면 그만둘 수 있다 */
-            blockedReasons: ("SUSPENDED" | "PUBLIC_PROGRAM")[];
+            blockedReasons: ("SUSPENDED" | "PUBLIC_PROGRAM" | "HOST_ACTIVE_BOOKING")[];
         };
         HostReviewApprovalForm: {
             /** Format: int64 */
@@ -2727,6 +2727,8 @@ export interface components {
              * @enum {string|null}
              */
             guestVisibility: "VISIBLE" | "CATEGORY_HIDDEN" | "NO_UPCOMING_SCHEDULE" | null;
+            /** @description 신청됨이나 확정됨 예약이 있는지. 참이면 장소와 소요 시간을 바꿀 수 없다 */
+            hasActiveBooking: boolean;
             /** @description 참이면 유형을 바꿀 수 없다 */
             hasSchedule: boolean;
             /** Format: int64 */
@@ -2814,6 +2816,11 @@ export interface components {
             coverImageUrl: string | null;
             /** Format: int64 */
             id: number;
+            /**
+             * Format: int64
+             * @description 처리를 기다리는 신청 수
+             */
+            pendingBookingCount: number;
             /** Format: int32 */
             price: number | null;
             /** @enum {string} */
@@ -2927,14 +2934,30 @@ export interface components {
             cancelledAt: string | null;
             /** Format: int32 */
             capacity: number;
+            /** @description 예약을 받은 적이 없어 삭제할 수 있는지 */
+            deletable: boolean;
+            /** @description 신청됨이나 확정됨 예약이 있는지. 참이면 회차 일시를 바꿀 수 없다 */
+            hasActiveBooking: boolean;
             /** Format: int64 */
             id: number;
+            /**
+             * Format: int64
+             * @description 처리를 기다리는 신청 수
+             */
+            pendingBookingCount: number;
+            /** Format: int64 */
+            remainingSeats: number;
             /** @description 시간 순서 */
             sessions: components["schemas"]["ScheduleSession"][];
             /** @description 첫 회차가 시작되었는지. 참이거나 취소됐으면 수정, 정원 변경, 취소를 할 수 없다 */
             started: boolean;
             /** @enum {string} */
             status: "UPCOMING" | "ENDED" | "CANCELLED";
+            /**
+             * Format: int64
+             * @description 활성 예약이 차지한 인원. 정원의 하한이다
+             */
+            takenSeats: number;
             /** Format: int64 */
             version: number;
         };

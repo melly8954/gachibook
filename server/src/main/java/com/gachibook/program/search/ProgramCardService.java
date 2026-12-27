@@ -5,6 +5,7 @@ import static com.gachibook.image.QStoredImage.storedImage;
 import static com.gachibook.program.QProgram.program;
 import static com.gachibook.program.schedule.QProgramSchedule.programSchedule;
 
+import com.gachibook.booking.core.BookingSeats;
 import com.gachibook.category.Category;
 import com.gachibook.category.PublicCategoryList.PublicCategory;
 import com.gachibook.image.ImageFiles;
@@ -38,10 +39,12 @@ public class ProgramCardService {
     }
 
     private final JPAQueryFactory queries;
+    private final BookingSeats seats;
     private final ImageFiles files;
 
-    public ProgramCardService(EntityManager entityManager, ImageFiles files) {
+    public ProgramCardService(EntityManager entityManager, BookingSeats seats, ImageFiles files) {
         this.queries = new JPAQueryFactory(entityManager);
+        this.seats = seats;
         this.files = files;
     }
 
@@ -73,22 +76,24 @@ public class ProgramCardService {
 
     // 프로그램마다 가까운 순
     private Map<Long, List<Upcoming>> upcomingOf(List<Long> ids, SchedulePeriod period, Instant now) {
-        return queries.select(program.id, program.content.bookingCloseHours, programSchedule.firstStartAt,
-                        programSchedule.capacity)
+        List<Tuple> rows = queries.select(program.id, program.content.bookingCloseHours, programSchedule.id,
+                        programSchedule.firstStartAt, programSchedule.capacity)
                 .from(program)
                 .join(programSchedule).on(GuestVisibility.isUpcoming(now).and(ProgramSearchQuery.isIn(period)))
                 .where(program.id.in(ids))
                 .orderBy(programSchedule.firstStartAt.asc(), programSchedule.id.asc())
-                .fetch().stream()
+                .fetch();
+        Map<Long, Integer> taken = seats.getTaken(rows.stream().map(row -> row.get(programSchedule.id)).toList());
+        return rows.stream()
                 .collect(Collectors.groupingBy(row -> Objects.requireNonNull(row.get(program.id)),
-                        Collectors.mapping(row -> toUpcoming(row, now), Collectors.toList())));
+                        Collectors.mapping(row -> toUpcoming(row, taken, now), Collectors.toList())));
     }
 
-    private static Upcoming toUpcoming(Tuple row, Instant now) {
+    private static Upcoming toUpcoming(Tuple row, Map<Long, Integer> taken, Instant now) {
         Instant firstStartAt = row.get(programSchedule.firstStartAt);
         int capacity = row.get(programSchedule.capacity);
         return new Upcoming(firstStartAt, ScheduleView.of(firstStartAt, row.get(program.content.bookingCloseHours),
-                capacity, RemainingSeats.of(capacity), now));
+                capacity, RemainingSeats.of(capacity, taken.getOrDefault(row.get(programSchedule.id), 0)), now));
     }
 
     private ProgramCard cardOf(Tuple row, List<Upcoming> upcoming) {

@@ -2,6 +2,7 @@ package com.gachibook.program;
 
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -39,8 +40,8 @@ public interface ProgramRepository extends JpaRepository<Program, Long> {
 
     /** 사진 연결은 DB가 함께 지운다 */
     @Modifying
-    @Query(value = "delete from program where host_member_id = :memberId", nativeQuery = true)
-    void deleteByHostMemberId(long memberId);
+    @Query(value = "delete from program where id in (:ids)", nativeQuery = true)
+    void deleteByIds(Collection<Long> ids);
 
     /** 삭제 표시된 프로그램에 붙은 사진도 쓰는 것으로 본다. 지난 예약과 운영자 조회에 보인다 (006 research R8) */
     @Query("select count(p) > 0 from Program p join p.images i where i.imageId = :imageId")

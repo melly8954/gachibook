@@ -1,10 +1,13 @@
 package com.gachibook.program;
 
+import static com.gachibook.booking.core.QBooking.booking;
 import static com.gachibook.category.QCategory.category;
 import static com.gachibook.image.QStoredImage.storedImage;
 import static com.gachibook.program.QProgram.program;
 import static com.gachibook.program.schedule.QProgramSchedule.programSchedule;
 
+import com.gachibook.booking.core.BookingPresence;
+import com.gachibook.booking.core.BookingStatus;
 import com.gachibook.category.Category;
 import com.gachibook.category.CategoryRepository;
 import com.gachibook.common.paging.PageQuery;
@@ -53,18 +56,20 @@ public class ProgramQuery {
     private final StoredImageRepository images;
     private final UploadedImages views;
     private final ProgramScheduleRepository schedules;
+    private final BookingPresence bookings;
     private final ImageFiles files;
     private final Clock clock;
 
     public ProgramQuery(EntityManager entityManager, ProgramLock lock, CategoryRepository categories,
             StoredImageRepository images, UploadedImages views, ProgramScheduleRepository schedules,
-            ImageFiles files, Clock clock) {
+            BookingPresence bookings, ImageFiles files, Clock clock) {
         this.queries = new JPAQueryFactory(entityManager);
         this.lock = lock;
         this.categories = categories;
         this.images = images;
         this.views = views;
         this.schedules = schedules;
+        this.bookings = bookings;
         this.files = files;
         this.clock = clock;
     }
@@ -76,7 +81,10 @@ public class ProgramQuery {
         BooleanBuilder where = where(memberId, condition);
         var upcoming = JPAExpressions.select(programSchedule.count()).from(programSchedule)
                 .where(GuestVisibility.isUpcoming(clock.instant()));
-        List<ProgramSummary> items = queries.select(program, category.hidden, storedImage, upcoming)
+        var pending = JPAExpressions.select(booking.count()).from(booking)
+                .join(programSchedule).on(programSchedule.id.eq(booking.scheduleId))
+                .where(programSchedule.programId.eq(program.id), booking.status.eq(BookingStatus.REQUESTED));
+        List<ProgramSummary> items = queries.select(program, category.hidden, storedImage, upcoming, pending)
                 .from(program)
                 .leftJoin(category).on(category.id.eq(program.content.categoryId))
                 .leftJoin(program.images, cover).on(cover.position.eq(0))
@@ -89,7 +97,8 @@ public class ProgramQuery {
                     StoredImage image = row.get(storedImage);
                     return ProgramSummary.of(row.get(program),
                             image == null ? null : files.find(image, ImageSize.SMALL).url(),
-                            Boolean.TRUE.equals(row.get(category.hidden)), row.get(upcoming));
+                            Boolean.TRUE.equals(row.get(category.hidden)), row.get(upcoming),
+                            row.get(pending));
                 }).toList();
         Long total = queries.select(program.count()).from(program).where(where).fetchOne();
         return PageResponse.from(new PageImpl<>(items, pageable, total == null ? 0 : total));
@@ -119,7 +128,7 @@ public class ProgramQuery {
         Long categoryId = found.getContent().getCategoryId();
         Category used = categoryId == null ? null : categories.findById(categoryId).orElse(null);
         return ProgramDetail.of(found, used, imagesOf(found), guestViewOf(found),
-                schedules.existsByProgramId(found.getId()));
+                schedules.existsByProgramId(found.getId()), bookings.hasActiveInProgram(found.getId()));
     }
 
     private List<UploadedImage> imagesOf(Program found) {

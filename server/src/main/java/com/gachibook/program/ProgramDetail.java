@@ -39,6 +39,9 @@ public record ProgramDetail(
         Integer bookingCloseHours,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "참이면 유형을 바꿀 수 없다")
         boolean hasSchedule,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED,
+                description = "신청됨이나 확정됨 예약이 있는지. 참이면 장소와 소요 시간을 바꿀 수 없다")
+        boolean hasActiveBooking,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long version) {
 
     /** 공개한 프로그램이 손님에게 보이는 정도 */
@@ -53,7 +56,7 @@ public record ProgramDetail(
     }
 
     static ProgramDetail of(Program program, Category category, List<UploadedImage> images, GuestView guestView,
-            boolean hasSchedule) {
+            boolean hasSchedule, boolean hasActiveBooking) {
         ProgramContent content = program.getContent();
         ProgramPlace place = program.getPlace();
         return new ProgramDetail(program.getId(), program.getDisplayStatus(), guestView,
@@ -65,6 +68,6 @@ public record ProgramDetail(
                 place == null ? null : place.getSigungu(), images, content.getPrice(), content.getType(),
                 content.getLevel(), content.getDurationMinutes(), content.getInclusions(), content.getMaterials(),
                 content.getConfirmMode(), content.getMaxPartySize(), content.getBookingCloseHours(), hasSchedule,
-                program.getVersion());
+                hasActiveBooking, program.getVersion());
     }
 }

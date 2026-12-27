@@ -16,6 +16,7 @@ afterEach(() => {
 it.each([
   ['PUBLIC_PROGRAM', '/host/programs'],
   ['SUSPENDED', undefined],
+  ['HOST_ACTIVE_BOOKING', undefined],
 ])('그만둘 수 없는 이유가 %s이면 프로그램 목록 링크는 %s이다', async (reason, href) => {
   stubServer({ data: { blockedReasons: [reason] } });
   renderInHostCenter(<ResignSection />);

@@ -136,21 +136,21 @@ description: "008 예약 구현 작업 목록"
 
 ### Tests for 단위 B (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T030 [P] [US2] 프로그램·일정 제약 테스트 `{test}booking/link/ProgramBookingRuleTest.java`: quickstart 1장의 "프로그램·일정의 제약"과 "이미 받은 예약은 그대로" 행. 거절 응답은 integration.md 2장의 표와 같다(006 FR-001, FR-006, FR-007, FR-010)
-- [ ] T031 [P] [US1] 겹침 테스트 `{test}booking/link/BookingRaceTest.java`: 신청과 정원 줄이기, 일정 취소, 비공개, 손님·호스트의 탈퇴, 그만두기, 정지를 각각 동시에 한다. 어느 순서로 끝나도 quickstart "정원과 다른 처리가 겹침"의 결과이고 교착(500)이 없다(research R2)
-- [ ] T032 [P] [US1] 잔여석 테스트 `{test}booking/link/RemainingSeatsTest.java`: quickstart "잔여석 표시" 행. 007의 `{test}program/search/BookableConsistencyTest.java`에 예약이 있는 자료를 더한다(007 FR-001)
-- [ ] T033 [P] [US3] 탈퇴와 그만두기 테스트 `{test}booking/link/BookingWithdrawalTest.java`: quickstart "탈퇴와 그만두기" 행. 손님은 `ACTIVE_BOOKING`, 호스트는 `HOST_ACTIVE_BOOKING`이다(004 FR-004, 005 FR-008)
-- [ ] T034 [P] [US3] 개인정보 삭제 테스트 `{test}booking/link/BookingPurgeTest.java`: quickstart "개인정보 삭제" 행. 004의 `{test}member/withdrawal/MemberPurgeJobTest.java`의 "모든 테이블" 확인에도 이름을 넣은 사유 글이 있는 예약을 더한다(004 SC-001, research R10)
+- [X] T030 [P] [US2] 프로그램·일정 제약 테스트 `{test}booking/link/ProgramBookingRuleTest.java`: quickstart 1장의 "프로그램·일정의 제약"과 "이미 받은 예약은 그대로" 행. 거절 응답은 integration.md 2장의 표와 같다(006 FR-001, FR-006, FR-007, FR-010)
+- [X] T031 [P] [US1] 겹침 테스트 `{test}booking/link/BookingRaceTest.java`: 신청과 정원 줄이기, 일정 취소, 비공개, 손님·호스트의 탈퇴, 그만두기, 정지를 각각 동시에 한다. 어느 순서로 끝나도 quickstart "정원과 다른 처리가 겹침"의 결과이고 교착(500)이 없다(research R2)
+- [X] T032 [P] [US1] 잔여석 테스트 `{test}booking/link/RemainingSeatsTest.java`: quickstart "잔여석 표시" 행. 007의 `{test}program/search/BookableConsistencyTest.java`에 예약이 있는 자료를 더한다(007 FR-001)
+- [X] T033 [P] [US3] 탈퇴와 그만두기 테스트 `{test}booking/link/BookingWithdrawalTest.java`: quickstart "탈퇴와 그만두기" 행. 손님은 `ACTIVE_BOOKING`, 호스트는 `HOST_ACTIVE_BOOKING`이다(004 FR-004, 005 FR-008)
+- [X] T034 [P] [US3] 개인정보 삭제 테스트 `{test}booking/link/BookingPurgeTest.java`: quickstart "개인정보 삭제" 행. 004의 `{test}member/withdrawal/MemberPurgeJobTest.java`의 "모든 테이블" 확인에도 이름을 넣은 사유 글이 있는 예약을 더한다(004 SC-001, research R10)
 
 ### Implementation for 단위 B
 
-- [ ] T035 [US2] 일정 취소에 예약을 잇는다: `{main}booking/core/ScheduleCancellation.java`가 그 일정의 활성 예약을 ID 순서로 잠가 호스트 취소로 바꾸고 이력에 같은 사유를 적는다. 자동 거절 기한이 지난 신청됨도 바꾼다. 006의 `{main}program/schedule/ScheduleService.java`의 일정 취소가 같은 트랜잭션에서 부른다(T030, research R6)
-- [ ] T036 [US2] 006의 `{main}program/schedule/ScheduleService.java`에 정원의 하한, 활성 예약이 있을 때 회차 일시 변경 거절, 예약을 받은 일정의 삭제 거절을 더하고, `{main}common/response/ErrorCode.java`에 `SCHEDULE_HAS_BOOKING`(422)을 더한다. 일정 응답(`ScheduleQuery.java`, `ScheduleDetail.java`)에 `hasActiveBooking`, `deletable`, 자리 차지 인원, 잔여석, 처리 대기 수를 더한다(T030, T006)
-- [ ] T037 [US2] 006의 `{main}program/ProgramService.java`에 활성 예약이 있을 때 장소(주소 검색을 부르기 전의 확인에도)와 소요 시간 변경 거절을, `ProgramDeletion.java`에 삭제 거절(`ACTIVE_BOOKING`)을 더한다. 상세 응답(`ProgramDetail.java`)에 `hasActiveBooking`, 목록 응답(`ProgramSummary.java`)에 처리 대기 신청 수를 더한다(T030, T036)
-- [ ] T038 [US1] 007의 `{main}program/search/ProgramSearchQuery.java`(목록의 조회식)와 `RemainingSeats.java`(카드·상세) 두 곳에 활성 예약 인원의 합을 더한다. 프로그램마다 따로 조회하지 않는다. 010이 먼저 만들어졌으면 "곧 열리는 프로그램"도 확인한다(T032)
-- [ ] T039 [US3] 탈퇴 `{main}member/withdrawal/WithdrawalService.java`와 그만두기 `{main}host/resignation/ResignBlockReason.java`·`HostResignationService.java`에 활성 예약 이유를 더한다. 회원 행을 잠근 뒤 확인한다(T031, T033)
-- [ ] T040 [US3] 개인정보 삭제 `{main}booking/core/BookingMemberCleanup.java`: 회원, 프로그램과 일정, 이력 순서로 잠그고 data-model 4장대로 사유 글을 비운다. 006의 `{main}program/ProgramHostEvents.java`의 호스트 데이터 삭제에는 예약 기록이 있는 프로그램의 처리(006 research R9의 둘째 줄, 사진 연결 삭제 포함)를 더한다. 모두 `{main}member/withdrawal/MemberPurgeService.java`의 트랜잭션에서 한다(T034)
-- [ ] T041 [US2] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다
+- [X] T035 [US2] 일정 취소에 예약을 잇는다: `{main}booking/core/ScheduleCancellation.java`가 그 일정의 활성 예약을 ID 순서로 잠가 호스트 취소로 바꾸고 이력에 같은 사유를 적는다. 자동 거절 기한이 지난 신청됨도 바꾼다. 006의 `{main}program/schedule/ScheduleService.java`의 일정 취소가 같은 트랜잭션에서 부른다(T030, research R6)
+- [X] T036 [US2] 006의 `{main}program/schedule/ScheduleService.java`에 정원의 하한, 활성 예약이 있을 때 회차 일시 변경 거절, 예약을 받은 일정의 삭제 거절을 더하고, `{main}common/response/ErrorCode.java`에 `SCHEDULE_HAS_BOOKING`(422)을 더한다. 일정 응답(`ScheduleQuery.java`, `ScheduleDetail.java`)에 `hasActiveBooking`, `deletable`, 자리 차지 인원, 잔여석, 처리 대기 수를 더한다(T030, T006)
+- [X] T037 [US2] 006의 `{main}program/ProgramService.java`에 활성 예약이 있을 때 장소(주소 검색을 부르기 전의 확인에도)와 소요 시간 변경 거절을, `ProgramDeletion.java`에 삭제 거절(`ACTIVE_BOOKING`)을 더한다. 상세 응답(`ProgramDetail.java`)에 `hasActiveBooking`, 목록 응답(`ProgramSummary.java`)에 처리 대기 신청 수를 더한다(T030, T036)
+- [X] T038 [US1] 007의 `{main}program/search/ProgramSearchQuery.java`(목록의 조회식)와 `RemainingSeats.java`(카드·상세) 두 곳에 활성 예약 인원의 합을 더한다. 프로그램마다 따로 조회하지 않는다. 010이 먼저 만들어졌으면 "곧 열리는 프로그램"도 확인한다(T032)
+- [X] T039 [US3] 탈퇴 `{main}member/withdrawal/WithdrawalService.java`와 그만두기 `{main}host/resignation/ResignBlockReason.java`·`HostResignationService.java`에 활성 예약 이유를 더한다. 회원 행을 잠근 뒤 확인한다(T031, T033)
+- [X] T040 [US3] 개인정보 삭제 `{main}booking/core/BookingMemberCleanup.java`: 회원, 프로그램과 일정, 이력 순서로 잠그고 data-model 4장대로 사유 글을 비운다. 006의 `{main}program/ProgramHostEvents.java`의 호스트 데이터 삭제에는 예약 기록이 있는 프로그램의 처리(006 research R9의 둘째 줄, 사진 연결 삭제 포함)를 더한다. 모두 `{main}member/withdrawal/MemberPurgeService.java`의 트랜잭션에서 한다(T034)
+- [X] T041 [US2] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만든다
 
 **Checkpoint**: T030~T034와 기존 서버 테스트가 모두 통과한다. quickstart 1장의 모든 행이 통과한다.
 

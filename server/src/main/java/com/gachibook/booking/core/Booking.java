@@ -114,6 +114,12 @@ public class Booking extends MutableEntity {
         return changeTo(BookingStatus.CANCELLED_BY_HOST, BookingActor.HOST, null, reason, now);
     }
 
+    /** 일정 취소에 따른 취소. 자동 거절 기한이 지난 신청도 바꾼다 (008 research R6) */
+    BookingHistory cancelWithSchedule(String reason, Instant now) {
+        requireActive();
+        return changeTo(BookingStatus.CANCELLED_BY_HOST, BookingActor.HOST, null, reason, now);
+    }
+
     /** 인원 줄이기. 금액은 신청 당시 가격으로 다시 계산한다 (008 FR-015) */
     public BookingHistory reducePeople(int people, long requestedVersion, BookingDeadlines deadlines, Instant now) {
         requireActive();

@@ -1,5 +1,6 @@
 package com.gachibook.member.withdrawal;
 
+import com.gachibook.booking.core.BookingPresence;
 import com.gachibook.common.login.LoginEmail;
 import com.gachibook.common.login.LoginFailureLimiter;
 import com.gachibook.common.login.LoginRejectedException;
@@ -16,6 +17,7 @@ import com.gachibook.member.auth.SessionKind;
 import com.gachibook.program.ProgramHostEvents;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,9 +28,14 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class WithdrawalService {
 
-    /** 탈퇴할 수 없는 이유 (004 member-api 4장). 008이 활성 예약을 더한다 */
+    /** 탈퇴할 수 없는 이유 (004 member-api 4장) */
     enum Blocker {
-        PUBLIC_PROGRAM
+        /** 손님으로 한 활성 예약이 있음 */
+        ACTIVE_BOOKING,
+        /** 공개한 프로그램이 있음 */
+        PUBLIC_PROGRAM,
+        /** 호스트로 받은 활성 예약이 있음 */
+        HOST_ACTIVE_BOOKING
     }
 
     private final MemberRepository members;
@@ -37,17 +44,19 @@ public class WithdrawalService {
     private final LoginFailureLimiter limiter;
     private final HostMemberCleanup hostCleanup;
     private final ProgramHostEvents programs;
+    private final BookingPresence bookings;
     private final Clock clock;
 
     public WithdrawalService(MemberRepository members, MemberSessionService sessions, PasswordVerifier passwords,
             LoginFailureLimiter limiter, HostMemberCleanup hostCleanup, ProgramHostEvents programs,
-            Clock clock) {
+            BookingPresence bookings, Clock clock) {
         this.members = members;
         this.sessions = sessions;
         this.passwords = passwords;
         this.limiter = limiter;
         this.hostCleanup = hostCleanup;
         this.programs = programs;
+        this.bookings = bookings;
         this.clock = clock;
     }
 
@@ -67,14 +76,28 @@ public class WithdrawalService {
     public Instant withdraw(long memberId) {
         Member member = members.findForUpdate(memberId).filter(Member::isActive)
                 .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHENTICATED));
-        if (programs.hasPublic(memberId)) {
-            throw new BusinessException(ErrorCode.MEMBER_WITHDRAWAL_BLOCKED, null,
-                    Map.of("reasons", List.of(Blocker.PUBLIC_PROGRAM)));
+        List<Blocker> blockers = findBlockers(memberId);
+        if (!blockers.isEmpty()) {
+            throw new BusinessException(ErrorCode.MEMBER_WITHDRAWAL_BLOCKED, null, Map.of("reasons", blockers));
         }
         hostCleanup.cancelPendingReview(memberId);
         member.withdraw(clock.instant());
         sessions.endAll(memberId);
         return member.getDeletionScheduledAt();
+    }
+
+    private List<Blocker> findBlockers(long memberId) {
+        List<Blocker> blockers = new ArrayList<>();
+        if (bookings.hasActiveAsGuest(memberId)) {
+            blockers.add(Blocker.ACTIVE_BOOKING);
+        }
+        if (programs.hasPublic(memberId)) {
+            blockers.add(Blocker.PUBLIC_PROGRAM);
+        }
+        if (bookings.hasActiveAsHost(memberId)) {
+            blockers.add(Blocker.HOST_ACTIVE_BOOKING);
+        }
+        return blockers;
     }
 
     /**
