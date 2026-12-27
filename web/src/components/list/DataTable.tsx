@@ -13,25 +13,43 @@ export type Column<T> =
       pinned?: boolean;
     });
 
+/** 여러 건 고르기 (ui-design 8장) */
+export type Selection<T> = {
+  /** 고른 행의 번호 */
+  selected: readonly number[];
+  onChange: (selected: number[]) => void;
+  /** 처리할 수 없는 행에는 체크 칸을 두지 않는다 */
+  isSelectable: (row: T) => boolean;
+  /** 화면 낭독기가 읽을 행의 이름 */
+  rowLabel: (row: T) => string;
+};
+
 type DataTableProps<T> = {
   /** 화면 낭독기가 읽는 표 이름 */
   caption: string;
   columns: Column<T>[];
   rows: T[];
   rowKey: (row: T) => React.Key;
+  /** 쓰면 `rowKey`는 번호여야 한다 */
+  selection?: Selection<T>;
 };
 
 const ROW_CLASS =
   'group border-t border-divider has-[[data-row-link]]:cursor-pointer has-[[data-row-link]]:hover:bg-surface';
 
 /** 관리 화면의 표. 본문보다 넓으면 표만 가로로 스크롤한다 (ui-design 8장) */
-export function DataTable<T>({ caption, columns, rows, rowKey }: DataTableProps<T>) {
+export function DataTable<T>({ caption, columns, rows, rowKey, selection }: DataTableProps<T>) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full whitespace-nowrap tabular-nums">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-surface">
           <tr>
+            {selection && (
+              <th scope="col" className="w-11 pl-4 text-left">
+                <SelectAll keys={rows.filter(selection.isSelectable).map(rowKey).map(Number)} {...selection} />
+              </th>
+            )}
             {columns.map((column) => (
               <th key={column.key} scope="col" className={`h-11 px-4 text-admin-subtitle ${alignClass(column)} ${isPinned(column) ? 'sticky right-0 border-l border-divider bg-surface' : ''}`}>
                 {column.header}
@@ -42,6 +60,13 @@ export function DataTable<T>({ caption, columns, rows, rowKey }: DataTableProps<
         <tbody>
           {rows.map((row, index) => (
             <tr key={rowKey(row)} onClick={openDetail} className={ROW_CLASS}>
+              {selection && (
+                <td className="pl-4">
+                  {selection.isSelectable(row) && (
+                    <SelectRow value={Number(rowKey(row))} label={selection.rowLabel(row)} {...selection} />
+                  )}
+                </td>
+              )}
               {columns.map((column) => (
                 <td key={column.key} className={`h-11 px-4 ${alignClass(column)} ${isPinned(column) ? 'sticky right-0 border-l border-divider bg-card group-has-[[data-row-link]]:group-hover:bg-surface' : ''}`}>
                   <CellContent column={column} row={row} index={index} />
@@ -52,6 +77,57 @@ export function DataTable<T>({ caption, columns, rows, rowKey }: DataTableProps<
         </tbody>
       </table>
     </div>
+  );
+}
+
+type SelectProps = Pick<Selection<unknown>, 'selected' | 'onChange'>;
+
+/** 지금 페이지의 고를 수 있는 행을 모두 고르거나 푸는 칸 */
+function SelectAll({ keys, selected, onChange }: SelectProps & { keys: number[] }) {
+  if (keys.length === 0) {
+    return null;
+  }
+  const all = keys.every((key) => selected.includes(key));
+  return (
+    <CheckCell
+      label="이 페이지 모두 선택"
+      checked={all}
+      indeterminate={!all && selected.length > 0}
+      onChange={() => onChange(all ? [] : keys)}
+    />
+  );
+}
+
+function SelectRow({ value, label, selected, onChange }: SelectProps & { value: number; label: string }) {
+  const checked = selected.includes(value);
+  return (
+    <CheckCell
+      label={`${label} 선택`}
+      checked={checked}
+      onChange={() => onChange(checked ? selected.filter((key) => key !== value) : [...selected, value])}
+    />
+  );
+}
+
+type CheckCellProps = { label: string; checked: boolean; indeterminate?: boolean; onChange: () => void };
+
+function CheckCell({ label, checked, indeterminate = false, onChange }: CheckCellProps) {
+  return (
+    // 칸이 작아 빗나가기 쉬우므로 둘레까지 누를 수 있게 함
+    <label className="-m-2 inline-flex cursor-pointer p-2 align-middle">
+      <input
+        ref={(input) => {
+          if (input) {
+            input.indeterminate = indeterminate;
+          }
+        }}
+        type="checkbox"
+        aria-label={label}
+        checked={checked}
+        onChange={onChange}
+        className="size-5 accent-primary"
+      />
+    </label>
   );
 }
 

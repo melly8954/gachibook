@@ -52,6 +52,7 @@ export function ScheduleEditor({ program, schedule, copyFrom }: ScheduleEditorPr
           type={type}
           durationMinutes={durationMinutes}
           defaultValues={schedule ? toScheduleValues(schedule) : copyFrom && toCopiedValues(copyFrom)}
+          sessionsLocked={schedule?.hasActiveBooking}
           submitLabel={schedule ? '저장' : '등록'}
           // 005 FR-003: 정지 중에는 새로 등록할 수 없지만, 있는 일정은 고칠 수 있음
           submitDisabled={!schedule && suspended}
