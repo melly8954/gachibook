@@ -11,13 +11,19 @@ import java.time.Instant;
  * @param message 정해진 문장
  * @param detail 사유, 장소, 처리 기한처럼 덧붙이는 글. 개인정보를 지울 때 비운다. 없으면 null
  * @param bookingId 예약에 관한 알림이 아니면 null
+ * @param announcementId 일정 안내로 만든 알림이 아니면 null
  * @param dedupeKey 한 번만 만들 알림이 아니면 null
  */
 public record NotificationMessage(NotificationKind kind, String message, String detail, String targetPath,
-        Long bookingId, String dedupeKey) {
+        Long bookingId, Long announcementId, String dedupeKey) {
 
     private static final String HOST_APPLICATION_PATH = "/me/host-application";
     private static final String HOST_PROFILE_PATH = "/host/profile";
+
+    private NotificationMessage(NotificationKind kind, String message, String detail, String targetPath,
+            Long bookingId, String dedupeKey) {
+        this(kind, message, detail, targetPath, bookingId, null, dedupeKey);
+    }
 
     /**
      * 문구에 쓰는 예약의 내용
@@ -80,6 +86,13 @@ public record NotificationMessage(NotificationKind kind, String message, String 
                 "내일 %s에 %s 있어요.".formatted(KoreanDateTime.forGuest(startAt, now), subject), address,
                 guestPath(booking), booking.id(),
                 "%s:%d:%d".formatted(NotificationKind.SESSION_REMINDER, booking.id(), sessionNo));
+    }
+
+    /** @param content 호스트가 쓴 글 */
+    public static NotificationMessage scheduleAnnouncement(BookingInfo booking, long announcementId, String content) {
+        return new NotificationMessage(NotificationKind.SCHEDULE_ANNOUNCEMENT,
+                "%s의 호스트가 안내를 보냈어요.".formatted(booking.title()), content, guestPath(booking), booking.id(),
+                announcementId, null);
     }
 
     public static NotificationMessage noShowMarked(BookingInfo booking) {

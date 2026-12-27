@@ -45,15 +45,16 @@ public class NotificationRecorder {
         }
         // 유일 제약을 어기는 오류가 나면 사건의 트랜잭션을 더 쓸 수 없으므로 겹치면 넘어가게 함 (009 research R10)
         Optional<Long> id = jdbc.sql("""
-                insert into notification (member_id, inbox, kind, message, detail, target_path, booking_id, dedupe_key,
-                                          push_status, created_at)
-                values (:memberId, :inbox, :kind, :message, :detail, :targetPath, :bookingId, :dedupeKey, :pushStatus,
-                        :createdAt)
+                insert into notification (member_id, inbox, kind, message, detail, target_path, booking_id,
+                                          announcement_id, dedupe_key, push_status, created_at)
+                values (:memberId, :inbox, :kind, :message, :detail, :targetPath, :bookingId, :announcementId, :dedupeKey,
+                        :pushStatus, :createdAt)
                 on conflict (dedupe_key) do nothing returning id""")
                 .param("memberId", memberId).param("inbox", message.kind().getInbox().name())
                 .param("kind", message.kind().name()).param("message", message.message())
                 .param("detail", message.detail()).param("targetPath", message.targetPath())
-                .param("bookingId", message.bookingId()).param("dedupeKey", message.dedupeKey())
+                .param("bookingId", message.bookingId()).param("announcementId", message.announcementId())
+                .param("dedupeKey", message.dedupeKey())
                 .param("pushStatus", pushStatusOf(memberId, message.kind()).name())
                 .param("createdAt", Timestamp.from(clock.instant())).query(Long.class).optional();
         id.ifPresent(saved -> events.publishEvent(new NotificationSaved(saved, memberId)));

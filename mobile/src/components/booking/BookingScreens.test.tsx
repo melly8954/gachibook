@@ -40,6 +40,7 @@ const BOOKING: Schemas['MyBookingDetail'] = {
   roadAddress: '서울특별시 마포구 와우산로 94',
   detailAddress: '2층',
   host: { activityName: '흙과손', phone: '01098765432' },
+  announcements: [],
   availableActions: ['CANCEL', 'REDUCE_PEOPLE'],
 };
 const CANCELLED: Partial<Schemas['MyBookingDetail']> = {

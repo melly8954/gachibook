@@ -25,6 +25,8 @@ const SCHEDULE: ScheduleDetail = {
   takenSeats: 0,
   remainingSeats: 10,
   pendingBookingCount: 0,
+  announcementCount: 0,
+  announceable: false,
   cancelReason: null,
   cancelledAt: null,
   version: 2,

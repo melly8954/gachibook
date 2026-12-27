@@ -9,6 +9,7 @@ public enum NotificationKind {
     BOOKING_CANCELLED_BY_HOST(Inbox.CUSTOMER, "예약 취소"),
     SCHEDULE_CANCELLED(Inbox.CUSTOMER, "일정 취소"),
     SESSION_REMINDER(Inbox.CUSTOMER, "내일 일정 안내"),
+    SCHEDULE_ANNOUNCEMENT(Inbox.CUSTOMER, "호스트 안내"),
     NO_SHOW_MARKED(Inbox.CUSTOMER, "노쇼 표시"),
     NO_SHOW_WITHDRAWN(Inbox.CUSTOMER, "노쇼 철회"),
     HOST_APPLICATION_APPROVED(Inbox.CUSTOMER, "입점 승인"),

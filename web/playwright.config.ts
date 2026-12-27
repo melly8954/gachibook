@@ -14,6 +14,7 @@ const GUEST_PROGRAM = ['program-search.spec.ts', 'program-detail.spec.ts', 'prog
 const APPROVED_HOST = [
   'admin-export.spec.ts',
   'admin-operations.spec.ts',
+  'announcement.spec.ts',
   'booking.spec.ts',
   'home-content.spec.ts',
   'host-onboarding.spec.ts',

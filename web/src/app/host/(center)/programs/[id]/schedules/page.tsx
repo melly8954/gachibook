@@ -8,6 +8,7 @@ import { Suspense, useState } from 'react';
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { ConflictNotice } from '@/components/feedback/ConflictNotice';
 import { ReasonDialog } from '@/components/feedback/ReasonDialog';
+import { LeaveScope } from '@/components/form/LeaveScope';
 import { useMyHost } from '@/components/host/HostCenter';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { EmptyState } from '@/components/list/EmptyState';
@@ -39,6 +40,8 @@ import {
 import type { ListSpec } from '@/lib/list/listParams';
 import { useListParams } from '@/lib/list/useListParams';
 
+import { AnnouncementDialog } from './AnnouncementDialog';
+
 const EMPTY: Record<ScheduleTab, string> = {
   UPCOMING: '예정된 일정이 없어요.',
   PAST: '지난 일정이 없어요.',
@@ -62,7 +65,9 @@ export default function Page() {
             actions={<NewScheduleLink program={program} />}
           />
           <Suspense>
-            <ScheduleList program={program} />
+            <LeaveScope>
+              <ScheduleList program={program} />
+            </LeaveScope>
           </Suspense>
         </>
       )}
@@ -86,7 +91,7 @@ function NewScheduleLink({ program }: { program: ProgramDetail }) {
 const capacityMessage = ({ fieldErrors }: ApiClientError) =>
   fieldErrors?.find(({ field }) => field === 'capacity')?.message ?? null;
 
-type Action = 'capacity' | 'cancel' | 'delete';
+type Action = 'capacity' | 'announce' | 'cancel' | 'delete';
 
 function ScheduleList({ program }: { program: ProgramDetail }) {
   const suspended = useSuspended();
@@ -110,6 +115,11 @@ function ScheduleList({ program }: { program: ProgramDetail }) {
     statusLabels: STATUS_LABELS.schedule,
     staleCodes: ['SCHEDULE_ALREADY_STARTED'],
   });
+  const busy = pending !== null;
+  const act = (row: ScheduleDetail, next: Action) => () => {
+    setSchedule(row);
+    setAction(next);
+  };
   // 창만 닫고 일정은 남겨, 실패한 뒤 다시 열면 쓰던 취소 사유가 있게 함
   const close = () => setAction(null);
 
@@ -156,34 +166,56 @@ function ScheduleList({ program }: { program: ProgramDetail }) {
             : []),
           ...SCHEDULE_COLUMNS,
           {
+            key: 'announcements',
+            header: '보낸 안내',
+            align: 'right',
+            // 009 FR-007: 보낼 수 없게 된 일정도 지난 안내는 볼 수 있음
+            render: (row) =>
+              row.announcementCount === 0 ? (
+                '0건'
+              ) : (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={act(row, 'announce')}
+                  className="font-bold text-primary underline underline-offset-2"
+                >
+                  {`${row.announcementCount.toLocaleString('ko-KR')}건`}
+                </button>
+              ),
+          },
+          {
             key: 'actions',
             header: '관리',
             render: (row) => {
-              const act = (next: Action) => () => {
-                setSchedule(row);
-                setAction(next);
-              };
-              const busy = pending !== null;
+              const changeable = row.status === 'UPCOMING' && !row.started;
               return (
                 <span className="flex gap-1.5">
                   {/* 006 FR-006, FR-007: 첫 회차가 시작됐거나 취소된 일정은 고치거나 취소할 수 없음 */}
-                  {row.status === 'UPCOMING' && !row.started && (
+                  {changeable && (
                     <>
                       <ButtonLink href={`${schedulesPath(program.id)}/${row.id}`}>수정</ButtonLink>
-                      <Button disabled={busy} onClick={act('capacity')}>
+                      <Button disabled={busy} onClick={act(row, 'capacity')}>
                         정원 변경
                       </Button>
-                      <Button disabled={busy} onClick={act('cancel')}>
-                        일정 취소
-                      </Button>
                     </>
+                  )}
+                  {row.announceable && (
+                    <Button disabled={busy} onClick={act(row, 'announce')}>
+                      손님 안내
+                    </Button>
+                  )}
+                  {changeable && (
+                    <Button disabled={busy} onClick={act(row, 'cancel')}>
+                      일정 취소
+                    </Button>
                   )}
                   <ButtonLink href={`${schedulesPath(program.id)}/new?copyFrom=${row.id}`} disabled={suspended}>
                     복사
                   </ButtonLink>
                   {/* 006 FR-007: 예약을 받은 적이 있으면 삭제할 수 없음 */}
                   {row.deletable && (
-                    <Button disabled={busy} onClick={act('delete')}>
+                    <Button disabled={busy} onClick={act(row, 'delete')}>
                       삭제
                     </Button>
                   )}
@@ -218,6 +250,15 @@ function ScheduleList({ program }: { program: ProgramDetail }) {
                 toMessage: capacityMessage,
               })
             }
+            onClose={close}
+          />
+          <AnnouncementDialog
+            key={`announce-${schedule.id}`}
+            open={action === 'announce'}
+            api={api}
+            scheduleId={schedule.id}
+            scheduleName={firstStart(schedule)}
+            announceable={schedule.announceable}
             onClose={close}
           />
           <ReasonDialog

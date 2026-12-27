@@ -34,6 +34,8 @@ public record MyBookingDetail(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = {"string", "null"}) String detailAddress,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = {"object", "null"},
                 description = "확정됨에만 있음") BookedHost host,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "호스트가 일정에 보낸 안내. 최신순")
+        List<Announcement> announcements,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "지금 할 수 있는 동작")
         List<Action> availableActions) {
 
@@ -57,8 +59,15 @@ public record MyBookingDetail(
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "숫자만") String phone) {
     }
 
+    @Schema(name = "BookingAnnouncement")
+    public record Announcement(
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long id,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String content,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant sentAt) {
+    }
+
     static MyBookingDetail of(Booking booking, Program program, ProgramSchedule schedule, String coverImageUrl,
-            BookingReasonView reason, BookedHost host, Instant now) {
+            BookingReasonView reason, BookedHost host, List<Announcement> announcements, Instant now) {
         BookingDeadlines deadlines = BookingDeadlines.of(schedule);
         ProgramPlace place = program.getPlace();
         return new MyBookingDetail(booking.getId(), booking.getBookingNumber(), booking.getStatus(),
@@ -69,7 +78,8 @@ public record MyBookingDetail(
                 new BookedProgram(program.getId(), program.getContent().getTitle(), coverImageUrl,
                         program.isDeleted(), program.getContent().getMaterials()),
                 schedule.getStartAts(), place == null ? null : place.getRoadAddress(),
-                program.getContent().getDetailAddress(), host, actionsOf(booking, deadlines, now));
+                program.getContent().getDetailAddress(), host, announcements,
+                actionsOf(booking, deadlines, now));
     }
 
     private static List<Action> actionsOf(Booking booking, BookingDeadlines deadlines, Instant now) {

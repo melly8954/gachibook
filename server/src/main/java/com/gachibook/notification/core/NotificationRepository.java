@@ -59,8 +59,8 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     /**
      * 회원의 개인정보를 지울 때 바꿀 알림을 번호 순서로 한꺼번에 잠금
      *
-     * <p>그 회원의 알림과, 그 회원이 하거나 받은 예약에 관한 다른 회원의 알림이다. 나눠 잠그면 손님과 호스트를 동시에 지울 때 서로
-     * 기다린다.
+     * <p>그 회원의 알림, 그 회원이 하거나 받은 예약에 관한 다른 회원의 알림, 그 회원이 예약한 적이 있는 일정의 안내로 만든 알림이다.
+     * 나눠 잠그면 손님과 호스트를 동시에 지울 때 서로 기다린다.
      */
     @Query(value = """
             select id from notification
@@ -71,7 +71,11 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
                      join booking b on b.id = n.booking_id
                      join program_schedule s on s.id = b.schedule_id
                      join program p on p.id = s.program_id
-                    where b.member_id = :memberId or p.host_member_id = :memberId)
+                    where b.member_id = :memberId or p.host_member_id = :memberId
+                   union
+                   select n.id from notification n
+                     join schedule_announcement a on a.id = n.announcement_id
+                    where a.schedule_id in (select schedule_id from booking where member_id = :memberId))
              order by id for update""", nativeQuery = true)
     List<Long> lockRelatedTo(long memberId);
 
@@ -89,6 +93,16 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
              where n.booking_id = b.id and n.detail is not null
                and (b.member_id = :memberId or p.host_member_id = :memberId)""", nativeQuery = true)
     void eraseDetailsRelatedTo(long memberId);
+
+    /** 그 회원이 예약한 적이 있는 일정의 안내로 만든 알림의 글을 비우기. 호스트가 보낸 안내는 예약으로 찾아 이미 비웠다 */
+    @Modifying
+    @Query(value = """
+            update notification n set detail = null
+              from schedule_announcement a
+             where n.announcement_id = a.id and n.detail is not null
+               and a.schedule_id in (select schedule_id from booking where member_id = :memberId)""",
+            nativeQuery = true)
+    void eraseAnnouncementsSeenBy(long memberId);
 
     /** 보관 기간이 지난 알림을 {@code size}건까지 지우고 지운 수를 돌려줌. 다른 요청이 잠근 알림은 건너뛴다 */
     @Modifying

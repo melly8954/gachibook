@@ -30,6 +30,7 @@ const BOOKING: Booking = {
   roadAddress: '서울특별시 마포구 와우산로 94',
   detailAddress: '2층',
   host: null,
+  announcements: [],
   availableActions: ['CANCEL', 'REDUCE_PEOPLE'],
 };
 const CONFIRMED: Partial<Booking> = {
@@ -67,6 +68,25 @@ it('신청됨은 자동 거절 기한과 할 수 있는 동작을 보인다', as
     expect(screen.getByText(text)).toBeTruthy();
   }
   expect(screen.getByRole('link', { name: BOOKING.program.title }).getAttribute('href')).toBe('/programs/12');
+});
+
+it('호스트가 보낸 안내를 보낸 시각과 함께 보인다', async () => {
+  await open({
+    announcements: [
+      { id: 6, content: '10분 일찍 와 주세요.', sentAt: '2099-01-08T18:00:00+09:00' },
+      { id: 5, content: '주차가 어려워요.', sentAt: '2099-01-06T10:20:00+09:00' },
+    ],
+  });
+  const section = screen.getByRole('heading', { name: '호스트 안내' }).closest('section')!;
+  expect(within(section).getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
+    expect.stringMatching(/1월 8일 .*오후 6:0010분 일찍 와 주세요\.$/),
+    expect.stringMatching(/1월 6일 .*오전 10:20주차가 어려워요\.$/),
+  ]);
+});
+
+it('보낸 안내가 없으면 안내 자리를 두지 않는다', async () => {
+  await open();
+  expect(screen.queryByRole('heading', { name: '호스트 안내' })).toBeNull();
 });
 
 it('자동 거절 기한이 지난 신청됨은 버튼 대신 곧 거절된다고 알린다', async () => {
