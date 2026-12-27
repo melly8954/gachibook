@@ -435,6 +435,15 @@
             },
             "type" : "array"
           },
+          "notifiedAt" : {
+            "description" : "알림 보낸 시각. 보내지 않았으면 null",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "notifyDue" : {
+            "description" : "보낼 알림이 남았는지 여부. 숨긴 공지면 다시 보인 뒤에 보낸다",
+            "type" : "boolean"
+          },
           "operational" : {
             "description" : "운영 안내",
             "type" : "boolean"
@@ -460,7 +469,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "audience", "body", "id", "images", "operational", "pinned", "publishAt", "status", "title", "version" ],
+        "required" : [ "audience", "body", "id", "images", "notifiedAt", "notifyDue", "operational", "pinned", "publishAt", "status", "title", "version" ],
         "type" : "object"
       },
       "AdminNoticeSummary" : {
@@ -473,6 +482,15 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "notifiedAt" : {
+            "description" : "알림 보낸 시각. 보내지 않았으면 null",
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "notifyDue" : {
+            "description" : "보낼 알림이 남았는지 여부. 숨긴 공지면 다시 보인 뒤에 보낸다",
+            "type" : "boolean"
+          },
           "operational" : {
             "description" : "운영 안내",
             "type" : "boolean"
@@ -498,7 +516,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "audience", "id", "operational", "pinned", "publishAt", "status", "title", "version" ],
+        "required" : [ "audience", "id", "notifiedAt", "notifyDue", "operational", "pinned", "publishAt", "status", "title", "version" ],
         "type" : "object"
       },
       "AdminPriceRange" : {
@@ -1413,6 +1431,22 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/NextBannerOrder"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultNoticeRecipientCount" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/NoticeRecipientCount"
           },
           "error" : {
             "type" : "null"
@@ -3848,6 +3882,16 @@
         "required" : [ "audience", "body", "operational", "pinned", "title" ],
         "type" : "object"
       },
+      "NoticeRecipientCount" : {
+        "properties" : {
+          "count" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "count" ],
+        "type" : "object"
+      },
       "NoticeVisibilityForm" : {
         "properties" : {
           "version" : {
@@ -3873,7 +3917,7 @@
             "type" : "integer"
           },
           "kind" : {
-            "enum" : [ "BOOKING_CONFIRMED", "BOOKING_REJECTED", "BOOKING_EXPIRED", "BOOKING_CANCELLED_BY_HOST", "SCHEDULE_CANCELLED", "SESSION_REMINDER", "NO_SHOW_MARKED", "NO_SHOW_WITHDRAWN", "HOST_APPLICATION_APPROVED", "HOST_APPLICATION_REJECTED", "BOOKING_REQUESTED", "BOOKING_AUTO_CONFIRMED", "BOOKING_CANCELLED_BY_GUEST", "BOOKING_PEOPLE_REDUCED", "BOOKING_DUE_SOON", "NAME_CHANGE_APPROVED", "NAME_CHANGE_REJECTED", "HOST_SUSPENDED", "HOST_RELEASED" ],
+            "enum" : [ "BOOKING_CONFIRMED", "BOOKING_REJECTED", "BOOKING_EXPIRED", "BOOKING_CANCELLED_BY_HOST", "SCHEDULE_CANCELLED", "SESSION_REMINDER", "NO_SHOW_MARKED", "NO_SHOW_WITHDRAWN", "HOST_APPLICATION_APPROVED", "HOST_APPLICATION_REJECTED", "NOTICE", "BOOKING_REQUESTED", "BOOKING_AUTO_CONFIRMED", "BOOKING_CANCELLED_BY_GUEST", "BOOKING_PEOPLE_REDUCED", "BOOKING_DUE_SOON", "NAME_CHANGE_APPROVED", "NAME_CHANGE_REJECTED", "HOST_SUSPENDED", "HOST_RELEASED", "HOST_NOTICE" ],
             "type" : "string"
           },
           "message" : {
@@ -8035,6 +8079,43 @@
           }
         },
         "tags" : [ "admin-notice-controller" ]
+      }
+    },
+    "/api/admin/notices/recipient-count" : {
+      "get" : {
+        "operationId" : "getNoticeRecipientCount",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "audience",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "ALL", "HOST" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultNoticeRecipientCount"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "admin-notice-recipient-controller" ]
       }
     },
     "/api/admin/notices/{id}" : {

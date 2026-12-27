@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface NoticeRepository extends JpaRepository<Notice, Long> {
@@ -18,6 +19,18 @@ public interface NoticeRepository extends JpaRepository<Notice, Long> {
     @Lock(LockModeType.PESSIMISTIC_READ)
     @Query("select n from Notice n where n.id = :id and n.audience = ALL")
     Optional<Notice> findForAllForShare(long id);
+
+    /** 알림을 보낼 공지의 번호 (010 research R9) */
+    @Query("""
+            select n.id from Notice n
+             where n.notifyDue and n.status = PUBLISHED and n.publishAt <= :now
+             order by n.publishAt, n.id""")
+    List<Long> findAlertDueIds(Instant now);
+
+    /** 알림을 보낸 것으로 적기. 운영자가 화면에서 본 버전이 어긋나지 않게 두 열만 바꾼다 (010 research R9) */
+    @Modifying
+    @Query("update Notice n set n.notifyDue = false, n.notifiedAt = :now where n.id = :id")
+    void markNotified(long id, Instant now);
 
     @Query("select count(n) > 0 from Notice n join n.imageIds used where used = :imageId")
     boolean existsByImageId(long imageId);

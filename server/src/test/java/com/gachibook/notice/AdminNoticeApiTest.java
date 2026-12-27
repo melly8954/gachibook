@@ -25,7 +25,7 @@ class AdminNoticeApiTest extends NoticeTestBase {
         JsonNode created = created(with(with(form(draft()), "pinned", true), "operational", true));
 
         assertThat(created.propertyNames()).containsExactlyInAnyOrder("id", "title", "body", "images", "audience",
-                "pinned", "operational", "status", "publishAt", "version");
+                "pinned", "operational", "status", "publishAt", "notifyDue", "notifiedAt", "version");
         assertThat(created.get("title").asString()).isEqualTo("설 연휴 고객센터 운영 안내");
         assertThat(created.get("body").asString()).isEqualTo("연휴에는 쉽니다.");
         assertThat(created.get("audience").asString()).isEqualTo("ALL");
@@ -212,7 +212,7 @@ class AdminNoticeApiTest extends NoticeTestBase {
 
         assertThat(titles(page)).containsExactly("작성 중 2", "작성 중 1", "내일", "어제 숨김", "지난주");
         assertThat(page.get("items").get(0).propertyNames()).containsExactlyInAnyOrder("id", "title", "audience",
-                "pinned", "operational", "status", "publishAt", "version");
+                "pinned", "operational", "status", "publishAt", "notifyDue", "notifiedAt", "version");
         assertThat(page.get("items").valueStream().map(item -> item.get("status").asString()).toList())
                 .containsExactly("DRAFT", "DRAFT", "SCHEDULED", "HIDDEN", "PUBLISHED");
         assertThat(titles(list("?sort=publishAt,asc")))

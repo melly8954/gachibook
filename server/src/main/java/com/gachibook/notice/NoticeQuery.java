@@ -119,7 +119,8 @@ public class NoticeQuery {
             where.and(notice.operational.eq(condition.operational()));
         }
         List<AdminNoticeSummary> items = queries.select(notice.id, notice.title, notice.audience, notice.pinned,
-                        notice.operational, notice.status, notice.publishAt, notice.version)
+                        notice.operational, notice.status, notice.publishAt, notice.notifyDue, notice.notifiedAt,
+                        notice.version)
                 .from(notice).where(where)
                 .orderBy((ascending ? notice.publishAt.asc() : notice.publishAt.desc()).nullsFirst(),
                         notice.id.desc())
@@ -127,7 +128,8 @@ public class NoticeQuery {
                 .map(row -> new AdminNoticeSummary(row.get(notice.id), row.get(notice.title),
                         row.get(notice.audience), row.get(notice.pinned), row.get(notice.operational),
                         NoticeDisplayStatus.of(row.get(notice.status), row.get(notice.publishAt), now),
-                        row.get(notice.publishAt), row.get(notice.version)))
+                        row.get(notice.publishAt), row.get(notice.notifyDue),
+                        row.get(notice.notifiedAt), row.get(notice.version)))
                 .toList();
         return PageResponse.from(new PageImpl<>(items, pageable, count(where)));
     }

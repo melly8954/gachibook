@@ -27,6 +27,8 @@ const notice = (changes: Partial<Notice> = {}): Notice => ({
   operational: false,
   status: 'DRAFT',
   publishAt: null,
+  notifyDue: false,
+  notifiedAt: null,
   version: 2,
   ...changes,
 });
@@ -35,6 +37,7 @@ const PUBLISHED = notice({ status: 'PUBLISHED', publishAt: '2026-12-18T00:00:00Z
 const HIDDEN = notice({ status: 'HIDDEN', publishAt: '2026-12-18T00:00:00Z' });
 
 let current: Notice;
+let counts: Record<string, Reply>;
 let onChange: (method: string, path: string) => Reply;
 let sent: { method: string; path: string; body: Record<string, unknown> }[];
 
@@ -42,6 +45,7 @@ beforeEach(() => {
   stubDialog();
   replace.mockClear();
   current = notice();
+  counts = { ALL: { data: { count: 1240 } }, HOST: { data: { count: 35 } } };
   onChange = () => ({ data: current });
   sent = [];
   vi.stubGlobal('fetch', async (path: string, init: RequestInit = {}) => {
@@ -52,6 +56,8 @@ beforeEach(() => {
     } else if (method !== 'GET') {
       sent.push({ method, path, body: init.body ? JSON.parse(String(init.body)) : undefined });
       reply = onChange(method, path);
+    } else if (path.startsWith('/api/admin/notices/recipient-count?audience=')) {
+      reply = counts[path.split('=')[1]];
     } else {
       reply = { data: path.startsWith('/api/admin/notices?') ? { items: [] } : current };
     }
@@ -243,4 +249,64 @@ it('삭제하려는 사이 게시됐으면 창을 닫고 알린다', async () =>
   current = { ...PUBLISHED, version: 3 };
   click('최신 내용 불러오기');
   expect(await screen.findByRole('button', { name: '숨김' })).toBeTruthy();
+});
+
+const markOperational = () => fireEvent.click(screen.getByRole('checkbox', { name: '운영 안내' }));
+
+it('운영 안내를 켜면 알림이 갈 대상과 인원을 저장하기 전에 보인다', async () => {
+  await open();
+  expect(screen.queryByText(/알림이 갑니다/)).toBeNull();
+  markOperational();
+  choose('지금 게시');
+  expect(await screen.findByText('게시하면 회원 1,240명에게 알림이 갑니다.')).toBeTruthy();
+  choose('호스트 대상');
+  expect(await screen.findByText('게시하면 호스트 35명에게 알림이 갑니다.')).toBeTruthy();
+  markOperational();
+  expect(screen.queryByText(/알림이 갑니다/)).toBeNull();
+  expect(sent).toEqual([]);
+});
+
+it.each([
+  ['게시 예약', SCHEDULED],
+  ['작성 중', notice()],
+])('%s이면 보낼 때의 인원과 다를 수 있다고 알린다', async (_, opened) => {
+  await open({ ...opened, operational: true });
+  expect(
+    await screen.findByText(/회원 1,240명에게 알림이 갑니다\. 인원은 보낼 때 달라질 수 있습니다\.$/),
+  ).toBeTruthy();
+});
+
+it('인원을 불러오지 못해도 알림이 간다고 알리고 저장할 수 있다', async () => {
+  counts.ALL = { status: 403, error: { code: 'FORBIDDEN' } };
+  await open({ ...SCHEDULED, operational: true });
+  expect(await screen.findByText(/회원에게 알림이 갑니다\. 인원은 불러오지 못했습니다\.$/)).toBeTruthy();
+  click('저장');
+  await waitFor(() => expect(sent).toHaveLength(1));
+});
+
+it('이미 게시한 공지는 운영 안내를 새로 켜도 알림이 가지 않는다고 알린다', async () => {
+  await open(PUBLISHED);
+  markOperational();
+  expect(screen.getByText('이미 게시한 공지라 운영 안내를 켜도 알림이 가지 않습니다.')).toBeTruthy();
+  expect(screen.queryByText(/알림이 갑니다/)).toBeNull();
+});
+
+it('알림을 보낸 공지는 보낸 시각을 보인다', async () => {
+  await open({ ...PUBLISHED, operational: true, notifiedAt: '2026-12-18T00:01:00Z' });
+  expect(screen.getByText('2026-12-18 09:01에 알림을 보냈습니다. 다시 보내지 않습니다.')).toBeTruthy();
+});
+
+it('숨긴 공지에 보낼 알림이 남았으면 다시 보이기 전에 알린다', async () => {
+  onChange = () => ({ data: { ...PUBLISHED, operational: true, notifyDue: true, version: 3 } });
+  await open({ ...HIDDEN, operational: true, notifyDue: true });
+  const warning = '다시 보이게 하면 대상 회원에게 알림이 갑니다.';
+  const show = screen.getByRole('button', { name: '다시 보이기' });
+  expect(document.getElementById(show.getAttribute('aria-describedby') ?? '')?.textContent).toBe(warning);
+  fireEvent.click(show);
+  await waitFor(() => expect(screen.queryByText(warning)).toBeNull());
+});
+
+it('숨긴 공지에 보낼 알림이 없으면 알리지 않는다', async () => {
+  await open({ ...HIDDEN, operational: true, notifiedAt: '2026-12-18T00:01:00Z' });
+  expect(screen.queryByText(/알림이 갑니다/)).toBeNull();
 });

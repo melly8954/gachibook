@@ -32,10 +32,12 @@ public class FakePushSender implements AppPushSender, WebPushSender {
     private final AtomicInteger tickets = new AtomicInteger();
     // 서버의 발송 스레드가 읽는 값
     private volatile boolean broken;
+    private volatile Runnable onSend = () -> { };
 
     @Override
     public List<PushResult> send(List<AppPush> pushes) {
         assertThat(pushes).hasSizeLessThanOrEqualTo(MAX_MESSAGES);
+        onSend.run();
         return pushes.stream()
                 .map(push -> answer(push.token(), push.content(), "ticket-" + tickets.incrementAndGet())).toList();
     }
@@ -84,6 +86,11 @@ public class FakePushSender implements AppPushSender, WebPushSender {
         return asked;
     }
 
+    /** 앱 푸시 요청 하나를 보낼 때마다 할 일 */
+    public void onSend(Runnable action) {
+        onSend = action;
+    }
+
     /** 보내는 코드가 예외를 던지는 상황 */
     public void breakDown() {
         broken = true;
@@ -109,5 +116,6 @@ public class FakePushSender implements AppPushSender, WebPushSender {
         receipts.clear();
         askedTickets.clear();
         broken = false;
+        onSend = () -> { };
     }
 }
