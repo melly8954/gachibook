@@ -5,6 +5,7 @@ import { Share } from 'react-native';
 
 import ProgramsScreen from '@/app/(tabs)/programs';
 import ProgramScreen from '@/app/programs/[programId]';
+import BookScreen from '@/app/programs/[programId]/book';
 import { ToastProvider } from '@/components/feedback/Toast';
 import { ApiProvider } from '@/lib/api/ApiProvider';
 
@@ -88,6 +89,8 @@ const open = (initialUrl: string) =>
       index: () => null,
       programs: ProgramsScreen,
       'programs/[programId]': ProgramScreen,
+      'programs/[programId]/book': BookScreen,
+      login: () => null,
     },
     { initialUrl },
   );
@@ -142,6 +145,21 @@ describe('C-03 상세', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: '공유' }));
     expect(share).toHaveBeenCalledWith({ title: '도자기 정규반', message: 'http://localhost:3000/programs/12' });
+  });
+
+  it('008: 일정을 골라야 예약할 수 있고, 로그인 전이면 고른 일정을 지닌 채 로그인 화면으로 간다', async () => {
+    const app = await open('/programs/12');
+    const [openSchedule] = await screen.findAllByRole('radio');
+    expect(screen.getByRole('button', { name: '예약하기' })).toBeDisabled();
+    await fireEvent.press(openSchedule!);
+    await fireEvent.press(screen.getByRole('button', { name: '예약하기' }));
+    await waitFor(() => expect(app.getPathname()).toBe('/login'));
+    expect(app.getSearchParams()).toEqual({ next: '/programs/12/book?scheduleId=1' });
+    // 로그인한 뒤에도 뒤로 가면 보던 프로그램이 나옴
+    await act(() => router.dismissTo('/programs/12/book?scheduleId=1' as '/'));
+    expect(app.getPathname()).toBe('/programs/12/book');
+    await act(() => router.back());
+    expect(app.getPathname()).toBe('/programs/12');
   });
 
   it('일정이 없으면 없다고 안내한다', async () => {

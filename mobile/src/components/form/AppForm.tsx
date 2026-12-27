@@ -1,6 +1,5 @@
-import { errorKind, POLITE_COPY, type ApiClientError } from '@gachibook/shared';
+import { errorKind, type ApiClientError } from '@gachibook/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { usePreventRemove } from 'expo-router';
 import CircleAlert from 'lucide-react-native/icons/circle-alert';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -16,12 +15,14 @@ import {
 import { Keyboard, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import type { ZodType } from 'zod';
 
-import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { ConflictNotice, isConflict } from '@/components/feedback/ConflictNotice';
+import { BottomBar } from '@/components/layout/BottomBar';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { useActionError } from '@/lib/api/useActionError';
 import { useColors } from '@/lib/theme/useColors';
+
+import { useLeaveWarning } from './LeaveWarning';
 
 /** 저장하지 못했지만 화면이 직접 안내했다는 표시. `onSubmit`이 돌려주면 양식은 저장 전 상태로 남는다 */
 export const NOT_SAVED = Symbol('NOT_SAVED');
@@ -76,8 +77,6 @@ export function AppForm<T extends FieldValues>({
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [conflict, setConflict] = useState<ApiClientError | null>(null);
   const [reloading, setReloading] = useState(false);
-  const [leave, setLeave] = useState<(() => void) | null>(null);
-  const [leaving, setLeaving] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
   const colors = useColors();
   const showActionError = useActionError();
@@ -93,8 +92,7 @@ export function AppForm<T extends FieldValues>({
     return () => onDirtyChange?.(false);
   }, [isDirty, onDirtyChange]);
 
-  // 001 FR-012: 뒤로 가기(버튼, 손짓)와 코드의 화면 이동을 막고 나갈지 물음
-  const allowLeave = usePreventRemove(warnOnLeave && isDirty && !leaving, ({ repeat }) => setLeave(() => repeat));
+  const { allowLeave, leaveDialog } = useLeaveWarning(warnOnLeave && isDirty);
 
   const scrollToTop = () => scroll.current?.scrollTo({ y: 0 });
 
@@ -205,23 +203,11 @@ export function AppForm<T extends FieldValues>({
             >
               {content}
             </ScrollView>
-            <View className="gap-2 border-t border-divider bg-background px-4 pb-4 pt-3">{footer}</View>
+            <BottomBar>{footer}</BottomBar>
           </>
         )}
       </SubmitContext>
-      <ConfirmDialog
-        open={leave !== null}
-        title={POLITE_COPY.leaveTitle}
-        body={POLITE_COPY.leaveBody}
-        confirmLabel="나가기"
-        closeLabel="머무르기"
-        onConfirm={() => {
-          setLeave(null);
-          setLeaving(true);
-          leave?.();
-        }}
-        onClose={() => setLeave(null)}
-      />
+      {leaveDialog}
     </FormProvider>
   );
 }

@@ -6,6 +6,7 @@ import UserRound from 'lucide-react-native/icons/user-round';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLoginRedirect } from '@/lib/api/ApiProvider';
+import { BOOKINGS_PATH } from '@/lib/booking/bookings';
 import { readTokens } from '@/lib/member/tokenStore';
 import { useColors } from '@/lib/theme/useColors';
 
@@ -13,8 +14,7 @@ import { useColors } from '@/lib/theme/useColors';
 const TABS = [
   { name: 'index', title: '홈', icon: House },
   { name: 'programs', title: '검색', icon: Search },
-  // TODO: 경로 확정 (specs/008-booking)
-  { name: 'bookings', title: '내 예약', icon: CalendarDays, memberPath: '/bookings' },
+  { name: 'bookings', title: '내 예약', icon: CalendarDays, memberPath: BOOKINGS_PATH },
   { name: 'me', title: '내 정보', icon: UserRound, memberPath: '/me' },
 ];
 
