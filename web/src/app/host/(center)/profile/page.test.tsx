@@ -11,6 +11,8 @@ vi.mock('next/navigation', () => ({
 }));
 // 따로 서버를 부르며 ResignSection.test.tsx가 확인함
 vi.mock('./ResignSection', () => ({ ResignSection: () => null }));
+// 따로 서버를 부르며 PushSetting.test.tsx가 확인함
+vi.mock('@/components/notification/PushSetting', () => ({ PushSetting: () => null }));
 
 const PROFILE = {
   activityName: '흙과손',

@@ -4,6 +4,7 @@ import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-quer
 
 import { LOGIN_QUERY_KEY } from '@/lib/api/ApiProvider';
 import { apiFetch } from '@/lib/api/client';
+import { forgetBrowserPush } from '@/lib/notification/browserPush';
 
 export type MyInfo = components['schemas']['MyInfo'];
 
@@ -25,6 +26,8 @@ export const useMember = () => useQuery({ queryKey: LOGIN_QUERY_KEY, queryFn: re
 
 /** 앞서 로그인했던 사람의 데이터를 모두 비운다 (004 screens 3장) */
 export async function forgetMember(queryClient: QueryClient): Promise<void> {
+  // 로그인이 끝나 서버도 더 보내지 않으므로 구독이 없어지기를 기다리지 않음 (009 research R5)
+  void forgetBrowserPush();
   // 이미 보낸 요청의 답이 비운 자리에 다시 들어오지 않게 함
   await queryClient.cancelQueries();
   queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== LOGIN_QUERY_KEY[0] });

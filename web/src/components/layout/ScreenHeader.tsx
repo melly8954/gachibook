@@ -4,6 +4,7 @@ import { ChevronLeft, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 
+import { NotificationBell } from '@/components/notification/NotificationBell';
 import { AREAS } from '@/lib/area/area';
 
 import { isTabPath, SETTINGS_PATH } from './customerTabs';
@@ -19,19 +20,20 @@ type ScreenHeaderProps = {
 /**
  * 손님 화면의 제목 (ui-design 6장)
  *
- * 휴대폰 폭에서는 위쪽 바, 넓은 화면에서는 본문 위의 큰 제목이다. 휴대폰 폭의 탭 화면에는 설정, 그 밖에는 뒤로 가기를 보인다.
+ * 휴대폰 폭에서는 위쪽 바, 넓은 화면에서는 본문 위의 큰 제목이다. 휴대폰 폭의 탭 화면에는 알림함과 설정, 그 밖에는 뒤로 가기를 보인다.
  */
 export function ScreenHeader({ title, bare = false, action }: ScreenHeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const isTab = isTabPath(pathname);
+  const sideWidth = isTab ? 'w-24' : 'w-12';
   const goBack = () => (window.history.length > 1 ? router.back() : router.push(AREAS.customer.home));
   return (
     <div
       className={`sticky top-0 z-10 -mx-4 mb-4 flex h-14 items-center bg-background px-1 md:static md:mx-0 md:mb-6 md:h-auto md:px-0 ${bare ? '' : 'max-md:border-b max-md:border-divider'} ${title ? '' : 'md:hidden'}`}
     >
       {/* 한쪽에만 아이콘이 있어도 제목이 화면 가운데에 오게 양쪽 폭을 같게 둠 */}
-      <div className="size-12 shrink-0 md:hidden">
+      <div className={`h-12 shrink-0 md:hidden ${sideWidth}`}>
         {!isTab && (
           <button
             type="button"
@@ -50,11 +52,14 @@ export function ScreenHeader({ title, bare = false, action }: ScreenHeaderProps)
           {title}
         </h1>
       )}
-      <div className="ml-auto size-12 shrink-0 md:hidden">
+      <div className={`ml-auto flex h-12 shrink-0 md:hidden ${sideWidth}`}>
         {isTab ? (
-          <Link href={SETTINGS_PATH} aria-label="설정" className="flex size-12 items-center justify-center">
-            <Settings aria-hidden className="size-6" />
-          </Link>
+          <>
+            <NotificationBell />
+            <Link href={SETTINGS_PATH} aria-label="설정" className="flex size-12 items-center justify-center">
+              <Settings aria-hidden className="size-6" />
+            </Link>
+          </>
         ) : (
           action
         )}

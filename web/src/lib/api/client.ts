@@ -72,13 +72,16 @@ async function call<T>(path: string, init: ApiRequest, read: ReadResponse<T>): P
 }
 
 /** 접근 토큰 갱신. 여러 요청이 겹쳐도 한 번만 보낸다 (002 research R3, 004 screens 3장) */
-function refreshToken(login: Login): Promise<void> {
-  // 웹은 갱신 토큰을 쿠키로 보내므로 본문이 비어 있음
-  login.refreshing ??= request(`${login.authApi}refresh`, { method: 'POST' }, parseResponse)
+function refreshToken(login: Login, json?: { background: true }): Promise<void> {
+  // 웹은 갱신 토큰을 쿠키로 보내므로 본문에 넣지 않음
+  login.refreshing ??= request(`${login.authApi}refresh`, { method: 'POST', json }, parseResponse)
     .then(() => void login.refreshCount++)
     .finally(() => (login.refreshing = null));
   return login.refreshing;
 }
+
+/** 실시간 연결이 쓰는 회원의 접근 토큰 갱신. 로그인을 연장하지 않는다 (009 research R9) */
+export const refreshInBackground = (): Promise<void> => refreshToken(LOGINS[1], { background: true });
 
 async function request<T>(
   path: string,

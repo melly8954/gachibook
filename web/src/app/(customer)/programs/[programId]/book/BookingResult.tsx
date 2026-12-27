@@ -9,6 +9,8 @@ import { BookingBadge } from '@/components/booking/BookingBadge';
 import { ButtonLink } from '@/components/ui/Button';
 import { bookingPath } from '@/lib/booking/bookings';
 
+import { PushInvitation } from './PushInvitation';
+
 /** 신청 결과. 신청됨이면 자동 거절 기한을 함께 알린다 (008 C-04) */
 export function BookingResult({ booking }: { booking: components['schemas']['MyBookingDetail'] }) {
   const { bookingNumber, id, people, program, rejectDueAt, sessionStartAts, status } = booking;
@@ -39,6 +41,7 @@ export function BookingResult({ booking }: { booking: components['schemas']['MyB
         <p className="text-subtitle break-words">{program.title}</p>
         <p className="text-text-muted">{`${formatSessions(sessionStartAts)} · ${people}명`}</p>
       </div>
+      {status === 'REQUESTED' && <PushInvitation />}
       <div className="flex flex-col gap-2 md:flex-row-reverse md:justify-center">
         <ButtonLink href={bookingPath(id)} variant="primary">
           예약 보기

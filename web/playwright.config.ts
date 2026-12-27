@@ -18,6 +18,7 @@ const APPROVED_HOST = [
   'home-content.spec.ts',
   'host-onboarding.spec.ts',
   'host-program.spec.ts',
+  'notification.spec.ts',
   ...GUEST_PROGRAM,
 ];
 
