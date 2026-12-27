@@ -7,14 +7,14 @@
 
 | spec | 서비스 | 메서드 | 고치는 것 |
 |---|---|---|---|
-| 002 | `OperatorAccountService` | `create`, `update`, `resetPassword`, `resetOtp`, `deactivate`, `activate` | `create`에 요청한 운영자를 더한다. `resetPassword`는 flush를 더한다 |
-| 003 | `CategoryService` | `create`, `update`, `reorder`, `delete` | 운영자를 더한다. `delete`는 flush를 더한다 |
+| 002 | `OperatorAccountService` | `create`, `update`, `resetPassword`, `resetOtp`, `deactivate`, `activate` | `create`에 요청한 운영자를 더한다 |
+| 003 | `CategoryService` | `create`, `update`, `reorder`, `delete` | 운영자를 더한다 |
 | 003 | `PriceRangeService` | `create`, `update`, `reorder`, `delete` | 운영자를 더한다 |
-| 003 | `TermsService` | `create`, `update`, `delete` | 운영자를 더한다. `create`는 안에서 연 트랜잭션(`insert`)에서 남긴다. `delete`는 flush를 더한다 |
+| 003 | `TermsService` | `create`, `update`, `delete` | 운영자를 더한다. `create`는 안에서 연 트랜잭션(`insert`)에서 남긴다 |
 | 005 | `HostReviewService` | `approve`, `reject` | `approve`는 첫 입점이면 중간에 끝난다. 그 길에서도 남긴다 |
 | 005 | `HostSuspensionService` | `suspend`, `release` | `ProgramHostEvents.unpublishAll`이 비공개한 프로그램의 제목을 돌려주게 한다 |
 | 010 | `BannerService` | `create`, `update`, `delete` | 운영자를 더한다 |
-| 010 | `RecommendationService` | `create`, `updatePeriod`, `reorder`, `delete` | 운영자를 더한다. `delete`는 flush를 더한다 |
+| 010 | `RecommendationService` | `create`, `updatePeriod`, `reorder`, `delete` | 운영자를 더한다 |
 | 010 | `NoticeService` | `create`, `update`, `hide`, `show`, `delete` | 운영자를 더한다 |
 | 011 | `ProgramHiding` | `hide`, `release` | |
 | 012 | 점검 표시 | 표시 | |
@@ -49,7 +49,9 @@
 - 활동명, 프로그램 제목, 예약 번호로만 찾은 관리자 콘솔 목록은 남기지 않는다. FR-002가 정한 항목은 이름, 이메일, 연락처다.
 - 여러 건 확정(`POST /api/host/bookings/confirmations`)은 건수만 돌려주므로 남기지 않는다.
 - A-23과 A-24는 직원 정보라 대상이 아니다(spec Assumptions).
-- A-07의 프로그램 목록, A-09의 예약 이력, A-11, 건수, 조건 고르기에는 원본 개인정보가 없어 남기지 않는다.
+- A-07의 프로그램 목록, A-09의 예약 이력, A-11, 건수(공지의 받는 사람 수 포함), 조건 고르기에는 원본 개인정보가 없어 남기지 않는다.
+- 카테고리, 약관, 가격 구간, 배너, 추천(고를 프로그램 찾기 포함), 공지의 조회와 내 계정 조회는 회원의 개인정보가 없어 남기지 않는다.
+- 012의 파기 기록, 점검, 조건 고르기 조회는 이름으로 찾지 않으므로 남기지 않는다.
 
 ## 3. 로그인 (FR-003, 002 operator-api 5장)
 

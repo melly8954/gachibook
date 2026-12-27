@@ -141,7 +141,8 @@ web/src/
 | 유예 중 이름의 표시, 누구의 것인지 알 수 없는 글 | 사용자와 정해 spec에 적었다 |
 | 점검 테스트가 서로 영향을 줌, "가장 오래된 기록"의 뜻 | data-model 5장, R12 |
 | 행 펼치기가 기준 문서에 없음 | ui-design 8장 "표"에 적었다 |
-| 503, OTP 단계의 이메일, 짧은 연락처, 여러 건 확정, spec 목록, 옛 주석, flush가 필요한 곳 | R2, R8, R10, integration, spec Assumptions |
+| 503, OTP 단계의 이메일, 짧은 연락처, 여러 건 확정, spec 목록, 옛 주석 | R2, R8, R10, integration, spec Assumptions |
+| flush가 필요한 곳을 적기 | 같은 트랜잭션이라 거절되면 기록도 되돌아가므로 flush를 더하지 않는다(R2). 첫 입점 승인의 중간 종료만 반영했다 |
 | 배열과 `jsonb` 열을 확인하지 못함 | 구현의 첫 작업에서 확인하고 대안을 적어 두었다(R13) |
 
 ## Complexity Tracking

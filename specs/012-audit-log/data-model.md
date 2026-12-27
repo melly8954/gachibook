@@ -117,5 +117,5 @@
 | 값 | 읽는 곳 | 탈퇴해 지워졌거나 삭제 예정 시각이 지난 회원 |
 |---|---|---|
 | 작업 기록의 `HOST` 대상 | `member.name`, `host.activity_name` | `null`. 화면은 회원 번호만 보인다 |
-| 접근 기록의 본 회원 | `member.name` | 위와 같음 |
+| 접근 기록의 본 회원 | `member.name`, 호스트이면 `host.activity_name` | 위와 같음 |
 | 접근 기록의 호스트 | `member.name`, `host.activity_name` | 위와 같음 |

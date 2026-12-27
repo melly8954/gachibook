@@ -49,4 +49,4 @@
 | `DataTable` | 행 펼치기를 더한다. 모양은 [ui-design.md](../../../docs/ui/ui-design.md) 8장 "표"를 따른다. 쓰지 않는 표는 그대로다 |
 | `ReasonDialog` | 사유 칸 아래 안내 글을 받을 수 있게 한다(integration 5장) |
 
-작업 종류, 화면, 로그인 결과의 이름은 `packages/shared`에 더한다.
+작업 종류, 화면, 접근 종류(로그인 성공과 실패 포함)의 이름은 `packages/shared`에 더한다.
