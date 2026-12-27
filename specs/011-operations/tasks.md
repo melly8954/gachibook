@@ -149,11 +149,12 @@ description: "011 운영 관리 구현 작업 목록"
 
 **구현 브랜치**: `feat/spec-011-notification`
 
-- [ ] T045 [US1] 병합된 `specs/009-notification/contracts/messages.md`와 `specs/011-operations/contracts/integration.md` 2장의 이름, 문장, 경로를 맞춘다. 다르면 011의 문서를 먼저 고친다
+- [ ] T045 [US1] `specs/009-notification/contracts/messages.md` 2장과 `specs/009-notification/data-model.md` 2장에 `PROGRAM_HIDDEN`, `PROGRAM_HIDING_RELEASED`를 더한다. 이름, 문장, 경로는 `specs/011-operations/contracts/integration.md` 2장과 같다. 구현된 009의 이름이 다르면 011의 문서를 먼저 고친다
 - [ ] T046 [US1] 알림 테스트 `{test}program/ProgramHidingNotificationTest.java`를 먼저 쓴다: 비공개는 사유와 함께, 해제는 안내와 함께 호스트 알림함에 하나씩 생긴다. 처리가 거절되거나 되돌려지면 생기지 않는다. 비공개와 정지를 동시에 해도 교착이 없다(T045, quickstart 3장)
-- [ ] T047 [US1] `{main}program/ProgramHiding.java`의 비공개와 해제에 같은 트랜잭션의 알림 저장을 붙이고 009의 알림 종류에 `PROGRAM_HIDDEN`, `PROGRAM_HIDING_RELEASED`를 더한다. 두 종류 모두 끌 수 없다(T046)
+- [ ] T047 [US1] `{main}program/ProgramHiding.java`의 비공개와 해제에 같은 트랜잭션의 알림 저장(`{main}notification/core/NotificationRecorder.java`)을 붙이고 `{main}notification/core/NotificationKind.java`에 `PROGRAM_HIDDEN`, `PROGRAM_HIDING_RELEASED`를 더한다. 두 종류 모두 끌 수 없다(T046)
 - [ ] T048 [quickstart.md](quickstart.md) 1·2장의 모든 행이 테스트나 직접 확인에 있는지 대조하고 빠진 것을 더한다. 3장의 012 행은 012로 넘긴다고 PR에 적는다
 - [ ] T049 [quickstart.md](quickstart.md) 2장대로 가린 파일과 원본을 Chrome과 Edge에서 내려받아 실제 엑셀로 연다. 비밀번호 입력, 연락처의 0, 한글 파일 이름을 보고 결과를 `specs/011-operations/research.md` R7에 적는다
+- [ ] T050 [US1] 배너와 추천 테스트 `{test}program/ProgramHidingHomeTest.java`: 비공개하면 `GET /api/home`의 배너와 추천에서 빠지고, 해제만으로는 돌아오지 않으며, 호스트가 다시 공개하면 돌아온다(quickstart 3장)
 
 **Checkpoint**: 011의 작업이 모두 끝났다. 012가 끝나기 전에는 운영에 배포하지 않는다.
 
@@ -168,13 +169,13 @@ description: "011 운영 관리 구현 작업 목록"
 | A 서버 조회와 비공개 | `feat/spec-011-server-operations` | Phase 1~3 (T001~T018) | 이 문서가 develop에 병합됨 |
 | B 서버 내려받기 | `feat/spec-011-server-export` | Phase 4 (T019~T027) | 단위 A 병합 |
 | C 웹 | `feat/spec-011-web` | Phase 5 (T028~T044) | 단위 B 병합 |
-| D 알림과 마무리 | `feat/spec-011-notification` | Phase 6 (T045~T049) | 단위 C, 009의 서버 병합 |
+| D 알림과 마무리 | `feat/spec-011-notification` | Phase 6 (T045~T050) | 단위 C, 009 단위 A, 010 단위 C 병합 |
 
 - 단위 나누기는 2026-12-27에 사용자가 확인했다.
 - 단위는 A → B → C → D 순서로 진행한다. 구현 브랜치는 이 문서가 develop에 병합된 뒤 만든다.
 - 단위 D 전에는 비공개해도 호스트에게 알림이 가지 않는다. 사유는 H-04에 보인다. 011은 단위 D까지 끝나야 끝난 것으로 본다.
 - 접근 기록과 작업 기록은 012가 붙인다. SC-002는 012에서 확인한다.
-- 009도 `docs/tech-stack.md`와 `docs/ui/ui-design.md`를 고치므로 나중에 병합하는 쪽이 충돌을 정리한다.
+- 010의 단위 B와 D도 `web/src/components/admin/AdminMenu.tsx`를 고친다. 나중에 병합하는 쪽이 맞춘다. 009의 단위 A와 011의 단위 A는 모두 `HostBookingService.java`를 고친다.
 
 ### Within Each Unit
 
@@ -182,7 +183,7 @@ description: "011 운영 관리 구현 작업 목록"
 - 단위 A: T001~T004 → T005~T011 → T012 → T013, T014 → T015, T016, T017 → T018.
 - 단위 B: T019~T022 → T023 → T024 → T025 → T026 → T027.
 - 단위 C: T028~T031 → T034 → T035 → T036 → T037 → T038 → T039 → T040 → T041 → T042. T032와 T033은 화면이 모두 있어야 통과한다.
-- 단위 D: T045 → T046 → T047 → T048 → T049.
+- 단위 D: T045 → T046 → T047 → T050 → T048 → T049.
 
 ### Parallel Opportunities
 
