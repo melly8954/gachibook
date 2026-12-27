@@ -35,9 +35,14 @@ public abstract class HttpTestBase extends IntegrationTestBase {
 
     protected HttpResponse<String> send(String method, String path, UnaryOperator<HttpRequest.Builder> customizer)
             throws Exception {
+        return send(method, path, customizer, HttpResponse.BodyHandlers.ofString());
+    }
+
+    <T> HttpResponse<T> send(String method, String path, UnaryOperator<HttpRequest.Builder> customizer,
+            HttpResponse.BodyHandler<T> reader) throws Exception {
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
                 .method(method, HttpRequest.BodyPublishers.noBody());
-        return CLIENT.send(customizer.apply(request).build(), HttpResponse.BodyHandlers.ofString());
+        return CLIENT.send(customizer.apply(request).build(), reader);
     }
 
     protected HttpResponse<String> sendJson(String method, String path, UnaryOperator<HttpRequest.Builder> login,

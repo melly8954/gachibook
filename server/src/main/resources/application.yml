@@ -60,6 +60,9 @@ gachibook:
   booking:
     # 자동 거절과 완료 작업의 주기 (008 research R7)
     auto-transition-cron: "0 */10 * * * *"
+  export:
+    # 목록을 한 번에 내려받을 수 있는 건수 (011 FR-005)
+    max-rows: 10000
   image:
     # 올리는 사진 한 장의 최대 용량 (001 FR-021). 요청 전체의 한도도 이 값으로 계산한다.
     # 아래 두 값보다 작아야 한다: server.tomcat.max-swallow-size, web/next.config의 proxyClientMaxBodySize
@@ -97,6 +100,10 @@ gachibook:
     serve-local-files: false
 
 logging:
+  level:
+    # DEBUG이면 요청 주소를 그대로 남겨 주소에 든 이름, 이메일, 연락처 검색어가 로그에 남음 (012 FR-005).
+    # 개발하면서 상위의 org.springframework.web을 켜도 이 값은 그대로다
+    org.springframework.web.servlet.DispatcherServlet: INFO
   pattern:
     # 실패 응답의 error.traceId로 로그를 찾기 위한 값 (001 api-common 2장)
     correlation: "[%X{traceId:-}] "
