@@ -27,6 +27,8 @@ export const STATUS_LABELS = {
     COMPLETED: '완료',
     NO_SHOW: '노쇼',
   },
+  // 저장된 상태가 아니라 보는 시각으로 정한 상태 (010 FR-003)
+  notice: { DRAFT: '작성 중', SCHEDULED: '게시 예약', PUBLISHED: '게시', HIDDEN: '숨김' },
   operator: { ACTIVE: '활성', INACTIVE: '비활성' },
   operatorOtp: { OTP_ENROLLED: '등록됨', OTP_NOT_ENROLLED: '미등록' },
 } as const satisfies Record<string, Record<string, string>>;
@@ -43,3 +45,6 @@ export const PROGRAM_LABELS = {
   level: { INTRO: '입문', BEGINNER: '초급', INTERMEDIATE: '중급', ADVANCED: '고급' },
   confirmMode: { AUTO: '자동 확정', APPROVAL: '호스트 승인' },
 } as const satisfies Record<string, Record<string, string>>;
+
+/** 공지의 대상 이름 (010 FR-003) */
+export const NOTICE_AUDIENCE_LABELS = { ALL: '전체', HOST: '호스트 대상' } as const satisfies Record<string, string>;

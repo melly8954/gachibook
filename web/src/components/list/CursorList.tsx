@@ -19,10 +19,19 @@ type CursorListProps<T> = {
   /** 결과 건수를 보이는 목록 위 부분 */
   header?: (totalElements: number) => React.ReactNode;
   empty: React.ReactNode;
+  /** 항목의 배치. 없으면 카드이고, 넓은 화면에서 2열이다 */
+  listClass?: string;
 };
 
 /** 끝에 닿으면 10개씩 이어 불러오는 손님 목록. 상세에서 돌아오면 보던 자리를 되살린다 (001 FR-007, FR-008) */
-export function CursorList<T>({ query, itemKey, renderItem, header, empty }: CursorListProps<T>) {
+export function CursorList<T>({
+  query,
+  itemKey,
+  renderItem,
+  header,
+  empty,
+  listClass = 'grid gap-4 md:grid-cols-2 md:gap-6',
+}: CursorListProps<T>) {
   const { data, error, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage, refetch } = query;
   const end = useRef<HTMLDivElement>(null);
   useScrollRestore(data !== undefined);
@@ -50,7 +59,7 @@ export function CursorList<T>({ query, itemKey, renderItem, header, empty }: Cur
       {items.length === 0 ? (
         !hasNextPage && empty
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2 md:gap-6">
+        <ul className={listClass}>
           {items.map((item) => (
             <li key={itemKey(item)}>{renderItem(item)}</li>
           ))}

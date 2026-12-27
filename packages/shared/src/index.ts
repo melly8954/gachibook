@@ -7,7 +7,7 @@ export { POLITE_COPY } from './copy/politeCopy';
 export { formatBusinessNumber } from './format/businessNumber';
 export { formatAdminDate, formatDate, kstDateAfter } from './format/date';
 export { QUICK_DATES, quickDateRange, type QuickDate } from './format/dateRange';
-export { formatAdminDateTime, formatDateTime } from './format/dateTime';
+export { formatAdminDateTime, formatDateTime, formatDay } from './format/dateTime';
 export { formatEdit, formatInput, type InputFormat } from './format/formatInput';
 export { formatMoney } from './format/money';
 export { formatPhone } from './format/phone';
@@ -38,8 +38,9 @@ export {
   RECENT_SEARCHES_KEY,
   removeRecentSearch,
 } from './program/recentSearches';
-export { BOOKING_REASON_LABELS, PROGRAM_LABELS, STATUS_LABELS } from './status/labels';
+export { BOOKING_REASON_LABELS, NOTICE_AUDIENCE_LABELS, PROGRAM_LABELS, STATUS_LABELS } from './status/labels';
 export { IMAGE_RULES } from './image/rules';
+export { bodyImageIds, imageMarkdown } from './richText/bodyImageIds';
 export { parseRichText } from './richText/parseRichText';
-export type { RichAlign, RichBlock, RichInline, RichText } from './richText/types';
+export type { RichAlign, RichBlock, RichImage, RichInline, RichText } from './richText/types';
 export { TERMS_KINDS, TERMS_STATUS_LABELS, type TermsType } from './terms/terms';

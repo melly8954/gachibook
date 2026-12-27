@@ -1,15 +1,22 @@
 'use client';
 
-import { parseRichText, type RichBlock, type RichInline } from '@gachibook/shared';
+import { parseRichText, type RichBlock, type RichImage, type RichInline } from '@gachibook/shared';
 import { useMemo } from 'react';
 
+import { Photo } from '@/components/display/Photo';
 import { useArea } from '@/lib/area/AreaProvider';
 
 const ALIGN = { left: 'text-left', center: 'text-center', right: 'text-right' };
 
+type RichTextProps = {
+  markdown: string;
+  /** 본문에 보일 수 있는 사진. 없으면 이미지를 보이지 않는다 (010 research R6) */
+  images?: readonly RichImage[];
+};
+
 /** 마크다운 본문. 허용 서식만 React 요소로 그린다 (003 FR-002, research R5) */
-export function RichText({ markdown }: { markdown: string }) {
-  const blocks = useMemo(() => parseRichText(markdown), [markdown]);
+export function RichText({ markdown, images }: RichTextProps) {
+  const blocks = useMemo(() => parseRichText(markdown, images), [markdown, images]);
   return (
     <div className="flex flex-col gap-3 break-keep break-words">
       <Blocks blocks={blocks} />
@@ -56,6 +63,18 @@ function Block({ block }: { block: RichBlock }) {
         <ul className="flex list-disc flex-col gap-1 pl-6">{items}</ul>
       );
     }
+    case 'image':
+      return (
+        // 불러오는 동안 아래의 글이 밀리지 않게 자리를 미리 잡음
+        <div className="w-full" style={{ maxWidth: block.width, aspectRatio: `${block.width} / ${block.height}` }}>
+          <Photo
+            src={block.url}
+            alt={block.alt}
+            lazy
+            className={`size-full ${isManage ? 'rounded-admin-control' : 'rounded-control'}`}
+          />
+        </div>
+      );
     case 'table':
       return (
         // 키보드로도 가로로 스크롤할 수 있게 초점을 받음

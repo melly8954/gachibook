@@ -20,6 +20,7 @@ const GROUPS: (MenuGroup & { key: GroupKey })[] = [
     label: 'CMS',
     items: [
       { href: '/admin/categories', label: '카테고리' },
+      { href: '/admin/notices', label: '공지' },
       { href: '/admin/terms', label: '약관' },
       { href: '/admin/price-ranges', label: '가격 구간' },
     ],

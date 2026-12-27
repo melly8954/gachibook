@@ -117,7 +117,7 @@ test('콘텐츠 담당은 CMS 화면을 쓰고, 운영 담당은 볼 수 없다'
   const admin = await (await browser.newContext({ storageState: adminLogin })).newPage();
   const content = await openAs(browser, admin, '김콘텐', '콘텐츠 담당');
   const menu = content.getByRole('navigation', { name: /메뉴/ });
-  await expect(menu.getByRole('link')).toHaveText(['대시보드', '카테고리', '약관', '가격 구간']);
+  await expect(menu.getByRole('link')).toHaveText(['대시보드', '카테고리', '공지', '약관', '가격 구간']);
 
   await menu.getByRole('link', { name: '카테고리' }).click();
   await expect(content.getByTestId('row-name')).toHaveText(['공예', '요리', '베이킹', '드로잉·미술']);
