@@ -10,7 +10,6 @@ import { useColors } from '@/lib/theme/useColors';
 /** C-17 설정 (001 FR-020, 003 FR-002). 로그인 전에도 연다 */
 export default function SettingsScreen() {
   const router = useRouter();
-  const colors = useColors();
   return (
     <Screen title="설정">
       <View className="gap-8">
@@ -21,18 +20,31 @@ export default function SettingsScreen() {
           </AppText>
         </Section>
         <Section title="안내">
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel="약관 및 개인정보"
-            onPress={() => router.push({ pathname: '/terms/[type]', params: { type: 'service' } })}
-            className="min-h-14 flex-row items-center justify-between gap-3 border-b border-divider"
-          >
-            <AppText className="flex-1">약관 및 개인정보</AppText>
-            <ChevronRight color={colors.textMuted} size={20} />
-          </Pressable>
+          <View>
+            <LinkRow label="공지사항" onPress={() => router.push('/notices')} />
+            <LinkRow
+              label="약관 및 개인정보"
+              onPress={() => router.push({ pathname: '/terms/[type]', params: { type: 'service' } })}
+            />
+          </View>
         </Section>
       </View>
     </Screen>
+  );
+}
+
+function LinkRow({ label, onPress }: { label: string; onPress: () => void }) {
+  const colors = useColors();
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={label}
+      onPress={onPress}
+      className="min-h-14 flex-row items-center justify-between gap-3 border-b border-divider"
+    >
+      <AppText className="flex-1">{label}</AppText>
+      <ChevronRight color={colors.textMuted} size={20} />
+    </Pressable>
   );
 }
 

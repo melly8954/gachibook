@@ -18,10 +18,19 @@ type CursorListProps<T> = {
   /** 결과 건수를 보이는 목록 위 부분 */
   header?: (totalElements: number) => React.ReactElement;
   empty: React.ReactElement;
+  /** 줄마다 구분선을 갖는 목록. 항목 사이를 띄우지 않는다 */
+  divided?: boolean;
 };
 
 /** 끝에 닿으면 10개씩 이어 불러오는 손님 목록. `scroll={false}`인 Screen 안에 둔다 (001 FR-007) */
-export function CursorList<T>({ query, itemKey, renderItem, header, empty }: CursorListProps<T>) {
+export function CursorList<T>({
+  query,
+  itemKey,
+  renderItem,
+  header,
+  empty,
+  divided = false,
+}: CursorListProps<T>) {
   const { data, error, hasNextPage, isFetching, isFetchingNextPage, isFetchNextPageError, fetchNextPage, refetch } =
     query;
   const colors = useColors();
@@ -55,7 +64,7 @@ export function CursorList<T>({ query, itemKey, renderItem, header, empty }: Cur
       renderItem={({ item }) => renderItem(item)}
       ListHeaderComponent={header?.(data.pages[0].totalElements ?? 0)}
       ListEmptyComponent={hasNextPage ? undefined : empty}
-      ItemSeparatorComponent={Gap}
+      ItemSeparatorComponent={divided ? undefined : Gap}
       ListFooterComponent={
         <View className="min-h-4 items-center py-4">
           {isFetchingNextPage && (

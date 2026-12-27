@@ -1,7 +1,8 @@
-import { parseRichText, type RichBlock, type RichInline } from '@gachibook/shared';
+import { parseRichText, type RichBlock, type RichImage, type RichInline } from '@gachibook/shared';
 import { useMemo, useState } from 'react';
 import { Linking, ScrollView, Text, View } from 'react-native';
 
+import { Photo } from '@/components/display/Photo';
 import { useToast } from '@/components/feedback/Toast';
 import { AppText } from '@/components/ui/AppText';
 
@@ -10,9 +11,15 @@ const MIN_COLUMN_WIDTH = 112;
 
 const ALIGN = { left: 'text-left', center: 'text-center', right: 'text-right' };
 
+type RichTextProps = {
+  markdown: string;
+  /** 본문에 보일 수 있는 사진. 없으면 이미지를 보이지 않는다 (010 research R6) */
+  images?: readonly RichImage[];
+};
+
 /** 마크다운 본문. 허용 서식만 그린다 (003 FR-002, research R5) */
-export function RichText({ markdown }: { markdown: string }) {
-  const blocks = useMemo(() => parseRichText(markdown), [markdown]);
+export function RichText({ markdown, images }: RichTextProps) {
+  const blocks = useMemo(() => parseRichText(markdown, images), [markdown, images]);
   return (
     <View className="gap-3">
       <Blocks blocks={blocks} />
@@ -53,6 +60,18 @@ function Block({ block, first }: { block: RichBlock; first: boolean }) {
               </View>
             </View>
           ))}
+        </View>
+      );
+    case 'image':
+      return (
+        <View
+          // 설명이 없으면 꾸밈 이미지라 읽지 않음
+          importantForAccessibility={block.alt ? 'auto' : 'no-hide-descendants'}
+          // 불러오는 동안 아래의 글이 밀리지 않게 자리를 미리 잡음
+          style={{ maxWidth: block.width, aspectRatio: block.width / block.height }}
+          className="w-full"
+        >
+          <Photo src={block.url} alt={block.alt} className="size-full rounded-control" />
         </View>
       );
     case 'table':

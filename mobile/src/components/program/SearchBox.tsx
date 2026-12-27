@@ -1,9 +1,9 @@
-import { addRecentSearch, KEYWORD_MAX_LENGTH, normalizeSearch, removeRecentSearch } from '@gachibook/shared';
-import Search from 'lucide-react-native/icons/search';
+import { addRecentSearch, normalizeSearch, removeRecentSearch } from '@gachibook/shared';
 import X from 'lucide-react-native/icons/x';
 import { useEffect, useRef, useState } from 'react';
-import { Keyboard, Pressable, ScrollView, TextInput, type TextInputInstance, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, type TextInputInstance, View } from 'react-native';
 
+import { SearchInput } from '@/components/list/SearchInput';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { readRecentSearches, saveRecentSearches } from '@/lib/program/recentSearchStore';
@@ -39,29 +39,19 @@ export function SearchBox({ keyword, onSearch }: SearchBoxProps) {
 
   return (
     <View className="gap-1">
-      <View className="justify-center">
-        <TextInput
-          ref={input}
-          accessibilityLabel="프로그램 검색"
-          placeholder="프로그램, 호스트 검색"
-          placeholderTextColor={colors.textMuted}
-          value={text}
-          onChangeText={setText}
-          maxLength={KEYWORD_MAX_LENGTH}
-          autoCorrect={false}
-          returnKeyType="search"
-          onSubmitEditing={() => void search(text)}
-          onFocus={() => {
-            setFocused(true);
-            void readRecentSearches().then(setRecent);
-          }}
-          onBlur={() => setFocused(false)}
-          className={`min-h-12 rounded-control bg-background py-2 text-body text-text ${focused ? 'border-2 border-primary pl-[47px] pr-[15px]' : 'border border-input-border pl-12 pr-4'}`}
-        />
-        <View pointerEvents="none" className="absolute left-4">
-          <Search color={colors.textMuted} size={24} />
-        </View>
-      </View>
+      <SearchInput
+        ref={input}
+        label="프로그램 검색"
+        placeholder="프로그램, 호스트 검색"
+        value={text}
+        onChangeText={setText}
+        onSubmit={() => void search(text)}
+        onFocus={() => {
+          setFocused(true);
+          void readRecentSearches().then(setRecent);
+        }}
+        onBlur={() => setFocused(false)}
+      />
       {focused && recent.length > 0 && (
         <View className="rounded-card border border-divider bg-card p-2">
           <View className="flex-row items-center justify-between pl-2">

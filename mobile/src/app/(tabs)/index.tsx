@@ -1,6 +1,11 @@
+import { HomeScreen } from '@/components/home/HomeScreen';
 import { Screen } from '@/components/layout/Screen';
 
-// TODO: 홈 내용 (specs/010-home-content)
-export default function HomeScreen() {
-  return <Screen tab title="홈" />;
+/** C-01 홈 (010 FR-004) */
+export default function HomeTab() {
+  return (
+    <Screen tab title="홈">
+      <HomeScreen />
+    </Screen>
+  );
 }
