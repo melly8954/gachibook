@@ -1,6 +1,13 @@
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 
-// TODO: 홈 내용 (specs/010-home-content)
+import { Home } from './Home';
+
+/** C-01 홈 (010 FR-004) */
 export default function Page() {
-  return <ScreenHeader title="홈" />;
+  return (
+    <>
+      <ScreenHeader title="홈" />
+      <Home />
+    </>
+  );
 }

@@ -230,12 +230,19 @@ export function TextAreaField({ name, label, required, hint, ...input }: FieldPr
 }
 
 /** 고르기 칸. `children`에 option을 둔다 */
-export function SelectField({ name, label, required, hint, children, ...input }: FieldProps & Native<'select'>) {
+export function SelectField({ name, label, required, hint, children, onChange, ...input }: FieldProps & Native<'select'>) {
   const field = { name, label, required, hint };
   const { id, error, control } = useField(field);
   return (
     <FieldFrame {...field} id={id} error={error}>
-      <Select {...input} {...control}>
+      <Select
+        {...input}
+        {...control}
+        onChange={(event) => {
+          void control.onChange(event);
+          onChange?.(event);
+        }}
+      >
         {children}
       </Select>
     </FieldFrame>

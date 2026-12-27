@@ -33,6 +33,20 @@ export const STATUS_LABELS = {
   bookingActor: { GUEST: '손님', HOST: '호스트', SYSTEM: '시스템' },
   // 저장된 상태가 아니라 보는 시각으로 정한 상태 (010 FR-003)
   notice: { DRAFT: '작성 중', SCHEDULED: '게시 예약', PUBLISHED: '게시', HIDDEN: '숨김' },
+  // 배너의 노출 상태 (010 research R1)
+  banner: { LIVE: '노출 중', UPCOMING: '예정', ENDED: '종료', TARGET_HIDDEN: '연결 대상이 안 보여 숨김' },
+  // 추천 줄이 홈에 보이는지와 안 보이는 이유 (010 research R7)
+  recommendation: {
+    LIVE: '노출 중',
+    UPCOMING: '예정',
+    ENDED: '종료',
+    DELETED: '삭제된 프로그램',
+    OPERATOR_HIDDEN: '운영자 비공개',
+    PRIVATE: '비공개',
+    CATEGORY_HIDDEN: '숨긴 카테고리',
+    NO_SCHEDULE: '예약 가능한 일정 없음',
+    OVER_LIMIT: '앞에 6개가 있어 안 보임',
+  },
   operator: { ACTIVE: '활성', INACTIVE: '비활성' },
   operatorOtp: { OTP_ENROLLED: '등록됨', OTP_NOT_ENROLLED: '미등록' },
 } as const satisfies Record<string, Record<string, string>>;
@@ -49,6 +63,14 @@ export const PROGRAM_LABELS = {
   level: { INTRO: '입문', BEGINNER: '초급', INTERMEDIATE: '중급', ADVANCED: '고급' },
   confirmMode: { AUTO: '자동 확정', APPROVAL: '호스트 승인' },
 } as const satisfies Record<string, Record<string, string>>;
+
+/** 배너가 연결하는 대상의 종류 이름 (010 FR-001) */
+export const BANNER_LINK_LABELS = {
+  NONE: '없음',
+  PROGRAM: '프로그램',
+  CATEGORY: '카테고리',
+  NOTICE: '공지',
+} as const satisfies Record<string, string>;
 
 /** 공지의 대상 이름 (010 FR-003) */
 export const NOTICE_AUDIENCE_LABELS = { ALL: '전체', HOST: '호스트 대상' } as const satisfies Record<string, string>;

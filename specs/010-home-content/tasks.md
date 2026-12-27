@@ -156,21 +156,21 @@ description: "010 손님 첫 화면·공지 구현 작업 목록"
 
 ### Tests for 단위 D (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T047 [P] [US1] 배너 넘기기 계산과 경로 테스트 `packages/shared/src/home/banner.test.ts`: 다음과 이전(마지막 다음은 처음, 처음 앞은 마지막), 복제본의 자리에서 원래 자리 찾기, 종류별 이동 경로, `NONE`은 없음, 2:1에서 "1% 넘게 차이 나면" 알림(R5, R11, contracts/screens.md 2장)
-- [ ] T048 [P] [US1] 배너 부품 테스트 `web/src/components/home/BannerCarousel.test.tsx`: quickstart 3장의 "배너 넘기기"와 "배너 자동 넘김" 행의 웹 부분. 화살표로 넘긴 뒤 초점이 배너 묶음에 남는다(spec C-01, R11)
-- [ ] T049 [P] [US1] 홈 테스트 `web/src/app/(customer)/Home.test.tsx`: quickstart 3장의 "카테고리 8개와 9개", "배너·추천·곧 열리는 프로그램이 없는 홈", "카테고리만 실패했을 때" 행의 웹 부분
-- [ ] T050 [P] [US1] A-16 테스트 `web/src/components/home/BannerForm.test.tsx`: 2:1이 아닌 이미지의 안내와 미리보기(저장은 된다), 보이지 않는 대상의 안내, 삭제의 확인 창
-- [ ] T051 [US1] Playwright `web/e2e/home-content.spec.ts`: quickstart 3장의 첫 행(배너·추천·공지 등록 → 손님 홈과 공지, 호스트 센터 → 프로그램 비공개 → 추천에서 빠짐). 실제 서버 환경(`web/e2e/realServer.ts`)을 쓴다. 단위 D의 화면이 모두 있어야 통과한다
+- [X] T047 [P] [US1] 배너 넘기기 계산과 경로 테스트 `packages/shared/src/home/banner.test.ts`: 다음과 이전(마지막 다음은 처음, 처음 앞은 마지막), 복제본의 자리에서 원래 자리 찾기, 종류별 이동 경로, `NONE`은 없음, 2:1에서 "1% 넘게 차이 나면" 알림(R5, R11, contracts/screens.md 2장)
+- [X] T048 [P] [US1] 배너 부품 테스트 `web/src/components/home/BannerCarousel.test.tsx`: quickstart 3장의 "배너 넘기기"와 "배너 자동 넘김" 행의 웹 부분. 화살표로 넘긴 뒤 초점이 배너 묶음에 남는다(spec C-01, R11)
+- [X] T049 [P] [US1] 홈 테스트 `web/src/app/(customer)/Home.test.tsx`: quickstart 3장의 "카테고리 8개와 9개", "배너·추천·곧 열리는 프로그램이 없는 홈", "카테고리만 실패했을 때" 행의 웹 부분
+- [X] T050 [P] [US1] A-16 테스트 `web/src/components/home/BannerForm.test.tsx`: 2:1이 아닌 이미지의 안내와 미리보기(저장은 된다), 보이지 않는 대상의 안내, 삭제의 확인 창
+- [X] T051 [US1] Playwright `web/e2e/home-content.spec.ts`: quickstart 3장의 첫 행(배너·추천·공지 등록 → 손님 홈과 공지, 호스트 센터 → 프로그램 비공개 → 추천에서 빠짐). 실제 서버 환경(`web/e2e/realServer.ts`)을 쓴다. 단위 D의 화면이 모두 있어야 통과한다
 
 ### Implementation for 단위 D
 
-- [ ] T052 [US1] `packages/shared/src/home/banner.ts`(다음 번호, 복제본의 원래 자리, 갈 경로, 2:1 확인)를 만들어 `index.ts`에서 내보내고, `packages/shared/src/status/labels.ts`에 배너의 노출 상태와 추천 줄의 상태 이름을 더한다. 색은 `web/src/components/display/homeStatusTone.ts`에 둔다(T047, R1, R7)
-- [ ] T053 [US1] A-15 `web/src/app/admin/(console)/banners/page.tsx`: 연결 대상의 종류와 이름(지워졌으면 이름 없음), 노출 상태. 목록이 비었을 때의 안내를 둔다(001 FR-013). `web/src/components/admin/AdminMenu.tsx`에 "배너", "추천 프로그램"을 카테고리와 공지 사이에 더한다. 화면 참고: ui-design 6장·8장 표, 시안 A-15(차이는 contracts/screens.md 3장)(T052)
-- [ ] T054 [US1] A-16 `web/src/app/admin/(console)/banners/new/page.tsx`, `banners/[id]/page.tsx`, `web/src/components/home/BannerForm.tsx`, `LinkTargetField.tsx`: 사진은 `ImagePicker`(`BANNER`, 한 장), 미리보기는 2:1. 프로그램은 `program-options`, 공지는 `GET /api/admin/notices?audience=ALL`로 찾는다. 이탈 경고와 동시 수정 안내를 둔다. 화면 참고: ui-design 6·8장, 시안 A-16(차이는 contracts/screens.md 3장)(T050, T053)
-- [ ] T055 [US1] A-17 `web/src/app/admin/(console)/recommended-programs/page.tsx`: `ReorderableTable`로 순서를 바꾸고 행 자리에서 기간을 고친다. 줄마다 상태를 보이고, 빼기는 확인 창 없이 처리한다. 추가하거나 뺀 뒤 전체를 다시 부른다. 목록이 비었을 때와 찾은 프로그램이 없을 때의 안내를 둔다(001 FR-013). 화면 참고: ui-design 6·8장, 시안 A-17(차이는 contracts/screens.md 3장)(T052)
-- [ ] T056 [P] [US1] `web/src/components/program/ProgramCard.tsx`에 추천의 좁은 2열 모양과 곧 열리는 프로그램의 가로 모양을 더한다. C-02의 모양은 그대로다. 화면 참고: ui-design 8장 "카드"
-- [ ] T057 [US1] 배너 `web/src/components/home/BannerCarousel.tsx`: 5초 자동 넘김, 멈춤과 재생, 이전·다음, 키보드, 손으로 넘기기. 앞뒤에 복제본을 두어 끝없이 이어지게 하고, 복제본은 `inert`로 초점과 낭독을 막는다. 멈추는 조건은 spec C-01, 번호 상태, 초점과 마우스의 구분, `prefers-reduced-motion`, 다시 불러왔을 때의 처리는 R11을 따른다. 번호를 알리는 영역은 직접 넘겼을 때만 켠다. 보이지 않는 배너에는 초점이 가지 않는다. 화면 참고: ui-design 8장 "배너"(T048, T052)
-- [ ] T058 [US1] C-01 `web/src/app/(customer)/page.tsx`, `Home.tsx`, `web/src/components/home/CategoryGrid.tsx`: 배너 → 카테고리 → 추천 → 곧 열리는 프로그램 순. 넓은 화면은 배너 왼쪽, 카테고리 오른쪽이고 배너가 없으면 카테고리가 폭을 채운다. 돌아올 때마다 다시 부른다(SC-001). 홈의 TODO를 지운다. 화면 참고: ui-design 6·8장, 시안 C-01·C-01d·CW-01·CW-01d(차이는 contracts/screens.md 3장)(T049, T056, T057)
+- [X] T052 [US1] `packages/shared/src/home/banner.ts`(다음 번호, 복제본의 원래 자리, 갈 경로, 2:1 확인)를 만들어 `index.ts`에서 내보내고, `packages/shared/src/status/labels.ts`에 배너의 노출 상태와 추천 줄의 상태 이름을 더한다. 색은 `web/src/components/display/homeStatusTone.ts`에 둔다(T047, R1, R7)
+- [X] T053 [US1] A-15 `web/src/app/admin/(console)/banners/page.tsx`: 연결 대상의 종류와 이름(지워졌으면 이름 없음), 노출 상태. 목록이 비었을 때의 안내를 둔다(001 FR-013). `web/src/components/admin/AdminMenu.tsx`에 "배너", "추천 프로그램"을 카테고리와 공지 사이에 더한다. 화면 참고: ui-design 6장·8장 표, 시안 A-15(차이는 contracts/screens.md 3장)(T052)
+- [X] T054 [US1] A-16 `web/src/app/admin/(console)/banners/new/page.tsx`, `banners/[id]/page.tsx`, `web/src/components/home/BannerForm.tsx`, `LinkTargetField.tsx`: 사진은 `ImagePicker`(`BANNER`, 한 장), 미리보기는 2:1. 프로그램은 `program-options`, 공지는 `GET /api/admin/notices?audience=ALL`로 찾는다. 이탈 경고와 동시 수정 안내를 둔다. 화면 참고: ui-design 6·8장, 시안 A-16(차이는 contracts/screens.md 3장)(T050, T053)
+- [X] T055 [US1] A-17 `web/src/app/admin/(console)/recommended-programs/page.tsx`: `ReorderableTable`로 순서를 바꾸고 행 자리에서 기간을 고친다. 줄마다 상태를 보이고, 빼기는 확인 창 없이 처리한다. 추가하거나 뺀 뒤 전체를 다시 부른다. 목록이 비었을 때와 찾은 프로그램이 없을 때의 안내를 둔다(001 FR-013). 화면 참고: ui-design 6·8장, 시안 A-17(차이는 contracts/screens.md 3장)(T052)
+- [X] T056 [P] [US1] `web/src/components/program/ProgramCard.tsx`에 추천의 좁은 2열 모양과 곧 열리는 프로그램의 가로 모양을 더한다. C-02의 모양은 그대로다. 화면 참고: ui-design 8장 "카드"
+- [X] T057 [US1] 배너 `web/src/components/home/BannerCarousel.tsx`: 5초 자동 넘김, 멈춤과 재생, 이전·다음, 키보드, 손으로 넘기기. 앞뒤에 복제본을 두어 끝없이 이어지게 하고, 복제본은 `inert`로 초점과 낭독을 막는다. 멈추는 조건은 spec C-01, 번호 상태, 초점과 마우스의 구분, `prefers-reduced-motion`, 다시 불러왔을 때의 처리는 R11을 따른다. 번호를 알리는 영역은 직접 넘겼을 때만 켠다. 보이지 않는 배너에는 초점이 가지 않는다. 화면 참고: ui-design 8장 "배너"(T048, T052)
+- [X] T058 [US1] C-01 `web/src/app/(customer)/page.tsx`, `Home.tsx`, `web/src/components/home/CategoryGrid.tsx`: 배너 → 카테고리 → 추천 → 곧 열리는 프로그램 순. 넓은 화면은 배너 왼쪽, 카테고리 오른쪽이고 배너가 없으면 카테고리가 폭을 채운다. 돌아올 때마다 다시 부른다(SC-001). 홈의 TODO를 지운다. 화면 참고: ui-design 6·8장, 시안 C-01·C-01d·CW-01·CW-01d(차이는 contracts/screens.md 3장)(T049, T056, T057)
 
 **Checkpoint**: T047~T051이 통과한다. 휴대폰 폭의 웹에서 배너를 손으로 밀어 양 끝이 이어지는 것을 확인했다(quickstart 3장). C-01을 라이트·다크, 휴대폰 폭과 넓은 화면으로, A-15~A-17을 라이트로 문서, 시안과 비교했다.
 
