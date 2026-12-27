@@ -4,6 +4,7 @@ import type { components } from '@gachibook/api-types';
 import { formatAdminDateTime, STATUS_LABELS } from '@gachibook/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { CircleAlert, UserRound } from 'lucide-react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 
@@ -19,6 +20,7 @@ import { EmptyState } from '@/components/list/EmptyState';
 import { PagedList, type PagedResult } from '@/components/list/PagedList';
 import { QueryView } from '@/components/list/QueryView';
 import { Button } from '@/components/ui/Button';
+import { adminMemberPath, adminProgramPath } from '@/lib/admin/operations';
 import { useProcess } from '@/lib/api/useProcess';
 import { apiFetch } from '@/lib/api/client';
 import { toApiQuery, type ListSpec } from '@/lib/list/listParams';
@@ -106,7 +108,12 @@ function Host({ api, host }: { api: string; host: HostDetail }) {
               <Facts
                 items={[
                   ['상태', <HostBadge key="status" status={status} />],
-                  ['회원 이름', <LongText key="member">{memberName}</LongText>],
+                  [
+                    '회원 이름',
+                    <Link key="member" href={adminMemberPath(host.memberId)} className="wrap-anywhere text-primary">
+                      {memberName}
+                    </Link>,
+                  ],
                   ['승인일', formatAdminDateTime(host.approvedAt).split(' ')[0]],
                   ...hostInfoFacts(host),
                 ]}
@@ -191,7 +198,7 @@ function HostPrograms({ api }: { api: string }) {
       filters={[]}
       rowKey={({ id }) => id}
       columns={[
-        { key: 'title', header: '제목', text: ({ title }) => title },
+        { key: 'title', header: '제목', text: ({ title }) => title, href: ({ id }) => adminProgramPath(id) },
         {
           key: 'status',
           header: '상태',

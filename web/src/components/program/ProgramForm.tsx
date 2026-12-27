@@ -23,7 +23,14 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { useActionError } from '@/lib/api/useActionError';
 import { useArea } from '@/lib/area/AreaProvider';
-import { programApi, PROGRAMS_API, PROGRAMS_PATH, schedulesPath, type ProgramDetail } from '@/lib/host/programs';
+import {
+  GUEST_VISIBILITY_LABELS,
+  programApi,
+  PROGRAMS_API,
+  PROGRAMS_PATH,
+  schedulesPath,
+  type ProgramDetail,
+} from '@/lib/host/programs';
 
 import { AddressDialog } from './AddressDialog';
 
@@ -33,12 +40,6 @@ const MAX_IMAGES = 10;
 const TITLE_MAX_LENGTH = 60;
 const INTRO_MAX_LENGTH = 3000;
 const SUPPLIES_MAX_LENGTH = 1000;
-
-const GUEST_VISIBILITY_LABELS = {
-  VISIBLE: '손님에게 보임',
-  CATEGORY_HIDDEN: '카테고리 숨김',
-  NO_UPCOMING_SCHEDULE: '예약 가능한 일정 없음',
-};
 
 // 서버와 같이 앞뒤 공백을 빼고 글자 단위로 셈
 const text = (max: number, tooLong: string) =>

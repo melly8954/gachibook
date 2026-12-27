@@ -13,6 +13,9 @@ const GROUPS: (MenuGroup & { key: GroupKey })[] = [
     items: [
       { href: '/admin/host-reviews', label: '입점 신청', count: <HostReviewCount /> },
       { href: '/admin/hosts', label: '호스트' },
+      { href: '/admin/members', label: '회원' },
+      { href: '/admin/programs', label: '프로그램' },
+      { href: '/admin/bookings', label: '예약' },
     ],
   },
   {
