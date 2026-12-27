@@ -9,6 +9,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -21,6 +22,7 @@ class OperationsAccessTest extends BookingApiTestBase {
     private App host;
     private long program;
     private List<Api> apis;
+    private List<Api> originals;
 
     @BeforeEach
     void data() throws Exception {
@@ -37,13 +39,17 @@ class OperationsAccessTest extends BookingApiTestBase {
                 new Api("GET", one + "/schedules", null), new Api("GET", "/api/admin/bookings", null),
                 new Api("GET", "/api/admin/bookings/" + booking, null),
                 new Api("POST", one + "/hiding", "{\"reason\":\"사유\"}"),
-                new Api("POST", one + "/hiding-release", "{}"));
+                new Api("POST", one + "/hiding-release", "{}"),
+                new Api("POST", "/api/admin/members/exports", "{}"),
+                new Api("POST", "/api/admin/bookings/exports", "{}"));
+        originals = List.of(new Api("POST", "/api/admin/members/original-exports", "{\"reason\":\"사유\"}"),
+                new Api("POST", "/api/admin/bookings/original-exports", "{\"reason\":\"사유\"}"));
     }
 
     @Test
     void 콘텐츠_담당은_403이고_회원과_로그인하지_않은_사람은_401이다() throws Exception {
         Staff content = staff(Role.CONTENT);
-        for (Api api : apis) {
+        for (Api api : Stream.concat(apis.stream(), originals.stream()).toList()) {
             expectError(call(api, content), 403, "FORBIDDEN");
             expectError(call(api, request -> request), 401, "UNAUTHENTICATED");
             expectError(call(api, request -> request.header("Authorization", "Bearer " + host.accessToken())),
@@ -59,6 +65,14 @@ class OperationsAccessTest extends BookingApiTestBase {
             for (Api api : apis) {
                 assertThat(call(api, staff).statusCode()).as(role + " " + api).isEqualTo(200);
             }
+        }
+    }
+
+    @Test
+    void 원본은_최고_관리자만_내려받는다() throws Exception {
+        for (Api api : originals) {
+            expectError(call(api, staff(Role.OPERATIONS)), 403, "FORBIDDEN");
+            assertThat(call(api, staff(Role.SUPER_ADMIN)).statusCode()).as(api.toString()).isEqualTo(200);
         }
     }
 

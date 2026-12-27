@@ -53,6 +53,8 @@ dependencies {
     implementation 'com.eatthepath:java-otp:1.0.0'
     // 브라우저 알림의 암호화와 VAPID 서명 (009 research R8)
     implementation 'com.zerodeplibs:zerodep-web-push-java:2.1.5'
+    // 목록 내려받기의 엑셀 파일과 암호화 (011 research R7)
+    implementation 'org.apache.poi:poi-ooxml:6.0.1'
     // 예약 작업이 서버 여러 대에서 한 번만 돌게 하는 잠금 (004 research R9)
     implementation "net.javacrumbs.shedlock:shedlock-spring:${shedlockVersion}"
     implementation "net.javacrumbs.shedlock:shedlock-provider-jdbc-template:${shedlockVersion}"

@@ -196,6 +196,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/bookings/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["exportAdminBookings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/bookings/original-exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["exportOriginalAdminBookings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/bookings/{id}": {
         parameters: {
             query?: never;
@@ -478,6 +510,38 @@ export interface paths {
         get: operations["getMembers"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/members/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["exportMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/members/original-exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["exportOriginalMembers"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2965,6 +3029,9 @@ export interface components {
             /** @description OTHER일 때만 100자까지. 비우면 없는 것으로 본다 */
             reasonText?: string | null;
         };
+        BookingExportForm: {
+            reason: string;
+        };
         BookingFilterOptions: {
             /** @description 제목 순 */
             programs: components["schemas"]["BookingProgramOption"][];
@@ -3554,6 +3621,9 @@ export interface components {
             type: "TERMS_OF_SERVICE" | "PRIVACY_CONSENT" | "PRIVACY_POLICY";
             /** Format: int32 */
             versionNo: number;
+        };
+        MemberExportForm: {
+            reason: string;
         };
         MemberLoginForm: {
             /** Format: email */
@@ -5123,6 +5193,88 @@ export interface operations {
             };
         };
     };
+    exportAdminBookings: {
+        parameters: {
+            query?: {
+                activityName?: string;
+                programTitle?: string;
+                status?: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELLED_BY_GUEST" | "CANCELLED_BY_HOST" | "COMPLETED" | "NO_SHOW";
+                dateBasis?: "FIRST_SESSION" | "REQUESTED";
+                from?: string;
+                to?: string;
+                bookingNumber?: string;
+                guestName?: string;
+                guestPhone?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    exportOriginalAdminBookings: {
+        parameters: {
+            query?: {
+                activityName?: string;
+                programTitle?: string;
+                status?: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELLED_BY_GUEST" | "CANCELLED_BY_HOST" | "COMPLETED" | "NO_SHOW";
+                dateBasis?: "FIRST_SESSION" | "REQUESTED";
+                from?: string;
+                to?: string;
+                bookingNumber?: string;
+                guestName?: string;
+                guestPhone?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingExportForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     getAdminBooking: {
         parameters: {
             query?: never;
@@ -5775,6 +5927,82 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultPageResponseAdminMemberItem"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    exportMembers: {
+        parameters: {
+            query?: {
+                name?: string;
+                email?: string;
+                joinedFrom?: string;
+                joinedTo?: string;
+                host?: boolean;
+                status?: "ACTIVE" | "WITHDRAWING";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    exportOriginalMembers: {
+        parameters: {
+            query?: {
+                name?: string;
+                email?: string;
+                joinedFrom?: string;
+                joinedTo?: string;
+                host?: boolean;
+                status?: "ACTIVE" | "WITHDRAWING";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberExportForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
             /** @description 실패 */
