@@ -38,6 +38,8 @@ function openApp() {
       ...jest.requireActual('@gachibook/shared'),
     };
   });
+  // expo를 새로 불러오면 전역 fetch를 자기 것으로 바꿈
+  globalThis.fetch = fetchMock;
   return app;
 }
 const queryClient = new QueryClient();
@@ -97,6 +99,19 @@ it('요청 여러 개가 함께 401을 받아도 갱신은 한 번만 하고 원
   expect(refreshes[0].headers).not.toHaveProperty('Authorization');
   // 갱신한 토큰도 기기에 남음
   expect(await openApp().readTokens()).toEqual({ ...A, accessToken: 'a2' });
+});
+
+it('실시간 연결의 갱신은 로그인을 연장하지 않는다고 알리고, 로그인이 끝났으면 로그인 오류를 낸다', async () => {
+  const app = openApp();
+  await app.saveLogin({ tokens: A });
+  serve('a2', () => ok({ tokens: { ...A, accessToken: 'a2' } }));
+  await app.refreshInBackground();
+  expect(sent()).toMatchObject([{ path: '/api/auth/refresh', json: { refreshToken: 'ra', background: true } }]);
+  expect(await app.readTokens()).toEqual({ ...A, accessToken: 'a2' });
+
+  serve('none', () => unauthenticated);
+  const error = await app.refreshInBackground().catch((reason: unknown) => reason);
+  expect(app.errorKind(error)).toBe('login');
 });
 
 it('갱신도 401이면 토큰을 지우고 로그인 전으로 본다', async () => {

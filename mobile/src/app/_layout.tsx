@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { TemporaryError } from '@/components/error/TemporaryError';
 import { ToastProvider } from '@/components/feedback/Toast';
 import { Screen } from '@/components/layout/Screen';
+import { Notifications } from '@/components/notification/NotificationStream';
 import { ApiProvider } from '@/lib/api/ApiProvider';
 import { loadThemeMode } from '@/lib/theme/theme';
 import { useColors } from '@/lib/theme/useColors';
@@ -57,6 +58,7 @@ export default function RootLayout() {
       <ToastProvider>
         <ApiProvider>
           <Stack screenOptions={{ headerShown: false }} />
+          <Notifications />
         </ApiProvider>
       </ToastProvider>
     </ThemeProvider>

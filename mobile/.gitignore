@@ -2,3 +2,5 @@ expo-env.d.ts
 *.tsbuildinfo
 /ios
 /android
+# Firebase 설정 (앱 푸시)
+google-services.json

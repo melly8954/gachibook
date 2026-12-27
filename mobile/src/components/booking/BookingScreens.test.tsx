@@ -126,6 +126,17 @@ describe('C-05 내 예약 목록', () => {
 });
 
 describe('C-06 내 예약 상세', () => {
+  it('호스트가 보낸 안내를 보낸 시각과 함께 보인다', async () => {
+    booking = {
+      ...BOOKING,
+      announcements: [{ id: 3, content: '주차가 어려워요.\n걸어서 와 주세요.', sentAt: '2099-01-08T18:30:00+09:00' }],
+    };
+    await open('/bookings/77');
+    expect(await screen.findByText('호스트 안내')).toBeTruthy();
+    expect(screen.getByText('주차가 어려워요.\n걸어서 와 주세요.')).toBeTruthy();
+    expect(screen.getByText(/1월 8일 \(목\) 오후 6:30/)).toBeTruthy();
+  });
+
   it('확정 예약의 기한과 호스트 연락처를 보이고, 사유를 골라 취소한다', async () => {
     await open('/bookings/77');
     expect(await screen.findByText(/1월 8일 \(목\) 오후 2:00까지 취소할 수 있어요/)).toBeTruthy();
