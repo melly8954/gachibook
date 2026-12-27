@@ -8,6 +8,7 @@ import com.gachibook.program.Program;
 import com.gachibook.program.ProgramRepository;
 import com.gachibook.program.schedule.ProgramSchedule;
 import com.gachibook.program.schedule.ProgramScheduleRepository;
+import java.util.List;
 import java.util.stream.LongStream;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -23,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(propagation = Propagation.MANDATORY)
 public class BookingLock {
 
-    /** 신청할 일정과 그 프로그램 */
+    /** 신청하거나 안내할 일정과 그 프로그램 */
     public record Target(Program program, ProgramSchedule schedule) {
     }
 
@@ -50,6 +51,27 @@ public class BookingLock {
                 .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHENTICATED));
         Program program = programs.findForShare(programId).orElseThrow(BookingLock::notFound);
         return new Target(program, schedules.findForUpdate(scheduleId).orElseThrow(BookingLock::notFound));
+    }
+
+    /** 안내를 보낼 자기 일정의 잠금. 같은 일정의 안내는 차례로 처리되고, 정지, 탈퇴, 일정 취소와 엇갈리지 않는다 (009 research R12) */
+    public Target lockForAnnouncement(long hostMemberId, long programId, long scheduleId) {
+        if (!programs.existsByIdAndHostMemberIdAndDeletedAtIsNull(programId, hostMemberId)) {
+            throw notFound();
+        }
+        members.findForShare(hostMemberId).filter(Member::isActive)
+                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHENTICATED));
+        Program program = programs.findForShare(programId).filter(found -> !found.isDeleted())
+                .orElseThrow(BookingLock::notFound);
+        ProgramSchedule schedule = schedules.findForUpdate(scheduleId)
+                .filter(found -> found.getProgramId() == programId).orElseThrow(BookingLock::notFound);
+        return new Target(program, schedule);
+    }
+
+    /** 일정의 활성 예약을 번호 순서로 공유 잠금. 기다리는 사이 끝난 예약은 뺀다 */
+    public List<Booking> lockActive(long scheduleId) {
+        return bookings.findActiveIdsByScheduleId(scheduleId).stream()
+                .map(id -> bookings.findForShare(id).orElseThrow())
+                .filter(booking -> booking.getStatus().isActive()).toList();
     }
 
     /** 손님 자신의 예약. 남의 예약은 없는 것과 같다 (001 FR-016) */

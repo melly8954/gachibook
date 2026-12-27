@@ -37,7 +37,7 @@ class ImageUploadValidationTest extends ApiTestBase {
         // 프로그램에 붙은 사진은 지울 수 없음
         jdbc.execute("""
                 truncate program, program_image, program_schedule, schedule_session, booking, booking_history,
-                         banner, recommended_program""");
+                         banner, recommended_program, schedule_announcement""");
         jdbc.update("delete from notice_image");
         jdbc.update("delete from stored_image");
     }

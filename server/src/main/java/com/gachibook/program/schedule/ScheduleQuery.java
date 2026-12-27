@@ -8,6 +8,7 @@ import com.gachibook.common.paging.PageQuery;
 import com.gachibook.common.paging.PageResponse;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
+import com.gachibook.notification.announcement.ScheduleAnnouncementRepository;
 import com.gachibook.program.Program;
 import com.gachibook.program.ProgramContent;
 import com.gachibook.program.ProgramLock;
@@ -42,15 +43,18 @@ public class ScheduleQuery {
     private final ProgramRepository programs;
     private final ProgramScheduleRepository schedules;
     private final BookingPresence bookings;
+    private final ScheduleAnnouncementRepository announcements;
     private final Clock clock;
 
     public ScheduleQuery(EntityManager entityManager, ProgramLock lock, ProgramRepository programs,
-            ProgramScheduleRepository schedules, BookingPresence bookings, Clock clock) {
+            ProgramScheduleRepository schedules, BookingPresence bookings,
+            ScheduleAnnouncementRepository announcements, Clock clock) {
         this.queries = new JPAQueryFactory(entityManager);
         this.lock = lock;
         this.programs = programs;
         this.schedules = schedules;
         this.bookings = bookings;
+        this.announcements = announcements;
         this.clock = clock;
     }
 
@@ -77,9 +81,11 @@ public class ScheduleQuery {
         List<Long> ids = found.stream().map(ProgramSchedule::getId).toList();
         schedules.findWithSessions(ids);
         Map<Long, ScheduleBookings> counts = bookings.countBySchedule(ids);
+        Map<Long, Long> sent = announcements.countBySchedule(ids);
         Long total = queries.select(programSchedule.count()).from(programSchedule).where(where).fetchOne();
         return PageResponse.from(new PageImpl<>(
-                found.stream().map(one -> ScheduleDetail.of(one, program, counts.get(one.getId()), now)).toList(),
+                found.stream().map(one -> ScheduleDetail.of(one, program, counts.get(one.getId()),
+                        sent.getOrDefault(one.getId(), 0L), now)).toList(),
                 pageable, total == null ? 0 : total));
     }
 
@@ -103,7 +109,8 @@ public class ScheduleQuery {
     public ScheduleDetail get(long memberId, long programId, long id) {
         ProgramContent program = lock.findOwned(memberId, programId).getContent();
         return schedules.findByIdAndProgramId(id, programId)
-                .map(schedule -> ScheduleDetail.of(schedule, program, bookings.countOf(id), clock.instant()))
+                .map(schedule -> ScheduleDetail.of(schedule, program, bookings.countOf(id),
+                        announcements.countByScheduleId(id), clock.instant()))
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
     }
 }

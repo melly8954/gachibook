@@ -72,7 +72,7 @@ public abstract class MemberApiTestBase extends HttpTestBase {
                          terms_consent, login_failure, host, host_review, host_name,
                          host_suspension, program, program_image, program_schedule, schedule_session, booking,
                          booking_history, notification, notification_setting, notification_device, push_delivery,
-                         banner, recommended_program""").update();
+                         banner, recommended_program, schedule_announcement""").update();
         mails.clear();
     }
 

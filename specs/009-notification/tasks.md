@@ -195,24 +195,24 @@ description: "009 알림 구현 작업 목록"
 
 **구현 브랜치**: `feat/spec-009-announcement`
 
-- [ ] T054 마이그레이션 `server/src/main/resources/db/migration/V<다음>__schedule_announcement.sql`: data-model 6장 그대로 `content` `varchar(500)` "앞뒤 공백을 뺀 1~500자. 개인정보를 지우면 비어 있음", `recipient_count` "1 이상". `program_schedule`과 `member`를 외래 키로 가리키므로, 두 테이블을 비우는 테스트의 `truncate` 목록(`{test}support/MemberApiTestBase.java`, `{test}category/CategoryTestBase.java`, `{test}image/ImageUploadValidationTest.java`, `{test}terms/TermsConsentServiceTest.java`)에 더한다
+- [X] T054 마이그레이션 `server/src/main/resources/db/migration/V<다음>__schedule_announcement.sql`: data-model 6장 그대로 `content` `varchar(500)` "앞뒤 공백을 뺀 1~500자. 개인정보를 지우면 비어 있음", `recipient_count` "1 이상". `program_schedule`과 `member`를 외래 키로 가리키므로, 두 테이블을 비우는 테스트의 `truncate` 목록(`{test}support/MemberApiTestBase.java`, `{test}category/CategoryTestBase.java`, `{test}image/ImageUploadValidationTest.java`, `{test}terms/TermsConsentServiceTest.java`)에 더한다
 
 ### Tests (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T055 [P] [US1] 안내 보내기 테스트 `{test}notification/announcement/ScheduleAnnouncementApiTest.java`: quickstart "일정 안내" 행과 거절 순서(contracts/notification-api.md 6장), 정지와 동시에 보내기("동시 처리" 행). T017의 목록에 안내 API를 더한다(시나리오 10)
-- [ ] T056 [P] [US1] 안내가 보이는 범위 테스트 `{test}notification/announcement/AnnouncementViewTest.java`: quickstart "안내가 보이는 범위" 행. 일정 응답의 `announcementCount`와 `announceable`도 본다
-- [ ] T057 [P] [US1] H-05 안내 창 테스트 `web/src/app/host/(center)/programs/[id]/schedules/AnnouncementDialog.test.tsx`: 받을 손님 수, 남은 횟수, 글자 수, 오늘 3번 보낸 뒤 막힘, 보낼 수 없는 일정의 지난 안내 보기, 이탈 경고(contracts/screens.md 2장)
+- [X] T055 [P] [US1] 안내 보내기 테스트 `{test}notification/announcement/ScheduleAnnouncementApiTest.java`: quickstart "일정 안내" 행과 거절 순서(contracts/notification-api.md 6장), 정지와 동시에 보내기("동시 처리" 행). T017의 목록에 안내 API를 더한다(시나리오 10)
+- [X] T056 [P] [US1] 안내가 보이는 범위 테스트 `{test}notification/announcement/AnnouncementViewTest.java`: quickstart "안내가 보이는 범위" 행. 일정 응답의 `announcementCount`와 `announceable`도 본다
+- [X] T057 [P] [US1] H-05 안내 창 테스트 `web/src/app/host/(center)/programs/[id]/schedules/AnnouncementDialog.test.tsx`: 받을 손님 수, 남은 횟수, 글자 수, 오늘 3번 보낸 뒤 막힘, 보낼 수 없는 일정의 지난 안내 보기, 이탈 경고(contracts/screens.md 2장)
 
 ### Implementation
 
-- [ ] T058 [US1] `{main}notification/announcement/ScheduleAnnouncement.java`, `ScheduleAnnouncementRepository.java`, `ScheduleAnnouncementService.java`, `HostAnnouncementController.java`: 회원(공유) → 프로그램(공유) → 일정(배타) → 활성 예약(번호 순서, 공유)으로 잠그고, 조건을 확인하고, 안내와 손님마다의 알림(`announcement_id` 포함)을 함께 저장한다. `{main}common/response/ErrorCode.java`에 `ANNOUNCEMENT_*` 세 개(422)를 더한다(T054, T055, research R12)
-- [ ] T059 [US1] 006 일정 응답(`{main}program/schedule/ScheduleQuery.java`, `ScheduleDetail.java`)에 `announcementCount`와 `announceable`을 더한다. 목록에서 일정마다 따로 조회하지 않는다(T056, T058)
-- [ ] T060 [US1] 008 손님 예약 상세(`{main}booking/guest/MyBookingQuery.java`, `MyBookingDetail.java`)에 `announcements`를 더한다. 취소·거절된 예약에는 그 상태가 되기 전에 보낸 것만, 글을 비운 안내는 빼고 보인다(T056, T058)
-- [ ] T061 [US1] 개인정보 삭제: quickstart "개인정보 삭제"의 안내 부분을 `{test}notification/core/NotificationPurgeTest.java`에 먼저 더하고, `{main}notification/core/NotificationMemberCleanup.java`가 보낸 호스트의 안내를 지우고, 그 회원이 예약한 적이 있는 일정의 안내와 그 안내로 만든 모든 알림의 글을 비우게 한다. 순서는 `schedule_announcement` → `notification`이다(T058, data-model 7장)
-- [ ] T062 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만들고 contracts/notification-api.md 5·6장과 대조한다(T059, T060)
-- [ ] T063 [US1] H-05 `web/src/app/host/(center)/programs/[id]/schedules/page.tsx`에 보낸 안내 수와 "손님 안내" 버튼을, 같은 폴더에 `AnnouncementDialog.tsx`를 둔다. 글이 지워진 안내의 문구는 contracts/notification-api.md 5장이다. 화면 참고: ui-design 8·9장, 시안 H-05·H-05m(차이는 contracts/screens.md 4장)(T057, T062)
-- [ ] T064 [US1] C-06 `web/src/app/(customer)/bookings/[id]/BookingDetail.tsx`에 호스트가 보낸 안내를 보낸 시각과 함께 더하고, `BookingDetail.test.tsx`에 안내가 있을 때와 없을 때를 더한다. 화면 참고: ui-design 8장, 시안 C-06·CW-06(T062)
-- [ ] T065 [US1] Playwright `web/e2e/announcement.spec.ts`: quickstart 3장의 둘째 행(T063, T064)
+- [X] T058 [US1] `{main}notification/announcement/ScheduleAnnouncement.java`, `ScheduleAnnouncementRepository.java`, `ScheduleAnnouncementService.java`, `HostAnnouncementController.java`: 회원(공유) → 프로그램(공유) → 일정(배타) → 활성 예약(번호 순서, 공유)으로 잠그고, 조건을 확인하고, 안내와 손님마다의 알림(`announcement_id` 포함)을 함께 저장한다. `{main}common/response/ErrorCode.java`에 `ANNOUNCEMENT_*` 세 개(422)를 더한다(T054, T055, research R12)
+- [X] T059 [US1] 006 일정 응답(`{main}program/schedule/ScheduleQuery.java`, `ScheduleDetail.java`)에 `announcementCount`와 `announceable`을 더한다. 목록에서 일정마다 따로 조회하지 않는다(T056, T058)
+- [X] T060 [US1] 008 손님 예약 상세(`{main}booking/guest/MyBookingQuery.java`, `MyBookingDetail.java`)에 `announcements`를 더한다. 취소·거절된 예약에는 그 상태가 되기 전에 보낸 것만, 글을 비운 안내는 빼고 보인다(T056, T058)
+- [X] T061 [US1] 개인정보 삭제: quickstart "개인정보 삭제"의 안내 부분을 `{test}notification/core/NotificationPurgeTest.java`에 먼저 더하고, `{main}notification/core/NotificationMemberCleanup.java`가 보낸 호스트의 안내를 지우고, 그 회원이 예약한 적이 있는 일정의 안내와 그 안내로 만든 모든 알림의 글을 비우게 한다. 순서는 `schedule_announcement` → `notification`이다(T058, data-model 7장)
+- [X] T062 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만들고 contracts/notification-api.md 5·6장과 대조한다(T059, T060)
+- [X] T063 [US1] H-05 `web/src/app/host/(center)/programs/[id]/schedules/page.tsx`에 보낸 안내 수와 "손님 안내" 버튼을, 같은 폴더에 `AnnouncementDialog.tsx`를 둔다. 글이 지워진 안내의 문구는 contracts/notification-api.md 5장이다. 화면 참고: ui-design 8·9장, 시안 H-05·H-05m(차이는 contracts/screens.md 4장)(T057, T062)
+- [X] T064 [US1] C-06 `web/src/app/(customer)/bookings/[id]/BookingDetail.tsx`에 호스트가 보낸 안내를 보낸 시각과 함께 더하고, `BookingDetail.test.tsx`에 안내가 있을 때와 없을 때를 더한다. 화면 참고: ui-design 8장, 시안 C-06·CW-06(T062)
+- [X] T065 [US1] Playwright `web/e2e/announcement.spec.ts`: quickstart 3장의 둘째 행(T063, T064)
 
 **Checkpoint**: T055~T057, T065와 기존 서버 테스트가 모두 통과한다. quickstart 2장의 모든 행이 통과한다. H-05는 라이트로, C-06은 라이트·다크로 문서, 시안과 비교했다.
 

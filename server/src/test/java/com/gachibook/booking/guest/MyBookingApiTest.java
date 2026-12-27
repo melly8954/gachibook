@@ -117,7 +117,8 @@ class MyBookingApiTest extends BookingApiTestBase {
         JsonNode data = booking(guest, id);
         assertThat(data.propertyNames()).containsExactlyInAnyOrder("id", "bookingNumber", "status", "people",
                 "unitPrice", "estimatedAmount", "requestedAt", "version", "reason", "rejectDueAt", "guestCancelDueAt",
-                "program", "sessionStartAts", "roadAddress", "detailAddress", "host", "availableActions");
+                "program", "sessionStartAts", "roadAddress", "detailAddress", "host", "announcements",
+                "availableActions");
         assertThat(data.get("program").propertyNames())
                 .containsExactlyInAnyOrder("id", "title", "coverImageUrl", "deleted", "materials");
         assertThat(data.get("program").get("materials").asString()).isEqualTo("앞치마");

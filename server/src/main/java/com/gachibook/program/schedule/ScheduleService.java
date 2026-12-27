@@ -8,6 +8,7 @@ import com.gachibook.common.persistence.VersionCheck;
 import com.gachibook.common.response.ApiError.FieldError;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
+import com.gachibook.notification.announcement.ScheduleAnnouncementRepository;
 import com.gachibook.program.Program;
 import com.gachibook.program.ProgramContent;
 import com.gachibook.program.ProgramLock;
@@ -32,14 +33,16 @@ public class ScheduleService {
     private final ProgramLock lock;
     private final BookingPresence bookings;
     private final ScheduleCancellation cancellation;
+    private final ScheduleAnnouncementRepository announcements;
     private final Clock clock;
 
     public ScheduleService(ProgramScheduleRepository schedules, ProgramLock lock, BookingPresence bookings,
-            ScheduleCancellation cancellation, Clock clock) {
+            ScheduleCancellation cancellation, ScheduleAnnouncementRepository announcements, Clock clock) {
         this.schedules = schedules;
         this.lock = lock;
         this.bookings = bookings;
         this.cancellation = cancellation;
+        this.announcements = announcements;
         this.clock = clock;
     }
 
@@ -56,7 +59,7 @@ public class ScheduleService {
         rejectIfAny(SessionRules.check(program, form.startAts(), now));
         ProgramSchedule schedule = schedules.saveAndFlush(
                 new ProgramSchedule(programId, form.capacity(), form.startAts()));
-        return ScheduleDetail.of(schedule, program, bookings.countOf(schedule.getId()), now);
+        return ScheduleDetail.of(schedule, program, bookings.countOf(schedule.getId()), 0, now);
     }
 
     /** 회차와 정원의 수정. 회차가 그대로면 일시의 규칙을 다시 확인하지 않는다 */
@@ -156,6 +159,7 @@ public class ScheduleService {
 
     private ScheduleDetail saved(ProgramSchedule schedule, Program program, Instant now) {
         schedules.flush();
-        return ScheduleDetail.of(schedule, program.getContent(), bookings.countOf(schedule.getId()), now);
+        return ScheduleDetail.of(schedule, program.getContent(), bookings.countOf(schedule.getId()),
+                announcements.countByScheduleId(schedule.getId()), now);
     }
 }

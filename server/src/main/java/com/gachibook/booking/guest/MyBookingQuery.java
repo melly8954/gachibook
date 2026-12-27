@@ -9,12 +9,14 @@ import com.gachibook.booking.core.Booking;
 import com.gachibook.booking.core.BookingDetailReader;
 import com.gachibook.booking.core.BookingRepository;
 import com.gachibook.booking.core.BookingStatus;
+import com.gachibook.booking.guest.MyBookingDetail.Announcement;
 import com.gachibook.booking.guest.MyBookingDetail.BookedHost;
 import com.gachibook.common.paging.CursorResponse;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
 import com.gachibook.host.profile.HostInfo;
 import com.gachibook.host.profile.HostRepository;
+import com.gachibook.notification.announcement.ScheduleAnnouncementRepository;
 import com.gachibook.program.Program;
 import com.gachibook.program.ProgramRepository;
 import com.gachibook.program.QProgramImage;
@@ -72,17 +74,19 @@ public class MyBookingQuery {
     private final ProgramRepository programs;
     private final HostRepository hosts;
     private final BookingDetailReader details;
+    private final ScheduleAnnouncementRepository announcements;
     private final Clock clock;
 
     public MyBookingQuery(EntityManager entityManager, BookingRepository bookings,
             ProgramScheduleRepository schedules, ProgramRepository programs, HostRepository hosts,
-            BookingDetailReader details, Clock clock) {
+            BookingDetailReader details, ScheduleAnnouncementRepository announcements, Clock clock) {
         this.queries = new JPAQueryFactory(entityManager);
         this.bookings = bookings;
         this.schedules = schedules;
         this.programs = programs;
         this.hosts = hosts;
         this.details = details;
+        this.announcements = announcements;
         this.clock = clock;
     }
 
@@ -140,7 +144,16 @@ public class MyBookingQuery {
         ProgramSchedule schedule = schedules.findById(found.getScheduleId()).orElseThrow();
         Program booked = programs.findById(schedule.getProgramId()).orElseThrow();
         return MyBookingDetail.of(found, booked, schedule, details.findCoverUrl(booked), details.findReason(found),
-                hostOf(found, booked), clock.instant());
+                hostOf(found, booked), announcementsFor(found), clock.instant());
+    }
+
+    // 009 research R12: 예약하기 전에 보낸 것도 보이고, 취소·거절된 예약에는 그 전에 보낸 것만 보임
+    private List<Announcement> announcementsFor(Booking found) {
+        boolean closed = Tab.CLOSED.statuses.contains(found.getStatus());
+        return announcements.findByScheduleIdOrderByIdDesc(found.getScheduleId()).stream()
+                .filter(sent -> sent.getContent() != null)
+                .filter(sent -> !closed || sent.getCreatedAt().isBefore(found.getLastChangedAt()))
+                .map(sent -> new Announcement(sent.getId(), sent.getContent(), sent.getCreatedAt())).toList();
     }
 
     // 005 FR-005: 호스트의 연락처는 확정된 손님에게만 보임

@@ -85,6 +85,12 @@ public class BookingNotifications {
                 NotificationMessage.bookingPeopleReduced(subjectOf(booking).info(), before, booking.getPeople()));
     }
 
+    /** 호스트가 일정의 손님에게 보낸 안내 (009 FR-007) */
+    public void announced(Booking booking, long announcementId, String content) {
+        toGuest(booking,
+                NotificationMessage.scheduleAnnouncement(subjectOf(booking).info(), announcementId, content));
+    }
+
     public void noShowMarked(Booking booking) {
         toGuest(booking, NotificationMessage.noShowMarked(subjectOf(booking).info()));
     }

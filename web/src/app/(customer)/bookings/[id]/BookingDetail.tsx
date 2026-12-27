@@ -43,7 +43,7 @@ export function BookingDetail({ id }: { id: string }) {
 }
 
 function Content({ booking, api }: { booking: Booking; api: string }) {
-  const { availableActions, detailAddress, guestCancelDueAt, host, program, reason, roadAddress } = booking;
+  const { announcements, availableActions, detailAddress, guestCancelDueAt, host, program, reason, roadAddress } = booking;
   const [opened, setOpened] = useState<'cancel' | 'reduce' | null>(null);
   const { run, pending } = useProcess<'cancel' | 'reduce'>({
     reload: [api],
@@ -107,6 +107,18 @@ function Content({ booking, api }: { booking: Booking; api: string }) {
           <dd>{formatDateTime(booking.requestedAt)}</dd>
         </dl>
 
+        {announcements.length > 0 && (
+          <Section title="호스트 안내">
+            <ul className="flex flex-col gap-4">
+              {announcements.map(({ id, content, sentAt }) => (
+                <li key={id} className="flex flex-col gap-1">
+                  <p className="text-caption text-text-muted">{formatDateTime(sentAt)}</p>
+                  <p className="break-words whitespace-pre-line">{content}</p>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
         {host && (
           <Section title="호스트">
             <p className="font-bold break-words">{host.activityName}</p>

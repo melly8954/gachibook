@@ -49,6 +49,7 @@ const BOOKED: Schemas['MyBookingDetail'] = {
   roadAddress: FORM.roadAddress,
   detailAddress: '2층',
   host: null,
+  announcements: [],
   availableActions: ['CANCEL', 'REDUCE_PEOPLE'],
 };
 const MEMBER = { id: 1, email: 'a@example.com', name: '김가치', phone: '01012345678', host: false, version: 0 };

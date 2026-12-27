@@ -1748,6 +1748,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/host/programs/{programId}/schedules/{id}/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAnnouncements"];
+        put?: never;
+        post: operations["sendAnnouncement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/host/programs/{programId}/schedules/{id}/cancellation": {
         parameters: {
             query?: never;
@@ -2507,9 +2523,13 @@ export interface components {
              */
             versionNo: number;
         };
+        AnnouncementForm: {
+            /** @description 예약한 손님에게 그대로 보인다 */
+            content: string;
+        };
         ApiError: {
             /** @enum {string} */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_BLOCKED" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "HOST_RESIGN_BLOCKED" | "HOST_SUSPENDED" | "PROGRAM_OPERATOR_HIDDEN" | "PROGRAM_DELETE_BLOCKED" | "SCHEDULE_PROGRAM_INCOMPLETE" | "SCHEDULE_ALREADY_STARTED" | "SCHEDULE_HAS_BOOKING" | "PROGRAM_UNAVAILABLE" | "CATEGORY_IN_USE" | "BOOKING_OWN_PROGRAM" | "BOOKING_DUPLICATED" | "BOOKING_UNAVAILABLE" | "BOOKING_PRICE_CHANGED" | "BOOKING_PEOPLE_LIMIT_EXCEEDED" | "BOOKING_CAPACITY_EXCEEDED" | "BOOKING_DEADLINE_PASSED" | "EXPORT_LIMIT_EXCEEDED" | "RECOMMENDATION_DUPLICATED" | "TEMPORARY_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_BLOCKED" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "HOST_RESIGN_BLOCKED" | "HOST_SUSPENDED" | "PROGRAM_OPERATOR_HIDDEN" | "PROGRAM_DELETE_BLOCKED" | "SCHEDULE_PROGRAM_INCOMPLETE" | "SCHEDULE_ALREADY_STARTED" | "SCHEDULE_HAS_BOOKING" | "PROGRAM_UNAVAILABLE" | "CATEGORY_IN_USE" | "BOOKING_OWN_PROGRAM" | "BOOKING_DUPLICATED" | "BOOKING_UNAVAILABLE" | "BOOKING_PRICE_CHANGED" | "BOOKING_PEOPLE_LIMIT_EXCEEDED" | "BOOKING_CAPACITY_EXCEEDED" | "BOOKING_DEADLINE_PASSED" | "ANNOUNCEMENT_SCHEDULE_CLOSED" | "ANNOUNCEMENT_LIMIT_EXCEEDED" | "ANNOUNCEMENT_NO_RECIPIENT" | "EXPORT_LIMIT_EXCEEDED" | "RECOMMENDATION_DUPLICATED" | "TEMPORARY_ERROR";
             /** @description 코드별 추가 값. 없으면 null */
             details: {
                 [key: string]: unknown;
@@ -2940,6 +2960,12 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultScheduleAnnouncements: {
+            data: components["schemas"]["ScheduleAnnouncements"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultScheduleDetail: {
             data: components["schemas"]["ScheduleDetail"];
             error: null;
@@ -3022,6 +3048,13 @@ export interface components {
             /** @description 준비물 */
             materials: string | null;
             title: string;
+        };
+        BookingAnnouncement: {
+            content: string;
+            /** Format: int64 */
+            id: number;
+            /** Format: date-time */
+            sentAt: string;
         };
         BookingCancelForm: {
             /** @enum {string|null} */
@@ -3643,6 +3676,8 @@ export interface components {
             roles: ("CUSTOMER" | "HOST" | "SUPER_ADMIN" | "OPERATIONS" | "CONTENT")[];
         };
         MyBookingDetail: {
+            /** @description 호스트가 일정에 보낸 안내. 최신순 */
+            announcements: components["schemas"]["BookingAnnouncement"][];
             /** @description 지금 할 수 있는 동작 */
             availableActions: ("CANCEL" | "REDUCE_PEOPLE")[];
             bookingNumber: string;
@@ -3788,7 +3823,7 @@ export interface components {
             /** Format: int64 */
             id: number;
             /** @enum {string} */
-            kind: "BOOKING_CONFIRMED" | "BOOKING_REJECTED" | "BOOKING_EXPIRED" | "BOOKING_CANCELLED_BY_HOST" | "SCHEDULE_CANCELLED" | "SESSION_REMINDER" | "NO_SHOW_MARKED" | "NO_SHOW_WITHDRAWN" | "HOST_APPLICATION_APPROVED" | "HOST_APPLICATION_REJECTED" | "BOOKING_REQUESTED" | "BOOKING_AUTO_CONFIRMED" | "BOOKING_CANCELLED_BY_GUEST" | "BOOKING_PEOPLE_REDUCED" | "BOOKING_DUE_SOON" | "NAME_CHANGE_APPROVED" | "NAME_CHANGE_REJECTED" | "HOST_SUSPENDED" | "HOST_RELEASED";
+            kind: "BOOKING_CONFIRMED" | "BOOKING_REJECTED" | "BOOKING_EXPIRED" | "BOOKING_CANCELLED_BY_HOST" | "SCHEDULE_CANCELLED" | "SESSION_REMINDER" | "SCHEDULE_ANNOUNCEMENT" | "NO_SHOW_MARKED" | "NO_SHOW_WITHDRAWN" | "HOST_APPLICATION_APPROVED" | "HOST_APPLICATION_REJECTED" | "BOOKING_REQUESTED" | "BOOKING_AUTO_CONFIRMED" | "BOOKING_CANCELLED_BY_GUEST" | "BOOKING_PEOPLE_REDUCED" | "BOOKING_DUE_SOON" | "NAME_CHANGE_APPROVED" | "NAME_CHANGE_REJECTED" | "HOST_SUSPENDED" | "HOST_RELEASED";
             message: string;
             read: boolean;
             /** @description 누르면 여는 웹의 경로 */
@@ -4526,6 +4561,22 @@ export interface components {
             /** @description 시·군·구 코드 5자리 */
             regionCode: string;
         };
+        ScheduleAnnouncements: {
+            /** @description 최신순 */
+            items: components["schemas"]["SentAnnouncement"][];
+            /**
+             * Format: int32
+             * @description 지금 보내면 받을 손님 수
+             */
+            recipientCount: number;
+            /**
+             * Format: int32
+             * @description 오늘 더 보낼 수 있는 횟수
+             */
+            remainingToday: number;
+            /** @description 지금 보낼 수 있는지 */
+            sendable: boolean;
+        };
         ScheduleCancellationForm: {
             /** @description 예약한 손님에게 그대로 보인다 */
             reason: string;
@@ -4539,6 +4590,13 @@ export interface components {
             version: number;
         };
         ScheduleDetail: {
+            /** @description 안내를 보낼 수 있는 일정인지. 하루 횟수는 넣지 않는다 */
+            announceable: boolean;
+            /**
+             * Format: int64
+             * @description 손님에게 보낸 안내의 수
+             */
+            announcementCount: number;
             /** @description 예정 일정의 예약 마감이 지났는지 */
             bookingClosed: boolean;
             cancelReason: string | null;
@@ -4589,6 +4647,19 @@ export interface components {
             endAt: string;
             /** Format: date-time */
             startAt: string;
+        };
+        SentAnnouncement: {
+            /** @description 손님의 개인정보를 지워 비웠으면 null */
+            content: string | null;
+            /** Format: int64 */
+            id: number;
+            /**
+             * Format: int32
+             * @description 받은 손님 수
+             */
+            recipientCount: number;
+            /** Format: date-time */
+            sentAt: string;
         };
         SessionForm: {
             /**
@@ -9142,6 +9213,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultVoid"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getAnnouncements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programId: number;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultScheduleAnnouncements"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    sendAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programId: number;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnouncementForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultScheduleAnnouncements"];
                 };
             };
             /** @description 실패 */
