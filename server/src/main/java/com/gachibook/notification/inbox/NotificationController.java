@@ -1,0 +1,55 @@
+package com.gachibook.notification.inbox;
+
+import com.gachibook.common.paging.CursorResponse;
+import com.gachibook.common.response.ApiResult;
+import com.gachibook.common.security.AuthenticatedPrincipal;
+import com.gachibook.notification.core.Inbox;
+import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/** 손님 웹·앱의 알림함 API (009 C-16, notification-api 1장) */
+@RestController
+@RequestMapping("/api/notifications")
+public class NotificationController {
+
+    private final NotificationInbox inbox;
+
+    public NotificationController(NotificationInbox inbox) {
+        this.inbox = inbox;
+    }
+
+    /** 알림 목록 조회. 최신순이다 */
+    @GetMapping
+    ApiResult<CursorResponse<NotificationItem>> getNotifications(
+            @AuthenticationPrincipal AuthenticatedPrincipal principal,
+            @RequestParam(required = false) String cursor) {
+        return ApiResult.ok(inbox.findForGuest(principal.id(), cursor));
+    }
+
+    /** 안 읽은 수 조회 */
+    @GetMapping("/unread-count")
+    ApiResult<UnreadCount> getUnreadNotificationCount(@AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return ApiResult.ok(new UnreadCount(inbox.countUnread(principal.id(), Inbox.CUSTOMER)));
+    }
+
+    /** 읽음 표시 */
+    @PostMapping("/{id}/read")
+    ApiResult<UnreadCount> readNotification(@AuthenticationPrincipal AuthenticatedPrincipal principal,
+            @PathVariable long id) {
+        return ApiResult.ok(new UnreadCount(inbox.read(principal.id(), Inbox.CUSTOMER, id)));
+    }
+
+    /** 모두 읽음 */
+    @PostMapping("/read-all")
+    ApiResult<UnreadCount> readAllNotifications(@AuthenticationPrincipal AuthenticatedPrincipal principal,
+            @Valid @RequestBody ReadAllForm form) {
+        return ApiResult.ok(new UnreadCount(inbox.readAll(principal.id(), Inbox.CUSTOMER, form.lastId())));
+    }
+}

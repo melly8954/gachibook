@@ -7,6 +7,8 @@ import com.gachibook.common.response.ErrorCode;
 import com.gachibook.host.profile.Host;
 import com.gachibook.host.profile.HostLock;
 import com.gachibook.host.profile.HostRepository;
+import com.gachibook.notification.core.NotificationMessage;
+import com.gachibook.notification.core.NotificationRecorder;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
@@ -16,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 운영자의 심사 처리 (005 FR-002, research R4)
  *
- * <p>009의 알림과 012의 작업 기록을 같은 트랜잭션에 더할 수 있게 처리마다 메서드 하나로 끝낸다(host-api 5장).
+ * <p>012의 작업 기록을 같은 트랜잭션에 더할 수 있게 처리마다 메서드 하나로 끝낸다(host-api 5장).
  */
 @Service
 @Transactional
@@ -26,14 +28,16 @@ public class HostReviewService {
     private final HostRepository hosts;
     private final ActivityNameRegistry names;
     private final HostLock lock;
+    private final NotificationRecorder notifications;
     private final Clock clock;
 
     public HostReviewService(HostReviewRepository reviews, HostRepository hosts, ActivityNameRegistry names,
-            HostLock lock, Clock clock) {
+            HostLock lock, NotificationRecorder notifications, Clock clock) {
         this.reviews = reviews;
         this.hosts = hosts;
         this.names = names;
         this.lock = lock;
+        this.notifications = notifications;
         this.clock = clock;
     }
 
@@ -42,6 +46,8 @@ public class HostReviewService {
         HostReview review = lockPending(id, version);
         Instant now = clock.instant();
         review.approve(operatorId, now);
+        notifications.record(review.getMemberId(), review.getType() == ReviewType.NAME_CHANGE
+                ? NotificationMessage.nameChangeApproved() : NotificationMessage.hostApplicationApproved());
         Optional<Host> existing = hosts.findForUpdate(review.getMemberId());
         if (existing.isEmpty()) {
             hosts.save(new Host(review.getMemberId(), review.getInfo(), now));
@@ -61,6 +67,8 @@ public class HostReviewService {
     public void reject(long id, long version, String reason, long operatorId) {
         HostReview review = lockPending(id, version);
         review.reject(reason, operatorId, clock.instant());
+        notifications.record(review.getMemberId(), review.getType() == ReviewType.NAME_CHANGE
+                ? NotificationMessage.nameChangeRejected(reason) : NotificationMessage.hostApplicationRejected(reason));
         String kept = hosts.findByMemberId(review.getMemberId()).map(host -> host.getInfo().getActivityName())
                 .orElse(null);
         names.release(review.getMemberId(), review.getInfo().getActivityName(), kept);
