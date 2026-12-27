@@ -31,7 +31,7 @@ description: "010 손님 첫 화면·공지 구현 작업 목록"
 
 **구현 브랜치**: `feat/spec-010-server-notice` (Phase 1~3을 함께)
 
-- [ ] T001 `{main}common/response/ErrorCode.java`에 `RECOMMENDATION_DUPLICATED`(422, "이미 추천에 있는 프로그램을 추가함")를 관리자용 합니다체 문구로 더한다. 손님·호스트용 문구 칸도 채운다(contracts/home-api.md 4장)
+- [X] T001 `{main}common/response/ErrorCode.java`에 `RECOMMENDATION_DUPLICATED`(422, "이미 추천에 있는 프로그램을 추가함")를 관리자용 합니다체 문구로 더한다. 손님·호스트용 문구 칸도 채운다(contracts/home-api.md 4장)
 
 ---
 
@@ -39,10 +39,10 @@ description: "010 손님 첫 화면·공지 구현 작업 목록"
 
 **Purpose**: 공지 테이블과 상태, 테스트 기반을 만든다. 배너가 공지를 가리키므로 배너보다 먼저다.
 
-- [ ] T002 마이그레이션 `server/src/main/resources/db/migration/V<다음>__notice.sql`: data-model 1·2장의 `notice`, `notice_image`를 만든다. 열은 문서 그대로다: `title` `varchar(100)` "비어 있을 수 없다", `body` `text`, `audience` `varchar(10)`(`ALL`, `HOST`), `pinned`·`operational` `boolean`, `status` `varchar(10)`(`DRAFT`, `PUBLISHED`, `HIDDEN`), `publish_at` `timestamptz`. "`DRAFT`이면 `publish_at`이 없고, 나머지는 있다"를 CHECK로 막는다. 인덱스 (`pinned`, `publish_at`, `id`)는 `PUBLISHED`인 행만이다. `notice_image`의 기본 키는 두 열이고 공지를 지우면 함께 지운다. `image_id`에 인덱스를 둔다. 알림 열 두 개는 만들지 않는다(단위 F)
-- [ ] T003 [P] 상태 테스트 `{test}notice/NoticeStatusTest.java`를 먼저 쓴다: quickstart 1장의 "공지 상태" 행. 보이는 상태 네 가지마다 모든 처리를 시도해 data-model 1장의 전이만 되고, 나머지는 `ALREADY_PROCESSED`와 `currentStatus`이며 아무것도 바뀌지 않는다. 게시 시각 직전은 `SCHEDULED`, 정각부터 `PUBLISHED`다(R3)
-- [ ] T004 엔티티와 저장소 `{main}notice/Notice.java`, `NoticeStatus.java`(저장하는 셋), `NoticeDisplayStatus.java`(보이는 넷), `NoticeAudience.java`, `NoticeRepository.java`(배타 잠금 조회 포함). `Notice`는 `MutableEntity`를 상속하고 상태는 메서드로만 바뀐다. 제목은 앞뒤 공백을 빼고 NFC로 저장한다(T002, T003, R3, R4)
-- [ ] T005 테스트 기반 `{test}notice/NoticeTestBase.java`: 회원, 호스트, 역할별 운영자(`CONTENT`, `OPERATIONS`, `SUPER_ADMIN`)와 상태·대상별 공지를 만드는 도우미를 두고 테스트마다 공지를 비운다. PostgreSQL은 외래 키로 가리키는 테이블을 함께 비우지 않으면 `truncate`를 거절하므로, `stored_image`를 `truncate`하는 기존 테스트가 있으면 `notice_image`를 함께 적는다. `delete from stored_image`를 쓰는 `{test}image/ImageUploadValidationTest.java`, `{test}host/profile/ProfileImageCleanupTest.java`, `{test}program/ProgramImageCleanupTest.java`는 그 앞에서 `notice_image`를 비운다(T002)
+- [X] T002 마이그레이션 `server/src/main/resources/db/migration/V<다음>__notice.sql`: data-model 1·2장의 `notice`, `notice_image`를 만든다. 열은 문서 그대로다: `title` `varchar(100)` "비어 있을 수 없다", `body` `text`, `audience` `varchar(10)`(`ALL`, `HOST`), `pinned`·`operational` `boolean`, `status` `varchar(10)`(`DRAFT`, `PUBLISHED`, `HIDDEN`), `publish_at` `timestamptz`. "`DRAFT`이면 `publish_at`이 없고, 나머지는 있다"를 CHECK로 막는다. 인덱스 (`pinned`, `publish_at`, `id`)는 `PUBLISHED`인 행만이다. `notice_image`의 기본 키는 두 열이고 공지를 지우면 함께 지운다. `image_id`에 인덱스를 둔다. 알림 열 두 개는 만들지 않는다(단위 F)
+- [X] T003 [P] 상태 테스트 `{test}notice/NoticeStatusTest.java`를 먼저 쓴다: quickstart 1장의 "공지 상태" 행. 보이는 상태 네 가지마다 모든 처리를 시도해 data-model 1장의 전이만 되고, 나머지는 `ALREADY_PROCESSED`와 `currentStatus`이며 아무것도 바뀌지 않는다. 게시 시각 직전은 `SCHEDULED`, 정각부터 `PUBLISHED`다(R3)
+- [X] T004 엔티티와 저장소 `{main}notice/Notice.java`, `NoticeStatus.java`(저장하는 셋), `NoticeDisplayStatus.java`(보이는 넷), `NoticeAudience.java`, `NoticeRepository.java`(배타 잠금 조회 포함). `Notice`는 `MutableEntity`를 상속하고 상태는 메서드로만 바뀐다. 제목은 앞뒤 공백을 빼고 NFC로 저장한다(T002, T003, R3, R4)
+- [X] T005 테스트 기반 `{test}notice/NoticeTestBase.java`: 회원, 호스트, 역할별 운영자(`CONTENT`, `OPERATIONS`, `SUPER_ADMIN`)와 상태·대상별 공지를 만드는 도우미를 두고 테스트마다 공지를 비운다. PostgreSQL은 외래 키로 가리키는 테이블을 함께 비우지 않으면 `truncate`를 거절하므로, `stored_image`를 `truncate`하는 기존 테스트가 있으면 `notice_image`를 함께 적는다. `delete from stored_image`를 쓰는 `{test}image/ImageUploadValidationTest.java`, `{test}host/profile/ProfileImageCleanupTest.java`, `{test}program/ProgramImageCleanupTest.java`는 그 앞에서 `notice_image`를 비운다(T002)
 
 **Checkpoint**: T003과 기존 서버 테스트가 통과하고 서버가 `local`로 뜬다.
 
@@ -58,21 +58,21 @@ description: "010 손님 첫 화면·공지 구현 작업 목록"
 
 ### Tests for 단위 A (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T006 [P] [US1] 관리 테스트 `{test}notice/AdminNoticeApiTest.java`: 등록, 수정, 숨김, 다시 보이기, 삭제와 목록의 조건(`audience`, `status`, `operational`, `keyword`), 게시 시각 최신순, "게시 시각이 없는 작성 중 공지는 목록의 맨 앞". 입력은 R10대로 제목 "앞뒤 공백을 빼고 1~100자", 본문 "1~50,000자". 게시 전 공지에 `publish`가 없으면 400(`publish`), 지난 예약 시각은 400(`publish.at`). 게시한 공지를 고쳐도, 다시 보이게 해도 게시 시각은 그대로다. `version`이 다르면 409이고, 상태도 맞지 않으면 `ALREADY_PROCESSED`가 먼저다
-- [ ] T007 [P] [US1] 경계 테스트 `{test}notice/NoticeScheduleBoundaryTest.java`: quickstart 1장의 "예약 게시의 경계" 행. 숨김과 수정을 동시에 하면 뒤의 요청은 409다(R3, 001 FR-022)
-- [ ] T008 [P] [US1] 손님·호스트 조회 테스트 `{test}notice/NoticeReadApiTest.java`: quickstart 1장의 "공지의 대상", "볼 수 없는 공지", "정렬과 이어 부르기", "제목 검색" 행. 호스트 센터 목록의 쪽 번호와 `audience`도 확인한다(시나리오 3, R4)
-- [ ] T009 [P] [US1] 본문 이미지 테스트 `{test}notice/NoticeBodyImageTest.java`: quickstart 1장의 "본문 이미지" 행. `![a](<image:12>)`와 참조형은 찾지 않는다. 다른 운영자가 올린 `NOTICE` 사진은 붙일 수 있다. 수정으로 뺀 사진은 `notice_image`에서 빠진다(R5, R6)
-- [ ] T010 [P] [US1] 권한 테스트 `{test}notice/NoticeAccessTest.java`: quickstart 1장의 "권한" 행 가운데 공지 API. 손님 API 둘은 로그인 없이 200, 관리자 API는 최고 관리자와 콘텐츠 담당만 200, 운영 담당 403, 회원 401, 호스트 API는 호스트가 아닌 회원 403(001 FR-023, 002 FR-001)
-- [ ] T011 [P] [US1] 공지 사진 테스트: `{test}image/ImageResizeTest.java`에 `NOTICE`의 줄인 사진 두 장을, `{test}notice/NoticeImageCleanupTest.java`에 quickstart 1장 "사진 정리" 행의 공지 부분을 쓴다(R5)
+- [X] T006 [P] [US1] 관리 테스트 `{test}notice/AdminNoticeApiTest.java`: 등록, 수정, 숨김, 다시 보이기, 삭제와 목록의 조건(`audience`, `status`, `operational`, `keyword`), 게시 시각 최신순, "게시 시각이 없는 작성 중 공지는 목록의 맨 앞". 입력은 R10대로 제목 "앞뒤 공백을 빼고 1~100자", 본문 "1~50,000자". 게시 전 공지에 `publish`가 없으면 400(`publish`), 지난 예약 시각은 400(`publish.at`). 게시한 공지를 고쳐도, 다시 보이게 해도 게시 시각은 그대로다. `version`이 다르면 409이고, 상태도 맞지 않으면 `ALREADY_PROCESSED`가 먼저다
+- [X] T007 [P] [US1] 경계 테스트 `{test}notice/NoticeScheduleBoundaryTest.java`: quickstart 1장의 "예약 게시의 경계" 행. 숨김과 수정을 동시에 하면 뒤의 요청은 409다(R3, 001 FR-022)
+- [X] T008 [P] [US1] 손님·호스트 조회 테스트 `{test}notice/NoticeReadApiTest.java`: quickstart 1장의 "공지의 대상", "볼 수 없는 공지", "정렬과 이어 부르기", "제목 검색" 행. 호스트 센터 목록의 쪽 번호와 `audience`도 확인한다(시나리오 3, R4)
+- [X] T009 [P] [US1] 본문 이미지 테스트 `{test}notice/NoticeBodyImageTest.java`: quickstart 1장의 "본문 이미지" 행. `![a](<image:12>)`와 참조형은 찾지 않는다. 다른 운영자가 올린 `NOTICE` 사진은 붙일 수 있다. 수정으로 뺀 사진은 `notice_image`에서 빠진다(R5, R6)
+- [X] T010 [P] [US1] 권한 테스트 `{test}notice/NoticeAccessTest.java`: quickstart 1장의 "권한" 행 가운데 공지 API. 손님 API 둘은 로그인 없이 200, 관리자 API는 최고 관리자와 콘텐츠 담당만 200, 운영 담당 403, 회원 401, 호스트 API는 호스트가 아닌 회원 403(001 FR-023, 002 FR-001)
+- [X] T011 [P] [US1] 공지 사진 테스트: `{test}image/ImageResizeTest.java`에 `NOTICE`의 줄인 사진 두 장을, `{test}notice/NoticeImageCleanupTest.java`에 quickstart 1장 "사진 정리" 행의 공지 부분을 쓴다(R5)
 
 ### Implementation for 단위 A
 
-- [ ] T012 [US1] `{main}image/ImagePurpose.java`의 `NOTICE`를 줄인 사진을 만드는 용도로 바꾸고, `{main}image/ImageCleanup.java`와 `ImageCleanupJob.java`에 `notice_image`에 없고 올린 지 24시간이 지난 `NOTICE` 사진의 정리를 더한다. `BANNER`는 단위 C까지 그대로 둔다(T004, T011, R5)
-- [ ] T013 [US1] 본문 사진 `{main}notice/NoticeImages.java`: 본문에서 `](image:<번호>`를 찾아 번호를 모으고, "서로 다른 번호가 10개를 넘거나 붙일 수 없는 사진이면 400 `VALIDATION_FAILED`(`body`)"로 답한다. 사진 행을 공유 잠금한 뒤 `notice_image`를 본문에 맞춘다(T009, T012, R6)
-- [ ] T014 [US1] `{main}notice/NoticeService.java`와 요청 `NoticeForm.java`: 등록, 수정, 숨김, 다시 보이기, 삭제. 공지 행을 배타 잠금한 뒤에 시각을 구해 상태를 정한다. 공개 메서드 하나가 트랜잭션 하나다(012가 붙는 곳, contracts/home-api.md 5장)(T006, T007, T013)
-- [ ] T015 [US1] 조회 `{main}notice/NoticeQuery.java`(QueryDSL): 손님 목록(커서는 고정, 게시 시각, `id`), 호스트 목록, 관리 목록, 상세. 제목 검색은 `{main}program/search/`의 단어 나누기를 함께 쓸 수 있게 옮기거나 같은 규칙으로 부른다. 규칙을 두 번 구현하지 않는다(T008, R4)
-- [ ] T016 [US1] 컨트롤러 `{main}notice/NoticeController.java`(손님 2개), `HostNoticeController.java`(2개), `AdminNoticeController.java`(`@CmsOnly`, 7개. `recipient-count`는 단위 F)를 만들고 `{main}common/security/PublicApis.java`에 `GET /api/notices`, `GET /api/notices/{id}`를 근거 번호와 함께 더한다(T010, T014, T015)
-- [ ] T017 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만들고 contracts/home-api.md 1~3장의 공지 API와 같은지 확인한다(T016)
+- [X] T012 [US1] `{main}image/ImagePurpose.java`의 `NOTICE`를 줄인 사진을 만드는 용도로 바꾸고, `{main}image/ImageCleanup.java`와 `ImageCleanupJob.java`에 `notice_image`에 없고 올린 지 24시간이 지난 `NOTICE` 사진의 정리를 더한다. `BANNER`는 단위 C까지 그대로 둔다(T004, T011, R5)
+- [X] T013 [US1] 본문 사진 `{main}notice/NoticeImages.java`: 본문에서 `](image:<번호>`를 찾아 번호를 모으고, "서로 다른 번호가 10개를 넘거나 붙일 수 없는 사진이면 400 `VALIDATION_FAILED`(`body`)"로 답한다. 사진 행을 공유 잠금한 뒤 `notice_image`를 본문에 맞춘다(T009, T012, R6)
+- [X] T014 [US1] `{main}notice/NoticeService.java`와 요청 `NoticeForm.java`: 등록, 수정, 숨김, 다시 보이기, 삭제. 공지 행을 배타 잠금한 뒤에 시각을 구해 상태를 정한다. 공개 메서드 하나가 트랜잭션 하나다(012가 붙는 곳, contracts/home-api.md 5장)(T006, T007, T013)
+- [X] T015 [US1] 조회 `{main}notice/NoticeQuery.java`(QueryDSL): 손님 목록(커서는 고정, 게시 시각, `id`), 호스트 목록, 관리 목록, 상세. 제목 검색은 `{main}program/search/`의 단어 나누기를 함께 쓸 수 있게 옮기거나 같은 규칙으로 부른다. 규칙을 두 번 구현하지 않는다(T008, R4)
+- [X] T016 [US1] 컨트롤러 `{main}notice/NoticeController.java`(손님 2개), `HostNoticeController.java`(2개), `AdminNoticeController.java`(`@CmsOnly`, 7개. `recipient-count`는 단위 F)를 만들고 `{main}common/security/PublicApis.java`에 `GET /api/notices`, `GET /api/notices/{id}`를 근거 번호와 함께 더한다(T010, T014, T015)
+- [X] T017 [US1] `pnpm gen:api`로 `packages/api-types/openapi.json`과 `packages/api-types/src/schema.ts`를 다시 만들고 contracts/home-api.md 1~3장의 공지 API와 같은지 확인한다(T016)
 
 **Checkpoint**: T006~T011이 통과한다. 화면 없이 공지의 작성부터 조회까지 API로 된다.
 

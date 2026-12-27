@@ -388,6 +388,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminNotices"];
+        put?: never;
+        post: operations["createNotice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/notices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminNotice"];
+        put: operations["updateNotice"];
+        post?: never;
+        delete: operations["deleteNotice"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/notices/{id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["hideNotice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/notices/{id}/show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["showNotice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/operators": {
         parameters: {
             query?: never;
@@ -1044,6 +1108,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/host/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getHostNotices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/host/notices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getHostNotice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/host/profile": {
         parameters: {
             query?: never;
@@ -1284,6 +1380,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getNotices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getNotice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/price-ranges": {
         parameters: {
             query?: never;
@@ -1397,6 +1525,54 @@ export interface components {
         AdminCategoryList: {
             items: components["schemas"]["AdminCategory"][];
         };
+        AdminNotice: {
+            /** @enum {string} */
+            audience: "ALL" | "HOST";
+            /** @description 마크다운 원문 */
+            body: string;
+            /** Format: int64 */
+            id: number;
+            /** @description 본문의 image:<번호>가 가리키는 사진 */
+            images: components["schemas"]["UploadedImage"][];
+            /** @description 운영 안내 */
+            operational: boolean;
+            pinned: boolean;
+            /**
+             * Format: date-time
+             * @description 작성 중이면 null
+             */
+            publishAt: string | null;
+            /** @enum {string} */
+            status: "DRAFT" | "SCHEDULED" | "PUBLISHED" | "HIDDEN";
+            title: string;
+            /**
+             * Format: int64
+             * @description 동시 수정 확인용
+             */
+            version: number;
+        };
+        AdminNoticeSummary: {
+            /** @enum {string} */
+            audience: "ALL" | "HOST";
+            /** Format: int64 */
+            id: number;
+            /** @description 운영 안내 */
+            operational: boolean;
+            pinned: boolean;
+            /**
+             * Format: date-time
+             * @description 작성 중이면 null
+             */
+            publishAt: string | null;
+            /** @enum {string} */
+            status: "DRAFT" | "SCHEDULED" | "PUBLISHED" | "HIDDEN";
+            title: string;
+            /**
+             * Format: int64
+             * @description 동시 수정 확인용
+             */
+            version: number;
+        };
         AdminPriceRange: {
             /** Format: int64 */
             id: number;
@@ -1458,7 +1634,7 @@ export interface components {
         };
         ApiError: {
             /** @enum {string} */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_BLOCKED" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "HOST_RESIGN_BLOCKED" | "HOST_SUSPENDED" | "PROGRAM_OPERATOR_HIDDEN" | "PROGRAM_DELETE_BLOCKED" | "SCHEDULE_PROGRAM_INCOMPLETE" | "SCHEDULE_ALREADY_STARTED" | "SCHEDULE_HAS_BOOKING" | "PROGRAM_UNAVAILABLE" | "CATEGORY_IN_USE" | "BOOKING_OWN_PROGRAM" | "BOOKING_DUPLICATED" | "BOOKING_UNAVAILABLE" | "BOOKING_PRICE_CHANGED" | "BOOKING_PEOPLE_LIMIT_EXCEEDED" | "BOOKING_CAPACITY_EXCEEDED" | "BOOKING_DEADLINE_PASSED" | "TEMPORARY_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "IMAGE_INVALID_TYPE" | "IMAGE_TOO_LARGE_DIMENSION" | "IMAGE_TOO_LARGE" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "CONFLICT_MODIFIED" | "ALREADY_PROCESSED" | "CATEGORY_NAME_DUPLICATED" | "PRICE_RANGE_OVERLAPPED" | "TERMS_UPCOMING_EXISTS" | "TERMS_ALREADY_EFFECTIVE" | "TERMS_OUTDATED" | "LOGIN_FAILED" | "LOGIN_BLOCKED" | "MAIL_SEND_LIMITED" | "SIGNUP_CODE_INVALID" | "SIGNUP_EMAIL_TAKEN" | "SIGNUP_VERIFICATION_EXPIRED" | "SIGNUP_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_PENDING" | "MEMBER_WITHDRAWAL_BLOCKED" | "PASSWORD_RESET_LINK_INVALID" | "OPERATOR_INACTIVE" | "OPERATOR_TEMP_PASSWORD_EXPIRED" | "OPERATOR_OTP_INVALID" | "OPERATOR_SELF_CHANGE_DENIED" | "HOST_NAME_TAKEN" | "HOST_RESIGN_BLOCKED" | "HOST_SUSPENDED" | "PROGRAM_OPERATOR_HIDDEN" | "PROGRAM_DELETE_BLOCKED" | "SCHEDULE_PROGRAM_INCOMPLETE" | "SCHEDULE_ALREADY_STARTED" | "SCHEDULE_HAS_BOOKING" | "PROGRAM_UNAVAILABLE" | "CATEGORY_IN_USE" | "BOOKING_OWN_PROGRAM" | "BOOKING_DUPLICATED" | "BOOKING_UNAVAILABLE" | "BOOKING_PRICE_CHANGED" | "BOOKING_PEOPLE_LIMIT_EXCEEDED" | "BOOKING_CAPACITY_EXCEEDED" | "BOOKING_DEADLINE_PASSED" | "RECOMMENDATION_DUPLICATED" | "TEMPORARY_ERROR";
             /** @description 코드별 추가 값. 없으면 null */
             details: {
                 [key: string]: unknown;
@@ -1489,6 +1665,12 @@ export interface components {
         };
         ApiResultAdminCategoryList: {
             data: components["schemas"]["AdminCategoryList"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultAdminNotice: {
+            data: components["schemas"]["AdminNotice"];
             error: null;
             /** @constant */
             success: true;
@@ -1535,6 +1717,12 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultCursorResponsePublicNoticeItem: {
+            data: components["schemas"]["CursorResponsePublicNoticeItem"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultEmailCodeSent: {
             data: components["schemas"]["EmailCodeSent"];
             error: null;
@@ -1561,6 +1749,12 @@ export interface components {
         };
         ApiResultHostDetail: {
             data: components["schemas"]["HostDetail"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultHostNotice: {
+            data: components["schemas"]["HostNotice"];
             error: null;
             /** @constant */
             success: true;
@@ -1637,6 +1831,12 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultPageResponseAdminNoticeSummary: {
+            data: components["schemas"]["PageResponseAdminNoticeSummary"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultPageResponseAdminTermsSummary: {
             data: components["schemas"]["PageResponseAdminTermsSummary"];
             error: null;
@@ -1645,6 +1845,12 @@ export interface components {
         };
         ApiResultPageResponseHostBookingItem: {
             data: components["schemas"]["PageResponseHostBookingItem"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultPageResponseHostNoticeItem: {
+            data: components["schemas"]["PageResponseHostNoticeItem"];
             error: null;
             /** @constant */
             success: true;
@@ -1723,6 +1929,12 @@ export interface components {
         };
         ApiResultPublicCategoryList: {
             data: components["schemas"]["PublicCategoryList"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultPublicNotice: {
+            data: components["schemas"]["PublicNotice"];
             error: null;
             /** @constant */
             success: true;
@@ -1914,6 +2126,16 @@ export interface components {
         };
         CursorResponseProgramCard: {
             items: components["schemas"]["ProgramCard"][];
+            /** @description null이면 더 없음 */
+            nextCursor: string | null;
+            /**
+             * Format: int64
+             * @description 첫 응답에만 값이 있고 다음 응답에서는 null
+             */
+            totalElements: number | null;
+        };
+        CursorResponsePublicNoticeItem: {
+            items: components["schemas"]["PublicNoticeItem"][];
             /** @description null이면 더 없음 */
             nextCursor: string | null;
             /**
@@ -2120,6 +2342,30 @@ export interface components {
             kind: "INDIVIDUAL" | "BUSINESS";
             /** @description 숫자만 */
             phone: string;
+        };
+        HostNotice: {
+            /** @enum {string} */
+            audience: "ALL" | "HOST";
+            /** @description 마크다운 원문 */
+            body: string;
+            /** Format: int64 */
+            id: number;
+            /** @description 본문의 image:<번호>가 가리키는 사진 */
+            images: components["schemas"]["UploadedImage"][];
+            pinned: boolean;
+            /** Format: date-time */
+            publishedAt: string;
+            title: string;
+        };
+        HostNoticeItem: {
+            /** @enum {string} */
+            audience: "ALL" | "HOST";
+            /** Format: int64 */
+            id: number;
+            pinned: boolean;
+            /** Format: date-time */
+            publishedAt: string;
+            title: string;
         };
         HostProfileForm: {
             /** @description 상호. 사업자이면 필요하고 개인이면 무시한다 */
@@ -2406,6 +2652,25 @@ export interface components {
             /** @enum {string} */
             status: "PENDING" | "REJECTED";
         };
+        NoticeForm: {
+            /** @enum {string} */
+            audience: "ALL" | "HOST";
+            body: string;
+            operational: boolean;
+            pinned: boolean;
+            /** @description 게시 방법. 게시한 공지와 숨긴 공지를 고칠 때는 null */
+            publish?: components["schemas"]["Publish"] | null;
+            title: string;
+            /**
+             * Format: int64
+             * @description 화면에서 본 버전. 수정할 때만 쓰고 그때는 필요하다
+             */
+            version?: number | null;
+        };
+        NoticeVisibilityForm: {
+            /** Format: int64 */
+            version: number;
+        };
         OperatorCreateForm: {
             /** Format: email */
             email: string;
@@ -2493,6 +2758,20 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
+        PageResponseAdminNoticeSummary: {
+            items: components["schemas"]["AdminNoticeSummary"][];
+            /**
+             * Format: int32
+             * @description 1부터 센다
+             */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
         PageResponseAdminTermsSummary: {
             items: components["schemas"]["AdminTermsSummary"][];
             /**
@@ -2509,6 +2788,20 @@ export interface components {
         };
         PageResponseHostBookingItem: {
             items: components["schemas"]["HostBookingItem"][];
+            /**
+             * Format: int32
+             * @description 1부터 센다
+             */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PageResponseHostNoticeItem: {
+            items: components["schemas"]["HostNoticeItem"][];
             /**
              * Format: int32
              * @description 1부터 센다
@@ -2874,6 +3167,26 @@ export interface components {
         PublicCategoryList: {
             items: components["schemas"]["PublicCategory"][];
         };
+        PublicNotice: {
+            /** @description 마크다운 원문 */
+            body: string;
+            /** Format: int64 */
+            id: number;
+            /** @description 본문의 image:<번호>가 가리키는 사진 */
+            images: components["schemas"]["UploadedImage"][];
+            pinned: boolean;
+            /** Format: date-time */
+            publishedAt: string;
+            title: string;
+        };
+        PublicNoticeItem: {
+            /** Format: int64 */
+            id: number;
+            pinned: boolean;
+            /** Format: date-time */
+            publishedAt: string;
+            title: string;
+        };
         PublicPriceRange: {
             /** Format: int64 */
             id: number;
@@ -2904,6 +3217,15 @@ export interface components {
             id: number;
             /** Format: int32 */
             versionNo: number;
+        };
+        Publish: {
+            /**
+             * Format: date-time
+             * @description 게시 예약일 때의 게시 시각
+             */
+            at?: string | null;
+            /** @enum {string} */
+            mode: "DRAFT" | "NOW" | "SCHEDULED";
         };
         RefreshTokenForm: {
             /** @description 앱만 보낸다. 웹은 쿠키를 읽는다 */
@@ -3919,6 +4241,245 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultVoid"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getAdminNotices: {
+        parameters: {
+            query?: {
+                audience?: "ALL" | "HOST";
+                status?: "DRAFT" | "SCHEDULED" | "PUBLISHED" | "HIDDEN";
+                operational?: boolean;
+                keyword?: string;
+                page?: number;
+                size?: number;
+                sort?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponseAdminNoticeSummary"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    createNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminNotice"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getAdminNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminNotice"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    updateNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminNotice"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    deleteNotice: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultVoid"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    hideNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeVisibilityForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminNotice"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    showNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeVisibilityForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAdminNotice"];
                 };
             };
             /** @description 실패 */
@@ -5531,6 +6092,71 @@ export interface operations {
             };
         };
     };
+    getHostNotices: {
+        parameters: {
+            query?: {
+                /** @description 제목에서 찾을 단어. 100자까지 */
+                keyword?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponseHostNoticeItem"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getHostNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultHostNotice"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     getHostProfile: {
         parameters: {
             query?: never;
@@ -6361,6 +6987,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultWithdrawalSchedule"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getNotices: {
+        parameters: {
+            query?: {
+                /** @description 제목에서 찾을 단어. 100자까지 */
+                keyword?: string;
+                /** @description 앞 응답의 nextCursor */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultCursorResponsePublicNoticeItem"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPublicNotice"];
                 };
             };
             /** @description 실패 */

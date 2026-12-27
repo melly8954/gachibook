@@ -131,6 +131,17 @@ class ImageResizeTest extends ApiTestBase {
         assertThat(getFile(sized(data, 1600)).statusCode()).isEqualTo(404);
     }
 
+    // 010 research R5
+    @Test
+    void 공지_사진도_줄인_사진_두_장을_만든다() throws Exception {
+        JsonNode data = expectCreated(sendFile("/api/admin/images", "NOTICE",
+                TestImages.encode("jpeg", 2000, 1000), bearer(OPERATOR, 1)));
+
+        assertThat(resized(data)).isTrue();
+        assertSize(jpeg(data, 800), 800, 400);
+        assertSize(jpeg(data, 1600), 1600, 800);
+    }
+
     private JsonNode upload(String purpose, byte[] file) throws Exception {
         return expectCreated(sendFile("/api/host/images", purpose, file, bearer(MEMBER, 5)));
     }
