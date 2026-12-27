@@ -5,12 +5,13 @@ import { useEffect, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { NotificationBell } from '@/components/notification/NotificationBell';
 import { AppText } from '@/components/ui/AppText';
 import { useColors } from '@/lib/theme/useColors';
 
 type ScreenProps = {
   title?: string;
-  /** 하단 탭의 화면. 뒤로 가기 대신 오른쪽에 설정으로 가는 아이콘을 보인다 */
+  /** 하단 탭의 화면. 뒤로 가기 대신 오른쪽에 알림함과 설정으로 가는 아이콘을 보인다 */
   tab?: boolean;
   /** 위쪽 바 없이 뒤로 가기만 둔다. 제목은 화면 낭독기에만 읽힌다 */
   bare?: boolean;
@@ -27,6 +28,7 @@ export function Screen({ title, tab = false, bare = false, scroll = true, action
   const insets = useSafeAreaInsets();
   const colors = useColors();
   const keyboardOpen = useKeyboardOpen();
+  const side = tab ? 'h-12 w-24' : 'size-12';
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background">
@@ -40,7 +42,7 @@ export function Screen({ title, tab = false, bare = false, scroll = true, action
       >
         <View className={`min-h-14 flex-row items-center px-1 ${bare ? '' : 'border-b border-divider'}`}>
           {/* 한쪽에만 아이콘이 있어도 제목이 화면 가운데에 오게 양쪽 폭을 같게 둠 */}
-          <View className="size-12">
+          <View className={side}>
             {!tab && (
               <Pressable
                 accessibilityRole="button"
@@ -59,16 +61,19 @@ export function Screen({ title, tab = false, bare = false, scroll = true, action
               {title}
             </AppText>
           )}
-          <View className="size-12">
+          <View className={`${side} flex-row`}>
             {tab ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="설정"
-                onPress={() => router.push('/settings')}
-                className="size-12 items-center justify-center"
-              >
-                <Settings color={colors.text} size={24} />
-              </Pressable>
+              <>
+                <NotificationBell />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="설정"
+                  onPress={() => router.push('/settings')}
+                  className="size-12 items-center justify-center"
+                >
+                  <Settings color={colors.text} size={24} />
+                </Pressable>
+              </>
             ) : (
               action
             )}
