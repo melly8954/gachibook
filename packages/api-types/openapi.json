@@ -1,6 +1,101 @@
 {
   "components" : {
     "schemas" : {
+      "AccessCondition" : {
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "label", "value" ],
+        "type" : "object"
+      },
+      "AccessLogItem" : {
+        "properties" : {
+          "actorType" : {
+            "enum" : [ "OPERATOR", "HOST" ],
+            "type" : "string"
+          },
+          "clientAddress" : {
+            "description" : "접속 위치",
+            "type" : "string"
+          },
+          "conditions" : {
+            "description" : "찾거나 내려받은 조건. 검색어는 가린 값이다",
+            "items" : {
+              "$ref" : "#/components/schemas/AccessCondition"
+            },
+            "type" : "array"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "host" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/AuditMember"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "조회한 호스트. 운영자의 기록이면 null"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "kind" : {
+            "enum" : [ "DETAIL", "LIST", "SEARCH", "EXPORT", "LOGIN_SUCCESS", "LOGIN_FAILURE" ],
+            "type" : "string"
+          },
+          "loginEmail" : {
+            "description" : "입력한 이메일. 로그인에만 있음",
+            "type" : [ "string", "null" ]
+          },
+          "operatorEmail" : {
+            "description" : "볼 때의 이메일. 호스트의 조회와 로그인 실패이면 null",
+            "type" : [ "string", "null" ]
+          },
+          "operatorId" : {
+            "description" : "호스트의 조회이거나 없는 이메일의 로그인 실패이면 null",
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "operatorName" : {
+            "description" : "볼 때의 이름. 호스트의 조회와 로그인 실패이면 null",
+            "type" : [ "string", "null" ]
+          },
+          "original" : {
+            "description" : "원본인지 여부. 내려받기에만 있음",
+            "type" : [ "boolean", "null" ]
+          },
+          "reason" : {
+            "description" : "원본을 내려받은 사유",
+            "type" : [ "string", "null" ]
+          },
+          "resultCount" : {
+            "description" : "내려받은 건수. 내려받기에만 있음",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "screen" : {
+            "description" : "로그인이면 null",
+            "enum" : [ "A-05", "A-06", "A-07", "A-08", "A-09", "A-12", "A-13", "A-26", "H-07", "H-08" ],
+            "type" : [ "string", "null" ]
+          },
+          "subjects" : {
+            "description" : "정보가 보인 회원",
+            "items" : {
+              "$ref" : "#/components/schemas/AuditMember"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "actorType", "clientAddress", "conditions", "createdAt", "host", "id", "kind", "loginEmail", "operatorEmail", "operatorId", "operatorName", "original", "reason", "resultCount", "screen", "subjects" ],
+        "type" : "object"
+      },
       "AddressItem" : {
         "properties" : {
           "jibunAddress" : {
@@ -1537,6 +1632,22 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/OtpEnrollmentResponse"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
+      "ApiResultPageResponseAccessLogItem" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PageResponseAccessLogItem"
           },
           "error" : {
             "type" : "null"
@@ -4436,6 +4547,35 @@
         "required" : [ "code" ],
         "type" : "object"
       },
+      "PageResponseAccessLogItem" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AccessLogItem"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "description" : "1부터 센다",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalElements", "totalPages" ],
+        "type" : "object"
+      },
       "PageResponseAddressItem" : {
         "properties" : {
           "items" : {
@@ -6339,6 +6479,120 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/admin/access-logs" : {
+      "get" : {
+        "operationId" : "getAccessLogs",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "actorType",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "OPERATOR", "HOST" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "operatorId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "host",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "screen",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "A-05", "A-06", "A-07", "A-08", "A-09", "A-12", "A-13", "A-26", "H-07", "H-08" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "kind",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "DETAIL", "LIST", "SEARCH", "EXPORT", "LOGIN_SUCCESS", "LOGIN_FAILURE" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "target",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultPageResponseAccessLogItem"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "access-log-controller" ]
+      }
+    },
     "/api/admin/audit-checks" : {
       "get" : {
         "operationId" : "getAuditChecks",

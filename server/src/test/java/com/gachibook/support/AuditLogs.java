@@ -24,6 +24,13 @@ public final class AuditLogs {
             String clientAddress, Instant createdAt) {
     }
 
+    /** @param conditions {@code 항목: 값} */
+    public record AccessLog(long id, String kind, String actorType, Long operatorId, String operatorName,
+            String operatorEmail, String loginEmail, Long hostMemberId, String screen, List<Long> subjects,
+            List<String> conditions, Integer resultCount, Boolean original, String reason, String clientAddress,
+            Instant createdAt) {
+    }
+
     @FunctionalInterface
     public interface Task {
 
@@ -61,6 +68,37 @@ public final class AuditLogs {
     /** 그 운영자가 가장 나중에 남긴 작업 기록 */
     public ActionLog lastActionOf(long operatorId) {
         return actionsOf(operatorId).getLast();
+    }
+
+    /** 그 운영자의 접근 기록. 남긴 순서다 */
+    public List<AccessLog> accessesOf(long operatorId) {
+        return accesses("operator_id = ?", operatorId);
+    }
+
+    /** 그 호스트의 접근 기록 */
+    public List<AccessLog> accessesOfHost(long memberId) {
+        return accesses("host_member_id = ?", memberId);
+    }
+
+    /** 그 이메일의 로그인 기록 */
+    public List<AccessLog> loginsOf(String email) {
+        return accesses("login_email = ?", email);
+    }
+
+    private List<AccessLog> accesses(String where, Object value) {
+        return jdbc.sql("""
+                select *, array(select concat(c ->> 'label', ': ', c ->> 'value')
+                                  from jsonb_array_elements(conditions) with ordinality as t (c, n) order by n) as texts
+                  from access_log where %s order by id""".formatted(where)).param(value)
+                .query((row, number) -> new AccessLog(row.getLong("id"), row.getString("kind"),
+                        row.getString("actor_type"), row.getObject("operator_id", Long.class),
+                        row.getString("operator_name"), row.getString("operator_email"),
+                        row.getString("login_email"), row.getObject("host_member_id", Long.class),
+                        row.getString("screen"),
+                        List.of((Long[]) row.getArray("subject_member_ids").getArray()), texts(row.getArray("texts")),
+                        row.getObject("result_count", Integer.class), row.getObject("original", Boolean.class),
+                        row.getString("reason"), row.getString("client_address"),
+                        row.getTimestamp("created_at").toInstant())).list();
     }
 
     private static List<String> texts(Array array) throws SQLException {

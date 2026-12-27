@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 호스트의 조회와 정지 API (005 A-06, A-07, host-api 3장, 006 program-api 4장)
  *
- * <p>처리 API는 내용을 돌려주지 않는다. 개인정보 원본을 주는 곳을 상세 조회로 좁혀 012의 접근 기록이 빠지지 않게 한다.
+ * <p>처리 API는 내용을 돌려주지 않는다. 개인정보 원본을 주는 곳을 상세 조회로 좁혀 접근 기록(012 FR-002)이 빠지지 않게 한다.
  */
 @RestController
 @RequestMapping("/api/admin/hosts")
@@ -37,23 +37,27 @@ public class AdminHostController {
 
     private final HostSuspensionService service;
     private final HostAdminQuery query;
+    private final HostAdminViewService views;
 
-    public AdminHostController(HostSuspensionService service, HostAdminQuery query) {
+    public AdminHostController(HostSuspensionService service, HostAdminQuery query,
+            HostAdminViewService views) {
         this.service = service;
         this.query = query;
+        this.views = views;
     }
 
     /** 호스트 목록 조회 */
     @GetMapping
     ApiResult<PageResponse<HostSummary>> getHosts(@ParameterObject HostAdminQuery.Condition condition,
-            @ParameterObject PageQuery page) {
-        return ApiResult.ok(query.find(condition, page));
+            @ParameterObject PageQuery page, @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return ApiResult.ok(views.find(condition, page, principal.id()));
     }
 
     /** 호스트 상세 조회 */
     @GetMapping("/{memberId}")
-    ApiResult<HostDetail> getHost(@PathVariable long memberId) {
-        return ApiResult.ok(query.get(memberId));
+    ApiResult<HostDetail> getHost(@PathVariable long memberId,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return ApiResult.ok(views.get(memberId, principal.id()));
     }
 
     /** 호스트의 프로그램 목록 조회. 등록일 최신순이다 */

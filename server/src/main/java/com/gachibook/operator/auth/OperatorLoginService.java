@@ -1,5 +1,6 @@
 package com.gachibook.operator.auth;
 
+import com.gachibook.audit.access.AccessRecorder;
 import com.gachibook.common.login.LocalFixedCode;
 import com.gachibook.common.login.LoginEmail;
 import com.gachibook.common.login.LoginFailureLimiter;
@@ -19,7 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 운영자 로그인 단계의 처리 (002 FR-004, FR-005, research R2)
  *
- * <p>거절해도 연속 실패 횟수는 저장한다. 운영 기록(012)은 각 처리와 같은 트랜잭션에 붙인다(operator-api 5장).
+ * <p>거절해도 연속 실패 횟수는 저장한다. 성공은 같은 트랜잭션에서 기록하고, 거절은 이 트랜잭션이 끝난 뒤
+ * {@link OperatorLoginAttempts}가 기록한다(012 research R10).
  */
 @Service
 @Transactional(noRollbackFor = LoginRejectedException.class)
@@ -40,11 +42,13 @@ public class OperatorLoginService {
     private final TotpService totp;
     private final OtpSecretCipher cipher;
     private final LocalFixedCode fixedCode;
+    private final AccessRecorder access;
     private final Clock clock;
 
     public OperatorLoginService(OperatorAccountRepository accounts, OperatorSessionService sessions,
             OperatorPasswordChanger passwordChanger, PasswordVerifier passwords, LoginFailureLimiter limiter,
-            TotpService totp, OtpSecretCipher cipher, LocalFixedCode fixedCode, Clock clock) {
+            TotpService totp, OtpSecretCipher cipher, LocalFixedCode fixedCode, AccessRecorder access,
+            Clock clock) {
         this.accounts = accounts;
         this.sessions = sessions;
         this.passwordChanger = passwordChanger;
@@ -53,6 +57,7 @@ public class OperatorLoginService {
         this.totp = totp;
         this.cipher = cipher;
         this.fixedCode = fixedCode;
+        this.access = access;
         this.clock = clock;
     }
 
@@ -124,6 +129,7 @@ public class OperatorLoginService {
         if (stage == LoginStage.ACTIVE) {
             limiter.clear(PrincipalType.OPERATOR, login.account().getEmail());
             accounts.recordLogin(login.account().getId(), clock.instant());
+            access.recordLogin(login.account());
         }
         return stage;
     }

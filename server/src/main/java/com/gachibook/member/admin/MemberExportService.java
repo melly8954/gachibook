@@ -1,5 +1,8 @@
 package com.gachibook.member.admin;
 
+import com.gachibook.audit.access.AccessConditions;
+import com.gachibook.audit.access.AccessRecorder;
+import com.gachibook.audit.access.AuditScreen;
 import com.gachibook.common.export.ExcelFile;
 import com.gachibook.common.export.ExportLimit;
 import com.gachibook.common.export.ExportedFile;
@@ -19,8 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 회원 목록 내려받기 (011 FR-005, research R7, R9)
  *
- * <p>012의 접근 기록은 {@link #create}에 붙는다. 기록하지 못하면 파일도 나가지 않게 조회, 파일 만들기, 기록을
- * 트랜잭션 하나에서 끝낸다.
+ * <p>기록하지 못하면 파일도 나가지 않게 조회, 파일 만들기, 접근 기록을 트랜잭션 하나에서 끝낸다(012 FR-006).
  */
 @Service
 @Transactional
@@ -32,11 +34,14 @@ public class MemberExportService {
 
     private final AdminMemberQuery members;
     private final ExportLimit limit;
+    private final AccessRecorder access;
     private final Clock clock;
 
-    public MemberExportService(AdminMemberQuery members, ExportLimit limit, Clock clock) {
+    public MemberExportService(AdminMemberQuery members, ExportLimit limit, AccessRecorder access,
+            Clock clock) {
         this.members = members;
         this.limit = limit;
+        this.access = access;
         this.clock = clock;
     }
 
@@ -50,14 +55,22 @@ public class MemberExportService {
         return create(condition, true, reason, operatorId);
     }
 
-    // 012가 기록할 운영자, 조건, 건수, 원본 여부, 사유가 모두 있는 곳 (011 integration 3장)
     private ExportedFile create(AdminMemberQuery.Condition condition, boolean original, String reason,
             long operatorId) {
         List<AdminMemberQuery.ExportRow> rows = members.findForExport(condition, limit.rowsToRead());
         limit.check(rows);
         ExcelFile file = new ExcelFile("회원", HEADERS, rows.stream().map(row -> cells(row, original)).toList());
+        access.recordExport(operatorId, AuditScreen.A_08, conditionsOf(condition), rows.size(), original, reason);
         Instant now = clock.instant();
         return original ? ExportedFile.original("회원목록", file, now) : ExportedFile.masked("회원목록", file, now);
+    }
+
+    // 이름은 A-08의 조건 이름과 같음
+    private static AccessConditions conditionsOf(AdminMemberQuery.Condition condition) {
+        return new AccessConditions().name("이름", condition.name()).email("이메일", condition.email())
+                .plain("가입일 시작", condition.joinedFrom()).plain("가입일 끝", condition.joinedTo())
+                .plain("호스트 여부", condition.host() == null ? null : condition.host() ? "예" : "아니요")
+                .plain("상태", condition.status() == null ? null : StatusName.ofMember(condition.status()));
     }
 
     private static List<Object> cells(AdminMemberQuery.ExportRow row, boolean original) {
