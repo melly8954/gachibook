@@ -40,6 +40,12 @@ record ProgramSearchCondition(List<String> words, List<Long> categoryIds, Schedu
                 request.cursor() == null ? null : ProgramCursor.decode(request.cursor(), sort));
     }
 
+    /** 예약 가능한 것만 가까운 일정순으로 */
+    static ProgramSearchCondition nearestBookable() {
+        return new ProgramSearchCondition(List.of(), List.of(), SchedulePeriod.ALL, null, List.of(), List.of(),
+                List.of(), true, ProgramSort.SCHEDULE, null);
+    }
+
     // PostgreSQL이 받지 못해 500이 되는 값을 미리 거절. 문자열의 NUL과 범위를 넘는 날짜다
     private static void requireReadable(ProgramSearchRequest request) {
         boolean hasNul = Stream.concat(Stream.ofNullable(request.sido()),

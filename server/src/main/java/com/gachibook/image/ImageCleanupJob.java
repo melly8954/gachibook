@@ -1,5 +1,6 @@
 package com.gachibook.image;
 
+import com.gachibook.home.banner.BannerRepository;
 import com.gachibook.host.profile.HostRepository;
 import com.gachibook.notice.NoticeRepository;
 import com.gachibook.program.ProgramRepository;
@@ -13,7 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** 바꾸거나 저장하지 않은 프로필·프로그램·공지 사진의 정리 (005 research R9, 006 research R8, 010 research R5) */
+/** 바꾸거나 저장하지 않은 프로필·프로그램·공지·배너 사진의 정리 (005 research R9, 006 research R8, 010 research R5) */
 @Component
 public class ImageCleanupJob {
 
@@ -26,14 +27,16 @@ public class ImageCleanupJob {
     private final HostRepository hosts;
     private final ProgramRepository programs;
     private final NoticeRepository notices;
+    private final BannerRepository banners;
     private final Clock clock;
 
     public ImageCleanupJob(ImageCleanup cleanup, HostRepository hosts, ProgramRepository programs,
-            NoticeRepository notices, Clock clock) {
+            NoticeRepository notices, BannerRepository banners, Clock clock) {
         this.cleanup = cleanup;
         this.hosts = hosts;
         this.programs = programs;
         this.notices = notices;
+        this.banners = banners;
         this.clock = clock;
     }
 
@@ -45,6 +48,7 @@ public class ImageCleanupJob {
         deleteAll(hosts.findUnusedProfileImageIds(uploadedBefore));
         deleteAll(programs.findUnusedImageIds(uploadedBefore));
         deleteAll(notices.findUnusedImageIds(uploadedBefore));
+        deleteAll(banners.findUnusedImageIds(uploadedBefore));
     }
 
     private void deleteAll(List<Long> imageIds) {

@@ -3,6 +3,8 @@ package com.gachibook.common.search;
 import com.gachibook.common.response.ApiError;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
+import com.querydsl.core.types.dsl.Expressions;
+import com.querydsl.core.types.dsl.StringExpression;
 import java.text.Normalizer;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -38,5 +40,10 @@ public record SearchKeyword(List<String> words) {
             errors.add(new ApiError.FieldError("keyword", "검색어는 100자까지 입력할 수 있어요."));
         }
         return new SearchKeyword(SPACES.splitAsStream(text).filter(word -> !word.isEmpty()).distinct().toList());
+    }
+
+    /** 자모가 나뉜 한글로 저장됐을 수 있는 글을 비교할 수 있게 바꾼 식 */
+    public static StringExpression normalized(StringExpression text) {
+        return Expressions.stringTemplate("function('normalize', {0})", text);
     }
 }

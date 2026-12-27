@@ -34,4 +34,15 @@ public class ProgramSearchService {
                 ? CursorResponse.first(items, found.nextCursor(), query.count(condition, now))
                 : CursorResponse.next(items, found.nextCursor());
     }
+
+    /**
+     * 예약할 수 있는 프로그램 가운데 일정이 가까운 것. 같은 조건으로 찾은 목록의 앞부분과 같다 (010 research R8)
+     *
+     * @param count 목록 한 쪽의 크기까지
+     */
+    public List<ProgramCard> findNearestBookable(int count, Instant now) {
+        ProgramSearchCondition condition = ProgramSearchCondition.nearestBookable();
+        List<Long> ids = query.find(condition, now).ids();
+        return cards.getCards(ids.subList(0, Math.min(count, ids.size())), condition.period(), now);
+    }
 }

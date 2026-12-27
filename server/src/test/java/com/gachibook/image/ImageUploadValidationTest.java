@@ -36,7 +36,8 @@ class ImageUploadValidationTest extends ApiTestBase {
         jdbc.update("update host set profile_image_id = null");
         // 프로그램에 붙은 사진은 지울 수 없음
         jdbc.execute("""
-                truncate program, program_image, program_schedule, schedule_session, booking, booking_history""");
+                truncate program, program_image, program_schedule, schedule_session, booking, booking_history,
+                         banner, recommended_program""");
         jdbc.update("delete from notice_image");
         jdbc.update("delete from stored_image");
     }

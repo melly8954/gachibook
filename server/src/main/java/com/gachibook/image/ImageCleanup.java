@@ -1,5 +1,6 @@
 package com.gachibook.image;
 
+import com.gachibook.home.banner.BannerRepository;
 import com.gachibook.host.profile.HostRepository;
 import com.gachibook.notice.NoticeRepository;
 import com.gachibook.program.ProgramRepository;
@@ -15,14 +16,16 @@ public class ImageCleanup {
     private final HostRepository hosts;
     private final ProgramRepository programs;
     private final NoticeRepository notices;
+    private final BannerRepository banners;
     private final ImageFiles files;
 
     public ImageCleanup(StoredImageRepository images, HostRepository hosts, ProgramRepository programs,
-            NoticeRepository notices, ImageFiles files) {
+            NoticeRepository notices, BannerRepository banners, ImageFiles files) {
         this.images = images;
         this.hosts = hosts;
         this.programs = programs;
         this.notices = notices;
+        this.banners = banners;
         this.files = files;
     }
 
@@ -45,8 +48,7 @@ public class ImageCleanup {
             case PROFILE -> hosts.existsByProfileImageId(image.getId());
             case PROGRAM -> programs.existsByImageId(image.getId());
             case NOTICE -> notices.existsByImageId(image.getId());
-            // 정리하지 않는 용도
-            case BANNER -> true;
+            case BANNER -> banners.existsByImageId(image.getId());
         };
     }
 }

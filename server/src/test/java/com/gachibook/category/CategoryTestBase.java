@@ -31,7 +31,7 @@ abstract class CategoryTestBase extends ApiTestBase {
         operators.put(SUPER_ADMIN, Role.SUPER_ADMIN);
         jdbc.execute("""
                 truncate category, program, program_image, program_schedule, schedule_session, booking,
-                         booking_history
+                         booking_history, banner, recommended_program
                 restart identity""");
         jdbc.execute("""
                 insert into category (name, icon, display_order, hidden, version, created_at, updated_at)

@@ -24,6 +24,11 @@ public interface ProgramRepository extends JpaRepository<Program, Long> {
     @Query("select p from Program p where p.id = :id")
     Optional<Program> findForShare(long id);
 
+    /** 배너와 추천에 넣을 때의 조회. 한 번 공개했고 삭제하지 않은 것만 된다 (010 research R7) */
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("select p from Program p where p.id = :id and p.status <> DRAFT and p.deletedAt is null")
+    Optional<Program> findFeaturableForShare(long id);
+
     boolean existsByIdAndHostMemberIdAndDeletedAtIsNull(long id, long memberId);
 
     boolean existsByHostMemberIdAndStatus(long memberId, ProgramStatus status);
