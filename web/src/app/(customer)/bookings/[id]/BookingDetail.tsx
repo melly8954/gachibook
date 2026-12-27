@@ -2,7 +2,6 @@
 
 import type { components } from '@gachibook/api-types';
 import {
-  BOOKING_REASON_LABELS,
   formatDateTime,
   formatPhone,
   formatPrice,
@@ -14,6 +13,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { BookingBadge, DeletedProgramBadge } from '@/components/booking/BookingBadge';
+import { BookingReason } from '@/components/booking/BookingReason';
 import { Photo } from '@/components/display/Photo';
 import { LeaveScope } from '@/components/form/LeaveScope';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
@@ -90,7 +90,7 @@ function Content({ booking, api }: { booking: Booking; api: string }) {
             <>
               <dt>사유</dt>
               <dd className="flex flex-col gap-1">
-                <Reason reason={reason} />
+                <BookingReason reason={reason} />
               </dd>
             </>
           )}
@@ -152,16 +152,6 @@ function Content({ booking, api }: { booking: Booking; api: string }) {
         />
       )}
     </div>
-  );
-}
-
-function Reason({ reason: { code, text } }: { reason: NonNullable<Booking['reason']> }) {
-  const labels: Record<string, string> = { ...BOOKING_REASON_LABELS.guest, ...BOOKING_REASON_LABELS.system };
-  return (
-    <>
-      {code && <span>{labels[code]}</span>}
-      {text && <span className="break-words whitespace-pre-line">{text}</span>}
-    </>
   );
 }
 

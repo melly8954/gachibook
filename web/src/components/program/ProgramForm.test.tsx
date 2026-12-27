@@ -185,3 +185,20 @@ it('비공개로 바꾸는 사이에 다른 곳에서 고친 내용이 있으면
   expect(await screen.findByText('다른 사용자가 먼저 수정했어요.')).toBeTruthy();
   expect(sent[1].body).toMatchObject({ version: 3 });
 });
+
+it('활성 예약이 있으면 장소와 소요 시간을 잠그고, 저장하면 그대로 보낸다', async () => {
+  const sent = stubServer({ data: { ...DRAFT, hasActiveBooking: true, version: 4 } });
+  open({ hasActiveBooking: true });
+  expect(button('주소 검색').disabled).toBe(true);
+  expect(field(/^상세 주소/).disabled).toBe(true);
+  expect(field(/^소요 시간/).disabled).toBe(true);
+  fireEvent.change(field(/^제목/), { target: { value: '새 제목' } });
+  fireEvent.click(button('저장'));
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0].body).toMatchObject({
+    title: '새 제목',
+    roadAddress: '서울특별시 중구 세종대로 110',
+    detailAddress: '2층',
+    durationMinutes: 150,
+  });
+});

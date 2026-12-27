@@ -266,7 +266,7 @@ export function ProgramForm({ initial, categories, suspended, onCreated }: Progr
         />
         <LongTextField name="intro" label="소개" rows={6} max={INTRO_MAX_LENGTH} required />
         <ImagesField />
-        <AddressFields />
+        <AddressFields locked={program?.hasActiveBooking} />
       </Panel>
       <Panel title="가격과 예약">
         <div className="max-w-[420px]">
@@ -296,7 +296,17 @@ export function ProgramForm({ initial, categories, suspended, onCreated }: Progr
       </Panel>
       <Panel title="상세">
         <SegmentField name="level" label="난이도" options={PROGRAM_LABELS.level} required className="max-w-[420px]" />
-        <NumberField name="durationMinutes" label="소요 시간" unit="분" hint="회차 하나의 시간이에요. 1~1,440분으로 입력해 주세요." />
+        <NumberField
+          name="durationMinutes"
+          label="소요 시간"
+          unit="분"
+          disabled={program?.hasActiveBooking}
+          hint={
+            program?.hasActiveBooking
+              ? '진행 중인 예약이 있어 소요 시간을 바꿀 수 없어요.'
+              : '회차 하나의 시간이에요. 1~1,440분으로 입력해 주세요.'
+          }
+        />
         <LongTextField name="inclusions" label="포함 사항" rows={3} max={SUPPLIES_MAX_LENGTH} />
         <LongTextField name="materials" label="준비물" rows={3} max={SUPPLIES_MAX_LENGTH} />
       </Panel>
@@ -454,7 +464,9 @@ function LongTextField({ name, max, ...props }: { name: 'intro' | 'inclusions' |
   );
 }
 
-function NumberField({ unit, ...props }: { name: keyof Values; label: string; unit: string; hint: string }) {
+type NumberFieldProps = { name: keyof Values; label: string; unit: string; hint: string; disabled?: boolean };
+
+function NumberField({ unit, ...props }: NumberFieldProps) {
   return (
     <div className="max-w-[420px]">
       <TextField
@@ -495,7 +507,7 @@ function ImagesField() {
   );
 }
 
-function AddressFields() {
+function AddressFields({ locked }: { locked?: boolean }) {
   const [searching, setSearching] = useState(false);
   const { setValue, setFocus } = useFormContext<Values>();
   return (
@@ -506,9 +518,20 @@ function AddressFields() {
         required
         readOnly
         placeholder="주소를 검색해 골라 주세요"
-        action={<Button onClick={() => setSearching(true)}>주소 검색</Button>}
+        disabled={locked}
+        hint={locked ? '진행 중인 예약이 있어 장소를 바꿀 수 없어요.' : undefined}
+        action={
+          <Button disabled={locked} onClick={() => setSearching(true)}>
+            주소 검색
+          </Button>
+        }
       />
-      <TextField name="detailAddress" label="상세 주소" hint="층과 호수를 적어 주세요. 예: 2층 201호" />
+      <TextField
+        name="detailAddress"
+        label="상세 주소"
+        disabled={locked}
+        hint={locked ? undefined : '층과 호수를 적어 주세요. 예: 2층 201호'}
+      />
       <AddressDialog
         open={searching}
         onClose={() => setSearching(false)}

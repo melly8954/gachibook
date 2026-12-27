@@ -44,17 +44,17 @@ export function useProcess<Name extends string>({ reload, statusLabels, staleCod
     setConflict(null);
   };
 
-  /** 처리한 뒤 서버의 응답을 `data`에 담아 돌려준다. 실패하면 알리고 null을 돌려준다 */
+  /** 처리한 뒤 서버의 응답을 `data`에 담아 돌려준다. 실패하면 알리고 null을 돌려준다. `done`은 처리했다는 안내다 */
   const run = async <T>(
     name: Name,
     path: string,
-    done: string,
+    done: string | ((data: T) => string),
     { method = 'POST', json, toMessage }: Request = {},
   ): Promise<{ data: T } | null> => {
     setPending(name);
     try {
       const data = await apiFetch<T>(path, { method, json });
-      toast.success(done);
+      toast.success(typeof done === 'string' ? done : done(data));
       await readAgain();
       return { data };
     } catch (error) {

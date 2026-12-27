@@ -194,18 +194,18 @@ description: "008 예약 구현 작업 목록"
 
 ### Tests for 단위 D ⚠️
 
-- [ ] T052 [P] [US2] H-07 테스트 `web/src/app/host/(center)/bookings/page.test.tsx`: 처음 열 때 대기가 있으면 신청됨 조건, 없으면 전체. 상태를 해제하면 `status=ALL`. `confirmable`이 거짓이면 고르기 칸이 없고, 페이지나 조건을 바꾸면 고른 것이 풀리며, 결과의 두 수를 알린다(spec H-07, contracts/screens.md 2장)
-- [ ] T053 [P] [US2] H-08 테스트 `web/src/app/host/(center)/bookings/[id]/HostBookingDetail.test.tsx`: 상태마다의 버튼과 기한, 줄어든 인원의 처음 인원, 탈퇴한 회원, 자동 거절 기한이 지난 신청됨(spec H-08)
+- [X] T052 [P] [US2] H-07 테스트 `web/src/app/host/(center)/bookings/page.test.tsx`: 처음 열 때 대기가 있으면 신청됨 조건, 없으면 전체. 상태를 해제하면 `status=ALL`. `confirmable`이 거짓이면 고르기 칸이 없고, 페이지나 조건을 바꾸면 고른 것이 풀리며, 결과의 두 수를 알린다(spec H-07, contracts/screens.md 2장)
+- [X] T053 [P] [US2] H-08 테스트 `web/src/app/host/(center)/bookings/[id]/HostBookingDetail.test.tsx`: 상태마다의 버튼과 기한, 줄어든 인원의 처음 인원, 탈퇴한 회원, 자동 거절 기한이 지난 신청됨(spec H-08)
 - [ ] T054 [US1] Playwright `web/e2e/booking.spec.ts`: quickstart 2장의 첫 두 줄(신청 → 확정 → 호스트 연락처, 인원 줄이기 → 취소 → 사유 확인). 002 단위 C의 실제 서버 환경을 쓰고 테스트마다 다른 손님과 프로그램을 쓴다
 
 ### Implementation for 단위 D
 
-- [ ] T055 [US2] `web/src/components/list/DataTable.tsx`에 여러 건 고르기를 더한다. 행마다 고를 수 있는지를 받는다. 고르기를 쓰지 않는 기존 표는 그대로다. 화면 참고: ui-design 8장 "여러 건을 골라 처리하는 표"
-- [ ] T056 [US2] 메뉴의 "예약"과 처리 대기 건수를 호스트 센터 메뉴(`web/src/app/host/(center)/layout.tsx`)와 `web/src/components/host/PendingBookingCount.tsx`에 더한다. 005의 메뉴 옆 숫자를 쓰고, 화면을 옮길 때와 처리한 뒤 다시 읽는다. 화면 참고: ui-design 6장, 시안 H-07(009 FR-003)
-- [ ] T057 [US2] H-07 `web/src/app/host/(center)/bookings/page.tsx`: 조건, 검색, 표시 항목은 spec H-07. 프로그램과 일정은 `filter-options`로 고른다. 화면 참고: ui-design 8장 표, 시안 H-07(차이는 contracts/screens.md 3장)(T052, T055, T056)
-- [ ] T058 [US2] H-08 `web/src/app/host/(center)/bookings/[id]/page.tsx`, `HostBookingDetail.tsx`: 확정, 노쇼 표시와 철회는 확인 창 없이, 거절과 취소는 005의 `ReasonDialog`로 한다. 사유를 적던 창을 닫을 때는 이탈 경고를 띄운다(contracts/screens.md 4장). 처리한 뒤 상세와 대기 건수를 다시 읽는다. 화면 참고: ui-design 8·9장, 시안 H-08·H-08m(T053, T056)
-- [ ] T059 [US2] 006의 화면 `web/src/app/host/(center)/programs/page.tsx`, `programs/[id]/schedules/page.tsx`와 `web/src/components/program/ProgramForm.tsx`, `ScheduleForm.tsx`를 고친다: H-03의 처리 대기 신청 수, H-04의 장소와 소요 시간 잠금, H-05의 자리 차지·잔여·처리 대기 수, `deletable`일 때만 삭제, 일정을 누르면 그 일정으로 거른 H-07, H-06의 회차 일시 잠금. 일정 취소 창은 함께 취소될 예약이 있음을 알린다. 화면 참고: 시안 H-03~H-06(contracts/integration.md 2장)(T057)
-- [ ] T060 [P] [US2] H-09의 `web/src/app/host/(center)/profile/ResignSection.tsx`에 활성 예약 때문에 그만둘 수 없다는 이유를 더한다(005 FR-008)
+- [X] T055 [US2] `web/src/components/list/DataTable.tsx`에 여러 건 고르기를 더한다. 행마다 고를 수 있는지를 받는다. 고르기를 쓰지 않는 기존 표는 그대로다. 화면 참고: ui-design 8장 "여러 건을 골라 처리하는 표"
+- [X] T056 [US2] 메뉴의 "예약"과 처리 대기 건수를 호스트 센터 메뉴(`web/src/app/host/(center)/layout.tsx`)와 `web/src/components/host/PendingBookingCount.tsx`에 더한다. 005의 메뉴 옆 숫자를 쓰고, 화면을 옮길 때와 처리한 뒤 다시 읽는다. 화면 참고: ui-design 6장, 시안 H-07(009 FR-003)
+- [X] T057 [US2] H-07 `web/src/app/host/(center)/bookings/page.tsx`: 조건, 검색, 표시 항목은 spec H-07. 프로그램과 일정은 `filter-options`로 고른다. 화면 참고: ui-design 8장 표, 시안 H-07(차이는 contracts/screens.md 3장)(T052, T055, T056)
+- [X] T058 [US2] H-08 `web/src/app/host/(center)/bookings/[id]/page.tsx`, `HostBookingDetail.tsx`: 확정, 노쇼 표시와 철회는 확인 창 없이, 거절과 취소는 005의 `ReasonDialog`로 한다. 사유를 적던 창을 닫을 때는 이탈 경고를 띄운다(contracts/screens.md 4장). 처리한 뒤 상세와 대기 건수를 다시 읽는다. 화면 참고: ui-design 8·9장, 시안 H-08·H-08m(T053, T056)
+- [X] T059 [US2] 006의 화면 `web/src/app/host/(center)/programs/page.tsx`, `programs/[id]/schedules/page.tsx`와 `web/src/components/program/ProgramForm.tsx`, `ScheduleForm.tsx`를 고친다: H-03의 처리 대기 신청 수, H-04의 장소와 소요 시간 잠금, H-05의 자리 차지·잔여·처리 대기 수, `deletable`일 때만 삭제, 일정을 누르면 그 일정으로 거른 H-07, H-06의 회차 일시 잠금. 일정 취소 창은 함께 취소될 예약이 있음을 알린다. 화면 참고: 시안 H-03~H-06(contracts/integration.md 2장)(T057)
+- [X] T060 [P] [US2] H-09의 `web/src/app/host/(center)/profile/ResignSection.tsx`에 활성 예약 때문에 그만둘 수 없다는 이유를 더한다(005 FR-008)
 
 **Checkpoint**: T052~T054가 통과한다. H-07과 H-08을 라이트로 문서, 시안과 비교했다.
 
