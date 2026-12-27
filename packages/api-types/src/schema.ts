@@ -4,6 +4,70 @@
  */
 
 export interface paths {
+    "/api/admin/audit-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAuditChecks"];
+        put?: never;
+        post: operations["createAuditCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAuditLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/audit-logs/filter-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAuditFilterOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/audit-logs/{id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAuditLogChanges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/auth/login": {
         parameters: {
             query?: never;
@@ -2642,6 +2706,24 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultAuditCheckMonths: {
+            data: components["schemas"]["AuditCheckMonths"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultAuditFilterOptions: {
+            data: components["schemas"]["AuditFilterOptions"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
+        ApiResultAuditLogChanges: {
+            data: components["schemas"]["AuditLogChanges"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultBookingFilterOptions: {
             data: components["schemas"]["BookingFilterOptions"];
             error: null;
@@ -2858,6 +2940,12 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultPageResponseAuditLogItem: {
+            data: components["schemas"]["PageResponseAuditLogItem"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultPageResponseHostBookingItem: {
             data: components["schemas"]["PageResponseHostBookingItem"];
             error: null;
@@ -3047,6 +3135,92 @@ export interface components {
         AppDeviceForm: {
             /** @description Expo 푸시 토큰 */
             token: string;
+        };
+        AuditChange: {
+            /** @description 없어진 값이면 null */
+            after: string | null;
+            /** @description 새로 생긴 값이면 null */
+            before: string | null;
+            label: string;
+        };
+        AuditCheckForm: {
+            /** @description 선택 */
+            memo?: string | null;
+            /**
+             * @description 점검한 달
+             * @example 2026-11
+             */
+            month: string;
+        };
+        AuditCheckMonth: {
+            /**
+             * Format: date-time
+             * @description 점검하지 않았으면 null
+             */
+            checkedAt: string | null;
+            /** @description 표시한 최고 관리자의 이름. 점검하지 않았으면 null */
+            checkedBy: string | null;
+            memo: string | null;
+            /** @example 2026-11 */
+            month: string;
+        };
+        AuditCheckMonths: {
+            /** @description 최신 달부터 최대 12개 */
+            months: components["schemas"]["AuditCheckMonth"][];
+        };
+        AuditFilterOptions: {
+            /** @description 이름순. 비활성 계정도 있다 */
+            operators: components["schemas"]["AuditOperator"][];
+        };
+        AuditLogChanges: {
+            changes: components["schemas"]["AuditChange"][];
+            /** @description 탈퇴한 회원의 정보라 지웠는지 */
+            erased: boolean;
+        };
+        AuditLogItem: {
+            /** @enum {string} */
+            action: "HOST_APPLICATION_APPROVED" | "HOST_APPLICATION_REJECTED" | "HOST_NAME_CHANGE_APPROVED" | "HOST_NAME_CHANGE_REJECTED" | "HOST_SUSPENDED" | "HOST_RELEASED" | "PROGRAM_HIDDEN" | "PROGRAM_HIDING_RELEASED" | "CATEGORY_CREATED" | "CATEGORY_UPDATED" | "CATEGORY_REORDERED" | "CATEGORY_DELETED" | "TERMS_CREATED" | "TERMS_UPDATED" | "TERMS_DELETED" | "PRICE_RANGE_CREATED" | "PRICE_RANGE_UPDATED" | "PRICE_RANGE_REORDERED" | "PRICE_RANGE_DELETED" | "BANNER_CREATED" | "BANNER_UPDATED" | "BANNER_DELETED" | "RECOMMENDATION_CREATED" | "RECOMMENDATION_UPDATED" | "RECOMMENDATION_REORDERED" | "RECOMMENDATION_DELETED" | "NOTICE_CREATED" | "NOTICE_UPDATED" | "NOTICE_HIDDEN" | "NOTICE_SHOWN" | "NOTICE_DELETED" | "OPERATOR_CREATED" | "OPERATOR_UPDATED" | "OPERATOR_DEACTIVATED" | "OPERATOR_ACTIVATED" | "OPERATOR_PASSWORD_RESET" | "OPERATOR_OTP_RESET" | "AUDIT_CHECKED";
+            /** @description 접속 위치 */
+            clientAddress: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description 탈퇴한 회원의 정보라 사유와 전후 값을 지웠는지 */
+            erased: boolean;
+            /** Format: int64 */
+            id: number;
+            /** @description 대상인 호스트. 대상이 호스트가 아니면 null */
+            member: components["schemas"]["AuditMember"] | null;
+            /** @description 처리할 때의 이메일 */
+            operatorEmail: string;
+            /** Format: int64 */
+            operatorId: number;
+            /** @description 처리할 때의 이름 */
+            operatorName: string;
+            reason: string | null;
+            /**
+             * Format: int64
+             * @description 순서 바꾸기와 점검이면 null
+             */
+            targetId: number | null;
+            /** @description 기록할 때의 대상 이름. 대상이 호스트이면 null */
+            targetName: string | null;
+            /** @enum {string} */
+            targetType: "HOST" | "PROGRAM" | "CATEGORY" | "TERMS" | "PRICE_RANGE" | "BANNER" | "RECOMMENDATION" | "NOTICE" | "OPERATOR" | "AUDIT_MONTH";
+        };
+        AuditMember: {
+            /** @description 호스트가 아니거나 탈퇴해 삭제 예정 시각이 지났으면 null */
+            activityName: string | null;
+            /** Format: int64 */
+            memberId: number;
+            /** @description 탈퇴해 삭제 예정 시각이 지났으면 null */
+            name: string | null;
+        };
+        AuditOperator: {
+            active: boolean;
+            email: string;
+            /** Format: int64 */
+            id: number;
+            name: string;
         };
         BannerForm: {
             altText: string;
@@ -4040,6 +4214,20 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
+        PageResponseAuditLogItem: {
+            items: components["schemas"]["AuditLogItem"][];
+            /**
+             * Format: int32
+             * @description 1부터 센다
+             */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
         PageResponseHostBookingItem: {
             items: components["schemas"]["HostBookingItem"][];
             /**
@@ -4820,6 +5008,166 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getAuditChecks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAuditCheckMonths"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    createAuditCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditCheckForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultVoid"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getAuditLogs: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                operatorId?: number;
+                action?: "HOST_APPLICATION_APPROVED" | "HOST_APPLICATION_REJECTED" | "HOST_NAME_CHANGE_APPROVED" | "HOST_NAME_CHANGE_REJECTED" | "HOST_SUSPENDED" | "HOST_RELEASED" | "PROGRAM_HIDDEN" | "PROGRAM_HIDING_RELEASED" | "CATEGORY_CREATED" | "CATEGORY_UPDATED" | "CATEGORY_REORDERED" | "CATEGORY_DELETED" | "TERMS_CREATED" | "TERMS_UPDATED" | "TERMS_DELETED" | "PRICE_RANGE_CREATED" | "PRICE_RANGE_UPDATED" | "PRICE_RANGE_REORDERED" | "PRICE_RANGE_DELETED" | "BANNER_CREATED" | "BANNER_UPDATED" | "BANNER_DELETED" | "RECOMMENDATION_CREATED" | "RECOMMENDATION_UPDATED" | "RECOMMENDATION_REORDERED" | "RECOMMENDATION_DELETED" | "NOTICE_CREATED" | "NOTICE_UPDATED" | "NOTICE_HIDDEN" | "NOTICE_SHOWN" | "NOTICE_DELETED" | "OPERATOR_CREATED" | "OPERATOR_UPDATED" | "OPERATOR_DEACTIVATED" | "OPERATOR_ACTIVATED" | "OPERATOR_PASSWORD_RESET" | "OPERATOR_OTP_RESET" | "AUDIT_CHECKED";
+                target?: string;
+                page?: number;
+                size?: number;
+                sort?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponseAuditLogItem"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getAuditFilterOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAuditFilterOptions"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getAuditLogChanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultAuditLogChanges"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     loginOperator: {
         parameters: {
             query?: never;
