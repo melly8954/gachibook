@@ -19,6 +19,8 @@ export { openNotificationStream, type ArrivedNotification } from './notification
 export { formatUnreadCount } from './notification/unreadCount';
 export { categoryOrder } from './program/categoryOrder';
 export { formatDuration } from './program/duration';
+export { shortSidoName, toggleRegion, type PickedRegions } from './program/regions';
+export { hostSummary } from './program/hostSummary';
 export { appliedConditions } from './program/appliedConditions';
 export {
   changeConditions,
@@ -27,9 +29,11 @@ export {
   parseConditions,
   PROGRAM_LEVELS,
   PROGRAM_SORTS,
+  PROGRAM_TYPES,
   resetConditions,
   toApiQuery,
   toSearch,
+  type ConditionChanges,
   type KnownValues,
   type ProgramConditions,
   type ProgramLevel,

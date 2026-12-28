@@ -10,6 +10,7 @@ import java.util.List;
 public record ProgramCard(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long id,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String title,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String hostActivityName,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String coverImageUrl,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) PublicCategory category,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "시·군·구. 없는 지역은 시·도")

@@ -57,6 +57,7 @@ export function ProgramCard({ program, categoryOrder, layout }: ProgramCardProps
         {isRow && badges}
         <p className="text-caption text-text-muted">{`${category.name} · ${program.regionName}`}</p>
         <Title className={`text-subtitle break-words ${isNarrow ? 'line-clamp-2' : isRow ? 'md:line-clamp-2' : ''}`}>{program.title}</Title>
+        <p className="truncate text-caption font-bold!">{program.hostActivityName}</p>
         <p className="text-caption text-text-muted">
           {`${PROGRAM_LABELS.level[program.level]} · ${formatDuration(program.durationMinutes)}`}
         </p>

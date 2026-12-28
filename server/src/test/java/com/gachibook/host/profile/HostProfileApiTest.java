@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.gachibook.support.HostApiTestBase;
 import com.gachibook.support.TestImages;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,7 +30,7 @@ class HostProfileApiTest extends HostApiTestBase {
         JsonNode profile = expectOk(host.get(PROFILE));
 
         assertThat(profile.propertyNames()).containsExactlyInAnyOrder("kind", "activityName", "intro", "phone",
-                "businessName", "businessNumber", "profileImage", "nameRequest", "version");
+                "businessName", "businessNumber", "profileImage", "spaceImages", "nameRequest", "version");
         assertThat(profile.get("kind").asString()).isEqualTo("BUSINESS");
         assertThat(profile.get("activityName").asString()).isEqualTo("흙과손");
         assertThat(profile.get("phone").asString()).isEqualTo("021234567");
@@ -72,7 +74,7 @@ class HostProfileApiTest extends HostApiTestBase {
     }
 
     @ParameterizedTest
-    @CsvSource({"kind", "intro", "phone", "businessName", "businessNumber", "version"})
+    @CsvSource({"kind", "intro", "phone", "businessName", "businessNumber", "spaceImageIds", "version"})
     void 필요한_값이_없으면_거절한다(String field) throws Exception {
         Map<String, Object> form = profileForm(host);
         form.put(field, null);
@@ -127,6 +129,39 @@ class HostProfileApiTest extends HostApiTestBase {
         JsonNode profile = expectOk(host.get(PROFILE));
         assertThat(profile.get("profileImage").isNull()).isTrue();
         assertThat(profile.get("intro").asString()).isEqualTo("흙으로 그릇을 만들어요.");
+    }
+
+    @Test
+    void 공간_사진은_정한_순서로_세_장까지_보인다() throws Exception {
+        List<Long> images = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            images.add(uploaded(host, "PROFILE"));
+        }
+        List<Long> chosen = List.of(images.get(2), images.get(0), images.get(1));
+        long before = (long) profileForm(host).get("version");
+
+        saveSpaceImages(chosen);
+        assertThat(profileForm(host).get("spaceImageIds")).isEqualTo(chosen);
+        assertThat((long) profileForm(host).get("version")).isGreaterThan(before);
+        // 순서만 바꿔도 겹침 제약에 걸리지 않음
+        saveSpaceImages(chosen.reversed());
+        assertThat(profileForm(host).get("spaceImageIds")).isEqualTo(chosen.reversed());
+
+        long others = uploaded(approvedHost("b@example.com", "나무와손"), "PROFILE");
+        for (List<Long> wrong : List.of(images, List.of(chosen.get(0), chosen.get(0)), List.of(others))) {
+            Map<String, Object> form = profileForm(host);
+            form.put("spaceImageIds", wrong);
+            JsonNode error = expectError(host.put(PROFILE, body(form)), 400, "VALIDATION_FAILED");
+            assertThat(error.at("/fieldErrors/0/field").asString()).isEqualTo("spaceImageIds");
+        }
+        saveSpaceImages(List.of());
+        assertThat(expectOk(host.get(PROFILE)).get("spaceImages")).isEmpty();
+    }
+
+    private void saveSpaceImages(List<Long> imageIds) throws Exception {
+        Map<String, Object> form = profileForm(host);
+        form.put("spaceImageIds", imageIds);
+        expectOk(host.put(PROFILE, body(form)));
     }
 
     @Test

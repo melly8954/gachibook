@@ -16,10 +16,10 @@ import { useState } from 'react';
 import { categoryIcon } from '@/components/category/CategoryIcon';
 import { ErrorPanel } from '@/components/error/ErrorPanel';
 import { useToast } from '@/components/feedback/Toast';
-import { HostIntro } from '@/components/host/HostIntro';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { QueryView } from '@/components/list/QueryView';
 import { BottomAction } from '@/components/member/BottomAction';
+import { HostSection } from '@/components/program/HostSection';
 import { PlaceMap } from '@/components/program/PlaceMap';
 import { ProgramPhotos } from '@/components/program/ProgramPhotos';
 import { ScheduleList } from '@/components/program/ScheduleList';
@@ -145,7 +145,7 @@ function Content({ program }: { program: Program }) {
             <PlaceMap roadAddress={place.roadAddress} detailAddress={place.detailAddress} />
           </Section>
           <Section title="호스트">
-            <HostIntro {...host} />
+            <HostSection host={host} programId={program.id} categories={categories.data?.items} />
           </Section>
           <Section title="취소 규정">
             <ul className="flex list-disc flex-col gap-1 pl-5">

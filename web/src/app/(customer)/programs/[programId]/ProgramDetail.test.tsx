@@ -1,6 +1,6 @@
 import type { components } from '@gachibook/api-types';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { ToastProvider } from '@/components/feedback/Toast';
@@ -22,24 +22,59 @@ const PROGRAM: components['schemas']['ProgramView'] = {
   durationMinutes: 150,
   price: 180000,
   confirmMode: 'APPROVAL',
+  maxPartySize: 4,
   inclusions: '흙, 유약',
   materials: null,
   place: { roadAddress: '서울특별시 마포구 와우산로 94', detailAddress: '2층', regionName: '마포구' },
-  host: { activityName: '흙과손', intro: '도자기 공방이에요.', profileImageUrl: null },
+  host: {
+    id: 7,
+    activityName: '흙과손',
+    intro: '도자기 공방이에요.',
+    profileImageUrl: null,
+    activeSince: '2026-12',
+    spaceImageUrls: ['/space.jpg'],
+  },
   schedules: [{ id: 41, status: 'OPEN', remainingSeats: 3, sessions: ['2099-01-04T14:00:00+09:00'] }],
 };
+
+const card = (id: number): components['schemas']['ProgramCard'] => ({
+  id,
+  title: `프로그램 ${id}`,
+  hostActivityName: '흙과손',
+  coverImageUrl: '/a-800.jpg',
+  category: PROGRAM.category,
+  regionName: '마포구',
+  level: 'INTRO',
+  durationMinutes: 60,
+  price: 0,
+  schedule: { firstStartAt: '2099-01-04T14:00:00+09:00', status: 'OPEN', remainingSeats: 3 },
+  otherScheduleCount: 0,
+  badges: [],
+});
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
 
-function open(status: number, answer: { data?: unknown; error?: object }) {
-  vi.stubGlobal('fetch', async (path: string) =>
-    path === '/api/programs/12'
-      ? new Response(JSON.stringify({ success: status === 200, data: null, error: null, ...answer }), { status })
-      : new Response(JSON.stringify({ success: true, data: { items: [PROGRAM.category] }, error: null })),
-  );
+function open(status: number, answer: { data?: unknown; error?: object }, hostPrograms?: number[]) {
+  vi.stubGlobal('fetch', async (path: string) => {
+    if (path === '/api/programs/12') {
+      return new Response(JSON.stringify({ success: status === 200, data: null, error: null, ...answer }), { status });
+    }
+    if (path === '/api/programs?hostId=7') {
+      return hostPrograms
+        ? new Response(
+            JSON.stringify({
+              success: true,
+              data: { items: hostPrograms.map(card), nextCursor: null, totalElements: hostPrograms.length },
+              error: null,
+            }),
+          )
+        : new Response(JSON.stringify({ success: false, data: null, ...failure('INTERNAL_ERROR') }), { status: 500 });
+    }
+    return new Response(JSON.stringify({ success: true, data: { items: [PROGRAM.category] }, error: null }));
+  });
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <AreaProvider area="customer">
@@ -68,6 +103,24 @@ it('표시 항목을 보이고 일정을 고를 수 있다. 적지 않은 준비
   fireEvent.click(schedule);
   expect(schedule.checked).toBe(true);
   expect(screen.getByRole('link', { name: '예약하기' }).getAttribute('href')).toBe('/programs/12/book?scheduleId=41');
+});
+
+it('호스트의 프로그램 수와 다른 프로그램을 가까운 순으로 4개까지 보인다', async () => {
+  open(200, { data: PROGRAM }, [3, 12, 5, 6, 7, 8]);
+  expect(await screen.findByText('프로그램 6개 · 2026년 12월부터 활동')).toBeTruthy();
+  expect(screen.getByRole('link', { name: '프로그램 모두 보기' }).getAttribute('href')).toBe('/programs?hostId=7');
+  const others = screen.getByRole('heading', { name: '이 호스트의 다른 프로그램' }).parentElement!;
+  expect(within(others).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(
+    [3, 5, 6, 7].map((id) => `/programs/${id}`),
+  );
+  expect(screen.getByAltText('흙과손 공간 사진 1')).toBeTruthy();
+});
+
+it('호스트의 프로그램을 불러오지 못해도 소개는 보인다', async () => {
+  open(200, { data: PROGRAM });
+  expect(await screen.findByText('2026년 12월부터 활동')).toBeTruthy();
+  expect(screen.queryByRole('link', { name: '프로그램 모두 보기' })).toBeNull();
+  expect(screen.queryByRole('heading', { name: '이 호스트의 다른 프로그램' })).toBeNull();
 });
 
 it.each([

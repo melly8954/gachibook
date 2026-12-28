@@ -30,8 +30,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 class ProgramSearchQuery {
 
-    static final int PAGE_SIZE = 10;
-
     private static final int SIDO_CODE_LENGTH = 2;
 
     /** @param nextCursor 더 없으면 null */
@@ -55,10 +53,10 @@ class ProgramSearchQuery {
                 .having(after(condition.cursor(), bookableAt, upcomingAt))
                 .orderBy(orderOf(condition.sort(), bookableAt, upcomingAt))
                 // 하나 더 읽어 다음 쪽이 있는지 확인
-                .limit(PAGE_SIZE + 1L).fetch();
-        List<Tuple> page = rows.subList(0, Math.min(PAGE_SIZE, rows.size()));
+                .limit(condition.size() + 1L).fetch();
+        List<Tuple> page = rows.subList(0, Math.min(condition.size(), rows.size()));
         String next = null;
-        if (rows.size() > PAGE_SIZE) {
+        if (rows.size() > condition.size()) {
             Tuple last = page.getLast();
             next = cursorOf(condition.sort(), last, last.get(bookableAt), last.get(upcomingAt)).encode();
         }
@@ -119,11 +117,20 @@ class ProgramSearchQuery {
         if (!condition.categoryIds().isEmpty()) {
             where.and(program.content.categoryId.in(condition.categoryIds()));
         }
-        if (condition.sido() != null) {
-            where.and(program.place.regionCode.substring(0, SIDO_CODE_LENGTH).eq(condition.sido()));
+        if (condition.hostId() != null) {
+            where.and(host.id.eq(condition.hostId()));
+        }
+        // 시·도 전체와 시·군·구는 하나의 지역 조건이라 어느 하나에만 들면 됨
+        BooleanBuilder region = new BooleanBuilder();
+        if (!condition.sidos().isEmpty()) {
+            region.or(program.place.regionCode.substring(0, SIDO_CODE_LENGTH).in(condition.sidos()));
         }
         if (!condition.regionCodes().isEmpty()) {
-            where.and(program.place.regionCode.in(condition.regionCodes()));
+            region.or(program.place.regionCode.in(condition.regionCodes()));
+        }
+        where.and(region);
+        if (!condition.types().isEmpty()) {
+            where.and(program.content.type.in(condition.types()));
         }
         if (!condition.levels().isEmpty()) {
             where.and(program.content.level.in(condition.levels()));

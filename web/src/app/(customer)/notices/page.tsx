@@ -10,9 +10,9 @@ import { Suspense } from 'react';
 
 import { controlClass } from '@/components/form/fieldStyle';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
-import { AppliedConditions } from '@/components/list/AppliedConditions';
 import { CursorList, type CursorPage } from '@/components/list/CursorList';
 import { EmptyState } from '@/components/list/EmptyState';
+import { ListConditions, ResultCount } from '@/components/list/ListConditions';
 import { PinnedBadge } from '@/components/notice/NoticeBadges';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
@@ -81,13 +81,15 @@ function Notices() {
         key={keyword}
         query={query}
         itemKey={({ id }) => id}
+        endText="모든 공지를 다 봤어요"
         listClass="border-t border-divider"
         header={(total) => (
-          <AppliedConditions
-            conditions={keyword ? [{ label: `제목: ${keyword}`, onRemove: reset }] : []}
-            totalElements={total}
-            sortLabel="최신순"
-          />
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <div className="min-w-0 flex-1">
+              <ListConditions conditions={keyword ? [{ label: `제목: ${keyword}`, onRemove: reset }] : []} />
+            </div>
+            <ResultCount value={total} />
+          </div>
         )}
         renderItem={(notice) => <NoticeRow notice={notice} />}
         empty={

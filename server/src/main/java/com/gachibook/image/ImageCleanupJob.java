@@ -45,7 +45,7 @@ public class ImageCleanupJob {
     @SchedulerLock(name = "image-cleanup", lockAtMostFor = "PT30M", lockAtLeastFor = "PT1M")
     public void run() {
         Instant uploadedBefore = clock.instant().minus(KEEP);
-        deleteAll(hosts.findUnusedProfileImageIds(uploadedBefore));
+        deleteAll(hosts.findUnusedImageIds(uploadedBefore));
         deleteAll(programs.findUnusedImageIds(uploadedBefore));
         deleteAll(notices.findUnusedImageIds(uploadedBefore));
         deleteAll(banners.findUnusedImageIds(uploadedBefore));

@@ -14,6 +14,7 @@ type Schemas = components['schemas'];
 const program = (id: number): Schemas['ProgramCard'] => ({
   id,
   title: `프로그램 ${id}`,
+  hostActivityName: '흙과손',
   coverImageUrl: `http://files.example/cover-${id}.jpg`,
   category: { id: 1, name: '공예', icon: 'AMPHORA' },
   regionName: '마포구',

@@ -39,10 +39,10 @@ test('검색하고 필터와 정렬을 바꾸며, 다녀와도 조건과 자리�
 
   await test.step('여러 단어를 모두 포함한 것만 가까운 일정순으로 나온다', async () => {
     await search(page, word);
-    await expect(page.getByText('2건 · 가까운 일정순')).toBeVisible();
+    await expect(page.getByText('2개', { exact: true })).toBeVisible();
     await expect(cards(page)).toHaveText([wheel, pinch]);
     await search(page, `핀칭 ${word}`);
-    await expect(page.getByText('1건 · 가까운 일정순')).toBeVisible();
+    await expect(page.getByText('1개', { exact: true })).toBeVisible();
     await expect(cards(page)).toHaveText([pinch]);
   });
 
@@ -63,16 +63,16 @@ test('검색하고 필터와 정렬을 바꾸며, 다녀와도 조건과 자리�
     await expect(cards(page)).toHaveText([pinch]);
     await page.getByRole('button', { name: '지역' }).click();
     const region = page.getByRole('dialog', { name: '지역' });
-    await region.getByRole('combobox', { name: '시·도' }).selectOption('서울특별시');
+    await region.getByRole('button', { name: '서울' }).click();
     await region.getByRole('checkbox', { name: '중구', exact: true }).check();
     await region.getByRole('button', { name: '닫기' }).click();
-    await expect(button(page, '지역: 서울특별시 중구 해제')).toBeVisible();
-    await expect(page.getByText('1건 · 가까운 일정순')).toBeVisible();
+    await expect(button(page, '서울 중구 해제')).toBeVisible();
+    await expect(page.getByText('1개', { exact: true })).toBeVisible();
 
-    await button(page, '난이도: 입문 해제').click();
+    await button(page, '입문 해제').click();
     await expect(cards(page)).toHaveText([wheel, pinch]);
     await page.getByRole('combobox', { name: '정렬' }).selectOption('가격 낮은순');
-    await expect(page.getByText('2건 · 가격 낮은순')).toBeVisible();
+    await expect(page.getByText('2개', { exact: true })).toBeVisible();
     await expect(cards(page)).toHaveText([pinch, wheel]);
 
     await button(page, '조건 초기화').click();
@@ -91,7 +91,7 @@ test('검색하고 필터와 정렬을 바꾸며, 다녀와도 조건과 자리�
     await page.getByRole('link', { name: '내 정보' }).last().click();
     await expect(page).toHaveURL('/me');
     await page.goBack();
-    await expect(page.getByText('2건 · 가격 낮은순')).toBeAttached();
+    await expect(page.getByText('2개', { exact: true })).toBeAttached();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(300);
 
     // 화면 밖의 고르기 칸을 화면으로 옮기지 않고 바꿔야 자리가 그대로 남음
@@ -99,7 +99,7 @@ test('검색하고 필터와 정렬을 바꾸며, 다녀와도 조건과 자리�
       select.value = 'price,desc';
       select.dispatchEvent(new Event('change', { bubbles: true }));
     });
-    await expect(page.getByText('2건 · 가격 높은순')).toBeVisible();
+    await expect(page.getByText('2개', { exact: true })).toBeVisible();
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     await expect(cards(page)).toHaveText([wheel, pinch]);
   });

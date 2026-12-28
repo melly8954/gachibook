@@ -16,7 +16,7 @@ test('목록에서 상세를 열고 돌아오면 조건과 자리가 남고, 비
   // 카드 한 장으로도 스크롤이 생기는 크기
   await page.setViewportSize({ width: 390, height: 400 });
   await page.goto(list);
-  await expect(page.getByText('1건 · 가까운 일정순')).toBeVisible();
+  await expect(page.getByText('1개', { exact: true })).toBeVisible();
   // Playwright가 누르기 전에 카드가 보이도록 스크롤하므로, 누른 순간의 자리를 적어 둠
   await page.evaluate(() => {
     const leave = () => Object.assign(window, { leftAt: window.scrollY });

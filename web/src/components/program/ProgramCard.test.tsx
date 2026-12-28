@@ -9,6 +9,7 @@ type Program = components['schemas']['ProgramCard'];
 const PROGRAM: Program = {
   id: 12,
   title: '주말 도자기 원데이 클래스',
+  hostActivityName: '흙과손',
   coverImageUrl: '/cover.jpg',
   category: { id: 1, name: '공예', icon: 'AMPHORA' },
   regionName: '마포구',

@@ -13,6 +13,7 @@ type Schemas = components['schemas'];
 const program = (id: number, changes: Partial<Schemas['ProgramCard']> = {}): Schemas['ProgramCard'] => ({
   id,
   title: `프로그램 ${id}`,
+  hostActivityName: '흙과손',
   coverImageUrl: `/cover-${id}.jpg`,
   category: { id: 1, name: '공예', icon: 'AMPHORA' },
   regionName: '마포구',

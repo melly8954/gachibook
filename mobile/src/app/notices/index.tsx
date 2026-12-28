@@ -58,7 +58,6 @@ export default function NoticesScreen() {
               <AppliedConditions
                 conditions={keyword ? [{ label: `제목: ${keyword}`, onRemove: reset }] : []}
                 totalElements={total}
-                sortLabel="최신순"
               />
             </View>
           )}

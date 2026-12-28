@@ -30,6 +30,7 @@ const OPTIONS: Record<string, unknown[]> = {
     { sido: '11', name: '서울특별시', regions: [{ regionCode: '11440', name: '마포구' }, { regionCode: '11140', name: '중구' }] },
     { sido: '26', name: '부산광역시', regions: [{ regionCode: '26350', name: '해운대구' }] },
   ],
+  '/api/program-hosts': [{ id: 7, activityName: '흙과손' }],
   '/api/price-ranges': [{ id: 3, lowerBound: 30000, upperBound: 50000 }],
 };
 
@@ -42,10 +43,6 @@ beforeEach(() => {
   stubDialog();
   scrollTo.mockClear();
   vi.stubGlobal('scrollTo', scrollTo);
-  vi.stubGlobal('IntersectionObserver', class {
-    observe() {}
-    disconnect() {}
-  });
   vi.stubGlobal('fetch', async (path: string) => {
     const url = new URL(path, 'http://localhost');
     let data: unknown = { items: OPTIONS[url.pathname] };
@@ -77,7 +74,7 @@ async function open(search: string) {
       </AreaProvider>
     </QueryClientProvider>,
   );
-  await screen.findByText(/^0건/);
+  await screen.findByText('0개');
 }
 
 const address = () => decodeURIComponent(window.location.search);
@@ -89,16 +86,17 @@ function openFilter(name: string) {
 }
 
 it('주소의 조건으로 찾고, 조건마다 하나씩 해제한다', async () => {
-  await open('?keyword=도자기&categoryId=1&categoryId=4&sido=11&regionCode=11440&priceRangeId=3');
+  await open('?keyword=도자기&hostId=7&categoryId=1&categoryId=4&sido=11&regionCode=11440&priceRangeId=3');
   expect(searches.at(-1)?.getAll('categoryId')).toEqual(['1', '4']);
-  expect(screen.getByText('0건 · 가까운 일정순')).toBeTruthy();
-  expect(screen.getByRole('button', { name: '가격대: 3만~5만 원 해제' })).toBeTruthy();
+  expect(searches.at(-1)?.get('size')).toBe('12');
+  // 결과가 없으면 정렬을 숨긴다
+  expect(screen.queryByRole('combobox', { name: '정렬' })).toBeNull();
+  expect(await screen.findByRole('button', { name: '3만~5만 원 해제' })).toBeTruthy();
 
-  fireEvent.click(await screen.findByRole('button', { name: '카테고리: 공예 해제' }));
-  await waitFor(() => expect(address()).toBe('?keyword=도자기&categoryId=4&sido=11&regionCode=11440&priceRangeId=3'));
-  // 시·군·구를 해제하면 시·도 조건이 남는다
-  fireEvent.click(await screen.findByRole('button', { name: '지역: 서울특별시 마포구 해제' }));
-  fireEvent.click(await screen.findByRole('button', { name: '지역: 서울특별시 해제' }));
+  fireEvent.click(await screen.findByRole('button', { name: '공예 해제' }));
+  await waitFor(() => expect(address()).toBe('?keyword=도자기&hostId=7&categoryId=4&regionCode=11440&priceRangeId=3'));
+  fireEvent.click(await screen.findByRole('button', { name: '서울 마포구 해제' }));
+  fireEvent.click(await screen.findByRole('button', { name: '호스트: 흙과손 해제' }));
   await waitFor(() => expect(address()).toBe('?keyword=도자기&categoryId=4&priceRangeId=3'));
   expect(scrollTo).toHaveBeenLastCalledWith(0, 0);
 });
@@ -117,12 +115,44 @@ it('고르는 즉시 적용하고, 잇달아 골라도 모두 남는다', async 
   await waitFor(() => expect(searches.at(-1)?.get('bookableOnly')).toBe('true'));
 });
 
-it('다른 시·도를 고르면 고른 시·군·구를 비운다', async () => {
-  await open('?sido=11&regionCode=11440');
+it('여러 시·도의 지역을 함께 고르고, 일부만 고른 시·도는 전체 칸에 일부 선택으로 보인다', async () => {
+  await open('?regionCode=11440');
   const region = openFilter('지역');
-  fireEvent.change(region.getByRole('combobox', { name: '시·도' }), { target: { value: '26' } });
-  expect(address()).toBe('?sido=26');
-  expect(region.getAllByRole('checkbox')).toHaveLength(1);
+  const whole = await region.findByRole<HTMLInputElement>('checkbox', { name: '서울 전체' });
+  expect(whole.indeterminate).toBe(true);
+  expect(region.getByRole('button', { name: '서울 1' })).toBeTruthy();
+
+  fireEvent.click(region.getByRole('button', { name: '부산' }));
+  fireEvent.click(region.getByRole('checkbox', { name: '부산 전체' }));
+  expect(address()).toBe('?sido=26&regionCode=11440');
+  expect(await screen.findByRole('button', { name: '부산 전체 해제' })).toBeTruthy();
+
+  fireEvent.click(region.getByRole('button', { name: '서울 1' }));
+  fireEvent.click(region.getByRole('checkbox', { name: '서울 전체' }));
+  expect(address()).toBe('?sido=26&sido=11');
+  expect(region.getByRole<HTMLInputElement>('checkbox', { name: '마포구' }).checked).toBe(false);
+});
+
+it('카테고리는 펼쳐 둔 칩으로 바로 켜고 끈다', async () => {
+  await open('');
+  const chips = within(await screen.findByRole('group', { name: '카테고리' }));
+  act(() => {
+    chips.getByRole('button', { name: '공예' }).click();
+    chips.getByRole('button', { name: '요리' }).click();
+  });
+  expect(address()).toBe('?categoryId=1&categoryId=4');
+  fireEvent.click(chips.getByRole('button', { name: '전체' }));
+  expect(address()).toBe('');
+});
+
+it('입력을 멈추면 다른 조건은 두고 목록을 바꾼다', async () => {
+  await open('?level=INTRO');
+  const input = screen.getByRole<HTMLInputElement>('searchbox');
+  fireEvent.focus(input);
+  fireEvent.change(input, { target: { value: '도자기' } });
+  await waitFor(() => expect(address()).toBe('?keyword=도자기&level=INTRO'));
+  await waitFor(() => expect(searches.at(-1)?.get('keyword')).toBe('도자기'));
+  expect(input.value).toBe('도자기');
 });
 
 it('빠른 날짜를 켜고 끄며, 다 치지 않은 날짜와 종료일보다 늦은 시작일을 다룬다', async () => {
@@ -146,9 +176,9 @@ it('빠른 날짜를 켜고 끄며, 다 치지 않은 날짜와 종료일보다 
 });
 
 it('없어진 카테고리와 지역은 주소와 조건에서 뺀다', async () => {
-  await open('?categoryId=1&categoryId=99&sido=11&regionCode=11999');
-  await waitFor(() => expect(address()).toBe('?categoryId=1&sido=11'));
-  await waitFor(() => expect(searches.at(-1)?.toString()).toBe('categoryId=1&sido=11&sort=schedule%2Casc'));
+  await open('?hostId=8&categoryId=1&categoryId=99&sido=99&regionCode=11999');
+  await waitFor(() => expect(address()).toBe('?categoryId=1'));
+  await waitFor(() => expect(searches.at(-1)?.toString()).toBe('categoryId=1&sort=schedule%2Casc&size=12'));
 });
 
 it('결과가 없으면 안내하고, 초기화하면 정렬만 남는다', async () => {

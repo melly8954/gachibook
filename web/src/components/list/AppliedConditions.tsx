@@ -3,7 +3,6 @@
 import { X } from 'lucide-react';
 
 import { Button } from '@/components/ui/Button';
-import { useArea } from '@/lib/area/AreaProvider';
 
 export type AppliedCondition = {
   /** 예: 상태: 신청됨 */
@@ -21,9 +20,8 @@ type AppliedConditionsProps = {
   children?: React.ReactNode;
 };
 
-/** 목록 위의 적용 중인 조건, 정렬, 결과 건수 (001 FR-019) */
+/** 관리 화면의 목록 위에 두는 적용 중인 조건, 정렬, 결과 건수 (001 FR-019). 손님 화면은 ListConditions를 쓴다 */
 export function AppliedConditions({ conditions, onReset, totalElements, sortLabel, children }: AppliedConditionsProps) {
-  const { isManage } = useArea();
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -33,7 +31,7 @@ export function AppliedConditions({ conditions, onReset, totalElements, sortLabe
             type="button"
             aria-label={`${label} 해제`}
             onClick={onRemove}
-            className={`relative inline-flex items-center gap-1 rounded-pill border border-primary-fill bg-selected px-3 text-label text-selected-text ${isManage ? 'h-7' : 'h-9 after:absolute after:inset-x-0 after:-inset-y-1.5'}`}
+            className="inline-flex h-7 items-center gap-1 rounded-pill border border-primary-fill bg-selected px-3 text-label text-selected-text"
           >
             {label}
             <X aria-hidden className="size-4" />

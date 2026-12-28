@@ -54,7 +54,6 @@ export default function DevListScreen() {
             }
             onReset={() => setFiltered(false)}
             totalElements={totalElements}
-            sortLabel="가까운 일정순"
           >
             {/* 끝에 닿기 전에 미리 이어 불러오므로, 몇 개씩 받았는지는 눈으로 알기 어려움 */}
             <AppText tone="muted">{`${query.data?.pages.map(({ items }) => items.length).join(' + ')}개 받음`}</AppText>

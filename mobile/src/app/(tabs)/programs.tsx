@@ -9,6 +9,7 @@ import {
   resetConditions,
   toApiQuery,
   toSearch,
+  type ConditionChanges,
   type ProgramConditions,
 } from '@gachibook/shared';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
@@ -29,6 +30,7 @@ import { SearchBox } from '@/components/program/SearchBox';
 import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
 import { apiFetch } from '@/lib/api/client';
+import { useHostById } from '@/lib/program/programHosts';
 
 type Schemas = components['schemas'];
 type RouteParams = Record<string, string | string[] | undefined>;
@@ -64,12 +66,13 @@ export default function ProgramsScreen() {
     regions: useOptions<Schemas['ProgramRegionList']>('/api/program-regions'),
     priceRanges: useOptions<Schemas['PublicPriceRangeList']>('/api/price-ranges'),
   };
+  const inRoute = fromRoute(useLocalSearchParams());
   const known = {
+    hosts: useHostById(inRoute.hostId),
     categories: options.categories.data?.items,
     regions: options.regions.data?.items,
     priceRanges: options.priceRanges.data?.items,
   };
-  const inRoute = fromRoute(useLocalSearchParams());
   const conditions = dropUnknown(inRoute, known);
   const search = toSearch(conditions);
   const hasUnknown = conditions !== inRoute;
@@ -88,7 +91,7 @@ export default function ProgramsScreen() {
     latest.current = next;
     router.setParams(toRoute(next));
   };
-  const change = (changes: Partial<ProgramConditions>) => update(changeConditions(latest.current, changes));
+  const change = (changes: ConditionChanges) => update(changeConditions(latest.current, changes));
   const reset = () => update(resetConditions(latest.current));
 
   const apiQuery = toApiQuery(conditions);
@@ -125,9 +128,8 @@ export default function ProgramsScreen() {
               conditions={appliedConditions(conditions, known, change)}
               onReset={isFiltered ? reset : undefined}
               totalElements={total}
-              sortLabel={PROGRAM_SORTS.find(({ value }) => value === conditions.sort)?.label ?? ''}
             >
-              <SortMenu value={conditions.sort} onChange={(sort) => change({ sort })} />
+              {total > 0 && <SortMenu value={conditions.sort} onChange={(sort) => change({ sort })} />}
             </AppliedConditions>
           )}
           renderItem={(program) => (
@@ -157,7 +159,7 @@ function SortMenu({ value, onChange }: { value: Sort; onChange: (sort: Sort) => 
   return (
     <>
       <Chip opensMenu selected={false} onPress={() => setOpen(true)}>
-        정렬
+        {PROGRAM_SORTS.find((sort) => sort.value === value)?.label ?? '정렬'}
       </Chip>
       <Sheet open={open} title="정렬" onClose={() => setOpen(false)}>
         <RadioList

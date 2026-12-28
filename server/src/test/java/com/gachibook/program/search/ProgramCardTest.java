@@ -27,10 +27,11 @@ class ProgramCardTest extends ProgramSearchTestBase {
 
         JsonNode card = search("").get("items").get(0);
 
-        assertThat(card.propertyNames()).containsExactlyInAnyOrder("id", "title", "coverImageUrl", "category",
-                "regionName", "level", "durationMinutes", "price", "schedule", "otherScheduleCount", "badges");
+        assertThat(card.propertyNames()).containsExactlyInAnyOrder("id", "title", "hostActivityName",
+                "coverImageUrl", "category", "regionName", "level", "durationMinutes", "price", "schedule", "otherScheduleCount", "badges");
         assertThat(card.get("id").asLong()).isEqualTo(id);
         assertThat(card.get("title").asString()).isEqualTo("4주 도자기 정규반");
+        assertThat(card.get("hostActivityName").asString()).isEqualTo("흙과손");
         assertThat(card.get("coverImageUrl").asString()).endsWith("-800.jpg");
         assertThat(card.get("category").propertyNames()).containsExactlyInAnyOrder("id", "name", "icon");
         assertThat(card.at("/category/id").asLong()).isEqualTo((long) form.get("categoryId"));

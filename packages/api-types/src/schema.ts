@@ -2164,6 +2164,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/program-hosts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getProgramHosts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/program-regions": {
         parameters: {
             query?: never;
@@ -3121,6 +3137,12 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultProgramHostList: {
+            data: components["schemas"]["ProgramHostList"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultProgramOptionList: {
             data: components["schemas"]["ProgramOptionList"];
             error: null;
@@ -3571,9 +3593,18 @@ export interface components {
             verificationToken: string;
         };
         GuestHost: {
+            /** @description 첫 입점이 승인된 KST 달. 예: 2026-12 */
+            activeSince: string;
             activityName: string;
+            /**
+             * Format: int64
+             * @description 호스트 번호. 목록의 hostId로 쓴다
+             */
+            id: number;
             intro: string;
             profileImageUrl: string | null;
+            /** @description 공간 사진. 없으면 빈 배열 */
+            spaceImageUrls: string[];
         };
         Home: {
             banners: components["schemas"]["PublicBanner"][];
@@ -3746,6 +3777,14 @@ export interface components {
             /** @description 숫자만 */
             phone: string;
         };
+        HostName: {
+            activityName: string;
+            /**
+             * Format: int64
+             * @description 호스트 번호
+             */
+            id: number;
+        };
         HostNotice: {
             /** @enum {string} */
             audience: "ALL" | "HOST";
@@ -3789,6 +3828,8 @@ export interface components {
              * @description PROFILE 용도로 올린 자기 사진. null이면 사진을 뺀다
              */
             profileImageId: number | null;
+            /** @description PROFILE 용도로 올린 자기 공간 사진. 보이는 순서로 3개까지 */
+            spaceImageIds: number[];
             /** Format: int64 */
             version: number;
         };
@@ -3807,6 +3848,8 @@ export interface components {
             phone: string;
             /** @description 사진이 없으면 null */
             profileImage: components["schemas"]["UploadedImage"] | null;
+            /** @description 공간 사진. 보이는 순서 */
+            spaceImages: components["schemas"]["UploadedImage"][];
             /** Format: int64 */
             version: number;
         };
@@ -4573,6 +4616,7 @@ export interface components {
             coverImageUrl: string;
             /** Format: int32 */
             durationMinutes: number;
+            hostActivityName: string;
             /** Format: int64 */
             id: number;
             /** @enum {string} */
@@ -4688,6 +4732,9 @@ export interface components {
             /** @description 호스트 센터에 그대로 보인다 */
             reason: string;
         };
+        ProgramHostList: {
+            items: components["schemas"]["HostName"][];
+        };
         ProgramOption: {
             hostActivityName: string | null;
             /** Format: int64 */
@@ -4750,6 +4797,11 @@ export interface components {
             /** @enum {string} */
             level: "INTRO" | "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
             materials: string | null;
+            /**
+             * Format: int32
+             * @description 1회 최대 인원
+             */
+            maxPartySize: number;
             place: components["schemas"]["Place"];
             /** @description 링크 미리보기에 쓸 작은 대표 사진 */
             previewImageUrl: string;
@@ -10642,6 +10694,38 @@ export interface operations {
             };
         };
     };
+    getProgramHosts: {
+        parameters: {
+            query?: {
+                keyword?: string;
+                id?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultProgramHostList"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     getProgramRegions: {
         parameters: {
             query?: never;
@@ -10677,20 +10761,25 @@ export interface operations {
                 /** @description 제목, 활동명, 소개에서 찾을 단어. 100자까지 */
                 keyword?: string;
                 categoryId?: number[];
+                /** @description 호스트 번호 */
+                hostId?: number;
                 /** @description 첫 회차가 있는 날. KST이고 그날을 포함한다 */
                 dateFrom?: string;
                 /** @description 첫 회차가 있는 날. KST이고 그날을 포함한다 */
                 dateTo?: string;
-                /** @description 시·도 코드 2자리 */
-                sido?: string;
+                /** @description 시·도 코드 2자리. 그 시·도의 regionCode가 함께 있으면 전체로 보지 않는다 */
+                sido?: string[];
                 /** @description 시·군·구 코드 5자리 */
                 regionCode?: string[];
                 level?: ("INTRO" | "BEGINNER" | "INTERMEDIATE" | "ADVANCED")[];
                 priceRangeId?: number[];
+                type?: ("SINGLE" | "COURSE")[];
                 /** @description 신청 가능한 일정이 있는 것만 */
                 bookableOnly?: boolean;
                 /** @description schedule,asc(기본), publishedAt,desc, price,asc, price,desc */
                 sort?: string;
+                /** @description 한 번에 받을 개수. 10(기본), 12 */
+                size?: number;
                 /** @description 앞 응답의 nextCursor */
                 cursor?: string;
             };

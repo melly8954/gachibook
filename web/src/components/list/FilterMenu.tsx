@@ -18,11 +18,13 @@ type FilterMenuProps = {
   name: string;
   /** 고른 값의 수. 0이면 고르지 않은 모양이다 */
   count: number;
+  /** 안쪽이 칸마다 따로 스크롤하는 높이가 고정된 창 */
+  isSplit?: boolean;
   children: React.ReactNode;
 };
 
 /** 누르면 고를 값을 보이는 필터 칩. 휴대폰 폭은 화면 아래의 창, 넓은 화면은 칩 아래의 펼침 목록이다 (ui-design 8장) */
-export function FilterMenu({ name, count, children }: FilterMenuProps) {
+export function FilterMenu({ name, count, isSplit = false, children }: FilterMenuProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const chip = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -64,7 +66,9 @@ export function FilterMenu({ name, count, children }: FilterMenuProps) {
               닫기
             </Button>
           </div>
-          <div className="overflow-y-auto overscroll-contain px-4 py-2">{isOpen && children}</div>
+          <div className={isSplit ? 'h-[330px] min-h-0' : 'overflow-y-auto overscroll-contain px-4 py-2'}>
+            {isOpen && children}
+          </div>
         </div>
       </dialog>
     </>

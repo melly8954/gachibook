@@ -11,6 +11,7 @@ import {
   resetConditions,
   toApiQuery,
   toSearch,
+  type ConditionChanges,
   type ProgramConditions,
 } from '@gachibook/shared';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
@@ -20,19 +21,22 @@ import { Suspense, useLayoutEffect } from 'react';
 
 import { Select } from '@/components/form/Select';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
-import { AppliedConditions } from '@/components/list/AppliedConditions';
 import { CursorList, type CursorPage } from '@/components/list/CursorList';
 import { EmptyState } from '@/components/list/EmptyState';
+import { ListConditions, ResultCount } from '@/components/list/ListConditions';
+import { ListSearchBox } from '@/components/program/ListSearchBox';
 import { ProgramCard } from '@/components/program/ProgramCard';
-import { ProgramFilters } from '@/components/program/ProgramFilters';
-import { SearchBox } from '@/components/program/SearchBox';
+import { CategoryChips, ProgramFilters } from '@/components/program/ProgramFilters';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
-import { programsUrl } from '@/lib/program/programs';
+import { useHostById } from '@/lib/program/programHosts';
+import { programsUrl, replaceConditions } from '@/lib/program/programs';
 
 type Schemas = components['schemas'];
 
 const PROGRAMS_API = '/api/programs';
+/** 넓은 화면이 4열이라 줄이 차게 부름 (001 FR-007) */
+const PAGE_SIZE = 12;
 
 /** C-02 프로그램 목록·검색 (007 FR-001, FR-004) */
 export default function Page() {
@@ -48,42 +52,33 @@ export default function Page() {
 
 const useOptions = <T,>(api: string) => useQuery({ queryKey: [api], queryFn: () => apiFetch<T>(api) });
 
-/** 방문 기록을 쌓지 않고 주소의 조건을 바꾼다 (007 research R10) */
-function replaceSearch(conditions: ProgramConditions) {
-  window.history.replaceState(null, '', programsUrl(conditions));
-}
-
 function ProgramSearch() {
   const options = {
     categories: useOptions<Schemas['PublicCategoryList']>('/api/categories'),
     regions: useOptions<Schemas['ProgramRegionList']>('/api/program-regions'),
     priceRanges: useOptions<Schemas['PublicPriceRangeList']>('/api/price-ranges'),
   };
+  const inAddress = parseConditions(useSearchParams());
   const known = {
+    hosts: useHostById(inAddress.hostId),
     categories: options.categories.data?.items,
     regions: options.regions.data?.items,
     priceRanges: options.priceRanges.data?.items,
   };
-  const inAddress = parseConditions(useSearchParams());
   const conditions = dropUnknown(inAddress, known);
   const search = toSearch(conditions);
   const hasUnknown = conditions !== inAddress;
   // 목록이 보던 자리를 저장할 주소를 읽기 전에 고침
   useLayoutEffect(() => {
     if (hasUnknown) {
-      replaceSearch(conditions);
+      window.history.replaceState(null, '', programsUrl(conditions));
     }
   });
 
-  const update = (next: (current: ProgramConditions) => ProgramConditions) => {
-    // 잇달아 고친 조건이 사라지지 않게 화면이 다시 그려지기 전의 값도 주소에서 읽음
-    replaceSearch(next(dropUnknown(parseConditions(new URLSearchParams(window.location.search)), known)));
-    window.scrollTo(0, 0);
-  };
-  const change = (changes: Partial<ProgramConditions>) => update((current) => changeConditions(current, changes));
-  const reset = () => update(resetConditions);
+  const change = (changes: ConditionChanges) => replaceConditions((current) => changeConditions(current, changes));
+  const reset = () => replaceConditions(resetConditions);
 
-  const apiQuery = toApiQuery(conditions);
+  const apiQuery = `${toApiQuery(conditions)}&size=${PAGE_SIZE}`;
   const query = useInfiniteQuery({
     queryKey: [PROGRAMS_API, apiQuery],
     queryFn: ({ pageParam }) =>
@@ -93,28 +88,23 @@ function ProgramSearch() {
     initialPageParam: '',
     getNextPageParam: (page) => page.nextCursor,
   });
+  const total = query.data?.pages[0].totalElements ?? undefined;
   const isFiltered = search !== toSearch(resetConditions(conditions));
 
   return (
     <>
-      <div className="mb-4 flex flex-col gap-2">
-        {/* 넓은 화면은 상단 메뉴의 검색창을 씀 */}
-        <div className="md:hidden">
-          <SearchBox keyword={conditions.keyword} onSearch={(keyword) => change({ keyword })} />
-        </div>
-        <ProgramFilters conditions={conditions} options={options} onChange={change} />
+      {/* 넓은 화면은 상단 메뉴의 검색창을 씀 */}
+      <div className="mb-2 md:hidden">
+        <ListSearchBox />
       </div>
-      <CursorList
-        key={search}
-        query={query}
-        itemKey={(program) => program.id}
-        header={(total) => (
-          <AppliedConditions
-            conditions={appliedConditions(conditions, known, change)}
-            onReset={isFiltered ? reset : undefined}
-            totalElements={total}
-            sortLabel={PROGRAM_SORTS.find(({ value }) => value === conditions.sort)?.label ?? ''}
-          >
+      <CategoryChips items={known.categories ?? []} selected={conditions.categoryId} onChange={change} />
+      <div className="mt-2 mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 md:mb-6">
+        <div className="w-full min-w-0 md:w-auto md:flex-1">
+          <ProgramFilters conditions={conditions} options={options} onChange={change} />
+        </div>
+        <div className="order-last flex min-h-12 w-full items-center justify-between gap-3 md:order-none md:w-auto">
+          {total === undefined ? <span /> : <ResultCount value={total} />}
+          {total !== 0 && (
             <span className="w-40">
               <Select
                 aria-label="정렬"
@@ -128,8 +118,23 @@ function ProgramSearch() {
                 ))}
               </Select>
             </span>
-          </AppliedConditions>
-        )}
+          )}
+        </div>
+        <div className="w-full empty:hidden">
+          <ListConditions
+            // 접고 편 상태는 조건을 바꿔도 남고, 모두 지우면 처음으로 돌아감
+            key={String(isFiltered)}
+            conditions={appliedConditions(conditions, known, change)}
+            onReset={isFiltered ? reset : undefined}
+          />
+        </div>
+      </div>
+      <CursorList
+        key={search}
+        query={query}
+        itemKey={(program) => program.id}
+        endText="모든 프로그램을 다 봤어요"
+        listClass="grid gap-4 md:grid-cols-2 md:gap-6 min-[75rem]:grid-cols-4"
         renderItem={(program) => (
           <ProgramCard program={program} categoryOrder={categoryOrder(known.categories, program.category.id)} />
         )}

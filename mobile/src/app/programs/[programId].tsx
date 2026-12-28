@@ -11,12 +11,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import EyeOff from 'lucide-react-native/icons/eye-off';
 import Share2 from 'lucide-react-native/icons/share-2';
-import UserRound from 'lucide-react-native/icons/user-round';
 import { useState } from 'react';
 import { Pressable, ScrollView, Share, View, type ViewProps } from 'react-native';
 
 import { categoryIcon } from '@/components/category/CategoryIcon';
-import { Photo } from '@/components/display/Photo';
 import { ErrorPanel } from '@/components/error/ErrorPanel';
 import { NotFound } from '@/components/error/NotFound';
 import { useToast } from '@/components/feedback/Toast';
@@ -24,6 +22,7 @@ import { BottomBar } from '@/components/layout/BottomBar';
 import { Screen } from '@/components/layout/Screen';
 import { Section } from '@/components/layout/Section';
 import { QueryView } from '@/components/list/QueryView';
+import { HostSection } from '@/components/program/HostSection';
 import { PlaceMap } from '@/components/program/PlaceMap';
 import { ProgramPhotos } from '@/components/program/ProgramPhotos';
 import { ScheduleList } from '@/components/program/ScheduleList';
@@ -206,18 +205,7 @@ function Content({ program, selectedId, onSelect, mapSeen, onMapLayout }: Conten
         <PlaceMap roadAddress={place.roadAddress} detailAddress={place.detailAddress} seen={mapSeen} />
       </Section>
       <Section title="호스트">
-        <View className="flex-row items-center gap-3">
-          <Photo
-            src={host.profileImageUrl}
-            alt={`${host.activityName} 프로필 사진`}
-            icon={UserRound}
-            className="size-12 rounded-pill"
-          />
-          <AppText bold className="flex-1">
-            {host.activityName}
-          </AppText>
-        </View>
-        <AppText>{host.intro}</AppText>
+        <HostSection host={host} programId={program.id} categories={categories.data?.items} />
       </Section>
       <Section title="취소 규정">
         {BOOKING_POLICY.cancel.map((rule) => (
