@@ -41,7 +41,16 @@ export {
   RECENT_SEARCHES_KEY,
   removeRecentSearch,
 } from './program/recentSearches';
-export { BANNER_LINK_LABELS, BOOKING_REASON_LABELS, NOTICE_AUDIENCE_LABELS, PROGRAM_LABELS, STATUS_LABELS } from './status/labels';
+export {
+  ACCESS_KIND_LABELS,
+  AUDIT_ACTION_LABELS,
+  AUDIT_SCREEN_LABELS,
+  BANNER_LINK_LABELS,
+  BOOKING_REASON_LABELS,
+  NOTICE_AUDIENCE_LABELS,
+  PROGRAM_LABELS,
+  STATUS_LABELS,
+} from './status/labels';
 export { IMAGE_RULES } from './image/rules';
 export { bodyImageIds, imageMarkdown } from './richText/bodyImageIds';
 export { parseRichText } from './richText/parseRichText';

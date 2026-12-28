@@ -9,7 +9,7 @@ import { useListReturn } from '@/lib/list/listReturn';
 import type { ListParamsControl } from '@/lib/list/useListParams';
 
 import { AppliedConditions } from './AppliedConditions';
-import { DataTable, type Column, type Selection } from './DataTable';
+import { DataTable, type Column, type Expansion, type Selection } from './DataTable';
 import { FilterPanel, type FilterField } from './FilterPanel';
 import { Pagination } from './Pagination';
 import { QueryView } from './QueryView';
@@ -29,6 +29,8 @@ type PagedListProps<T> = {
       rowKey: (row: T) => React.Key;
       /** 여러 건 고르기 */
       selection?: Selection<T>;
+      /** 행 펼치기 */
+      expansion?: Expansion<T>;
     }
   /** 표 대신 그릴 목록 */
   | { renderItems: (items: T[]) => React.ReactNode }

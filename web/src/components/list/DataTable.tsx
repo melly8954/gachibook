@@ -1,3 +1,8 @@
+'use client';
+
+import { ChevronDown } from 'lucide-react';
+import { Fragment, useId, useState } from 'react';
+
 import { TruncatedText } from './TruncatedText';
 
 type ColumnBase = { key: string; header: string };
@@ -24,6 +29,16 @@ export type Selection<T> = {
   rowLabel: (row: T) => string;
 };
 
+/** 행 펼치기 (ui-design 8장) */
+export type Expansion<T> = {
+  /** 펼칠 것이 없는 행에는 버튼을 두지 않는다 */
+  isExpandable: (row: T) => boolean;
+  /** 화면 낭독기가 읽을 행의 이름 */
+  rowLabel: (row: T) => string;
+  /** 행 바로 아래에 보일 내용. 펼쳤을 때만 그린다 */
+  render: (row: T) => React.ReactNode;
+};
+
 type DataTableProps<T> = {
   /** 화면 낭독기가 읽는 표 이름 */
   caption: string;
@@ -32,19 +47,30 @@ type DataTableProps<T> = {
   rowKey: (row: T) => React.Key;
   /** 쓰면 `rowKey`는 번호여야 한다 */
   selection?: Selection<T>;
+  expansion?: Expansion<T>;
 };
 
 const ROW_CLASS =
   'group border-t border-divider has-[[data-row-link]]:cursor-pointer has-[[data-row-link]]:hover:bg-surface';
 
 /** 관리 화면의 표. 본문보다 넓으면 표만 가로로 스크롤한다 (ui-design 8장) */
-export function DataTable<T>({ caption, columns, rows, rowKey, selection }: DataTableProps<T>) {
+export function DataTable<T>({ caption, columns, rows, rowKey, selection, expansion }: DataTableProps<T>) {
+  const id = useId();
+  const [expanded, setExpanded] = useState<readonly React.Key[]>([]);
+  const toggle = (key: React.Key) =>
+    setExpanded((keys) => (keys.includes(key) ? keys.filter((other) => other !== key) : [...keys, key]));
+  const contentId = (key: React.Key) => `${id}-${String(key)}`;
   return (
     <div className="overflow-x-auto">
       <table className="w-full whitespace-nowrap tabular-nums">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-surface">
           <tr>
+            {expansion && (
+              <th scope="col" className="w-11 pl-2 text-left">
+                <span className="sr-only">자세히</span>
+              </th>
+            )}
             {selection && (
               <th scope="col" className="w-11 pl-4 text-left">
                 <SelectAll keys={rows.filter(selection.isSelectable).map(rowKey).map(Number)} {...selection} />
@@ -58,22 +84,54 @@ export function DataTable<T>({ caption, columns, rows, rowKey, selection }: Data
           </tr>
         </thead>
         <tbody>
-          {rows.map((row, index) => (
-            <tr key={rowKey(row)} onClick={openDetail} className={ROW_CLASS}>
-              {selection && (
-                <td className="pl-4">
-                  {selection.isSelectable(row) && (
-                    <SelectRow value={Number(rowKey(row))} label={selection.rowLabel(row)} {...selection} />
+          {rows.map((row, index) => {
+            const key = rowKey(row);
+            const open = expansion !== undefined && expanded.includes(key) && expansion.isExpandable(row);
+            return (
+              <Fragment key={key}>
+                <tr onClick={openDetail} className={ROW_CLASS}>
+                  {expansion && (
+                    <td className="pl-2">
+                      {expansion.isExpandable(row) && (
+                        <button
+                          type="button"
+                          aria-label={`${expansion.rowLabel(row)} 자세히`}
+                          aria-expanded={open}
+                          aria-controls={open ? contentId(key) : undefined}
+                          onClick={() => toggle(key)}
+                          className="flex size-8 items-center justify-center rounded-admin-control hover:bg-surface"
+                        >
+                          <ChevronDown aria-hidden className={`size-4 ${open ? 'rotate-180' : ''}`} />
+                        </button>
+                      )}
+                    </td>
                   )}
-                </td>
-              )}
-              {columns.map((column) => (
-                <td key={column.key} className={`h-11 px-4 ${alignClass(column)} ${isPinned(column) ? 'sticky right-0 border-l border-divider bg-card group-has-[[data-row-link]]:group-hover:bg-surface' : ''}`}>
-                  <CellContent column={column} row={row} index={index} />
-                </td>
-              ))}
-            </tr>
-          ))}
+                  {selection && (
+                    <td className="pl-4">
+                      {selection.isSelectable(row) && (
+                        <SelectRow value={Number(rowKey(row))} label={selection.rowLabel(row)} {...selection} />
+                      )}
+                    </td>
+                  )}
+                  {columns.map((column) => (
+                    <td key={column.key} className={`h-11 px-4 ${alignClass(column)} ${isPinned(column) ? 'sticky right-0 border-l border-divider bg-card group-has-[[data-row-link]]:group-hover:bg-surface' : ''}`}>
+                      <CellContent column={column} row={row} index={index} />
+                    </td>
+                  ))}
+                </tr>
+                {open && (
+                  <tr id={contentId(key)}>
+                    <td
+                      colSpan={columns.length + (selection ? 2 : 1)}
+                      className="bg-surface px-4 py-3 whitespace-normal"
+                    >
+                      {expansion.render(row)}
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            );
+          })}
         </tbody>
       </table>
     </div>

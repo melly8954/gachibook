@@ -1,38 +1,14 @@
-import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext } from '@playwright/test';
 
+import { enterPassword, finishFirstLogin, openAs, PASSWORD } from './operators';
 import { ADMIN_LOGIN, BOOTSTRAP_ADMIN } from './realServer';
-import { Authenticator } from './totp';
 
 // 최초 계정의 처음 로그인은 서버를 새로 띄워야 되돌아가므로 다시 시도하지 않음
 test.describe.configure({ mode: 'serial', retries: 0 });
 
-const PASSWORD = 'Gachi-e2e-2026!';
 // 최초 계정은 한 번만 처음 로그인을 할 수 있어, 그 로그인을 다음 테스트가 이어 씀
 let adminLogin: Awaited<ReturnType<BrowserContext['storageState']>>;
 const BOTH = { name: '김겸직', email: 'both@gachibook.example' };
-
-async function enterPassword(page: Page, email: string, password: string) {
-  await page.getByRole('textbox', { name: '이메일' }).fill(email);
-  await page.getByLabel('비밀번호').fill(password);
-  await page.getByRole('button', { name: '다음' }).click();
-}
-
-/** 비밀번호 변경과 OTP 등록까지 마친다 */
-async function finishFirstLogin(page: Page, tempPassword: string): Promise<Authenticator> {
-  await expect(page.getByRole('heading', { name: '비밀번호 변경' })).toBeVisible();
-  await expect(page.getByRole('navigation')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: '내 계정' })).toHaveCount(0);
-  await page.getByLabel('현재 비밀번호').fill(tempPassword);
-  await page.getByLabel(/^새 비밀번호(?! 확인)/).fill(PASSWORD);
-  await page.getByLabel('새 비밀번호 확인').fill(PASSWORD);
-  await page.getByRole('button', { name: '비밀번호 변경' }).click();
-
-  await expect(page.getByRole('img', { name: 'QR 코드' })).toBeVisible();
-  const authenticator = new Authenticator(await page.getByTestId('otp-manual-key').innerText());
-  await page.getByRole('textbox', { name: '인증 코드' }).fill(await authenticator.nextCode());
-  await page.getByRole('button', { name: '등록' }).click();
-  return authenticator;
-}
 
 test('겸직 계정을 만들고, 그 계정이 처음 로그인을 마치면 운영자 계정 화면은 볼 수 없다', async ({ page, browser }) => {
   // 코드의 다음 칸을 기다릴 수 있음
@@ -92,24 +68,6 @@ test('겸직 계정을 만들고, 그 계정이 처음 로그인을 마치면 �
   await expect(both.getByText(BOTH.email)).toBeVisible();
   await context.close();
 });
-
-/** 최고 관리자가 계정을 만들고, 그 계정으로 처음 로그인을 마친 화면을 연다 */
-async function openAs(browser: Browser, admin: Page, name: string, role: string): Promise<Page> {
-  const email = `${encodeURIComponent(name).replaceAll('%', '').toLowerCase()}@gachibook.example`;
-  await admin.goto('/admin/operators/new');
-  await admin.getByRole('checkbox', { name: role }).check();
-  await admin.getByRole('textbox', { name: '이름' }).fill(name);
-  await admin.getByRole('textbox', { name: '이메일' }).fill(email);
-  await admin.getByRole('button', { name: '계정 만들기' }).click();
-  const tempPassword = await admin.getByTestId('one-time-password').innerText();
-
-  const page = await (await browser.newContext()).newPage();
-  await page.goto('/admin/login');
-  await enterPassword(page, email, tempPassword);
-  await finishFirstLogin(page, tempPassword);
-  await expect(page).toHaveURL('/admin');
-  return page;
-}
 
 // 003 T061: 카테고리, 약관, 가격 구간은 콘텐츠 담당의 화면 (002 FR-001)
 test('콘텐츠 담당은 CMS 화면을 쓰고, 운영 담당은 볼 수 없다', async ({ browser }) => {

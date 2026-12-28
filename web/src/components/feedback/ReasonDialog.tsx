@@ -22,6 +22,8 @@ type ReasonDialogProps = {
   children: React.ReactNode;
   /** 사유 칸의 이름. 예: 반려 사유 */
   reasonLabel: string;
+  /** 사유 칸 아래에 덧붙일 안내 */
+  reasonNotice?: string;
   /** 처리 이름. 예: 반려 */
   confirmLabel: string;
   /** 처리 중. 창을 닫거나 다시 누를 수 없다 */
@@ -42,6 +44,7 @@ export function ReasonDialog({
   title,
   children,
   reasonLabel,
+  reasonNotice,
   confirmLabel,
   pending,
   warnOnLeave = false,
@@ -77,7 +80,12 @@ export function ReasonDialog({
       <FormProvider {...form}>
         <form noValidate onSubmit={(event) => void form.handleSubmit(({ reason }) => onConfirm(reason))(event)}>
           <div className="mt-2 mb-4 text-text-muted">{children}</div>
-          <TextAreaField name="reason" label={reasonLabel} required hint={copy.reasonHint(REASON_MAX_LENGTH)} />
+          <TextAreaField
+            name="reason"
+            label={reasonLabel}
+            required
+            hint={[copy.reasonHint(REASON_MAX_LENGTH), reasonNotice].filter(Boolean).join(' ')}
+          />
           <div className="mt-5 flex justify-end gap-2">
             <Button onClick={close} disabled={pending}>
               닫기

@@ -12,6 +12,7 @@ const OPERATOR_FIRST_LOGIN = 'operator-first-login.spec.ts';
 // 최고 관리자의 승인이 필요한 테스트
 const GUEST_PROGRAM = ['program-search.spec.ts', 'program-detail.spec.ts', 'program-preview.spec.ts'];
 const APPROVED_HOST = [
+  'admin-audit-log.spec.ts',
   'admin-export.spec.ts',
   'admin-operations.spec.ts',
   'announcement.spec.ts',

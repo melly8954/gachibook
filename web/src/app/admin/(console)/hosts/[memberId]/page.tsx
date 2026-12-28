@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 
+import { AccessNotice } from '@/components/admin/AccessNotice';
 import { HostBadge, hostInfoFacts, NameHistory } from '@/components/admin/hostParts';
 import { Facts, LongText, Panel } from '@/components/admin/Panel';
 import { Photo } from '@/components/display/Photo';
@@ -81,6 +82,7 @@ function Host({ api, host }: { api: string; host: HostDetail }) {
           </>
         }
       />
+      <AccessNotice kind="detail" />
       <div className="flex flex-col gap-5">
         {suspension && (
           <section

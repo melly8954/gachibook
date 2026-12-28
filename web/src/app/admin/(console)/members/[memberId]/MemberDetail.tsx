@@ -5,6 +5,7 @@ import { formatAdminDateTime, formatPhone, TERMS_KINDS } from '@gachibook/shared
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Suspense } from 'react';
 
+import { AccessNotice } from '@/components/admin/AccessNotice';
 import { HostBadge, HostReviewBadge } from '@/components/admin/hostParts';
 import { MemberBadge } from '@/components/admin/MemberBadge';
 import { Facts, LongText, Panel } from '@/components/admin/Panel';
@@ -34,6 +35,7 @@ export function MemberDetail({ id }: { id: string }) {
       {(member) => (
         <>
           <PageHeader title={member.name} crumb="백오피스 › 회원" back={{ href: ADMIN_MEMBERS_PATH }} />
+          <AccessNotice kind="detail" />
           <div className="flex flex-col gap-5">
             <div className="grid grid-cols-2 items-start gap-5">
               <BasicInfo member={member} />

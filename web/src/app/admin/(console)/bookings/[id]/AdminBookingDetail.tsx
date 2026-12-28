@@ -5,6 +5,7 @@ import { formatAdminDateTime, formatPhone, formatPrice, STATUS_LABELS } from '@g
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 
+import { AccessNotice } from '@/components/admin/AccessNotice';
 import { Facts, LongText, Panel } from '@/components/admin/Panel';
 import { BookingBadge, DeletedProgramBadge } from '@/components/booking/BookingBadge';
 import { BookingReason } from '@/components/booking/BookingReason';
@@ -38,6 +39,7 @@ export function AdminBookingDetail({ id }: { id: string }) {
             crumb="백오피스 › 예약"
             back={{ href: ADMIN_BOOKINGS_PATH }}
           />
+          <AccessNotice kind="detail" />
           <div className="flex flex-col gap-5">
             <div className="grid grid-cols-2 items-start gap-5">
               <Panel title="예약">

@@ -14,6 +14,8 @@ export type FilterField = {
   placeholder?: string;
   /** 글 대신 날짜를 받는 칸 */
   type?: 'date';
+  /** 번호만 받는 칸. 다른 글자가 있으면 브라우저가 알리고 검색하지 않는다 */
+  digits?: boolean;
   /** 있으면 고르기 칸, 없으면 글 입력 칸 */
   options?: { value: string; label: string }[];
   /** 고르지 않았을 때의 항목 이름. 없으면 "전체" */
@@ -44,7 +46,17 @@ export function FilterPanel({ control, fields }: FilterPanelProps) {
       onSubmit={search}
       className="mb-5 flex flex-wrap items-end gap-3 rounded-admin-card border border-divider bg-card p-4"
     >
-      {fields.map(({ name, label, placeholder, type = 'text', options, emptyLabel = '전체', alwaysChosen, onChange }) => (
+      {fields.map(({
+        name,
+        label,
+        placeholder,
+        type = 'text',
+        options,
+        digits,
+        emptyLabel = '전체',
+        alwaysChosen,
+        onChange,
+      }) => (
         <div key={name} className="flex min-w-40 flex-col gap-1">
           <label htmlFor={`${id}-${name}`} className="text-admin-label">
             {label}
@@ -73,6 +85,7 @@ export function FilterPanel({ control, fields }: FilterPanelProps) {
               defaultValue={filterValue(control.params, name, control.spec)}
               placeholder={placeholder}
               className={controlClass(true)}
+              {...(digits && { inputMode: 'numeric', pattern: '[0-9]*', maxLength: 18, title: '숫자만 입력하십시오.' })}
             />
           )}
         </div>

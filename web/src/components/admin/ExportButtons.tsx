@@ -88,6 +88,8 @@ export function ExportButtons({ api, conditions, count }: ExportButtonsProps) {
             open={asking}
             title="원본 내려받기"
             reasonLabel="내려받는 사유"
+            // 012 research R5: 사유는 회원이 탈퇴해도 지워지지 않음
+            reasonNotice="운영 기록에 남으므로 개인정보를 적지 마십시오."
             confirmLabel="원본 내려받기"
             pending={pending === 'original'}
             onConfirm={(reason) => void download('original', reason)}

@@ -30,7 +30,14 @@ const GROUPS: (MenuGroup & { key: GroupKey })[] = [
       { href: '/admin/price-ranges', label: '가격 구간' },
     ],
   },
-  { key: 'SYSTEM', label: '시스템', items: [{ href: '/admin/operators', label: '운영자 계정' }] },
+  {
+    key: 'SYSTEM',
+    label: '시스템',
+    items: [
+      { href: '/admin/operators', label: '운영자 계정' },
+      { href: '/admin/audit-logs', label: '운영 기록' },
+    ],
+  },
 ];
 
 /**

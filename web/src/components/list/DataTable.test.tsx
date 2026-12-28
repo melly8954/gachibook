@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DataTable, type Column } from './DataTable';
 
@@ -71,4 +71,60 @@ it('상세 링크가 없는 행은 눌러도 아무 일도 없다', () => {
   renderTable();
   fireEvent.click(screen.getByText('7번'));
   expect(opened).not.toHaveBeenCalled();
+});
+
+// 012 A-26, ui-design 8장 "표"
+describe('행 펼치기', () => {
+  const rows = [
+    { id: 1, name: '가온공방' },
+    { id: 2, name: '흙과손' },
+    { id: 3, name: '펼칠 것 없음' },
+  ];
+  const renderExpandable = () =>
+    render(
+      <DataTable
+        caption="목록"
+        columns={[{ key: 'name', header: '이름', text: ({ name }) => name }]}
+        rows={rows}
+        rowKey={({ id }) => id}
+        expansion={{
+          isExpandable: ({ id }) => id !== 3,
+          rowLabel: ({ name }) => name,
+          render: ({ name }) => <p>{`${name}의 내용`}</p>,
+        }}
+      />,
+    );
+  const toggle = (name: string) => screen.getByRole('button', { name: `${name} 자세히` });
+
+  it('버튼으로 여러 행을 함께 펼치고 접으며, 내용은 그 행 바로 아래에 표 전체 폭으로 보인다', () => {
+    renderExpandable();
+    expect(toggle('가온공방').getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByText('가온공방의 내용')).toBeNull();
+
+    fireEvent.click(toggle('가온공방'));
+    fireEvent.click(toggle('흙과손'));
+    expect(toggle('가온공방').getAttribute('aria-expanded')).toBe('true');
+    const content = screen.getByText('가온공방의 내용').closest('tr')!;
+    expect(content.previousElementSibling).toBe(toggle('가온공방').closest('tr'));
+    expect(content.querySelector('td')!.colSpan).toBe(2);
+    expect(content.id).toBe(toggle('가온공방').getAttribute('aria-controls'));
+    expect(screen.getByText('흙과손의 내용')).toBeTruthy();
+
+    fireEvent.click(toggle('가온공방'));
+    expect(screen.queryByText('가온공방의 내용')).toBeNull();
+    expect(screen.getByText('흙과손의 내용')).toBeTruthy();
+  });
+
+  it('키보드로 닿는 버튼이고, 펼칠 것이 없는 행에는 없다', () => {
+    renderExpandable();
+    expect(screen.getAllByRole('button')).toHaveLength(2);
+    toggle('가온공방').focus();
+    expect(document.activeElement).toBe(toggle('가온공방'));
+    expect(toggle('가온공방').tagName).toBe('BUTTON');
+  });
+
+  it('쓰지 않는 표에는 펼치는 열이 없다', () => {
+    renderTable();
+    expect(screen.getAllByRole('columnheader')).toHaveLength(3);
+  });
 });
