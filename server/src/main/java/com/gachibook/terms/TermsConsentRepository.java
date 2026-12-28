@@ -8,5 +8,5 @@ public interface TermsConsentRepository extends JpaRepository<TermsConsent, Long
 
     @Modifying
     @Query("delete from TermsConsent c where c.memberId = :memberId")
-    void deleteByMemberId(long memberId);
+    int deleteByMemberId(long memberId);
 }

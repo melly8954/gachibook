@@ -122,19 +122,19 @@ description: "012 운영 기록 구현 작업 목록"
 
 ### Tests for US3 (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T034 [P] [US3] 파기 테스트 `{test}audit/purge/PurgeLogTest.java`: quickstart "파기"와 "탈퇴한 회원" 행, "기록 실패"의 개인정보 삭제 부분. 프로그램 비공개 기록의 사유도 비워진다. SC-003의 예외 네 가지는 검사에서 뺀다(FR-004, FR-009, US2 시나리오 7)
-- [ ] T035 [P] [US3] 교착 테스트 `{test}audit/AuditConcurrencyTest.java`: quickstart "교착" 행(008 research R2)
-- [ ] T036 [P] [US3] 자동 삭제 테스트 `{test}audit/job/AuditCleanupJobTest.java`: quickstart "자동 삭제" 행(FR-008)
-- [ ] T037 [P] [US3] 파기 기록 조회 테스트 `{test}audit/admin/PurgeLogApiTest.java`와 `AuditAccessTest.java`의 권한: 계약 3장, quickstart "목록"의 파기 기록 부분(FR-010)
-- [ ] T038 [P] [US3] 누락 방지 테스트 `{test}audit/AuditCoverageTest.java`: quickstart "빠진 기록" 행. `/api/admin/**`와 `/api/host/bookings/**`의 API 전부를 "작업 기록", "접근 기록", "남기지 않음(이유)"으로 적은 표와 비교한다. 이유는 integration 1장과 2장에 있다(SC-001, research R14)
+- [X] T034 [P] [US3] 파기 테스트 `{test}audit/purge/PurgeLogTest.java`: quickstart "파기"와 "탈퇴한 회원" 행, "기록 실패"의 개인정보 삭제 부분. 프로그램 비공개 기록의 사유도 비워진다. SC-003의 예외 네 가지는 검사에서 뺀다(FR-004, FR-009, US2 시나리오 7)
+- [X] T035 [P] [US3] 교착 테스트 `{test}audit/AuditConcurrencyTest.java`: quickstart "교착" 행(008 research R2)
+- [X] T036 [P] [US3] 자동 삭제 테스트 `{test}audit/job/AuditCleanupJobTest.java`: quickstart "자동 삭제" 행(FR-008)
+- [X] T037 [P] [US3] 파기 기록 조회 테스트 `{test}audit/admin/PurgeLogApiTest.java`와 `AuditAccessTest.java`의 권한: 계약 3장, quickstart "목록"의 파기 기록 부분(FR-010)
+- [X] T038 [P] [US3] 누락 방지 테스트 `{test}audit/AuditCoverageTest.java`: quickstart "빠진 기록" 행. `/api/admin/**`와 `/api/host/bookings/**`의 API 전부를 "작업 기록", "접근 기록", "남기지 않음(이유)"으로 적은 표와 비교한다. 이유는 integration 1장과 2장에 있다(SC-001, research R14)
 
 ### Implementation for US3
 
-- [ ] T039 [US3] 정리 부품이 실제로 지운 항목을 돌려주게 한다: `{main}host/profile/HostMemberCleanup.java`, `{main}program/ProgramHostEvents.java`, `{main}booking/core/BookingMemberCleanup.java`, `{main}notification/core/NotificationMemberCleanup.java`. 항목은 `{main}audit/purge/PurgedItem.java`에 data-model 3장의 표대로 둔다(T034)
-- [ ] T040 [US3] `{main}audit/purge/`의 `PurgeRecorder.java`를 만들고 `{main}member/withdrawal/MemberPurgeService.java`의 비우기(`AuditEraser`, 단위 A에서 만듦) 뒤에 붙인다(T034, T035, T039, data-model 6장)
-- [ ] T041 [P] [US3] `{main}audit/job/AuditCleanupJob.java`: 매일 04:50 KST, ShedLock, 1,000건씩. 기준 시각은 DB의 `now()`다. 주기는 `server/src/main/resources/application.yml`의 `gachibook.audit.cleanup-cron`에 둔다. `{main}notification/job/NotificationCleanupJob.java`의 방식을 따른다(T036, research R4)
-- [ ] T042 [P] [US3] 파기 기록 조회 `{main}audit/admin/PurgeLogQuery.java`, `PurgeLogItem.java`, `PurgeLogController.java`: 계약 3장(T037)
-- [ ] T043 [US3] T038이 찾은 빠진 기록을 채운다. 기록할지 문서에 없는 API가 나오면 integration을 먼저 고치고 사용자에게 보고한다(T033, T038, T042)
+- [X] T039 [US3] 정리 부품이 실제로 지운 항목을 돌려주게 한다: `{main}host/profile/HostMemberCleanup.java`, `{main}program/ProgramHostEvents.java`, `{main}booking/core/BookingMemberCleanup.java`, `{main}notification/core/NotificationMemberCleanup.java`. 항목은 `{main}audit/purge/PurgedItem.java`에 data-model 3장의 표대로 둔다(T034)
+- [X] T040 [US3] `{main}audit/purge/`의 `PurgeRecorder.java`를 만들고 `{main}member/withdrawal/MemberPurgeService.java`의 비우기(`AuditEraser`, 단위 A에서 만듦) 뒤에 붙인다(T034, T035, T039, data-model 6장)
+- [X] T041 [P] [US3] `{main}audit/job/AuditCleanupJob.java`: 매일 04:50 KST, ShedLock, 1,000건씩. 기준 시각은 DB의 `now()`다. 주기는 `server/src/main/resources/application.yml`의 `gachibook.audit.cleanup-cron`에 둔다. `{main}notification/job/NotificationCleanupJob.java`의 방식을 따른다(T036, research R4)
+- [X] T042 [P] [US3] 파기 기록 조회 `{main}audit/admin/PurgeLogQuery.java`, `PurgeLogItem.java`, `PurgeLogController.java`: 계약 3장(T037)
+- [X] T043 [US3] T038이 찾은 빠진 기록을 채운다. 기록할지 문서에 없는 API가 나오면 integration을 먼저 고치고 사용자에게 보고한다(T033, T038, T042)
 
 **Checkpoint**: T034~T038이 통과한다. 서버의 규칙이 모두 갖춰졌다.
 

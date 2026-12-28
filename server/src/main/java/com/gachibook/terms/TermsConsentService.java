@@ -40,10 +40,14 @@ public class TermsConsentService {
                 new TermsConsent(memberId, privacyConsentId)));
     }
 
-    /** 회원의 동의 기록 삭제. 개인정보를 지우면 누구의 동의인지 알 수 없어 남기지 않는다 (004 research R9) */
+    /**
+     * 회원의 동의 기록 삭제. 개인정보를 지우면 누구의 동의인지 알 수 없어 남기지 않는다 (004 research R9)
+     *
+     * @return 지운 기록이 있는지 여부
+     */
     @Transactional(propagation = Propagation.MANDATORY)
-    public void deleteAll(long memberId) {
-        consents.deleteByMemberId(memberId);
+    public boolean deleteAll(long memberId) {
+        return consents.deleteByMemberId(memberId) > 0;
     }
 
     private void requireCurrent(List<TermsVersion> agreed, long id, TermsType type, LocalDate today) {

@@ -44,7 +44,7 @@ public interface ScheduleAnnouncementRepository extends JpaRepository<ScheduleAn
 
     @Modifying
     @Query(value = "delete from schedule_announcement where host_member_id = :memberId", nativeQuery = true)
-    void deleteByHostMemberId(long memberId);
+    int deleteByHostMemberId(long memberId);
 
     /** 그 회원이 예약한 적이 있는 일정의 안내 글을 비우기 */
     @Modifying
@@ -52,5 +52,5 @@ public interface ScheduleAnnouncementRepository extends JpaRepository<ScheduleAn
             update schedule_announcement set content = null
              where content is not null
                and schedule_id in (select schedule_id from booking where member_id = :memberId)""", nativeQuery = true)
-    void eraseContentsSeenBy(long memberId);
+    int eraseContentsSeenBy(long memberId);
 }
