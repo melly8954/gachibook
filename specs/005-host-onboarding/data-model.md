@@ -41,6 +41,8 @@ stateDiagram-v2
 ```
 
 - `ACTIVE`, `SUSPENDED`인 호스트의 회원만 `HOST` 역할을 가진다.
+- 공간 사진은 `host_space_image`에 둔다. `host_id`, `sort_order`(0~2), `image_id`(`stored_image`)를 가지며, 한 호스트 안에서 `sort_order`와 `image_id`가 각각 겹칠 수 없다.
+- 손님에게 보이는 활동을 시작한 달은 `created_at`이다. `approved_at`은 다시 입점하면 바뀐다.
 - 회원이 탈퇴 유예에 들어가도 `status`는 바꾸지 않는다. 회원이 `ACTIVE`가 아니면 로그인할 수 없다(004).
 
 ## 3. 심사 요청 `host_review`

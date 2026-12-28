@@ -18,8 +18,8 @@
 | `SCHEDULE_CANCELLED` | 일정 취소(006, 008) | 일정 취소 | {제목} {일시} 일정이 취소됐어요. | 사유 | `/bookings/{id}` |
 | `SESSION_REMINDER` | 예약 작업 | 내일 일정 안내 | 내일 {그 회차의 일시}에 {제목}이(가) 있어요. | 도로명주소와 상세 주소 | `/bookings/{id}` |
 | `SCHEDULE_ANNOUNCEMENT` | 일정 안내 보내기 | 호스트 안내 | {제목}의 호스트가 안내를 보냈어요. | 안내 글 | `/bookings/{id}` |
-| `NO_SHOW_MARKED` | 노쇼 표시(008) | 노쇼 표시 | {제목} 예약이 노쇼로 표시됐어요. | | `/bookings/{id}` |
-| `NO_SHOW_WITHDRAWN` | 노쇼 철회(008) | 노쇼 철회 | {제목} 예약의 노쇼 표시가 철회됐어요. | | `/bookings/{id}` |
+| `NO_SHOW_MARKED` | 노쇼 표시(008) | 불참 표시 | {제목} 예약이 참여하지 않은 것으로 표시됐어요. | | `/bookings/{id}` |
+| `NO_SHOW_WITHDRAWN` | 노쇼 철회(008) | 불참 표시 철회 | {제목} 예약의 불참 표시가 철회됐어요. | | `/bookings/{id}` |
 | `HOST_APPLICATION_APPROVED` | 입점 승인(005) | 입점 승인 | 호스트 입점이 승인됐어요. | | `/me/host-application` |
 | `HOST_APPLICATION_REJECTED` | 입점 반려(005) | 입점 반려 | 호스트 입점 신청이 반려됐어요. | 사유 | `/me/host-application` |
 | `NOTICE` | 전체 대상 운영 안내의 게시(010) | 공지사항 | {공지 제목} 공지가 올라왔어요. | | `/notices/{id}` |
