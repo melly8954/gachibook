@@ -25,6 +25,12 @@ it('콘텐츠 담당에게는 백오피스가 없고 대시보드는 있다', ()
   expect(groups.map(([label]) => label)).toEqual(['CMS']);
 });
 
+// 012 FR-010
+it('운영 기록은 최고 관리자에게만 운영자 계정 다음에 보인다', () => {
+  expect(labels(['BACKOFFICE', 'CMS', 'SYSTEM']).at(-1)).toEqual(['시스템', ['운영자 계정', '운영 기록']]);
+  expect(labels(['BACKOFFICE', 'CMS']).flatMap(([, items]) => items)).not.toContain('운영 기록');
+});
+
 // 011 FR-002
 it('대시보드는 지표 없이 자리만 있다', () => {
   renderInArea('admin', <DashboardPage />);

@@ -5,6 +5,7 @@ import { formatAdminDateTime, STATUS_LABELS } from '@gachibook/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Suspense } from 'react';
 
+import { AccessNotice } from '@/components/admin/AccessNotice';
 import { ExportButtons } from '@/components/admin/ExportButtons';
 import { MemberBadge } from '@/components/admin/MemberBadge';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -53,6 +54,7 @@ function Members() {
           />
         }
       />
+      <AccessNotice kind="list" />
       <PagedList
         caption="회원"
         control={control}

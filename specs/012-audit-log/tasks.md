@@ -150,24 +150,24 @@ description: "012 운영 기록 구현 작업 목록"
 
 ### Tests for 웹 (먼저 쓰고 실패를 확인한다) ⚠️
 
-- [ ] T044 [P] [US1] `web/src/components/list/DataTable.test.tsx`에 행 펼치기 테스트를 더한다: 키보드로 펼치기, `aria-expanded`, 여러 행을 함께 펼치기, 펼칠 것이 없는 행에는 버튼 없음, 쓰지 않는 표는 그대로(ui-design 8장 "표")
-- [ ] T045 [P] [US1] A-26 화면 테스트 `{console}audit-logs/page.test.tsx`: 처음 여는 7일과 조건 초기화, 탭을 바꿀 때의 조건, 지워진 값과 이름 없는 회원의 표시, 여러 회원의 펼침, 점검의 `ALREADY_PROCESSED`(contracts/screens.md 2장)
-- [ ] T046 [P] [US1] 이름 테스트 `{test}audit/AuditLabelTest.java`: 서버의 작업 종류, 화면, 접근 종류가 `packages/shared/src/status/labels.ts`의 이름과 모두 짝이 맞는다. `{test}common/export/StatusNameTest.java`의 방식을 따른다
-- [ ] T047 [P] [US1] `web/src/components/admin/AdminMenu.test.tsx`에 운영 기록이 최고 관리자에게만 운영자 계정 다음에 보이는 것을 더한다(FR-010)
-- [ ] T048 [P] [US2] 창 복귀 테스트 `{console}members/[memberId]/MemberDetail.test.tsx`: 창으로 돌아와도 상세를 다시 부르지 않고, 기록 안내가 보인다(research R8)
-- [ ] T049 [P] [US1] 핵심 흐름 `web/e2e/admin-audit-log.spec.ts`: quickstart 2장의 첫 두 행. 점검할 지난달의 기록은 `server/src/e2e/java/com/gachibook/e2e/E2eServer.java`가 애플리케이션을 시작한 뒤 `purge_log`에 하나 넣는다. 운영 코드에는 넣는 길을 두지 않는다
+- [X] T044 [P] [US1] `web/src/components/list/DataTable.test.tsx`에 행 펼치기 테스트를 더한다: 키보드로 펼치기, `aria-expanded`, 여러 행을 함께 펼치기, 펼칠 것이 없는 행에는 버튼 없음, 쓰지 않는 표는 그대로(ui-design 8장 "표")
+- [X] T045 [P] [US1] A-26 화면 테스트 `{console}audit-logs/page.test.tsx`: 처음 여는 7일과 조건 초기화, 탭을 바꿀 때의 조건, 지워진 값과 이름 없는 회원의 표시, 여러 회원의 펼침, 점검의 `ALREADY_PROCESSED`(contracts/screens.md 2장)
+- [X] T046 [P] [US1] 이름 테스트 `{test}audit/AuditLabelTest.java`: 서버의 작업 종류, 화면, 접근 종류가 `packages/shared/src/status/labels.ts`의 이름과 모두 짝이 맞는다. `{test}common/export/StatusNameTest.java`의 방식을 따른다
+- [X] T047 [P] [US1] `web/src/components/admin/AdminMenu.test.tsx`에 운영 기록이 최고 관리자에게만 운영자 계정 다음에 보이는 것을 더한다(FR-010)
+- [X] T048 [P] [US2] 창 복귀 테스트 `{console}members/[memberId]/MemberDetail.test.tsx`: 창으로 돌아와도 상세를 다시 부르지 않고, 기록 안내가 보인다(research R8)
+- [X] T049 [P] [US1] 핵심 흐름 `web/e2e/admin-audit-log.spec.ts`: quickstart 2장의 첫 두 행. 점검할 지난달의 기록은 `server/src/e2e/java/com/gachibook/e2e/E2eServer.java`가 애플리케이션을 시작한 뒤 `purge_log`에 하나 넣는다. 운영 코드에는 넣는 길을 두지 않는다
 
 ### Implementation for 웹
 
-- [ ] T050 [P] [US1] `packages/shared/src/status/labels.ts`에 작업 종류, 화면, 접근 종류의 이름을 더한다(T046, data-model 1장, contracts/screens.md 4장)
-- [ ] T051 [P] [US1] `web/src/components/list/DataTable.tsx`에 행 펼치기를 더한다. 화면 참고: ui-design 8장 "표"(T044)
-- [ ] T052 [US1] `web/src/components/admin/AdminMenu.tsx`에 운영 기록을 더하고 A-26 `{console}audit-logs/page.tsx`와 작업 기록 탭 `ActionLogTab.tsx`를 만든다. 전후 값은 펼칠 때 읽는다. 화면 참고: 시안 A-26, contracts/screens.md 2·3장(T045, T047, T050, T051)
-- [ ] T053 [US2] 접근 기록 탭 `{console}audit-logs/AccessLogTab.tsx`: 조건과 표시는 spec A-26. 화면 참고: contracts/screens.md 2장(T052)
-- [ ] T054 [US3] 파기 기록 탭 `{console}audit-logs/PurgeLogTab.tsx`(T052)
-- [ ] T055 [US1] 점검 `{console}audit-logs/AuditChecks.tsx`: 점검 안 한 달의 안내와 표시 창, 달별 상태. 메모 칸에 개인정보를 적지 말라고 안내한다. 화면 참고: 시안 A-26의 위쪽 안내(T052, FR-009)
-- [ ] T056 [P] [US2] 기록 안내: 원본이 보이는 `{console}host-reviews/[id]/page.tsx`, `{console}hosts/[memberId]/page.tsx`, `{console}members/[memberId]/MemberDetail.tsx`, `{console}bookings/[id]/AdminBookingDetail.tsx`와, 검색과 내려받기가 기록되는 `{console}members/page.tsx`, `{console}bookings/page.tsx`에 더한다. `web/src/components/feedback/ReasonDialog.tsx`가 안내 글을 받게 하고 `web/src/components/admin/ExportButtons.tsx`의 사유 칸에 쓴다(T048, integration 5장)
+- [X] T050 [P] [US1] `packages/shared/src/status/labels.ts`에 작업 종류, 화면, 접근 종류의 이름을 더한다(T046, data-model 1장, contracts/screens.md 4장)
+- [X] T051 [P] [US1] `web/src/components/list/DataTable.tsx`에 행 펼치기를 더한다. 화면 참고: ui-design 8장 "표"(T044)
+- [X] T052 [US1] `web/src/components/admin/AdminMenu.tsx`에 운영 기록을 더하고 A-26 `{console}audit-logs/page.tsx`와 작업 기록 탭 `ActionLogTab.tsx`를 만든다. 전후 값은 펼칠 때 읽는다. 화면 참고: 시안 A-26, contracts/screens.md 2·3장(T045, T047, T050, T051)
+- [X] T053 [US2] 접근 기록 탭 `{console}audit-logs/AccessLogTab.tsx`: 조건과 표시는 spec A-26. 화면 참고: contracts/screens.md 2장(T052)
+- [X] T054 [US3] 파기 기록 탭 `{console}audit-logs/PurgeLogTab.tsx`(T052)
+- [X] T055 [US1] 점검 `{console}audit-logs/AuditChecks.tsx`: 점검 안 한 달의 안내와 표시 창, 달별 상태. 메모 칸에 개인정보를 적지 말라고 안내한다. 화면 참고: 시안 A-26의 위쪽 안내(T052, FR-009)
+- [X] T056 [P] [US2] 기록 안내: 원본이 보이는 `{console}host-reviews/[id]/page.tsx`, `{console}hosts/[memberId]/page.tsx`, `{console}members/[memberId]/MemberDetail.tsx`, `{console}bookings/[id]/AdminBookingDetail.tsx`와, 검색과 내려받기가 기록되는 `{console}members/page.tsx`, `{console}bookings/page.tsx`에 더한다. `web/src/components/feedback/ReasonDialog.tsx`가 안내 글을 받게 하고 `web/src/components/admin/ExportButtons.tsx`의 사유 칸에 쓴다(T048, integration 5장)
 - [ ] T057 [quickstart.md](quickstart.md) 1·2장의 모든 행이 테스트나 직접 확인에 있는지 대조하고 빠진 것을 더한다. SC-004는 사람이 한 번 재어 결과를 PR에 적는다. 3장은 배포 전 확인으로 남긴다고 PR에 적는다
-- [ ] T058 다른 spec이 012로 넘긴 확인을 대조한다: `specs/003-reference-data/quickstart.md`, `004-member-account`, `005-host-onboarding`, `008-booking`, `009-notification`, `010-home-content`, `011-operations`의 quickstart에서 끝 칸이 012인 8행. 행마다 확인한 테스트를 PR에 적고 빠진 것은 더한다. 011 SC-002도 여기서 확인한다
+- [X] T058 다른 spec이 012로 넘긴 확인을 대조한다: `specs/003-reference-data/quickstart.md`, `004-member-account`, `005-host-onboarding`, `008-booking`, `009-notification`, `010-home-content`, `011-operations`의 quickstart에서 끝 칸이 012인 8행. 행마다 확인한 테스트를 PR에 적고 빠진 것은 더한다. 011 SC-002도 여기서 확인한다
 
 **Checkpoint**: 012의 작업이 모두 끝났다. 화면은 문서, 시안과 비교했고 다른 점은 contracts/screens.md 3장에 있는 것뿐이다.
 

@@ -5,6 +5,7 @@ import { formatAdminDateTime, STATUS_LABELS } from '@gachibook/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Suspense } from 'react';
 
+import { AccessNotice } from '@/components/admin/AccessNotice';
 import { ExportButtons } from '@/components/admin/ExportButtons';
 import { BookedProgramTitle, BookingBadge } from '@/components/booking/BookingBadge';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -70,6 +71,7 @@ function Bookings() {
         crumb="백오피스"
         actions={<ExportButtons api={ADMIN_BOOKINGS_API} conditions={conditions} count={query.data?.totalElements} />}
       />
+      <AccessNotice kind="list" />
       <PagedList
         caption="예약"
         control={control}

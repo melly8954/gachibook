@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 
+import { AccessNotice } from '@/components/admin/AccessNotice';
 import { hostInfoFacts, HostReviewBadge, NameHistory } from '@/components/admin/hostParts';
 import { PENDING_COUNT_API } from '@/components/admin/HostReviewCount';
 import { Facts, LongText, Panel } from '@/components/admin/Panel';
@@ -71,6 +72,7 @@ function Review({ api, review }: { api: string; review: HostReviewDetail }) {
           )
         }
       />
+      <AccessNotice kind="detail" />
       <div className="flex flex-col gap-5">
         {conflict && (
           <ConflictNotice
