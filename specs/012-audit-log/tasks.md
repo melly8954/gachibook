@@ -167,7 +167,7 @@ description: "012 운영 기록 구현 작업 목록"
 - [X] T055 [US1] 점검 `{console}audit-logs/AuditChecks.tsx`: 점검 안 한 달의 안내와 표시 창, 달별 상태. 메모 칸에 개인정보를 적지 말라고 안내한다. 화면 참고: 시안 A-26의 위쪽 안내(T052, FR-009)
 - [X] T056 [P] [US2] 기록 안내: 원본이 보이는 `{console}host-reviews/[id]/page.tsx`, `{console}hosts/[memberId]/page.tsx`, `{console}members/[memberId]/MemberDetail.tsx`, `{console}bookings/[id]/AdminBookingDetail.tsx`와, 검색과 내려받기가 기록되는 `{console}members/page.tsx`, `{console}bookings/page.tsx`에 더한다. `web/src/components/feedback/ReasonDialog.tsx`가 안내 글을 받게 하고 `web/src/components/admin/ExportButtons.tsx`의 사유 칸에 쓴다(T048, integration 5장)
 - [ ] T057 [quickstart.md](quickstart.md) 1·2장의 모든 행이 테스트나 직접 확인에 있는지 대조하고 빠진 것을 더한다. SC-004는 사람이 한 번 재어 결과를 PR에 적는다. 3장은 배포 전 확인으로 남긴다고 PR에 적는다
-- [ ] T058 다른 spec이 012로 넘긴 확인을 대조한다: `specs/003-reference-data/quickstart.md`, `004-member-account`, `005-host-onboarding`, `008-booking`, `009-notification`, `010-home-content`, `011-operations`의 quickstart에서 끝 칸이 012인 8행. 행마다 확인한 테스트를 PR에 적고 빠진 것은 더한다. 011 SC-002도 여기서 확인한다
+- [X] T058 다른 spec이 012로 넘긴 확인을 대조한다: `specs/003-reference-data/quickstart.md`, `004-member-account`, `005-host-onboarding`, `008-booking`, `009-notification`, `010-home-content`, `011-operations`의 quickstart에서 끝 칸이 012인 8행. 행마다 확인한 테스트를 PR에 적고 빠진 것은 더한다. 011 SC-002도 여기서 확인한다
 
 **Checkpoint**: 012의 작업이 모두 끝났다. 화면은 문서, 시안과 비교했고 다른 점은 contracts/screens.md 3장에 있는 것뿐이다.
 
