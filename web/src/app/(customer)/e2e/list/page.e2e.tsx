@@ -39,7 +39,7 @@ export default function Page() {
             <Photo src={null} alt="대표 사진" className="h-40 w-full" />
             <span className="flex items-center justify-between p-4">
               <span className="text-subtitle">{item}</span>
-              <StatusBadge tone="green" label="확정됨" />
+              <StatusBadge tone="green" label="예약됐어요" />
             </span>
           </Link>
         )}

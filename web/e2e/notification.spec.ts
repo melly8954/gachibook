@@ -34,7 +34,7 @@ test('신청과 확정이 상대의 화면에 바로 안내되고, 눌러서 열
   await expect(guest.getByText('안 읽은 알림 1개')).toBeVisible();
   await guest.getByRole('main').getByRole('link', { name: new RegExp(title) }).click();
   await expect(guest).toHaveURL(/\/bookings\/\d+$/);
-  await expect(guest.getByText('확정됨')).toBeVisible();
+  await expect(guest.getByText('예약됐어요')).toBeVisible();
   await expect(guest.getByRole('link', { name: '알림함', exact: true })).toBeVisible();
   await guest.context().close();
 

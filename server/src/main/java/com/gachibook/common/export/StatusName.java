@@ -26,12 +26,12 @@ public final class StatusName {
 
     public static String ofBooking(BookingStatus status) {
         return switch (status) {
-            case REQUESTED -> "신청됨";
-            case CONFIRMED -> "확정됨";
-            case REJECTED -> "거절됨";
+            case REQUESTED -> "확정 대기";
+            case CONFIRMED -> "예약 확정";
+            case REJECTED -> "예약 거절";
             case CANCELLED_BY_GUEST -> "손님 취소";
             case CANCELLED_BY_HOST -> "호스트 취소";
-            case COMPLETED -> "완료";
+            case COMPLETED -> "참여 완료";
             case NO_SHOW -> "노쇼";
         };
     }

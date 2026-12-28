@@ -151,7 +151,7 @@ describe('C-06 내 예약 상세', () => {
       return ok(null);
     };
     await pressLast('예약 취소');
-    expect(await screen.findByText('손님 취소')).toBeTruthy();
+    expect(await screen.findByText('내가 취소했어요')).toBeTruthy();
     expect(sent).toEqual([
       { api: 'POST /api/bookings/77/cancellation', json: { reasonCode: 'OTHER', reasonText: '비가 와서요' } },
     ]);
@@ -205,8 +205,8 @@ describe('C-06 내 예약 상세', () => {
     };
     await press('예약 취소');
     await pressLast('예약 취소');
-    expect(await screen.findByText('이미 처리됐어요. 현재 상태: 호스트 취소')).toBeTruthy();
-    expect(await screen.findByText('호스트 취소')).toBeTruthy();
+    expect(await screen.findByText('이미 처리됐어요. 현재 상태: 호스트가 취소했어요')).toBeTruthy();
+    expect(await screen.findByText('호스트가 취소했어요')).toBeTruthy();
   });
 
   it.each<[string, Partial<Schemas['MyBookingDetail']>, RegExp]>([

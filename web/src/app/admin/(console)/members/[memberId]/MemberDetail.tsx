@@ -34,7 +34,7 @@ export function MemberDetail({ id }: { id: string }) {
     <QueryView query={query}>
       {(member) => (
         <>
-          <PageHeader title={member.name} crumb="백오피스 › 회원" back={{ href: ADMIN_MEMBERS_PATH }} />
+          <PageHeader title={member.name} crumb="백오피스" back={{ href: ADMIN_MEMBERS_PATH, label: '회원' }} />
           <AccessNotice kind="detail" />
           <div className="flex flex-col gap-5">
             <div className="grid grid-cols-2 items-start gap-5">

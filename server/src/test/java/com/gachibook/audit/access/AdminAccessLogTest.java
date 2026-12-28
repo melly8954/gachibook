@@ -128,7 +128,7 @@ class AdminAccessLogTest extends BookingApiTestBase {
         assertThat(found).extracting(AccessLog::conditions).containsExactly(List.of(),
                 List.of("이름: 남***", "이메일: na***", "가입일 시작: 2027-01-01", "가입일 끝: 2027-01-31",
                         "호스트 여부: 예", "상태: 탈퇴 유예"),
-                List.of("호스트: 흙***", "프로그램: 물레", "상태: 신청됨", "기간 기준: 신청 시각", "시작일: 2027-01-01",
+                List.of("호스트: 흙***", "프로그램: 물레", "상태: 확정 대기", "기간 기준: 신청 시각", "시작일: 2027-01-01",
                         "종료일: 2027-01-31", "예약 번호: 2701", "예약자 이름: 남***", "예약자 연락처: 010-****-5432"));
         assertThat(everything()).doesNotContain("남궁", "namgung", "9876", "흙과손");
     }

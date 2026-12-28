@@ -67,13 +67,13 @@ it('신청됨은 자동 거절 기한과 함께 확정, 거절, 취소할 수 �
 
 it.each<[string, Partial<Booking>, string[], string | null]>([
   [
-    '확정됨',
+    '예약 확정',
     { status: 'CONFIRMED', rejectDueAt: null, availableActions: ['CANCEL'] },
     ['호스트 취소'],
     '2027-01-09 14:00까지 취소할 수 있어요.',
   ],
   [
-    '완료',
+    '참여 완료',
     { status: 'COMPLETED', ...NO_DUE, noShowDueAt: '2027-01-19T05:00:00Z', availableActions: ['MARK_NO_SHOW'] },
     ['노쇼로 표시'],
     '2027-01-19 14:00까지 노쇼로 표시할 수 있어요.',

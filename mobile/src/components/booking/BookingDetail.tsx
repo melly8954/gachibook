@@ -35,7 +35,7 @@ import { ReducePeopleDialog } from './ReducePeopleDialog';
 
 type Booking = components['schemas']['MyBookingDetail'];
 
-const STATUS_NAMES: Record<string, string> = STATUS_LABELS.booking;
+const STATUS_NAMES: Record<string, string> = STATUS_LABELS.guestBooking;
 const REASON_NAMES: Record<string, string> = { ...BOOKING_REASON_LABELS.guest, ...BOOKING_REASON_LABELS.system };
 
 type MapProps = { mapSeen: boolean; onMapLayout: ViewProps['onLayout'] };

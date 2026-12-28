@@ -24,7 +24,7 @@ import { PlaceMap } from '@/components/program/PlaceMap';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { useProcess } from '@/lib/api/useProcess';
-import { BOOKINGS_API } from '@/lib/booking/bookings';
+import { BOOKINGS_API, BOOKINGS_PATH } from '@/lib/booking/bookings';
 
 import { CancelDialog, type CancelReason } from './CancelDialog';
 import { ReducePeopleDialog } from './ReducePeopleDialog';
@@ -36,7 +36,7 @@ export function BookingDetail({ id }: { id: string }) {
   const query = useQuery({ queryKey: [api], queryFn: () => apiFetch<Booking>(api) });
   return (
     <LeaveScope>
-      <ScreenHeader title="예약 상세" />
+      <ScreenHeader title="예약 상세" parent={{ href: BOOKINGS_PATH, label: '내 예약' }} />
       <QueryView query={query}>{(booking) => <Content booking={booking} api={api} />}</QueryView>
     </LeaveScope>
   );
@@ -47,7 +47,7 @@ function Content({ booking, api }: { booking: Booking; api: string }) {
   const [opened, setOpened] = useState<'cancel' | 'reduce' | null>(null);
   const { run, pending } = useProcess<'cancel' | 'reduce'>({
     reload: [api],
-    statusLabels: STATUS_LABELS.booking,
+    statusLabels: STATUS_LABELS.guestBooking,
     staleCodes: ['BOOKING_DEADLINE_PASSED', 'CONFLICT_MODIFIED'],
   });
 

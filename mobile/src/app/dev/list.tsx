@@ -68,7 +68,7 @@ export default function DevListScreen() {
             <Photo src={null} alt="대표 사진" categoryOrder={item} className="h-36 w-full" />
             <View className="flex-row items-center justify-between p-4">
               <AppText variant="subtitle">{`프로그램 ${item}`}</AppText>
-              <StatusBadge tone="green" label="확정됨" />
+              <StatusBadge tone="green" label="예약됐어요" />
             </View>
           </View>
         )}

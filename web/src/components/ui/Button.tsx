@@ -5,13 +5,16 @@ import Link from 'next/link';
 
 import { useArea } from '@/lib/area/AreaProvider';
 
-type Variant = 'primary' | 'secondary' | 'text' | 'danger';
+type Variant = 'primary' | 'secondary' | 'subtle' | 'text' | 'danger' | 'dangerOutline';
 
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-primary text-on-primary active:bg-primary-pressed',
   secondary: 'border border-input-border bg-background text-text active:bg-surface',
+  subtle: 'bg-surface text-text active:bg-divider',
   text: 'text-primary active:bg-surface',
   danger: 'bg-error text-on-primary active:bg-surface active:text-text',
+  // 확인 창을 여는 되돌리기 어려운 처리의 버튼. 확인 창 안에서는 danger를 씀
+  dangerOutline: 'border border-error bg-background text-error active:bg-surface',
 };
 
 function buttonClass(isManage: boolean, variant: Variant, className = '') {

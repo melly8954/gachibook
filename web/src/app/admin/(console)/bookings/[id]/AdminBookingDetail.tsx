@@ -36,8 +36,8 @@ export function AdminBookingDetail({ id }: { id: string }) {
         <>
           <PageHeader
             title={`예약 ${booking.bookingNumber}`}
-            crumb="백오피스 › 예약"
-            back={{ href: ADMIN_BOOKINGS_PATH }}
+            crumb="백오피스"
+            back={{ href: ADMIN_BOOKINGS_PATH, label: '예약' }}
           />
           <AccessNotice kind="detail" />
           <div className="flex flex-col gap-5">

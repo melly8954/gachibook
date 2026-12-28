@@ -12,7 +12,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { ButtonLink } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { useArea } from '@/lib/area/AreaProvider';
-import { schedulesApi, schedulesPath, type ProgramDetail, type ScheduleDetail } from '@/lib/host/programs';
+import { programPath, PROGRAMS_PATH, schedulesApi, schedulesPath, type ProgramDetail, type ScheduleDetail } from '@/lib/host/programs';
 
 import { canAddSchedule, IncompleteProgram } from './IncompleteProgram';
 import { ScheduleForm, toCopiedValues, toScheduleValues } from './ScheduleForm';
@@ -42,8 +42,11 @@ export function ScheduleEditor({ program, schedule, copyFrom }: ScheduleEditorPr
     <>
       <PageHeader
         title={schedule ? '일정 수정' : '일정 등록'}
-        crumb={`프로그램 › ${program.title} › 일정`}
-        back={{ href: list }}
+        back={[
+          { href: PROGRAMS_PATH, label: '프로그램' },
+          { href: programPath(program.id), label: program.title },
+          { href: list, label: '일정' },
+        ]}
       />
       {!canAddSchedule(program) || type === null || durationMinutes === null ? (
         <IncompleteProgram program={program} />

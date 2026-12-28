@@ -53,8 +53,7 @@ function Content({ api, booking }: { api: string; booking: Booking }) {
     <>
       <PageHeader
         title={`예약 ${booking.bookingNumber}`}
-        crumb="예약 › 상세"
-        back={{ href: HOST_BOOKINGS_PATH }}
+        back={{ href: HOST_BOOKINGS_PATH, label: '예약' }}
         actions={
           <>
             {can('CANCEL') && (

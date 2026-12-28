@@ -31,7 +31,7 @@ export default function Page() {
   }
   return (
     <>
-      <PageHeader title="운영자 계정 만들기" crumb="시스템 › 운영자 계정" back={{ href: '/admin/operators' }} />
+      <PageHeader title="운영자 계정 만들기" crumb="시스템" back={{ href: '/admin/operators', label: '운영자 계정' }} />
       <Panel title="계정">
         <AppForm
           schema={schema}

@@ -60,7 +60,7 @@ const inDialog = (dialog: string | RegExp) => within(screen.getByRole('dialog', 
 
 it('신청됨은 자동 거절 기한과 할 수 있는 동작을 보인다', async () => {
   await open();
-  expect(screen.getByText('신청됨')).toBeTruthy();
+  expect(screen.getByText('확정을 기다려요')).toBeTruthy();
   expect(screen.getByText(/1월 7일 \(수\) 오후 3:20까지 확정되지 않으면 자동으로 거절돼요/)).toBeTruthy();
   expect(actions()).toEqual(['인원 줄이기', '예약 취소']);
   expect(screen.queryByText('연락처')).toBeNull();
@@ -111,13 +111,13 @@ it('취소 기한이 지난 확정됨은 버튼 대신 호스트에게 연락하
 });
 
 it.each<[Booking['status'], string, Booking['reason'], string[]]>([
-  ['REJECTED', '거절됨', { code: 'EXPIRED', text: null }, ['기한 안에 확정되지 않음']],
-  ['REJECTED', '거절됨', { code: null, text: '재료가 떨어졌어요.' }, ['재료가 떨어졌어요.']],
-  ['CANCELLED_BY_GUEST', '손님 취소', { code: 'OTHER', text: '이사해요.' }, ['기타', '이사해요.']],
-  ['CANCELLED_BY_GUEST', '손님 취소', null, []],
-  ['CANCELLED_BY_HOST', '호스트 취소', { code: null, text: '강사 사정' }, ['강사 사정']],
-  ['COMPLETED', '완료', null, []],
-  ['NO_SHOW', '노쇼', null, []],
+  ['REJECTED', '거절됐어요', { code: 'EXPIRED', text: null }, ['기한 안에 확정되지 않음']],
+  ['REJECTED', '거절됐어요', { code: null, text: '재료가 떨어졌어요.' }, ['재료가 떨어졌어요.']],
+  ['CANCELLED_BY_GUEST', '내가 취소했어요', { code: 'OTHER', text: '이사해요.' }, ['기타', '이사해요.']],
+  ['CANCELLED_BY_GUEST', '내가 취소했어요', null, []],
+  ['CANCELLED_BY_HOST', '호스트가 취소했어요', { code: null, text: '강사 사정' }, ['강사 사정']],
+  ['COMPLETED', '다녀왔어요', null, []],
+  ['NO_SHOW', '참여하지 않았어요', null, []],
 ])('%s는 "%s"와 사유를 보이고 할 수 있는 동작이 없다', async (status, label, reason, texts) => {
   await open({ ...CLOSED, status, reason });
   expect(screen.getByText(label)).toBeTruthy();
@@ -153,7 +153,7 @@ it('사유를 고르지 않아도 취소된다', async () => {
   const sent = await open({}, { data: cancelled }, { data: cancelled });
   press('예약 취소');
   fireEvent.click(inDialog('예약을 취소할까요?').getByRole('button', { name: '예약 취소' }));
-  expect(await screen.findByText('손님 취소')).toBeTruthy();
+  expect(await screen.findByText('내가 취소했어요')).toBeTruthy();
   expect(sent[1]).toEqual({
     method: 'POST',
     path: '/api/bookings/77/cancellation',
@@ -201,6 +201,6 @@ it.each([
   press('인원 줄이기');
   fireEvent.click(inDialog('인원 줄이기').getByRole('button', { name: '인원 줄이기' }));
   expect(await screen.findByRole('alert')).toBeTruthy();
-  expect(await screen.findByText('거절됨')).toBeTruthy();
+  expect(await screen.findByText('거절됐어요')).toBeTruthy();
   expect(sent).toHaveLength(3);
 });

@@ -12,6 +12,12 @@
     scroll-padding-bottom: 80px;
   }
 
+  /* 화면 아래에 고정한 줄이나 막대의 버튼을 짧은 안내가 가리지 않게 함 (ui-design 7장) */
+  html:has([data-save-bar]:not(:empty)),
+  html:has([data-bottom-bar]) {
+    --toast-bottom: 96px;
+  }
+
   /* Tailwind 4의 기본값은 화살표 커서라 누를 수 있는지 알기 어려움 */
   button:not(:disabled) {
     cursor: pointer;

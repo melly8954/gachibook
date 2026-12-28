@@ -9,6 +9,7 @@ import { NotificationStream } from '@/components/notification/NotificationStream
 import { AREAS } from '@/lib/area/area';
 import { useMember } from '@/lib/member/session';
 
+import { CustomerFooter } from './CustomerFooter';
 import { CUSTOMER_TABS, isInTab, isTabPath, SETTINGS_PATH } from './customerTabs';
 
 /** 손님 웹의 뼈대. 768px부터 상단 메뉴, 그보다 좁으면 하단 탭 (ui-design 5·6장) */
@@ -17,7 +18,8 @@ export function CustomerFrame({ children }: { children: React.ReactNode }) {
   const showTabs = isTabPath(pathname);
   const { data: member } = useMember();
   return (
-    <>
+    // 내용이 짧아도 바닥 영역이 화면 맨 아래에 붙게 함
+    <div className="md:flex md:min-h-dvh md:flex-col">
       {member && <NotificationStream memberId={member.id} />}
       <header className="sticky top-0 z-20 hidden border-b border-divider bg-background md:block">
         <div className="mx-auto flex h-16 max-w-[1248px] items-stretch gap-8 px-6">
@@ -49,9 +51,12 @@ export function CustomerFrame({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </header>
-      <main className={`mx-auto max-w-[1248px] px-4 pb-6 md:px-6 md:pt-8 ${showTabs ? 'max-md:pb-24' : ''}`}>
+      <main
+        className={`mx-auto max-w-[1248px] px-4 pb-6 md:w-full md:flex-1 md:px-6 md:pt-8 md:pb-12 ${showTabs ? 'max-md:pb-24' : ''}`}
+      >
         {children}
       </main>
+      <CustomerFooter isHost={member?.host ?? false} />
       {showTabs && (
         <nav
           aria-label="하단 탭"
@@ -70,6 +75,6 @@ export function CustomerFrame({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
       )}
-    </>
+    </div>
   );
 }

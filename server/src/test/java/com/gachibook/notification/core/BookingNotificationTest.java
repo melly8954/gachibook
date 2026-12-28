@@ -189,11 +189,11 @@ class BookingNotificationTest extends NotificationApiTestBase {
 
         host = again(EMAIL);
         expectOk(process(host, id, "no-show"));
-        expectGuestOnly(id, "NO_SHOW_MARKED", TITLE + " 예약이 노쇼로 표시됐어요.", null);
+        expectGuestOnly(id, "NO_SHOW_MARKED", TITLE + " 예약이 참여하지 않은 것으로 표시됐어요.", null);
 
         expectOk(process(host, id, "no-show-withdrawal"));
         assertThat(kindsOf(GUEST)).containsExactly("NO_SHOW_MARKED", "NO_SHOW_WITHDRAWN");
-        assertThat(notificationsOf(GUEST).getLast().message()).isEqualTo(TITLE + " 예약의 노쇼 표시가 철회됐어요.");
+        assertThat(notificationsOf(GUEST).getLast().message()).isEqualTo(TITLE + " 예약의 불참 표시가 철회됐어요.");
     }
 
     // 009 research R1: 사건이 되돌려지면 알림도 없음

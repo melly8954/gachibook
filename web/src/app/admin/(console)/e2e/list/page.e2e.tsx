@@ -46,7 +46,7 @@ function ItemList() {
         query={query}
         filters={[
           { name: 'keyword', label: '검색어', placeholder: '제목' },
-          { name: 'status', label: '상태', options: [{ value: 'CONFIRMED', label: '확정됨' }] },
+          { name: 'status', label: '상태', options: [{ value: 'CONFIRMED', label: '예약 확정' }] },
         ]}
         rowKey={(row) => row.id}
         columns={[
@@ -56,7 +56,7 @@ function ItemList() {
           { key: 'memo', header: '메모', text: (row) => row.memo ?? '-' },
           { key: 'reason', header: '사유', text: (row) => row.reason ?? '-' },
           { key: 'at', header: '신청 시각', render: () => '2026-12-24 14:00' },
-          { key: 'status', header: '상태', render: () => <StatusBadge tone="green" label="확정됨" /> },
+          { key: 'status', header: '상태', render: () => <StatusBadge tone="green" label="예약 확정" /> },
         ]}
         empty={<EmptyState message="조건에 맞는 항목이 없습니다." />}
       />

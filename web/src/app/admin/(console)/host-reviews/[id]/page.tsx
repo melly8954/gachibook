@@ -52,8 +52,8 @@ function Review({ api, review }: { api: string; review: HostReviewDetail }) {
     <>
       <PageHeader
         title={`${typeLabel} 상세`}
-        crumb="백오피스 › 입점 신청"
-        back={{ href: '/admin/host-reviews' }}
+        crumb="백오피스"
+        back={{ href: '/admin/host-reviews', label: '입점 신청' }}
         actions={
           status === 'PENDING' && (
             <>

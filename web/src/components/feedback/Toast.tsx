@@ -56,7 +56,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext value={show}>
       {children}
-      <div className="pointer-events-none fixed inset-x-4 bottom-20 z-50 flex flex-col gap-2 md:inset-x-auto md:top-20 md:right-6 md:bottom-auto md:w-90">
+      <div className="pointer-events-none fixed inset-x-4 bottom-20 z-50 flex flex-col gap-2 md:inset-x-auto md:right-6 md:bottom-[var(--toast-bottom,24px)] md:w-90">
         {/* 넷 이상이면 최근 것부터 보이고, 닫으면 앞의 것이 나타남 */}
         {toasts.slice(-MAX_VISIBLE).map((toast) => (
           <div

@@ -55,7 +55,7 @@ export function returnToList(href: string): void {
   returning = visit && { path, y: visit.y };
 }
 
-/** 관리 목록의 조건과 스크롤 위치를 기억하고, 돌아온 때에 되돌린다. `ready`는 목록이 그려졌는지다 (001 FR-008) */
+/** 목록의 조건과 스크롤 위치를 기억하고, 돌아온 때에 되돌린다. `ready`는 목록이 그려졌는지다 (001 FR-008) */
 export function useListReturn(ready: boolean): void {
   useEffect(() => {
     const path = window.location.pathname;

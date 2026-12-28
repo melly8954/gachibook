@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react';
 
 import { ErrorScreen } from '@/components/error/ErrorScreen';
 import { Button } from '@/components/ui/Button';
+import { useListReturn } from '@/lib/list/listReturn';
 import { useScrollRestore } from '@/lib/list/useScrollRestore';
 
 import { Skeleton } from './Skeleton';
@@ -35,6 +36,7 @@ export function CursorList<T>({
   const { data, error, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage, refetch } = query;
   const end = useRef<HTMLDivElement>(null);
   useScrollRestore(data !== undefined);
+  useListReturn(data !== undefined);
 
   // 실패한 뒤에는 스크롤만으로 되풀이해 부르지 않고 다시 시도 버튼을 기다림
   const canLoadMore = hasNextPage && !isFetchingNextPage && !isFetchNextPageError;

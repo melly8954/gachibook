@@ -97,12 +97,12 @@ public record NotificationMessage(NotificationKind kind, String message, String 
 
     public static NotificationMessage noShowMarked(BookingInfo booking) {
         return toGuest(NotificationKind.NO_SHOW_MARKED, booking,
-                "%s 예약이 노쇼로 표시됐어요.".formatted(booking.title()), null);
+                "%s 예약이 참여하지 않은 것으로 표시됐어요.".formatted(booking.title()), null);
     }
 
     public static NotificationMessage noShowWithdrawn(BookingInfo booking) {
         return toGuest(NotificationKind.NO_SHOW_WITHDRAWN, booking,
-                "%s 예약의 노쇼 표시가 철회됐어요.".formatted(booking.title()), null);
+                "%s 예약의 불참 표시가 철회됐어요.".formatted(booking.title()), null);
     }
 
     public static NotificationMessage hostApplicationApproved() {

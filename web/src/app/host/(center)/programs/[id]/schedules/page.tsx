@@ -32,6 +32,7 @@ import { PENDING_BOOKINGS_API, scheduleBookingsPath } from '@/lib/host/bookings'
 import {
   programApi,
   programPath,
+  PROGRAMS_PATH,
   schedulesApi,
   schedulesPath,
   type ProgramDetail,
@@ -60,8 +61,10 @@ export default function Page() {
         <>
           <PageHeader
             title="일정"
-            crumb={`프로그램 › ${program.title}`}
-            back={{ href: programPath(program.id), label: '프로그램 상세' }}
+            back={[
+              { href: PROGRAMS_PATH, label: '프로그램' },
+              { href: programPath(program.id), label: program.title },
+            ]}
             actions={<NewScheduleLink program={program} />}
           />
           <Suspense>
