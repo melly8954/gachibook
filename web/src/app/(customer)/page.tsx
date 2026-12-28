@@ -6,7 +6,7 @@ import { Home } from './Home';
 export default function Page() {
   return (
     <>
-      <ScreenHeader title="홈" />
+      <ScreenHeader title="홈" wideTitle={null} />
       <Home />
     </>
   );

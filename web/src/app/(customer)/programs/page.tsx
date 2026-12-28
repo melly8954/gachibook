@@ -28,6 +28,7 @@ import { ProgramFilters } from '@/components/program/ProgramFilters';
 import { SearchBox } from '@/components/program/SearchBox';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
+import { programsUrl } from '@/lib/program/programs';
 
 type Schemas = components['schemas'];
 
@@ -37,7 +38,7 @@ const PROGRAMS_API = '/api/programs';
 export default function Page() {
   return (
     <>
-      <ScreenHeader title="검색" />
+      <ScreenHeader title="검색" wideTitle="프로그램" />
       <Suspense>
         <ProgramSearch />
       </Suspense>
@@ -49,8 +50,7 @@ const useOptions = <T,>(api: string) => useQuery({ queryKey: [api], queryFn: () 
 
 /** 방문 기록을 쌓지 않고 주소의 조건을 바꾼다 (007 research R10) */
 function replaceSearch(conditions: ProgramConditions) {
-  const search = toSearch(conditions);
-  window.history.replaceState(null, '', search ? `?${search}` : window.location.pathname);
+  window.history.replaceState(null, '', programsUrl(conditions));
 }
 
 function ProgramSearch() {
@@ -98,7 +98,8 @@ function ProgramSearch() {
   return (
     <>
       <div className="mb-4 flex flex-col gap-2">
-        <div className="md:max-w-[560px]">
+        {/* 넓은 화면은 상단 메뉴의 검색창을 씀 */}
+        <div className="md:hidden">
           <SearchBox keyword={conditions.keyword} onSearch={(keyword) => change({ keyword })} />
         </div>
         <ProgramFilters conditions={conditions} options={options} onChange={change} />

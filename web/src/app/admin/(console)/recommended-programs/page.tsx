@@ -145,6 +145,10 @@ function RecommendationManager() {
           const editingItem = items.find(({ id }) => id === inline.editing);
           return (
             <div className="flex flex-col gap-3">
+              <p className="text-admin-caption text-text-muted">
+                노출 기간 안이고 예약 가능한 일정이 있는 공개 프로그램만 보입니다. 홈에는 보이는 것 중 앞의 6개가 나옵니다. 넓은
+                화면의 웹에는 앞의 4개만 나옵니다.
+              </p>
               {inline.conflict && (
                 <ConflictNotice error={inline.conflict} loading={inline.pending} onReload={inline.reloadConflict} />
               )}
@@ -199,9 +203,6 @@ function RecommendationManager() {
                   />
                 )}
               </div>
-              <p className="text-admin-caption text-text-muted">
-                노출 기간 안이고 예약 가능한 일정이 있는 공개 프로그램만 앞에서부터 6개까지 손님 홈에 보입니다.
-              </p>
             </div>
           );
         }}

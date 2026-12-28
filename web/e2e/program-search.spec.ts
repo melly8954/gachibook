@@ -34,7 +34,7 @@ test('검색하고 필터와 정렬을 바꾸며, 다녀와도 조건과 자리�
   await publishProgram(page, { title: pinch, level: '입문', price: 0, startDate: dayAfter(9) });
 
   await page.goto('/');
-  await page.getByRole('link', { name: '검색', exact: true }).first().click();
+  await page.getByRole('link', { name: '프로그램', exact: true }).click();
   await expect(page).toHaveURL('/programs');
 
   await test.step('여러 단어를 모두 포함한 것만 가까운 일정순으로 나온다', async () => {

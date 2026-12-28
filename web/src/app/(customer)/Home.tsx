@@ -46,16 +46,21 @@ export function Home() {
               </div>
             )}
             {categories.data?.items.length !== 0 && (
-              <Section title="카테고리">
+              <Section
+                title="카테고리"
+                // 배너 그림의 세로 가운데에 맞춤. 여러 장이면 그림 아래의 넘김 버튼 높이(52px)를 뺌
+                className={banners.length > 0 ? `md:self-center ${banners.length > 1 ? 'md:pb-[52px]' : ''}` : ''}
+              >
                 <QueryView query={categories} section>{({ items }) => <CategoryGrid categories={items} />}</QueryView>
               </Section>
             )}
           </div>
           {recommendedPrograms.length > 0 && (
             <Section title="추천 프로그램">
-              <ul className="grid grid-cols-2 gap-3 md:gap-6">
+              {/* 넓은 화면은 한 줄에 맞게 앞의 4개만 보임 (010 C-01) */}
+              <ul className="grid grid-cols-2 gap-3 md:gap-6 min-[75rem]:grid-cols-4">
                 {recommendedPrograms.map((program) => (
-                  <li key={program.id} className="min-w-0">
+                  <li key={program.id} className="min-w-0 md:nth-[n+5]:hidden">
                     <ProgramCard program={program} categoryOrder={orderOf(program)} layout="narrow" />
                   </li>
                 ))}
@@ -73,9 +78,9 @@ export function Home() {
             }
           >
             {upcomingPrograms.length > 0 ? (
-              <ul className="flex flex-col gap-3">
+              <ul className="grid gap-3 md:grid-cols-2 md:gap-6 min-[75rem]:grid-cols-4">
                 {upcomingPrograms.map((program) => (
-                  <li key={program.id}>
+                  <li key={program.id} className="min-w-0 md:nth-[n+5]:hidden">
                     <ProgramCard program={program} categoryOrder={orderOf(program)} layout="row" />
                   </li>
                 ))}
@@ -94,12 +99,12 @@ export function Home() {
   );
 }
 
-type SectionProps = { title: string; action?: React.ReactNode; children: React.ReactNode };
+type SectionProps = { title: string; action?: React.ReactNode; className?: string; children: React.ReactNode };
 
-function Section({ title, action, children }: SectionProps) {
+function Section({ title, action, className = '', children }: SectionProps) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="min-w-0">
+    <section aria-labelledby={id} className={`min-w-0 ${className}`}>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 id={id} className="text-title">
           {title}

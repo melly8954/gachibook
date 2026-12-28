@@ -91,7 +91,7 @@ test('문구를 입력해 탈퇴하면 홈으로 가고, 다시 로그인해 철
   await expect(page.getByText(email)).toHaveCount(0);
   await done.getByRole('button', { name: '닫기' }).click();
   await expect(page).toHaveURL('/');
-  await page.getByRole('link', { name: '내 정보' }).click();
+  await page.goto('/me');
   await logIn(page, email, PASSWORD);
   const cancel = page.getByRole('dialog', { name: '탈퇴를 철회할까요?' });
   await cancel.getByRole('button', { name: '닫기' }).click();
@@ -164,6 +164,8 @@ test('로그아웃은 확인한 뒤 홈으로 가고, 그 뒤 내 정보와 내 
   await expect(page).toHaveURL('/');
   await expect(page.getByText('로그아웃했어요.')).toBeVisible();
 
+  // 넓은 화면은 로그인 전에 두 메뉴를 보이지 않으므로 휴대폰 폭의 하단 탭으로 확인
+  await page.setViewportSize({ width: 375, height: 812 });
   for (const [name, path] of [
     ['내 정보', '/login?next=%2Fme'],
     ['내 예약', '/login?next=%2Fbookings'],
