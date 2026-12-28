@@ -11,5 +11,5 @@ public interface HostSuspensionRepository extends JpaRepository<HostSuspension, 
 
     @Modifying
     @Query("delete from HostSuspension s where s.memberId = :memberId")
-    void deleteByMemberId(long memberId);
+    int deleteByMemberId(long memberId);
 }

@@ -22,5 +22,5 @@ public interface NotificationSettingRepository extends JpaRepository<Notificatio
 
     @Modifying
     @Query(value = "delete from notification_setting where member_id = :memberId", nativeQuery = true)
-    void deleteByMemberId(long memberId);
+    int deleteByMemberId(long memberId);
 }

@@ -1,5 +1,6 @@
 package com.gachibook.program;
 
+import com.gachibook.audit.purge.PurgedItem;
 import com.gachibook.booking.core.BookingPresence;
 import com.gachibook.image.ImagePurpose;
 import com.gachibook.image.StoredImageRepository;
@@ -56,8 +57,10 @@ public class ProgramHostEvents {
      * 프로그램 데이터 삭제. 사진은 표시만 남기고 정리 작업이 지운다 (006 data-model 5장)
      *
      * <p>예약을 받은 적이 있는 프로그램은 손님의 지난 예약에 필요한 것만 남긴다(006 research R9).
+     *
+     * @return 실제로 지운 항목. 파기 기록에 적는다 (012 FR-004)
      */
-    public void deleteAll(long memberId) {
+    public Set<PurgedItem> deleteAll(long memberId) {
         // 일정을 바꾸는 처리와 엇갈리지 않게 프로그램부터 잠금 (006 research R11)
         List<Long> ids = programs.findIdsForUpdate(memberId);
         Instant now = clock.instant();
@@ -67,7 +70,8 @@ public class ProgramHostEvents {
             delete(ids.stream().filter(id -> !booked.contains(id)).toList());
             keepRecords(booked, now);
         }
-        images.requestDeletion(memberId, ImagePurpose.PROGRAM, now);
+        int photos = images.requestDeletion(memberId, ImagePurpose.PROGRAM, now);
+        return ids.isEmpty() && photos == 0 ? Set.of() : Set.of(PurgedItem.PROGRAMS);
     }
 
     private void delete(List<Long> ids) {

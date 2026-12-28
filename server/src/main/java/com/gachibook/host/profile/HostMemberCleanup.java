@@ -1,11 +1,14 @@
 package com.gachibook.host.profile;
 
+import com.gachibook.audit.purge.PurgedItem;
 import com.gachibook.host.review.ActivityNameRegistry;
 import com.gachibook.host.review.HostReviewRepository;
 import com.gachibook.host.suspension.HostSuspensionRepository;
 import com.gachibook.image.ImagePurpose;
 import com.gachibook.image.StoredImageRepository;
 import java.time.Clock;
+import java.util.EnumSet;
+import java.util.Set;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,12 +44,25 @@ public class HostMemberCleanup {
         });
     }
 
-    /** 호스트 데이터 삭제. 사진은 표시만 남기고 정리 작업이 지운다 (005 data-model 7장) */
-    public void deleteAll(long memberId) {
-        reviews.deleteByMemberId(memberId);
-        suspensions.deleteByMemberId(memberId);
-        hosts.deleteByMemberId(memberId);
-        images.requestDeletion(memberId, ImagePurpose.PROFILE, clock.instant());
+    /**
+     * 호스트 데이터 삭제. 사진은 표시만 남기고 정리 작업이 지운다 (005 data-model 7장)
+     *
+     * @return 실제로 지운 항목. 파기 기록에 적는다 (012 FR-004)
+     */
+    public Set<PurgedItem> deleteAll(long memberId) {
+        Set<PurgedItem> purged = EnumSet.noneOf(PurgedItem.class);
+        if (reviews.deleteByMemberId(memberId) > 0) {
+            purged.add(PurgedItem.HOST_REVIEWS);
+        }
+        if (suspensions.deleteByMemberId(memberId) > 0) {
+            purged.add(PurgedItem.HOST_SUSPENSIONS);
+        }
+        int profiles = hosts.deleteByMemberId(memberId);
+        int photos = images.requestDeletion(memberId, ImagePurpose.PROFILE, clock.instant());
+        if (profiles + photos > 0) {
+            purged.add(PurgedItem.HOST_PROFILE);
+        }
         names.releaseAll(memberId);
+        return purged;
     }
 }

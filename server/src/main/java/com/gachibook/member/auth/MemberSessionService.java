@@ -128,9 +128,13 @@ public class MemberSessionService {
         sessions.deleteOthers(member.getId(), sessionId);
     }
 
-    /** 회원의 모든 로그인 끝내기. 세대 번호도 함께 올려야 겹친 로그인이 살아남지 않는다 (004 research R3) */
-    public void endAll(long memberId) {
-        sessions.deleteByMemberId(memberId);
+    /**
+     * 회원의 모든 로그인 끝내기. 세대 번호도 함께 올려야 겹친 로그인이 살아남지 않는다 (004 research R3)
+     *
+     * @return 지운 로그인 기록이 있는지 여부
+     */
+    public boolean endAll(long memberId) {
+        return sessions.deleteByMemberId(memberId) > 0;
     }
 
     /** 이미 쓸 수 없는 로그인 기록 정리 */

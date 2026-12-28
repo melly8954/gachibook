@@ -20,6 +20,8 @@ class AccessLogApiTest extends HostApiTestBase {
 
     private static final String LOGS = "/api/admin/access-logs";
     private static final Instant NOON = Instant.parse("2027-01-03T03:00:00Z");
+    // 시험용 운영자가 차례로 받는 번호와 겹치지 않는 번호
+    private static final long OPERATOR = 900_000_001;
 
     private AuditLogs logs;
     private Staff root;
@@ -97,8 +99,8 @@ class AccessLogApiTest extends HostApiTestBase {
 
         assertThat(kinds("?actorType=HOST")).containsExactly("DETAIL");
         assertThat(kinds("?actorType=OPERATOR")).containsExactly("LOGIN_SUCCESS", "DETAIL");
-        assertThat(kinds("?operatorId=77")).containsExactly("LOGIN_SUCCESS", "DETAIL");
-        assertThat(kinds("?operatorId=78")).isEmpty();
+        assertThat(kinds("?operatorId=" + OPERATOR)).containsExactly("LOGIN_SUCCESS", "DETAIL");
+        assertThat(kinds("?operatorId=" + (OPERATOR + 1))).isEmpty();
         assertThat(only("?screen=H-08").get("actorType").asString()).isEqualTo("HOST");
         assertThat(kinds("?kind=LOGIN_SUCCESS")).containsExactly("LOGIN_SUCCESS");
         assertThat(kinds("?host=" + host)).containsExactly("DETAIL");
@@ -184,9 +186,10 @@ class AccessLogApiTest extends HostApiTestBase {
                 insert into access_log (kind, actor_type, operator_id, operator_name, operator_email, screen,
                                         subject_member_ids, conditions, result_count, original, reason,
                                         client_address, created_at)
-                values (?, 'OPERATOR', 77, '김운영', 'a@gachibook.example', ?, ?::bigint[], ?::jsonb, ?::integer,
+                values (?, 'OPERATOR', ?, '김운영', 'a@gachibook.example', ?, ?::bigint[], ?::jsonb, ?::integer,
                         ?::boolean, ?::varchar, '::1', ?)""")
-                .params(kind, screen, subjects, conditions, count, original, reason, Timestamp.from(at)).update();
+                .params(kind, OPERATOR, screen, subjects, conditions, count, original, reason,
+                        Timestamp.from(at)).update();
     }
 
     private void byHost(String kind, String subjects, Instant at) {
@@ -203,7 +206,7 @@ class AccessLogApiTest extends HostApiTestBase {
                 insert into access_log (kind, actor_type, operator_id, operator_name, operator_email, login_email,
                                         subject_member_ids, conditions, client_address, created_at)
                 values (?, 'OPERATOR', ?::bigint, ?::varchar, ?::varchar, ?, '{}', '[]', '::1', ?)""")
-                .params(kind, success ? 77L : null, success ? "김운영" : null, success ? email : null, email,
+                .params(kind, success ? OPERATOR : null, success ? "김운영" : null, success ? email : null, email,
                         Timestamp.from(at)).update();
     }
 

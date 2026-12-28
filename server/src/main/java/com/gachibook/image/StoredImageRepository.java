@@ -25,5 +25,5 @@ public interface StoredImageRepository extends JpaRepository<StoredImage, Long> 
     @Query("""
             update StoredImage i set i.deleteRequestedAt = :now
              where i.uploaderType = MEMBER and i.uploaderId = :memberId and i.purpose = :purpose""")
-    void requestDeletion(long memberId, ImagePurpose purpose, Instant now);
+    int requestDeletion(long memberId, ImagePurpose purpose, Instant now);
 }

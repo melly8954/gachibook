@@ -57,6 +57,9 @@ gachibook:
   address:
     # 찾는 방법(type)은 환경마다 정한다. 기본값을 두면 운영에서 예시 주소로 찾을 수 있다 (006 research R7)
     juso-api-key: ${JUSO_API_KEY:}
+  audit:
+    # 보관 기간이 지난 운영 기록의 삭제. 한국 시각이다 (012 research R4)
+    cleanup-cron: "0 50 4 * * *"
   booking:
     # 자동 거절과 완료 작업의 주기 (008 research R7)
     auto-transition-cron: "0 */10 * * * *"

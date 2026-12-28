@@ -996,6 +996,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/purge-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPurgeLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/recommended-programs": {
         parameters: {
             query?: never;
@@ -3069,6 +3085,12 @@ export interface components {
             /** @constant */
             success: true;
         };
+        ApiResultPageResponsePurgeLogItem: {
+            data: components["schemas"]["PageResponsePurgeLogItem"];
+            error: null;
+            /** @constant */
+            success: true;
+        };
         ApiResultPageResponseScheduleDetail: {
             data: components["schemas"]["PageResponseScheduleDetail"];
             error: null;
@@ -4437,6 +4459,20 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
+        PageResponsePurgeLogItem: {
+            items: components["schemas"]["PurgeLogItem"][];
+            /**
+             * Format: int32
+             * @description 1부터 센다
+             */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
         PageResponseScheduleDetail: {
             items: components["schemas"]["ScheduleDetail"][];
             /**
@@ -4811,6 +4847,19 @@ export interface components {
             at?: string | null;
             /** @enum {string} */
             mode: "DRAFT" | "NOW" | "SCHEDULED";
+        };
+        PurgeLogItem: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int64 */
+            id: number;
+            /** @description 지운 항목의 이름 */
+            items: string[];
+            /** Format: int64 */
+            memberId: number;
+            /** @description 처리 주체 */
+            processedBy: string;
+            reason: string;
         };
         ReadAllForm: {
             /**
@@ -7575,6 +7624,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResultPageResponseScheduleDetail"];
+                };
+            };
+            /** @description 실패 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getPurgeLogs: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                memberId?: number;
+                page?: number;
+                size?: number;
+                sort?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResultPageResponsePurgeLogItem"];
                 };
             };
             /** @description 실패 */

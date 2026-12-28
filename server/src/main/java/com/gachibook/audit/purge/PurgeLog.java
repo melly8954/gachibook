@@ -35,7 +35,19 @@ public class PurgeLog extends RecordEntity {
         this.processedBy = processedBy;
     }
 
+    public long getMemberId() {
+        return memberId;
+    }
+
     public List<String> getItems() {
         return items;
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public String getProcessedBy() {
+        return processedBy;
     }
 }

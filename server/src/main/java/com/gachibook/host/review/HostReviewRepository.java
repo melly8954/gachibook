@@ -20,5 +20,5 @@ public interface HostReviewRepository extends JpaRepository<HostReview, Long> {
 
     @Modifying
     @Query("delete from HostReview r where r.memberId = :memberId")
-    void deleteByMemberId(long memberId);
+    int deleteByMemberId(long memberId);
 }

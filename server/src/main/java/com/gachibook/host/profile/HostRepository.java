@@ -30,5 +30,5 @@ public interface HostRepository extends JpaRepository<Host, Long> {
 
     @Modifying
     @Query("delete from Host h where h.memberId = :memberId")
-    void deleteByMemberId(long memberId);
+    int deleteByMemberId(long memberId);
 }

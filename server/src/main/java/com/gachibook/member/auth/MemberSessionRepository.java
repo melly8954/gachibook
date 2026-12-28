@@ -48,7 +48,7 @@ public interface MemberSessionRepository extends JpaRepository<MemberSession, UU
 
     @Modifying
     @Query("delete from MemberSession s where s.memberId = :memberId")
-    void deleteByMemberId(long memberId);
+    int deleteByMemberId(long memberId);
 
     // 유효 조건(004 data-model 2장)에 맞지 않는 기록. 다른 요청이 쓰는 행은 건너뜀
     @Modifying
