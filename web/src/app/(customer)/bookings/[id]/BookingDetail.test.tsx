@@ -13,6 +13,15 @@ vi.mock('next/navigation', () => ({
 
 type Booking = components['schemas']['MyBookingDetail'];
 
+const HOST = {
+  id: 7,
+  activityName: '흙과손',
+  intro: '흙을 만지는 공방이에요.',
+  profileImageUrl: null,
+  activeSince: '2098-12',
+  spaceImageUrls: [],
+  phone: null,
+};
 const BOOKING: Booking = {
   id: 77,
   bookingNumber: 'B-990105-0042',
@@ -29,7 +38,7 @@ const BOOKING: Booking = {
   sessionStartAts: ['2099-01-09T14:00:00+09:00'],
   roadAddress: '서울특별시 마포구 와우산로 94',
   detailAddress: '2층',
-  host: { activityName: '흙과손', profileImageUrl: null, phone: null },
+  host: HOST,
   announcements: [],
   availableActions: ['CANCEL', 'REDUCE_PEOPLE'],
 };
@@ -37,7 +46,7 @@ const CONFIRMED: Partial<Booking> = {
   status: 'CONFIRMED',
   rejectDueAt: null,
   guestCancelDueAt: '2099-01-08T14:00:00+09:00',
-  host: { activityName: '흙과손', profileImageUrl: null, phone: '01098765432' },
+  host: { ...HOST, phone: '01098765432' },
 };
 const CLOSED: Partial<Booking> = { rejectDueAt: null, guestCancelDueAt: null, availableActions: [] };
 
@@ -49,6 +58,13 @@ afterEach(() => {
 
 async function open(changes: Partial<Booking> = {}, ...replies: Parameters<typeof stubServer>) {
   const sent = stubServer({ data: { ...BOOKING, ...changes } }, ...replies);
+  const reply = fetch;
+  // 호스트 구역이 따로 부르는 목록은 예약 요청의 차례에 넣지 않음
+  vi.stubGlobal('fetch', async (path: string, init?: RequestInit) =>
+    /^\/api\/(programs|categories)/.test(path)
+      ? new Response(JSON.stringify({ success: true, data: { items: [], nextCursor: null, totalElements: 2 }, error: null }))
+      : reply(path, init),
+  );
   renderInArea('customer', <BookingDetail id="77" />);
   await screen.findByText(/B-990105-0042/);
   return sent;
@@ -65,7 +81,9 @@ it('신청됨은 자동 거절 기한과 할 수 있는 동작을 보인다', as
   expect(actions()).toEqual(['인원 줄이기', '예약 취소']);
   expect(screen.queryByText('연락처')).toBeNull();
   expect(screen.getByRole('listitem', { current: 'step' }).textContent).toBe('2확정');
-  expect(screen.getByText('흙과손')).toBeTruthy();
+  expect(screen.getByRole('button', { name: /^흙과손/ })).toBeTruthy();
+  expect(screen.getByText('예약이 확정되면 연락처가 보여요')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: '연락처 복사' })).toBeNull();
   for (const text of ['3명', '45,000원', '135,000원', '앞치마', /와우산로 94, 2층/]) {
     expect(screen.getAllByText(text).length).toBeGreaterThan(0);
   }
@@ -102,6 +120,29 @@ it('확정됨은 취소 기한과 호스트 연락처를 보인다', async () =>
   expect(screen.getByText(/1월 8일 \(목\) 오후 2:00까지 취소/)).toBeTruthy();
   expect(screen.getByRole('link', { name: '010-9876-5432' }).getAttribute('href')).toBe('tel:01098765432');
   expect(actions()).toEqual(['인원 줄이기', '예약 취소']);
+});
+
+it('호스트를 누르면 소개가 있는 아래의 호스트 구역으로 내려간다', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  const scroll = (HTMLElement.prototype.scrollIntoView = vi.fn());
+  await open(CONFIRMED);
+  press('흙과손');
+  expect(scroll).toHaveBeenCalled();
+  const section = screen.getByRole('heading', { name: '호스트' }).closest('section')!;
+  expect(section.contains(document.activeElement)).toBe(true);
+  expect(section.textContent).toContain('흙을 만지는 공방이에요.');
+  expect((await within(section).findByRole('link', { name: '프로그램 모두 보기' })).getAttribute('href')).toBe(
+    '/programs?hostId=7',
+  );
+});
+
+it('확정됨은 연락처를 복사할 수 있다', async () => {
+  await open(CONFIRMED);
+  const writeText = vi.fn(async () => undefined);
+  vi.stubGlobal('navigator', { clipboard: { writeText } });
+  press('연락처 복사');
+  expect(await screen.findByText('연락처를 복사했어요.')).toBeTruthy();
+  expect(writeText).toHaveBeenCalledWith('010-9876-5432');
 });
 
 it('취소 기한이 지난 확정됨은 버튼 대신 호스트에게 연락하라고 안내한다', async () => {

@@ -12,9 +12,9 @@ import {
   STATUS_LABELS,
 } from '@gachibook/shared';
 import { useQuery } from '@tanstack/react-query';
-import { Check, ChevronRight, UserRound } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Copy, Phone, UserRound } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { BookingBadge, DeletedProgramBadge } from '@/components/booking/BookingBadge';
 import { BookingReason } from '@/components/booking/BookingReason';
@@ -25,12 +25,15 @@ import { DETAIL_PHOTO, DetailSection, DetailTop } from '@/components/layout/Deta
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { QueryView } from '@/components/list/QueryView';
 import { Notice } from '@/components/member/Notice';
+import { HostSection } from '@/components/program/HostSection';
 import { PlaceMap } from '@/components/program/PlaceMap';
 import { SessionDates } from '@/components/program/SessionDates';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { useProcess } from '@/lib/api/useProcess';
 import { BOOKINGS_API, BOOKINGS_PATH } from '@/lib/booking/bookings';
+import { goTo } from '@/lib/layout/goTo';
+import { useCopy } from '@/lib/share/useCopy';
 
 import { CancelDialog, type CancelReason } from './CancelDialog';
 import { ReducePeopleDialog } from './ReducePeopleDialog';
@@ -51,6 +54,7 @@ export function BookingDetail({ id }: { id: string }) {
 function Content({ booking, api }: { booking: Booking; api: string }) {
   const { announcements, availableActions, detailAddress, guestCancelDueAt, host, program, roadAddress } = booking;
   const [opened, setOpened] = useState<'cancel' | 'reduce' | null>(null);
+  const hostBox = useRef<HTMLDivElement>(null);
   const { run, pending } = useProcess<'cancel' | 'reduce'>({
     reload: [api],
     statusLabels: STATUS_LABELS.guestBooking,
@@ -91,7 +95,9 @@ function Content({ booking, api }: { booking: Booking; api: string }) {
           </h2>
         </div>
         <StatusBox booking={booking} progress={progress} />
-        {host && <Host host={host} canCallLater={booking.status === 'REQUESTED'} />}
+        {host && (
+          <Host host={host} canCallLater={booking.status === 'REQUESTED'} onOpen={() => goTo(hostBox.current)} />
+        )}
         <Actions booking={booking} onCancel={() => setOpened('cancel')} onReduce={() => setOpened('reduce')} />
       </DetailTop>
 
@@ -139,6 +145,13 @@ function Content({ booking, api }: { booking: Booking; api: string }) {
         {roadAddress && (
           <DetailSection title="장소">
             <PlaceMap roadAddress={roadAddress} detailAddress={detailAddress} />
+          </DetailSection>
+        )}
+        {host && (
+          <DetailSection title="호스트">
+            <div ref={hostBox} tabIndex={-1} className="scroll-mt-28 outline-none">
+              <HostSection host={host} programId={program.id} />
+            </div>
           </DetailSection>
         )}
       </div>
@@ -244,27 +257,50 @@ type HostProps = {
   host: NonNullable<Booking['host']>;
   /** 확정을 기다리는 중이라 연락처가 나중에 보인다 */
   canCallLater: boolean;
+  /** 아래의 호스트 구역으로 내려가기 */
+  onOpen: () => void;
 };
 
-/** 호스트의 사진과 활동명. 연락처는 확정된 예약에만 온다 (005 FR-005) */
-function Host({ host: { activityName, phone, profileImageUrl }, canCallLater }: HostProps) {
+/** 호스트와 연락처. 누르면 아래의 호스트 구역으로 내려간다. 연락처는 확정된 예약에만 온다 (005 FR-005, 008 C-06) */
+function Host({ host: { activityName, phone, profileImageUrl }, canCallLater, onOpen }: HostProps) {
   return (
-    <div className="flex items-center gap-3">
-      <Photo
-        src={profileImageUrl}
-        alt={`${activityName} 프로필 사진`}
-        icon={UserRound}
-        className="size-11 shrink-0 rounded-pill"
-      />
-      <div className="min-w-0">
-        <p className="font-bold break-words">{activityName}</p>
-        {phone && (
-          <a href={`tel:${phone}`} className="text-primary tabular-nums">
-            {formatPhone(phone)}
-          </a>
-        )}
-        {canCallLater && <p className="text-caption text-text-muted">예약이 확정되면 연락처가 보여요</p>}
-      </div>
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <button type="button" onClick={onOpen} className="group flex min-w-0 items-center gap-3 text-left">
+        <Photo src={profileImageUrl} alt="" icon={UserRound} className="size-11 shrink-0 rounded-pill" />
+        <span className="min-w-0">
+          <span className="flex items-center gap-0.5 font-bold group-hover:underline">
+            <span className="min-w-0 break-words">{activityName}</span>
+            <ChevronDown aria-hidden className="size-4 shrink-0" />
+          </span>
+          {canCallLater && (
+            <span className="block text-caption text-text-muted">예약이 확정되면 연락처가 보여요</span>
+          )}
+        </span>
+      </button>
+      {phone && <HostPhone phone={phone} />}
+    </div>
+  );
+}
+
+/** 전화 아이콘, 번호, 복사 버튼. 휴대폰 폭에서는 번호를 눌러 전화한다 */
+function HostPhone({ phone }: { phone: string }) {
+  const copy = useCopy();
+  const number = formatPhone(phone);
+  return (
+    <div className="flex items-center gap-1.5">
+      <Phone aria-label="호스트 연락처" className="size-4 shrink-0" />
+      <a href={`tel:${phone}`} className="font-bold text-primary tabular-nums md:hidden">
+        {number}
+      </a>
+      <span className="tabular-nums max-md:hidden">{number}</span>
+      <button
+        type="button"
+        aria-label="연락처 복사"
+        onClick={() => void copy(number, '연락처를 복사했어요.', '연락처를 복사하지 못했어요. 번호를 끌어서 복사해 주세요.')}
+        className="relative flex size-7 items-center justify-center after:absolute after:-inset-2"
+      >
+        <Copy aria-hidden className="size-4" />
+      </button>
     </div>
   );
 }

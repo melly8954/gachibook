@@ -1,6 +1,7 @@
 package com.gachibook.host.profile;
 
 import com.gachibook.common.persistence.MutableEntity;
+import com.gachibook.common.time.ClockConfig;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -11,6 +12,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderBy;
 import java.time.Instant;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import org.hibernate.annotations.DynamicUpdate;
@@ -105,6 +107,11 @@ public class Host extends MutableEntity {
     /** 공간 사진의 ID. 보이는 순서다 */
     public List<Long> getSpaceImageIds() {
         return spaceImages.stream().map(HostSpaceImage::getImageId).toList();
+    }
+
+    /** 활동을 시작한 KST 달. 승인일은 다시 입점하면 바뀌므로 행을 만든 때를 쓴다 (005 data-model 2장) */
+    public YearMonth getActiveSince() {
+        return YearMonth.from(getCreatedAt().atZone(ClockConfig.KST));
     }
 
     /** 호스트 센터를 쓸 수 있는지 여부 */

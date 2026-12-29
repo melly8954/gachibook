@@ -2565,7 +2565,19 @@
       },
       "BookedHost" : {
         "properties" : {
+          "activeSince" : {
+            "description" : "첫 입점이 승인된 KST 달. 예: 2026-12",
+            "type" : "string"
+          },
           "activityName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "description" : "호스트 번호. 프로그램 목록의 호스트 조건에 씀",
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "intro" : {
             "type" : "string"
           },
           "phone" : {
@@ -2574,9 +2586,16 @@
           },
           "profileImageUrl" : {
             "type" : [ "string", "null" ]
+          },
+          "spaceImageUrls" : {
+            "description" : "공간 사진. 없으면 빈 배열",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "activityName", "phone", "profileImageUrl" ],
+        "required" : [ "activeSince", "activityName", "id", "intro", "phone", "profileImageUrl", "spaceImageUrls" ],
         "type" : "object"
       },
       "BookedProgram" : {

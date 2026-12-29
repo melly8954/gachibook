@@ -3359,10 +3359,20 @@ export interface components {
             version?: number | null;
         };
         BookedHost: {
+            /** @description 첫 입점이 승인된 KST 달. 예: 2026-12 */
+            activeSince: string;
             activityName: string;
+            /**
+             * Format: int64
+             * @description 호스트 번호. 프로그램 목록의 호스트 조건에 씀
+             */
+            id: number;
+            intro: string;
             /** @description 숫자만. 확정됨이 아니면 null */
             phone: string | null;
             profileImageUrl: string | null;
+            /** @description 공간 사진. 없으면 빈 배열 */
+            spaceImageUrls: string[];
         };
         BookedProgram: {
             coverImageUrl: string | null;
