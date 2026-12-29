@@ -6,16 +6,14 @@ import {
   BOOKING_POLICY,
   categoryOrder,
   estimatedAmount,
-  formatDateTime,
   formatDuration,
   formatPrice,
   PROGRAM_LABELS,
-  sessionSummary,
 } from '@gachibook/shared';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, ChevronRight, EyeOff, UserRound } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { categoryIcon } from '@/components/category/CategoryIcon';
 import { Photo } from '@/components/display/Photo';
@@ -31,8 +29,9 @@ import { ProgramPhotos } from '@/components/program/ProgramPhotos';
 import { ScheduleList } from '@/components/program/ScheduleList';
 import { SessionDates } from '@/components/program/SessionDates';
 import { ShareButton } from '@/components/program/ShareButton';
-import { Button, ButtonLink } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
+import { goTo } from '@/lib/layout/goTo';
 import { bookPath } from '@/lib/booking/bookings';
 
 type Schemas = components['schemas'];
@@ -64,18 +63,6 @@ function Unavailable({ categoryId }: { categoryId: number | null }) {
   );
 }
 
-/**
- * 고정한 상단 메뉴 위로 올라간 것만 벗어난 것으로 본다. 화면 아래쪽까지 벗어난 것으로 보면,
- * 아래에서 위로 한 번에 지나갈 때 바뀐 것이 없어 알림이 오지 않는다.
- */
-const ABOVE_ONLY = { rootMargin: '-64px 0px 100000px 0px' };
-
-/** 고정한 상단 메뉴에 가리지 않게 옮기고, 화면 낭독기도 그 자리부터 읽게 한다 */
-function goTo(element: HTMLElement | null) {
-  element?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  element?.focus({ preventScroll: true });
-}
-
 function Content({ program }: { program: Program }) {
   const { category, host, place, price, schedules } = program;
   const categories = useQuery({
@@ -85,7 +72,6 @@ function Content({ program }: { program: Program }) {
   const [chosenId, setChosenId] = useState<number | null>(null);
   const [chosenPeople, setChosenPeople] = useState(1);
   const hostBox = useRef<HTMLDivElement>(null);
-  const choosing = useRef<HTMLHeadingElement>(null);
   // 고른 뒤 다시 받은 일정이 마감됐으면 고르지 않은 것으로 봄
   const selected = schedules.find(({ id, status }) => id === chosenId && status === 'OPEN') ?? null;
   const maxPeople = selected ? Math.max(Math.min(program.maxPartySize, selected.remainingSeats), 1) : 1;
@@ -155,9 +141,7 @@ function Content({ program }: { program: Program }) {
         </div>
         <div className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-2">
-            <h2 ref={choosing} tabIndex={-1} className="scroll-mt-20 text-subtitle outline-none">
-              일정 선택
-            </h2>
+            <h2 className="text-subtitle">일정 선택</h2>
             {schedules.length > 0 && (
               <span className="text-caption text-text-muted tabular-nums">{`${schedules.length}개`}</span>
             )}
@@ -177,21 +161,6 @@ function Content({ program }: { program: Program }) {
           </strong>
         </div>
         <BottomAction ownSpace>{bookButton}</BottomAction>
-        {schedules.length > 0 && (
-          <BookingBar
-            schedule={selected && [formatDateTime(selected.sessions[0]), sessionSummary(selected.sessions)]}
-            people={people}
-            amount={amount}
-          >
-            {selected ? (
-              bookButton
-            ) : (
-              <Button variant="primary" onClick={() => goTo(choosing.current)}>
-                일정 고르기
-              </Button>
-            )}
-          </BookingBar>
-        )}
       </DetailTop>
 
       <div className="mt-2">
@@ -228,7 +197,7 @@ function Content({ program }: { program: Program }) {
         </DetailSection>
         <DetailSection title="호스트">
           <div ref={hostBox} tabIndex={-1} className="scroll-mt-28 outline-none">
-            <HostSection host={host} programId={program.id} categories={categories.data?.items} />
+            <HostSection host={host} programId={program.id} />
           </div>
         </DetailSection>
         <DetailSection title="취소 규정">
@@ -240,53 +209,6 @@ function Content({ program }: { program: Program }) {
         </DetailSection>
       </div>
     </div>
-  );
-}
-
-type BookingBarProps = {
-  /** 고른 일정의 일시와 과정형 요약. 고르지 않았으면 null */
-  schedule: [string, string | null] | null;
-  people: number;
-  amount: string;
-  /** 오른쪽 끝의 버튼 */
-  children: React.ReactNode;
-};
-
-/** 넓은 화면에서 카드가 화면 위로 벗어나면 아래에 고정하는 예약 줄 (ui-design 8장) */
-function BookingBar({ schedule, people, amount, children }: BookingBarProps) {
-  const mark = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setShown(!entry.isIntersecting), ABOVE_ONLY);
-    observer.observe(mark.current!);
-    return () => observer.disconnect();
-  }, []);
-  return (
-    <>
-      {/* 카드의 맨 아래. 여기가 위로 벗어나면 카드의 예약하기도 보이지 않음 */}
-      <div ref={mark} aria-hidden className="-mt-5 h-px" />
-      {shown && (
-        <div
-          data-bottom-bar
-          role="region"
-          aria-label="예약"
-          className="fixed inset-x-0 bottom-0 z-20 border-t border-divider bg-background shadow-floating max-md:hidden"
-        >
-          <div className="mx-auto flex h-18 max-w-[1248px] items-center gap-6 px-6">
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-bold">{schedule ? schedule[0] : '일정을 골라 주세요'}</p>
-              {schedule && (
-                <p className="truncate text-caption text-text-muted">
-                  {[schedule[1], `${people}명`].filter(Boolean).join(' · ')}
-                </p>
-              )}
-            </div>
-            {schedule && <strong className="text-title tabular-nums">{amount}</strong>}
-            <div className="flex w-50 flex-col">{children}</div>
-          </div>
-        </div>
-      )}
-    </>
   );
 }
 

@@ -166,7 +166,9 @@ public class MyBookingQuery {
         return hosts.findByMemberId(booked.getHostMemberId()).map(host -> {
             HostInfo info = host.getInfo();
             UploadedImage photo = profileImages.find(host.getProfileImageId());
-            return new BookedHost(info.getActivityName(), photo == null ? null : photo.url(),
+            return new BookedHost(host.getId(), info.getActivityName(), info.getIntro(),
+                    photo == null ? null : photo.url(), host.getActiveSince().toString(),
+                    host.getSpaceImageIds().stream().map(id -> profileImages.find(id).url()).toList(),
                     found.getStatus() == BookingStatus.CONFIRMED ? info.getPhone() : null);
         }).orElse(null);
     }

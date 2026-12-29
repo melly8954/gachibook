@@ -7,8 +7,16 @@ type KakaoMaps = {
   Map: new (
     element: HTMLElement,
     options: { center: object; level: number; draggable: boolean; disableDoubleClickZoom: boolean },
-  ) => { setZoomable(on: boolean): void; getLevel(): number; setLevel(level: number): void };
+  ) => { setZoomable(on: boolean): void; getLevel(): number; setLevel(level: number): void; setCenter(center: object): void };
   Marker: new (options: { map: object; position: object }) => object;
+  CustomOverlay: new (options: {
+    map: object;
+    position: object;
+    content: HTMLElement;
+    yAnchor: number;
+    zIndex: number;
+    clickable: boolean;
+  }) => object;
   event: { addListener(target: object, name: string, listener: () => void): void };
   services: {
     Geocoder: new () => {
@@ -56,10 +64,32 @@ const findPosition = (maps: KakaoMaps, roadAddress: string) =>
     );
   });
 
+/**
+ * 마커 위에 보이지 않는 버튼을 얹어, 커서를 두거나 초점이 가면 주소를 보인다. 누르면 다시 누를 때까지 남는다
+ *
+ * 카카오 마커는 키보드로 고를 수 없어 직접 만든 버튼을 쓴다.
+ */
+function showLabel(maps: KakaoMaps, map: object, position: object, label: string) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'group relative block h-10 w-8';
+  button.setAttribute('aria-label', `장소 주소: ${label}`);
+  button.setAttribute('aria-pressed', 'false');
+  const bubble = document.createElement('span');
+  bubble.className =
+    'pointer-events-none invisible absolute bottom-full left-1/2 mb-1 w-max max-w-[260px] -translate-x-1/2 rounded-control border border-divider bg-card px-3 py-2 text-caption break-words whitespace-normal text-text shadow-floating group-hover:visible group-focus-visible:visible group-aria-pressed:visible';
+  bubble.textContent = label;
+  button.append(bubble);
+  button.addEventListener('click', () => {
+    button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+  });
+  new maps.CustomOverlay({ map, position, content: button, yAnchor: 1, zIndex: 3, clickable: true });
+}
+
 /** 카카오맵 */
 export const kakaoMap: MapProvider = {
   enabled: true,
-  async draw(element, roadAddress, { draggable, signal }) {
+  async draw(element, roadAddress, { draggable, label, signal }) {
     const maps = await loadSdk();
     // 그 사이에 화면을 떠났으면 하루 한도가 있는 주소 검색을 부르지 않음
     signal.throwIfAborted();
@@ -70,8 +100,18 @@ export const kakaoMap: MapProvider = {
     const map = new maps.Map(element, { center, level: LEVEL, draggable, disableDoubleClickZoom: true });
     map.setZoomable(false);
     new maps.Marker({ map, position: center });
+    if (label) {
+      showLabel(maps, map, center, label);
+    }
     await new Promise<void>((resolve) => maps.event.addListener(map, 'tilesloaded', resolve));
     // 카카오맵은 단계가 작을수록 크게 보임
-    return { position, zoom: (step) => map.setLevel(map.getLevel() - step) };
+    return {
+      position,
+      zoom: (step) => map.setLevel(map.getLevel() - step),
+      reset: () => {
+        map.setLevel(LEVEL);
+        map.setCenter(center);
+      },
+    };
   },
 };

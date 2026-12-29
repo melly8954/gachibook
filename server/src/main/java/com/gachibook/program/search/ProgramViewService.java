@@ -9,7 +9,6 @@ import com.gachibook.category.CategoryRepository;
 import com.gachibook.category.PublicCategoryList.PublicCategory;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
-import com.gachibook.common.time.ClockConfig;
 import com.gachibook.host.profile.Host;
 import com.gachibook.host.profile.HostRepository;
 import com.gachibook.image.ImageFiles;
@@ -33,7 +32,6 @@ import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import java.time.Clock;
 import java.time.Instant;
-import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -125,9 +123,7 @@ public class ProgramViewService {
         Host host = hosts.findByMemberId(memberId).orElseThrow();
         UploadedImage photo = profileImages.find(host.getProfileImageId());
         return new GuestHost(host.getId(), host.getInfo().getActivityName(), host.getInfo().getIntro(),
-                photo == null ? null : photo.url(),
-                // 승인일은 다시 입점하면 바뀌므로 행을 만든 때를 씀 (005 data-model 2장)
-                YearMonth.from(host.getCreatedAt().atZone(ClockConfig.KST)).toString(),
+                photo == null ? null : photo.url(), host.getActiveSince().toString(),
                 host.getSpaceImageIds().stream().map(id -> profileImages.find(id).url()).toList());
     }
 

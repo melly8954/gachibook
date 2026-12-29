@@ -1,11 +1,13 @@
 import type { components } from '@gachibook/api-types';
-import { formatDateTime, sessionSummary, STATUS_LABELS } from '@gachibook/shared';
+import { formatDateTime, groupSchedulesByMonth, sessionSummary, STATUS_LABELS } from '@gachibook/shared';
+import Check from 'lucide-react-native/icons/check';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { StatusBadge } from '@/components/display/StatusBadge';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
+import { useColors } from '@/lib/theme/useColors';
 
 const FIRST_COUNT = 5;
 
@@ -16,12 +18,49 @@ type ScheduleListProps = {
   onSelect: (id: number) => void;
 };
 
-/** C-03의 일정 목록과 고르기. 마감된 일정은 보이되 고를 수 없다 (007 C-03) */
+/** C-03의 일정 목록과 고르기. 두 달 이상에 걸치면 월 버튼으로 한 달씩 보인다 (007 C-03) */
 export function ScheduleList({ schedules, selectedId, onSelect }: ScheduleListProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
-  if (schedules.length === 0) {
+  const [chosen, setChosen] = useState<string | null>(null);
+  const colors = useColors();
+  const months = groupSchedulesByMonth(schedules);
+  const month = months.find(({ key }) => key === chosen) ?? months[0];
+  if (!month) {
     return <AppText tone="muted">지금 신청할 수 있는 일정이 없어요</AppText>;
   }
+  return (
+    <View className="gap-3">
+      {months.length > 1 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
+          {months.map(({ key, name, schedules: inMonth }) => {
+            const isShown = key === month.key;
+            // 다른 달을 보는 동안에도 고른 일정이 어느 달인지 알게 함
+            const hasSelected = inMonth.some(({ id }) => id === selectedId);
+            return (
+              <Pressable
+                key={key}
+                accessibilityRole="button"
+                accessibilityLabel={[name, `일정 ${inMonth.length}개`, hasSelected && '고른 일정이 있는 달']
+                  .filter(Boolean)
+                  .join(', ')}
+                accessibilityState={{ selected: isShown }}
+                onPress={() => setChosen(key)}
+                className={`min-h-12 flex-row items-center gap-1 rounded-pill border px-4 ${isShown ? 'border-primary-fill bg-selected' : 'border-divider'}`}
+              >
+                {hasSelected && <Check color={isShown ? colors.selectedText : colors.text} size={16} />}
+                <AppText variant="label" tone={isShown ? 'selected' : 'default'}>{`${name} ${inMonth.length}`}</AppText>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      )}
+      <Rows key={month.key} schedules={month.schedules} selectedId={selectedId} onSelect={onSelect} />
+    </View>
+  );
+}
+
+/** 마감된 일정은 보이되 고를 수 없다 */
+function Rows({ schedules, selectedId, onSelect }: ScheduleListProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
   const shown = isExpanded ? schedules : schedules.slice(0, FIRST_COUNT);
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel="일정 선택" className="gap-2">

@@ -13,11 +13,13 @@ type DialogProps = {
   onEscape?: () => void;
   /** 내용 창. 폭이 넓고 바깥을 눌러도 `onEscape`로 닫는다 (ui-design 8장) */
   content?: boolean;
+  /** 지도처럼 크게 보일 내용. `content`와 함께 쓴다 */
+  large?: boolean;
   children: React.ReactNode;
 };
 
 /** 화면 가운데에 뜨는 창의 틀 (ui-design 8장 확인 창) */
-export function Dialog({ open, title, caption, onEscape, content = false, children }: DialogProps) {
+export function Dialog({ open, title, caption, onEscape, content = false, large = false, children }: DialogProps) {
   const { isManage } = useArea();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -63,7 +65,7 @@ export function Dialog({ open, title, caption, onEscape, content = false, childr
           onEscape?.();
         }
       }}
-      className={`m-auto w-[calc(100%-32px)] ${content ? 'max-w-[440px]' : 'max-w-[400px]'} bg-card p-6 text-text shadow-floating backdrop:bg-black/40 ${isManage ? 'rounded-admin-card' : 'rounded-card'}`}
+      className={`m-auto w-[calc(100%-32px)] ${large ? 'max-w-[1000px]' : content ? 'max-w-[440px]' : 'max-w-[400px]'} bg-card p-6 text-text shadow-floating backdrop:bg-black/40 ${isManage ? 'rounded-admin-card' : 'rounded-card'}`}
     >
       {caption && <p className="mb-2 text-caption text-text-muted">{caption}</p>}
       <h2

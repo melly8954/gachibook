@@ -29,8 +29,8 @@ export function ReadAllButton({ lastId }: { lastId: number | undefined }) {
   return (
     <Button
       variant={isManage ? 'secondary' : 'text'}
-      // 글자 버튼의 안쪽 여백만큼 밀어 글자를 목록의 오른쪽 끝에 맞춤. 휴대폰 폭은 화면 여백(16px)을 넘으면 가로로 스크롤됨
-      className={isManage ? '' : '-mr-4 md:-mr-5'}
+      // 탭 줄(높이 40px)에 맞추고, 글자 버튼의 안쪽 여백만큼 밀어 글자를 목록의 오른쪽 끝에 맞춤. 휴대폰 폭은 화면 여백(16px)을 넘으면 가로로 스크롤됨
+      className={isManage ? '' : '-mr-4 h-10! md:-mr-5'}
       disabled={count === 0 || lastId === undefined}
       loading={sending}
       onClick={() => lastId !== undefined && void send(lastId)}

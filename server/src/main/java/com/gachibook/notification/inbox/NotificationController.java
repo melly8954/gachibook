@@ -29,8 +29,8 @@ public class NotificationController {
     @GetMapping
     ApiResult<CursorResponse<NotificationItem>> getNotifications(
             @AuthenticationPrincipal AuthenticatedPrincipal principal,
-            @RequestParam(required = false) String cursor) {
-        return ApiResult.ok(inbox.findForGuest(principal.id(), cursor));
+            @RequestParam(required = false) String cursor, @RequestParam(defaultValue = "false") boolean unread) {
+        return ApiResult.ok(inbox.findForGuest(principal.id(), cursor, unread));
     }
 
     /** 안 읽은 수 조회 */

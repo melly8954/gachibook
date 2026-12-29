@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /** 손님의 예약 목록과 상세 (008 FR-011, 005 FR-005, research R12) */
 class MyBookingApiTest extends BookingApiTestBase {
@@ -128,10 +129,10 @@ class MyBookingApiTest extends BookingApiTestBase {
         assertThat(data.get("rejectDueAt").asString()).isEqualTo("2027-01-07T12:00:00+09:00");
         assertThat(data.get("guestCancelDueAt").asString()).isEqualTo("2027-01-07T12:00:00+09:00");
         assertThat(data.get("reason").isNull()).isTrue();
-        assertThat(data.get("host").propertyNames())
-                .containsExactlyInAnyOrder("activityName", "profileImageUrl", "phone");
-        assertThat(data.get("host").get("activityName").asString()).isEqualTo("흙과손");
-        assertThat(data.get("host").get("profileImageUrl").isNull()).isTrue();
+        // 연락처를 빼면 프로그램 상세의 호스트와 같음
+        ObjectNode host = (ObjectNode) data.get("host");
+        assertThat(host.remove("phone").isNull()).isTrue();
+        assertThat(host).isEqualTo(expectOk(guest.get("/api/programs/" + program)).get("host"));
     }
 
     @ParameterizedTest

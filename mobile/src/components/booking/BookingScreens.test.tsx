@@ -39,7 +39,15 @@ const BOOKING: Schemas['MyBookingDetail'] = {
   sessionStartAts: ['2099-01-09T14:00:00+09:00'],
   roadAddress: '서울특별시 마포구 와우산로 94',
   detailAddress: '2층',
-  host: { activityName: '흙과손', profileImageUrl: null, phone: '01098765432' },
+  host: {
+    id: 7,
+    activityName: '흙과손',
+    intro: '흙을 만지는 공방이에요.',
+    profileImageUrl: null,
+    activeSince: '2098-12',
+    spaceImageUrls: [],
+    phone: '01098765432',
+  },
   announcements: [],
   availableActions: ['CANCEL', 'REDUCE_PEOPLE'],
 };
@@ -80,6 +88,10 @@ beforeEach(async () => {
         tabs.push(tab);
         return ok({ items: tab === 'UPCOMING' ? [ITEM] : [], nextCursor: null, totalElements: 1 });
       }
+      // 호스트 구역이 따로 부르는 목록
+      case '/api/programs':
+      case '/api/categories':
+        return ok({ items: [], nextCursor: null, totalElements: 2 });
       default:
         return ok(booking);
     }
@@ -148,7 +160,7 @@ describe('C-06 내 예약 상세', () => {
     expect(await screen.findByText('호스트의 확정을 기다리고 있어요')).toBeTruthy();
     expect(screen.getByText(/1월 7일 \(수\) 오후 3:20까지 확정되지 않으면 자동으로 거절돼요/)).toBeTruthy();
     expect(screen.getByLabelText('확정, 지금 단계')).toBeTruthy();
-    expect(screen.getByText('흙과손')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '호스트 흙과손' })).toBeTruthy();
     expect(screen.getByText('예약이 확정되면 연락처가 보여요')).toBeTruthy();
   });
 
@@ -210,6 +222,15 @@ describe('C-06 내 예약 상세', () => {
     expect(screen.getAllByText('45,000원')).toHaveLength(2);
     await pressLast('인원 줄이기');
     await waitFor(() => expect(sent).toEqual([{ api: 'PUT /api/bookings/77/people', json: { people: 1, version: 2 } }]));
+  });
+
+  it('호스트 구역에서 소개를 보고 그 호스트의 프로그램으로 간다', async () => {
+    const app = await open('/bookings/77');
+    expect(await screen.findByRole('button', { name: '호스트 흙과손' })).toBeTruthy();
+    expect(screen.getByText('흙을 만지는 공방이에요.')).toBeTruthy();
+    await fireEvent.press(await screen.findByRole('button', { name: '프로그램 모두 보기' }));
+    await waitFor(() => expect(app.getPathname()).toBe('/programs'));
+    expect(app.getSearchParams()).toEqual({ hostId: '7' });
   });
 
   it('인원이 1명이면 취소만 할 수 있고, 인원을 늘리는 방법을 안내한다', async () => {

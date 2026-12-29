@@ -70,6 +70,24 @@ class NotificationInboxApiTest extends NotificationApiTestBase {
         assertThat(last.get("nextCursor").isNull()).isTrue();
     }
 
+    @Test
+    void 손님은_안_읽은_알림만_이어_볼_수_있다() throws Exception {
+        List<Long> ids = new ArrayList<>(newNotifications("CUSTOMER", 13));
+        // 첫 쪽과 다음 쪽에서 하나씩 읽음
+        for (int index : new int[] {11, 2}) {
+            expectOk(read(NOTIFICATIONS, ids.remove(index)));
+        }
+
+        JsonNode first = expectOk(host.get(NOTIFICATIONS + "?unread=true"));
+        assertThat(idsOf(first)).isEqualTo(ids.subList(0, 10));
+        assertThat(first.get("totalElements").asInt()).isEqualTo(11);
+        JsonNode last = expectOk(
+                host.get(NOTIFICATIONS + "?unread=true&cursor=" + first.get("nextCursor").asString()));
+        assertThat(idsOf(last)).isEqualTo(ids.subList(10, 11));
+        assertThat(last.get("nextCursor").isNull()).isTrue();
+        assertThat(expectOk(host.get(NOTIFICATIONS)).get("totalElements").asInt()).isEqualTo(13);
+    }
+
     @ParameterizedTest
     // Base64가 아닌 값, abc, -1, 너무 큰 수
     @ValueSource(strings = {"%21%21", "YWJj", "LTE", "OTk5OTk5OTk5OTk5OTk5OTk5OTk5"})

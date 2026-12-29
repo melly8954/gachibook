@@ -20,7 +20,7 @@ const VARIANTS: Record<Variant, string> = {
 function buttonClass(isManage: boolean, variant: Variant, className = '') {
   const size = isManage ? 'h-9 rounded-admin-control px-3.5 text-admin-body' : 'h-12 rounded-control px-5 text-body';
   // 글자 크기 단계가 굵기까지 정하므로 !로 굵게 고정
-  return `relative inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap font-bold! ${size} ${VARIANTS[variant]} disabled:border-transparent disabled:bg-surface disabled:text-text-disabled dark:disabled:bg-divider ${className}`;
+  return `relative inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap font-bold! ${size} ${VARIANTS[variant]} disabled:text-text-disabled ${variant === 'text' ? '' : 'disabled:border-transparent disabled:bg-surface dark:disabled:bg-divider'} ${className}`;
 }
 
 type ButtonProps = React.ComponentProps<'button'> & {

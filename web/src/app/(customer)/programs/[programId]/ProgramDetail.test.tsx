@@ -1,6 +1,6 @@
 import type { components } from '@gachibook/api-types';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { ToastProvider } from '@/components/feedback/Toast';
@@ -10,20 +10,9 @@ import { ProgramDetail } from './ProgramDetail';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/programs/12', useRouter: () => ({}) }));
 
-/** 카드의 맨 아래가 상단 메뉴 위로 벗어났는지를 알린다 */
-let scrollPast: (isPast: boolean) => void;
-
 beforeEach(() => {
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
-  // 링크도 화면에 들어왔는지를 지켜보므로 모두에게 알림
-  const watchers: ((entries: object[]) => void)[] = [];
-  scrollPast = (isPast) => {
-    act(() => watchers.forEach((notify) => notify([{ isIntersecting: !isPast }])));
-  };
   vi.stubGlobal('IntersectionObserver', class {
-    constructor(notify: (entries: object[]) => void) {
-      watchers.push(notify);
-    }
     observe() {}
     unobserve() {}
     disconnect() {}
@@ -113,9 +102,11 @@ const failure = (code: string, details: unknown = null) => ({
 it('표시 항목을 보이고 일정을 고를 수 있다. 적지 않은 준비물은 두지 않는다', async () => {
   open(200, { data: PROGRAM });
   expect(await screen.findByRole('heading', { name: PROGRAM.title, level: 1 })).toBeTruthy();
-  for (const text of ['공예', '초급', '과정형', '회차당 2시간 30분', '호스트 승인 후 확정', '서울특별시 마포구 와우산로 94, 2층', '도자기 공방이에요.', '흙, 유약']) {
+  for (const text of ['공예', '초급', '과정형', '회차당 2시간 30분', '호스트 승인 후 확정', '도자기 공방이에요.', '흙, 유약']) {
     expect(screen.getByText(text)).toBeTruthy();
   }
+  // 크게 보기 창에도 주소가 있음
+  expect(screen.getAllByText('서울특별시 마포구 와우산로 94, 2층').length).toBeGreaterThan(0);
   expect(screen.queryByRole('heading', { name: '준비물' })).toBeNull();
   // 008: 일정을 고르기 전에는 예약하러 갈 수 없음
   expect(screen.getByRole<HTMLButtonElement>('button', { name: '예약하기' }).disabled).toBe(true);
@@ -141,21 +132,6 @@ it('일정을 고르면 모든 회차의 날짜를 보이고, 남은 자리까�
   expect(screen.getByRole('link', { name: '예약하기' }).getAttribute('href')).toBe(
     '/programs/12/book?scheduleId=41&people=3',
   );
-});
-
-it('카드가 위로 벗어나면 예약 줄을 고정하고, 고르지 않았으면 일정으로 돌려보낸다', async () => {
-  Element.prototype.scrollIntoView = vi.fn();
-  open(200, { data: PROGRAM });
-  await screen.findByRole('radio');
-  scrollPast(true);
-  const bar = within(screen.getByRole('region', { name: '예약' }));
-  fireEvent.click(bar.getByRole('button', { name: '일정 고르기' }));
-  expect(document.activeElement).toBe(screen.getByRole('heading', { name: '일정 선택' }));
-  fireEvent.click(screen.getByRole('radio'));
-  expect(bar.getByRole('link', { name: '예약하기' })).toBeTruthy();
-  expect(bar.getByText(/2회 · 매주 월요일 · .*까지 · 1명/)).toBeTruthy();
-  scrollPast(false);
-  expect(screen.queryByRole('region', { name: '예약' })).toBeNull();
 });
 
 it('카테고리, 난이도, 유형은 그 조건만 건 목록으로 간다', async () => {

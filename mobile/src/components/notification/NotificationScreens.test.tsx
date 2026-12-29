@@ -61,7 +61,7 @@ beforeEach(async () => {
     return { status: 200, ok: true, body };
   });
   globalThis.fetch = jest.fn(async (input: string, { method, body }: { method: string; body?: string }) => {
-    const { pathname } = new URL(input);
+    const { pathname, searchParams } = new URL(input);
     if (method !== 'GET') {
       const json = JSON.parse(body ?? 'null');
       sent.push({ api: `${method} ${pathname}`, json });
@@ -76,7 +76,11 @@ beforeEach(async () => {
       case '/api/me/notification-settings':
         return ok({ sessionReminderPush: true });
       default:
-        return ok({ items, nextCursor: null, totalElements: null });
+        if (searchParams.get('unread') === 'true') {
+          const unread = items.filter(({ read }) => !read);
+          return ok({ items: unread, nextCursor: null, totalElements: unread.length });
+        }
+        return ok({ items, nextCursor: null, totalElements: items.length });
     }
   }) as unknown as typeof fetch;
   await saveTokens({ accessToken: 'access', refreshToken: 'refresh' });
@@ -108,7 +112,7 @@ describe('C-16 알림함', () => {
     const app = await open('/');
     await fireEvent.press(await screen.findByRole('button', { name: '알림함, 안 읽은 알림 1개' }));
     await waitFor(() => expect(app.getPathname()).toBe('/notifications'));
-    expect(await screen.findByText('안 읽은 알림 1개')).toBeTruthy();
+    expect(await screen.findByText(`${items.length}건 · 최신순`)).toBeTruthy();
     expect(screen.getByText('90일이 지난 알림은 사라져요.')).toBeTruthy();
   });
 
@@ -144,11 +148,20 @@ describe('C-16 알림함', () => {
     expect(sent).toEqual([]);
   });
 
+  it('안 읽음 탭은 안 읽은 알림만 보인다', async () => {
+    await open('/notifications');
+    expect(await screen.findByText(REJECTED.message)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('tab', { name: '안 읽음' }));
+    expect(await screen.findByText('1건 · 최신순')).toBeTruthy();
+    expect(screen.getByText(CONFIRMED.message)).toBeTruthy();
+    expect(screen.queryByText(REJECTED.message)).toBeNull();
+  });
+
   it('화면이 받은 가장 최근 알림까지 모두 읽음으로 바꾼다', async () => {
     await open('/notifications');
     await waitFor(() => expect(screen.getByRole('button', { name: '모두 읽음' })).toBeEnabled());
     await fireEvent.press(screen.getByRole('button', { name: '모두 읽음' }));
-    expect(await screen.findByText('안 읽은 알림 0개')).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole('button', { name: '모두 읽음' })).toBeDisabled());
     expect(sent).toEqual([{ api: 'POST /api/notifications/read-all', json: { lastId: 9 } }]);
     expect(screen.getByRole('button', { name: '모두 읽음' })).toBeDisabled();
   });

@@ -26,7 +26,8 @@ test('목록에서 상세를 열고 돌아오면 조건과 자리가 남고, 비
   await expect(page).toHaveURL(`/programs/${id}`);
   await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
   await expect(page.getByText('45,000원', { exact: true })).toBeVisible();
-  await expect(page.getByText(/^서울특별시 중구 세종대로 110/)).toBeVisible();
+  // 닫힌 "크게 보기" 창에도 같은 주소가 있음
+  await expect(page.getByText(/^서울특별시 중구 세종대로 110/).filter({ visible: true })).toBeVisible();
   await page.getByText('10자리 남음').click();
   await expect(page.getByRole('radio', { name: /10자리 남음/ })).toBeChecked();
 

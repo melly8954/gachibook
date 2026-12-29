@@ -6,11 +6,15 @@ export type DrawnMap = {
   position: { latitude: number; longitude: number };
   /** 한 단계 확대(1) 또는 축소(-1) */
   zoom(step: 1 | -1): void;
+  /** 끌거나 확대한 지도를 처음 위치와 크기로 되돌린다 */
+  reset(): void;
 };
 
 export type DrawOptions = {
   /** 끌어서 옮길 수 있게 한다. 휠과 두 번 누르기로 확대하는 것은 늘 끈다 */
   draggable: boolean;
+  /** 마커에 커서를 두거나 누르면 보일 주소. 화면에만 그리고 지도 업체에 보내지 않는다 */
+  label?: string;
   signal: AbortSignal;
 };
 

@@ -52,7 +52,7 @@ export function Button({
   const colors = useColors();
   const blocked = disabled || loading;
   const { box, pressedBox, tone, pressedTone } = VARIANTS[variant];
-  const look = blocked ? 'bg-surface dark:bg-divider' : pressed ? pressedBox : box;
+  const look = blocked ? (variant === 'text' ? '' : 'bg-surface dark:bg-divider') : pressed ? pressedBox : box;
   return (
     <Pressable
       accessibilityRole="button"

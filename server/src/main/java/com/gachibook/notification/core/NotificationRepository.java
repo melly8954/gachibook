@@ -16,12 +16,17 @@ import org.springframework.data.jpa.repository.Query;
  */
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 
-    /** @param before 이 번호보다 앞의 알림만 */
+    /**
+     * @param before 이 번호보다 앞의 알림만
+     * @param unreadOnly 안 읽은 알림만
+     */
     @Query("""
             select n from Notification n
              where n.memberId = :memberId and n.inbox = :inbox and n.createdAt > :expiredUntil and n.id < :before
+               and (:unreadOnly = false or n.readAt is null)
              order by n.id desc""")
-    List<Notification> findBefore(long memberId, Inbox inbox, Instant expiredUntil, long before, Limit limit);
+    List<Notification> findBefore(long memberId, Inbox inbox, Instant expiredUntil, long before, boolean unreadOnly,
+            Limit limit);
 
     @Query("""
             select n from Notification n

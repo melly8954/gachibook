@@ -13,11 +13,11 @@ export function DetailSection({ title, className = '', children, ...props }: Det
   );
 }
 
-/** 상세 화면의 맨 위. 사진과 카드를 같은 폭과 높이로 나란히 둔다. 휴대폰 폭은 위아래로 쌓는다 */
+/** 상세 화면의 맨 위. 사진과 카드를 같은 폭으로 나란히 둔다. 사진은 정사각형으로 고정해 카드가 길어져도 커지지 않는다. 휴대폰 폭은 위아래로 쌓는다 */
 export function DetailTop({ photo, children }: { photo: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
-      <div className="relative min-w-0 max-md:-mx-4 max-md:-mt-4 md:min-h-100">{photo}</div>
+      <div className="relative min-w-0 max-md:-mx-4 max-md:-mt-4 md:aspect-square md:self-start">{photo}</div>
       <div className="flex min-w-0 flex-col gap-5 md:rounded-card md:border md:border-divider md:bg-card md:p-6 md:shadow-card">
         {children}
       </div>
@@ -25,5 +25,5 @@ export function DetailTop({ photo, children }: { photo: React.ReactNode; childre
   );
 }
 
-/** 사진 자리. 넓은 화면에서는 카드의 높이에 맞춰 늘어난다 */
+/** 사진 자리. 넓은 화면의 크기는 DetailTop이 정한다 */
 export const DETAIL_PHOTO = 'aspect-[3/2] w-full md:absolute md:inset-0 md:aspect-auto md:h-full md:rounded-card';

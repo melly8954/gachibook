@@ -53,10 +53,16 @@ public record MyBookingDetail(
             String materials) {
     }
 
-    /** 예약한 프로그램의 호스트. 연락처는 확정된 손님에게만 보인다 (005 FR-005, 008 C-06) */
+    /** 예약한 프로그램의 호스트. 프로그램 상세의 호스트에 연락처를 더한 것이며, 연락처는 확정된 손님에게만 보인다 (005 FR-005, 008 C-06) */
     public record BookedHost(
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "호스트 번호. 프로그램 목록의 호스트 조건에 씀") long id,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String activityName,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String intro,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = {"string", "null"}) String profileImageUrl,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "첫 입점이 승인된 KST 달. 예: 2026-12")
+            String activeSince,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "공간 사진. 없으면 빈 배열")
+            List<String> spaceImageUrls,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = {"string", "null"},
                     description = "숫자만. 확정됨이 아니면 null") String phone) {
     }

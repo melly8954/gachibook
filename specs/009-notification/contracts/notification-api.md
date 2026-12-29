@@ -9,7 +9,7 @@
 
 | API | 요청 | 성공 |
 |---|---|---|
-| `GET /api/notifications` | `cursor` | 200, 손님 목록 |
+| `GET /api/notifications` | `cursor`, `unread`(생략하면 `false`) | 200, 손님 목록. `unread`가 참이면 안 읽은 알림만 주고 `totalElements`도 그 수다 |
 | `GET /api/host/notifications` | `page`, `size` | 200, 관리 목록. `sort`는 받지 않는다 |
 | `GET …/unread-count` | | 200, `count` |
 | `POST …/{id}/read` | | 200, `count`(남은 안 읽은 수). 이미 읽었어도 같다 |

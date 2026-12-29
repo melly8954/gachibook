@@ -53,7 +53,7 @@ const PROGRAM = {
   },
   schedules: [
     { id: 1, status: 'OPEN', remainingSeats: 3, sessions: ['2099-01-05T14:00:00+09:00', '2099-01-12T14:00:00+09:00'] },
-    { id: 2, status: 'SOLD_OUT', remainingSeats: 0, sessions: ['2027-01-05T14:00:00+09:00'] },
+    { id: 2, status: 'SOLD_OUT', remainingSeats: 0, sessions: ['2099-01-06T14:00:00+09:00'] },
   ],
 };
 
@@ -213,6 +213,16 @@ describe('C-03 상세', () => {
     expect(screen.getByText('135,000원')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: '예약하기' }));
     await waitFor(() => expect(app.getSearchParams()).toEqual({ next: '/programs/12/book?scheduleId=1&people=3' }));
+  });
+
+  it('일정이 두 달 이상이면 월 버튼으로 한 달씩 보인다', async () => {
+    const later = { id: 3, status: 'OPEN' as const, remainingSeats: 2, sessions: ['2099-02-03T14:00:00+09:00'] };
+    detail = ok({ ...PROGRAM, schedules: [...PROGRAM.schedules, later] });
+    await open('/programs/12');
+    expect(await screen.findAllByRole('radio')).toHaveLength(2);
+    await fireEvent.press(screen.getByRole('button', { name: '2월, 일정 1개' }));
+    expect(screen.getAllByRole('radio')).toHaveLength(1);
+    expect(screen.getByText('2자리 남음')).toBeTruthy();
   });
 
   it('난이도를 누르면 그 조건만 건 목록으로 간다', async () => {

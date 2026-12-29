@@ -17,6 +17,8 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import Check from 'lucide-react-native/icons/check';
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import Phone from 'lucide-react-native/icons/phone';
 import UserRound from 'lucide-react-native/icons/user-round';
 import { useColorScheme } from 'nativewind';
 import { useState } from 'react';
@@ -29,6 +31,7 @@ import { useToast } from '@/components/feedback/Toast';
 import { Section } from '@/components/layout/Section';
 import { QueryView } from '@/components/list/QueryView';
 import { Notice } from '@/components/member/Notice';
+import { HostSection } from '@/components/program/HostSection';
 import { PlaceMap } from '@/components/program/PlaceMap';
 import { SessionDates } from '@/components/program/SessionDates';
 import { AppText } from '@/components/ui/AppText';
@@ -36,6 +39,7 @@ import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { useActionError } from '@/lib/api/useActionError';
 import { BOOKINGS_API } from '@/lib/booking/bookings';
+import { useColors } from '@/lib/theme/useColors';
 
 import { BookingBadge, DeletedProgramBadge } from './BookingBadge';
 import { CancelDialog, type CancelReason } from './CancelDialog';
@@ -46,22 +50,28 @@ type Booking = components['schemas']['MyBookingDetail'];
 const STATUS_NAMES: Record<string, string> = STATUS_LABELS.guestBooking;
 const REASON_NAMES: Record<string, string> = { ...BOOKING_REASON_LABELS.guest, ...BOOKING_REASON_LABELS.system };
 
-type MapProps = { mapSeen: boolean; onMapLayout: ViewProps['onLayout'] };
+type PlaceProps = {
+  mapSeen: boolean;
+  onMapLayout: ViewProps['onLayout'];
+  /** 위의 호스트를 누름. 아래의 호스트 구역으로 내려간다 */
+  onHostPress: () => void;
+  onHostLayout: ViewProps['onLayout'];
+};
 
-/** C-06의 내용. 지도를 화면에 들어올 때 불러오도록 스크롤 내용의 바로 아래에 둔다 */
-export function BookingDetail({ id, ...map }: MapProps & { id: string }) {
+/** C-06의 내용. 지도를 화면에 들어올 때 불러오고 호스트 구역으로 내려갈 수 있도록 스크롤 내용의 바로 아래에 둔다 */
+export function BookingDetail({ id, ...places }: PlaceProps & { id: string }) {
   const api = `${BOOKINGS_API}/${id}`;
   const query = useQuery({ queryKey: [api], queryFn: () => apiFetch<Booking>(api) });
   return (
     <QueryView query={query}>
-      {(booking) => <Content booking={booking} api={api} reload={query.refetch} {...map} />}
+      {(booking) => <Content booking={booking} api={api} reload={query.refetch} {...places} />}
     </QueryView>
   );
 }
 
-type ContentProps = MapProps & { booking: Booking; api: string; reload: () => Promise<unknown> };
+type ContentProps = PlaceProps & { booking: Booking; api: string; reload: () => Promise<unknown> };
 
-function Content({ booking, api, reload, mapSeen, onMapLayout }: ContentProps) {
+function Content({ booking, api, reload, mapSeen, onMapLayout, onHostPress, onHostLayout }: ContentProps) {
   const { announcements, availableActions, guestCancelDueAt, host, program, roadAddress, sessionStartAts } = booking;
   const progress = bookingProgress(booking);
   const [opened, setOpened] = useState<'cancel' | 'reduce' | null>(null);
@@ -109,7 +119,7 @@ function Content({ booking, api, reload, mapSeen, onMapLayout }: ContentProps) {
         </View>
         <ProgramSummary program={program} />
         <StatusBox booking={booking} progress={progress} />
-        {host && <Host host={host} canCallLater={booking.status === 'REQUESTED'} />}
+        {host && <Host host={host} canCallLater={booking.status === 'REQUESTED'} onPress={onHostPress} />}
         <Actions booking={booking} onCancel={() => setOpened('cancel')} onReduce={() => setOpened('reduce')} />
       </View>
 
@@ -153,6 +163,11 @@ function Content({ booking, api, reload, mapSeen, onMapLayout }: ContentProps) {
       {program.materials && (
         <Section title="준비물">
           <AppText>{program.materials}</AppText>
+        </Section>
+      )}
+      {host && (
+        <Section title="호스트" onLayout={onHostLayout}>
+          <HostSection host={host} programId={program.id} />
         </Section>
       )}
 
@@ -308,38 +323,50 @@ type HostProps = {
   host: NonNullable<Booking['host']>;
   /** 확정을 기다리는 중이라 연락처가 나중에 보인다 */
   canCallLater: boolean;
+  onPress: () => void;
 };
 
-/** 호스트의 사진과 활동명. 연락처는 확정된 예약에만 온다 (005 FR-005) */
-function Host({ host: { activityName, phone, profileImageUrl }, canCallLater }: HostProps) {
+/** 호스트와 연락처. 누르면 아래의 호스트 구역으로 내려간다. 연락처는 확정된 예약에만 온다 (005 FR-005, 008 C-06) */
+function Host({ host: { activityName, phone, profileImageUrl }, canCallLater, onPress }: HostProps) {
+  const colors = useColors();
   const toast = useToast();
   const call = () => Linking.openURL(`tel:${phone}`).catch(() => toast.error('전화 앱을 열지 못했어요.'));
   return (
-    <View className="flex-row items-center gap-3">
-      <Photo
-        src={profileImageUrl}
-        alt={`${activityName} 프로필 사진`}
-        icon={UserRound}
-        className="size-11 rounded-pill"
-      />
-      <View className="flex-1">
-        <AppText bold>{activityName}</AppText>
-        {canCallLater && (
-          <AppText variant="caption" tone="muted">
-            예약이 확정되면 연락처가 보여요
+    <View className="flex-row flex-wrap items-center justify-between gap-x-3">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`호스트 ${activityName}`}
+        onPress={onPress}
+        className="min-h-12 shrink flex-row items-center gap-3"
+      >
+        <Photo src={profileImageUrl} alt="" icon={UserRound} className="size-11 rounded-pill" />
+        <View className="shrink">
+          <View className="flex-row items-center gap-0.5">
+            <AppText bold className="shrink">
+              {activityName}
+            </AppText>
+            <ChevronDown color={colors.text} size={16} />
+          </View>
+          {canCallLater && (
+            <AppText variant="caption" tone="muted">
+              예약이 확정되면 연락처가 보여요
+            </AppText>
+          )}
+        </View>
+      </Pressable>
+      {phone && (
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={`전화 걸기, ${formatPhone(phone)}`}
+          onPress={() => void call()}
+          className="min-h-12 flex-row items-center gap-1.5"
+        >
+          <Phone color={colors.text} size={16} />
+          <AppText bold tone="primary">
+            {formatPhone(phone)}
           </AppText>
-        )}
-        {phone && (
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel={`전화 걸기, ${formatPhone(phone)}`}
-            onPress={() => void call()}
-            className="min-h-12 justify-center self-start"
-          >
-            <AppText tone="primary">{formatPhone(phone)}</AppText>
-          </Pressable>
-        )}
-      </View>
+        </Pressable>
+      )}
     </View>
   );
 }
