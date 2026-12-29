@@ -16,6 +16,7 @@ type Schemas = components['schemas'];
 const CARD: Schemas['ProgramCard'] = {
   id: 12,
   title: '도자기 정규반',
+  hostActivityName: '흙과손',
   coverImageUrl: 'http://files.example/a.jpg',
   category: { id: 1, name: '공예', icon: 'AMPHORA' },
   regionName: '마포구',
@@ -38,15 +39,28 @@ const PROGRAM = {
   durationMinutes: 150,
   price: 45000,
   confirmMode: 'APPROVAL',
+  maxPartySize: 4,
   inclusions: null,
   materials: null,
   place: { roadAddress: '서울특별시 마포구 와우산로 94', detailAddress: '2층', regionName: '마포구' },
-  host: { activityName: '흙과손', intro: '공방이에요.', profileImageUrl: null },
+  host: {
+    id: 7,
+    activityName: '흙과손',
+    intro: '공방이에요.',
+    profileImageUrl: null,
+    activeSince: '2026-12',
+    spaceImageUrls: ['http://files.example/space.jpg'],
+  },
   schedules: [
-    { id: 1, status: 'OPEN', remainingSeats: 3, sessions: ['2027-01-04T14:00:00+09:00'] },
+    { id: 1, status: 'OPEN', remainingSeats: 3, sessions: ['2099-01-05T14:00:00+09:00', '2099-01-12T14:00:00+09:00'] },
     { id: 2, status: 'SOLD_OUT', remainingSeats: 0, sessions: ['2027-01-05T14:00:00+09:00'] },
   ],
 };
+
+const REGIONS = [
+  { sido: '11', name: '서울특별시', regions: [{ regionCode: '11440', name: '마포구' }] },
+  { sido: '26', name: '부산광역시', regions: [{ regionCode: '26350', name: '해운대구' }] },
+];
 
 const ok = (data: unknown) => ({ status: 200, json: async () => ({ success: true, data, error: null }) });
 const refuse = (status: number, code: string, details: unknown = null) => ({
@@ -65,7 +79,9 @@ const fetchMock = jest.fn(async (input: string) => {
     case '/api/categories':
       return ok({ items: [{ id: 1, name: '공예', icon: 'AMPHORA' }] });
     case '/api/program-regions':
-      return ok({ items: [{ sido: '11', name: '서울', regions: [{ regionCode: '11440', name: '마포구' }] }] });
+      return ok({ items: REGIONS });
+    case '/api/program-hosts':
+      return ok({ items: [{ id: 7, activityName: '흙과손' }] });
     case '/api/price-ranges':
       return ok({ items: [] });
     case '/api/programs':
@@ -131,9 +147,30 @@ describe('C-02 검색', () => {
     await fireEvent.press(second!);
     await waitFor(() => expect(searches().at(-1)?.searchParams.getAll('level')).toHaveLength(2));
   });
+
+  it('여러 시·도의 지역을 함께 고른다', async () => {
+    await open('/programs?sido=11&regionCode=11440');
+    await fireEvent.press(await screen.findByRole('button', { name: '지역 1' }));
+    expect(await screen.findByRole('checkbox', { name: '서울 전체', checked: 'mixed' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: '부산' }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: '부산 전체' }));
+    await waitFor(() => expect(searches().at(-1)?.searchParams.getAll('sido')).toEqual(['26']));
+    expect(searches().at(-1)?.searchParams.getAll('regionCode')).toEqual(['11440']);
+    expect(await screen.findByRole('button', { name: '서울 마포구 해제', hidden: true })).toBeTruthy();
+  });
 });
 
 describe('C-03 상세', () => {
+  it('호스트의 프로그램만 보는 목록으로 간다', async () => {
+    await open('/programs/12');
+    expect(await screen.findByText('프로그램 1개 · 2026년 12월부터 활동')).toBeTruthy();
+    // 보고 있는 프로그램뿐이면 다른 프로그램 자리를 두지 않음
+    expect(screen.queryByText('이 호스트의 다른 프로그램')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: '프로그램 모두 보기' }));
+    expect(await screen.findByRole('button', { name: '호스트: 흙과손 해제' })).toBeTruthy();
+    expect(searches().at(-1)?.searchParams.get('hostId')).toBe('7');
+  });
+
   it('마감된 일정은 고를 수 없고, 웹 주소를 공유한다', async () => {
     const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction', activityType: undefined });
     await open('/programs/12');
@@ -154,12 +191,34 @@ describe('C-03 상세', () => {
     await fireEvent.press(openSchedule!);
     await fireEvent.press(screen.getByRole('button', { name: '예약하기' }));
     await waitFor(() => expect(app.getPathname()).toBe('/login'));
-    expect(app.getSearchParams()).toEqual({ next: '/programs/12/book?scheduleId=1' });
+    expect(app.getSearchParams()).toEqual({ next: '/programs/12/book?scheduleId=1&people=1' });
     // 로그인한 뒤에도 뒤로 가면 보던 프로그램이 나옴
     await act(() => router.dismissTo('/programs/12/book?scheduleId=1' as '/'));
     expect(app.getPathname()).toBe('/programs/12/book');
     await act(() => router.back());
     expect(app.getPathname()).toBe('/programs/12');
+  });
+
+  it('고른 일정의 모든 날짜를 보이고, 남은 자리까지 고른 인원을 신청 화면으로 넘긴다', async () => {
+    const app = await open('/programs/12');
+    const [openSchedule] = await screen.findAllByRole('radio');
+    expect(screen.getByText(/^2회 · 매주 월요일 · .*까지$/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: '한 명 더하기' })).toBeDisabled();
+    await fireEvent.press(openSchedule!);
+    expect(screen.getByText('12일 (월)')).toBeTruthy();
+    // 1회 최대 4명이지만 3자리만 남음
+    await fireEvent.press(screen.getByRole('button', { name: '한 명 더하기' }));
+    await fireEvent.press(screen.getByRole('button', { name: '한 명 더하기' }));
+    expect(screen.getByRole('button', { name: '한 명 더하기' })).toBeDisabled();
+    expect(screen.getByText('135,000원')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: '예약하기' }));
+    await waitFor(() => expect(app.getSearchParams()).toEqual({ next: '/programs/12/book?scheduleId=1&people=3' }));
+  });
+
+  it('난이도를 누르면 그 조건만 건 목록으로 간다', async () => {
+    await open('/programs/12');
+    await fireEvent.press(await screen.findByRole('link', { name: '초급' }));
+    await waitFor(() => expect(searches().at(-1)?.searchParams.getAll('level')).toEqual(['BEGINNER']));
   });
 
   it('일정이 없으면 없다고 안내한다', async () => {

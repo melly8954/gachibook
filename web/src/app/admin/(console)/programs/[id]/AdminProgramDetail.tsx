@@ -70,8 +70,8 @@ function Content({ api, program }: { api: string; program: Program }) {
     <>
       <PageHeader
         title={title}
-        crumb="백오피스 › 프로그램"
-        back={{ href: ADMIN_PROGRAMS_PATH }}
+        crumb="백오피스"
+        back={{ href: ADMIN_PROGRAMS_PATH, label: '프로그램' }}
         actions={
           <>
             {availableActions.includes('HIDE') && (

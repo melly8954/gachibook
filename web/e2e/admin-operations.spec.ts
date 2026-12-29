@@ -20,7 +20,7 @@ test('프로그램을 비공개하면 손님에게 안 보이고 받은 신청�
   await guest.getByText('10자리 남음').click();
   await guest.getByRole('link', { name: '예약하기' }).click();
   await button(guest, '1명 예약 신청').click();
-  await expect(guest.getByText('신청됨')).toBeVisible();
+  await expect(guest.getByText('확정을 기다려요')).toBeVisible();
 
   const admin = await openAdmin(browser);
   await admin.goto('/admin/programs');
@@ -50,10 +50,10 @@ test('프로그램을 비공개하면 손님에게 안 보이고 받은 신청�
   // 예약 상세의 이력과 회원 상세의 예약 이력에서 같은 예약을 찾는다
   await admin.goto(`/admin/bookings?programTitle=${encodeURIComponent(title)}`);
   await row(admin, title).getByRole('link').click();
-  await expect(admin.getByRole('row').filter({ hasText: '호스트' }).filter({ hasText: '확정됨' })).toBeVisible();
+  await expect(admin.getByRole('row').filter({ hasText: '호스트' }).filter({ hasText: '예약 확정' })).toBeVisible();
   await admin.getByRole('link', { name: '김가치' }).click();
   await expect(admin.getByText(email)).toBeVisible();
-  await expect(row(admin, title)).toContainText('확정됨');
+  await expect(row(admin, title)).toContainText('예약 확정');
 
   await admin.goto(`/admin/programs/${programId}`);
   await button(admin, '비공개 해제').click();

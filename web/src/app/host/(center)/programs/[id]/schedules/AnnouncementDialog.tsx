@@ -89,7 +89,7 @@ export function AnnouncementDialog({
                 {announceable && (
                   <div className="mt-1 flex flex-col gap-4">
                     <p className="text-text-muted">
-                      예약한 손님 {recipientCount}명(신청됨·확정됨)에게 알림으로 보내요. 앞으로 예약하는 손님에게도 보여요.
+                      예약한 손님 {recipientCount}명(확정 대기·예약 확정)에게 알림으로 보내요. 앞으로 예약하는 손님에게도 보여요.
                     </p>
                     <Content remainingToday={remainingToday} />
                   </div>

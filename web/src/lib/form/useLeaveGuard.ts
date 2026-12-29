@@ -4,10 +4,27 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useUnsavedInput } from '@/lib/api/ApiProvider';
 import { useArea } from '@/lib/area/AreaProvider';
 
+/** 지금 화면의 이탈 경고. 이동을 맡았으면 true를 돌려준다 */
+const guards = new Set<(url: URL) => boolean>();
+
+/** 화면 밖의 부품이 코드로 옮길 때 쓰는 함수. 링크를 누른 것처럼 이탈 경고를 거친다 */
+export function useGuardedPush() {
+  const router = useRouter();
+  return useCallback(
+    (path: string) => {
+      const url = new URL(path, window.location.origin);
+      if (![...guards].some((guard) => guard(url))) {
+        router.push(path);
+      }
+    },
+    [router],
+  );
+}
+
 /**
  * 저장하지 않은 입력이 있을 때 화면을 떠나는 것을 막고 묻는다 (001 FR-012)
  *
- * 링크, 뒤로 가기, 새로고침과 창 닫기를 막는다. 코드에서 부르는 `router.push`는 막지 않는다.
+ * 링크, 뒤로 가기, 새로고침과 창 닫기를 막는다. 코드에서 부르는 `router.push`는 막지 않으므로 필요하면 `useGuardedPush`를 쓴다.
  * 로그인이 끝났을 때의 이동은 ApiProvider가 막는다.
  */
 export function useLeaveGuard(dirty: boolean) {
@@ -70,20 +87,12 @@ export function useLeaveGuard(dirty: boolean) {
       }
     };
 
-    const onClick = (event: MouseEvent) => {
-      const link = event.target instanceof Element ? event.target.closest('a') : null;
-      const newTab = event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
-      if (!link?.href || newTab || link.hasAttribute('download') || (link.target && link.target !== '_self')) {
-        return;
-      }
-      const url = new URL(link.href);
+    const guard = (url: URL) => {
       const { origin, pathname, search } = window.location;
       const samePage = url.origin === origin && url.pathname === pathname && url.search === search;
       if (samePage || (!current.dirty && !current.hasExtraEntry)) {
-        return;
+        return false;
       }
-      event.preventDefault();
-      event.stopPropagation();
       const go = () => {
         if (url.origin !== origin) {
           window.location.assign(url);
@@ -99,12 +108,27 @@ export function useLeaveGuard(dirty: boolean) {
       } else {
         go();
       }
+      return true;
     };
 
+    const onClick = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest('a') : null;
+      const newTab = event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
+      if (!link?.href || newTab || link.hasAttribute('download') || (link.target && link.target !== '_self')) {
+        return;
+      }
+      if (guard(new URL(link.href))) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+
+    guards.add(guard);
     window.addEventListener('beforeunload', onBeforeUnload);
     window.addEventListener('popstate', onPopState);
     document.addEventListener('click', onClick, { capture: true });
     return () => {
+      guards.delete(guard);
       window.removeEventListener('beforeunload', onBeforeUnload);
       window.removeEventListener('popstate', onPopState);
       document.removeEventListener('click', onClick, { capture: true });

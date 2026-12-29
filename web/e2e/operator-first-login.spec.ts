@@ -92,7 +92,7 @@ test('콘텐츠 담당은 CMS 화면을 쓰고, 운영 담당은 볼 수 없다'
   await content.getByRole('link', { name: 'v1' }).click();
   await expect(content.getByRole('heading', { name: '이용약관 v1' })).toBeVisible();
   const detailPath = new URL(content.url()).pathname;
-  await content.getByRole('link', { name: '목록' }).click();
+  await menu.getByRole('link', { name: '약관' }).click();
   await content.getByRole('link', { name: '새 버전 등록' }).click();
   await content.getByRole('textbox', { name: '본문' }).fill('# 새 이용약관');
   const date = content.getByLabel('시행일');

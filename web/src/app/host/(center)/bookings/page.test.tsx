@@ -104,7 +104,7 @@ it('처리 대기가 있으면 신청됨을 첫 회차 가까운 순으로 연�
   await open();
   expect(lastQuery().get('status')).toBe('REQUESTED');
   expect(lastQuery().get('sort')).toBe('firstSessionStartAt,asc');
-  expect(screen.getByRole('button', { name: '상태: 신청됨 해제' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: '상태: 확정 대기 해제' })).toBeTruthy();
   expect(screen.queryByRole('button', { name: '조건 초기화' })).toBeNull();
   expect(screen.getByText('처리 대기 2건')).toBeTruthy();
 });
@@ -119,11 +119,11 @@ it('처리 대기가 없으면 전체를 연다', async () => {
 
 it('상태 조건을 해제하면 주소에 ALL을 넣고 API에는 상태를 보내지 않으며, 초기화하면 처음 모습으로 돌아간다', async () => {
   await open();
-  click('상태: 신청됨 해제');
+  click('상태: 확정 대기 해제');
   await waitFor(() => expect(lastQuery().has('status')).toBe(false));
   expect(window.location.search).toBe('?status=ALL');
   click('조건 초기화');
-  await waitFor(() => expect(screen.getByRole('button', { name: '상태: 신청됨 해제' })).toBeTruthy());
+  await waitFor(() => expect(screen.getByRole('button', { name: '상태: 확정 대기 해제' })).toBeTruthy());
   expect(window.location.search).toBe('');
 });
 
@@ -146,7 +146,7 @@ it('페이지나 조건을 바꾸면 고른 것이 풀린다', async () => {
   expect(screen.getByRole('button', { name: '선택한 예약 확정' })).toBeTruthy();
   await waitFor(() => expect(document.querySelector('[aria-busy="true"]')).toBeNull());
   check('B-261227-0001 선택');
-  click('상태: 신청됨 해제');
+  click('상태: 확정 대기 해제');
   expect(await screen.findByRole('button', { name: '선택한 예약 확정' })).toBeTruthy();
 });
 

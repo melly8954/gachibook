@@ -1,6 +1,7 @@
 export { errorKind, type ErrorKind } from './api/errorKind';
 export { asFieldError, FORM_TOP, retryAfterSeconds } from './api/asFieldError';
 export { ApiClientError, parseResponse } from './api/parseResponse';
+export { BOOKING_STEPS, bookingProgress, type BookingProgress } from './booking/bookingProgress';
 export { estimatedAmount } from './booking/estimatedAmount';
 export { BOOKING_POLICY } from './copy/bookingPolicy';
 export { POLITE_COPY } from './copy/politeCopy';
@@ -13,12 +14,15 @@ export { formatMoney } from './format/money';
 export { formatPhone } from './format/phone';
 export { formatPrice } from './format/price';
 export { formatPriceRange } from './format/priceRange';
-export { formatSessions } from './program/sessions';
+export { kakaoMapUrl } from './program/kakaoMapUrl';
+export { formatSessions, groupSessionsByMonth, sessionSummary, type SessionMonth } from './program/sessions';
 export { BANNER_INTERVAL_MS, bannerAt, bannerPath, bannerSlot, isBannerRatio, stepBanner } from './home/banner';
 export { openNotificationStream, type ArrivedNotification } from './notification/eventStream';
 export { formatUnreadCount } from './notification/unreadCount';
 export { categoryOrder } from './program/categoryOrder';
 export { formatDuration } from './program/duration';
+export { shortSidoName, toggleRegion, type PickedRegions } from './program/regions';
+export { hostSummary } from './program/hostSummary';
 export { appliedConditions } from './program/appliedConditions';
 export {
   changeConditions,
@@ -27,9 +31,11 @@ export {
   parseConditions,
   PROGRAM_LEVELS,
   PROGRAM_SORTS,
+  PROGRAM_TYPES,
   resetConditions,
   toApiQuery,
   toSearch,
+  type ConditionChanges,
   type KnownValues,
   type ProgramConditions,
   type ProgramLevel,

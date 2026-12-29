@@ -20,7 +20,7 @@ import { useActionError } from '@/lib/api/useActionError';
 import { NOTICES_API, NOTICES_PATH, type AdminNotice } from './adminNotice';
 import { isUnpublished, NoticeForm, noticeStatusLabel, toNoticeValues } from './NoticeForm';
 
-const BACK = { crumb: 'CMS › 공지', back: { href: NOTICES_PATH } };
+const BACK = { crumb: 'CMS', back: { href: NOTICES_PATH, label: '공지' } };
 
 /** A-19 공지 등록. 등록하면 그 공지의 수정 화면으로 간다 */
 export function NoticeCreate() {

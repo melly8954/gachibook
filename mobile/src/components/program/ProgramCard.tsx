@@ -59,6 +59,9 @@ export function ProgramCard({ program, categoryOrder, layout }: ProgramCardProps
         <AppText variant="subtitle" numberOfLines={isNarrow ? 2 : undefined}>
           {program.title}
         </AppText>
+        <AppText variant="caption" bold numberOfLines={1}>
+          {program.hostActivityName}
+        </AppText>
         <AppText variant="caption" tone="muted">
           {`${PROGRAM_LABELS.level[program.level]} · ${formatDuration(program.durationMinutes)}`}
         </AppText>

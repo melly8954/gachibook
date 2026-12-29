@@ -55,10 +55,10 @@ export default function DevScreen() {
         <View className="gap-2">
           <AppText variant="subtitle">상태와 사진</AppText>
           <View className="flex-row flex-wrap gap-2">
-            <StatusBadge tone="yellow" label="신청됨" />
-            <StatusBadge tone="green" label="확정됨" />
-            <StatusBadge tone="blue" label="완료" />
-            <StatusBadge tone="gray" label="거절됨" />
+            <StatusBadge tone="yellow" label="확정을 기다려요" />
+            <StatusBadge tone="green" label="예약됐어요" />
+            <StatusBadge tone="blue" label="다녀왔어요" />
+            <StatusBadge tone="gray" label="거절됐어요" />
           </View>
           <View className="flex-row gap-2">
             {[0, 1, 2, 3, 4, 5].map((order) => (

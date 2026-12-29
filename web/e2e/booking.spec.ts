@@ -18,7 +18,7 @@ async function chooseSchedule(guest: Page, programId: string) {
 /** 신청하고 결과에서 내 예약 상세를 연다 */
 async function request(guest: Page, people: number) {
   await button(guest, `${people}명 예약 신청`).click();
-  await expect(guest.getByText('신청됨')).toBeVisible();
+  await expect(guest.getByText('확정을 기다려요')).toBeVisible();
   await guest.getByRole('link', { name: '예약 보기' }).click();
   await expect(guest.getByRole('heading', { name: '예약 상세' })).toBeVisible();
 }
@@ -46,7 +46,7 @@ test('일정을 고르고 로그인해 신청한 예약을 호스트가 확정�
   // 처리 대기가 있어 신청됨만 걸러 열린다
   await page.getByRole('link', { name: /^예약/ }).click();
   await expect(page.getByRole('link', { name: /^예약 처리 대기 1 ?건$/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: '상태: 신청됨 해제' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '상태: 확정 대기 해제' })).toBeVisible();
   await expect(row(page, title)).toContainText('김가치');
   await row(page, title).getByRole('checkbox').check();
   await button(page, '선택한 1건 확정').click();
@@ -56,7 +56,7 @@ test('일정을 고르고 로그인해 신청한 예약을 호스트가 확정�
 
   // 새 알림의 안내에도 같은 제목의 링크가 있어 본문에서 고름
   await guest.getByRole('main').getByRole('link', { name: title }).click();
-  await expect(guest.getByText('확정됨')).toBeVisible();
+  await expect(guest.getByText('예약됐어요')).toBeVisible();
   await expect(guest.getByText('02-123-4567')).toBeVisible();
   await guest.context().close();
 });
@@ -70,6 +70,8 @@ test('손님이 인원을 줄이고 사유를 골라 취소하면 호스트 상�
   const guest = await openGuest(browser);
   await signUp(guest);
   await chooseSchedule(guest, programId);
+  // 프로그램 상세에도 같은 버튼이 있어 신청 화면이 열린 뒤에 누름
+  await expect(guest).toHaveURL(/\/book\?/);
   await button(guest, '한 명 더하기').click();
   await button(guest, '한 명 더하기').click();
   await expect(guest.getByText('135,000원')).toBeVisible();

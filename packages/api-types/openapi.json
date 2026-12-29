@@ -2028,6 +2028,22 @@
         "required" : [ "data", "error", "success" ],
         "type" : "object"
       },
+      "ApiResultProgramHostList" : {
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/ProgramHostList"
+          },
+          "error" : {
+            "type" : "null"
+          },
+          "success" : {
+            "const" : true,
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "error", "success" ],
+        "type" : "object"
+      },
       "ApiResultProgramOptionList" : {
         "properties" : {
           "data" : {
@@ -2553,11 +2569,14 @@
             "type" : "string"
           },
           "phone" : {
-            "description" : "숫자만",
-            "type" : "string"
+            "description" : "숫자만. 확정됨이 아니면 null",
+            "type" : [ "string", "null" ]
+          },
+          "profileImageUrl" : {
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "activityName", "phone" ],
+        "required" : [ "activityName", "phone", "profileImageUrl" ],
         "type" : "object"
       },
       "BookedProgram" : {
@@ -3077,17 +3096,33 @@
       },
       "GuestHost" : {
         "properties" : {
+          "activeSince" : {
+            "description" : "첫 입점이 승인된 KST 달. 예: 2026-12",
+            "type" : "string"
+          },
           "activityName" : {
             "type" : "string"
+          },
+          "id" : {
+            "description" : "호스트 번호. 목록의 hostId로 쓴다",
+            "format" : "int64",
+            "type" : "integer"
           },
           "intro" : {
             "type" : "string"
           },
           "profileImageUrl" : {
             "type" : [ "string", "null" ]
+          },
+          "spaceImageUrls" : {
+            "description" : "공간 사진. 없으면 빈 배열",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "activityName", "intro", "profileImageUrl" ],
+        "required" : [ "activeSince", "activityName", "id", "intro", "profileImageUrl", "spaceImageUrls" ],
         "type" : "object"
       },
       "Home" : {
@@ -3440,6 +3475,20 @@
         "required" : [ "activityName", "businessName", "businessNumber", "intro", "kind", "phone" ],
         "type" : "object"
       },
+      "HostName" : {
+        "properties" : {
+          "activityName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "description" : "호스트 번호",
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "activityName", "id" ],
+        "type" : "object"
+      },
       "HostNotice" : {
         "properties" : {
           "audience" : {
@@ -3535,12 +3584,22 @@
             "format" : "int64",
             "type" : [ "integer", "null" ]
           },
+          "spaceImageIds" : {
+            "description" : "PROFILE 용도로 올린 자기 공간 사진. 보이는 순서로 3개까지",
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "maxItems" : 3,
+            "minItems" : 0,
+            "type" : "array"
+          },
           "version" : {
             "format" : "int64",
             "type" : "integer"
           }
         },
-        "required" : [ "intro", "kind", "phone", "profileImageId", "version" ],
+        "required" : [ "intro", "kind", "phone", "profileImageId", "spaceImageIds", "version" ],
         "type" : "object"
       },
       "HostProfileView" : {
@@ -3583,12 +3642,19 @@
             } ],
             "description" : "사진이 없으면 null"
           },
+          "spaceImages" : {
+            "description" : "공간 사진. 보이는 순서",
+            "items" : {
+              "$ref" : "#/components/schemas/UploadedImage"
+            },
+            "type" : "array"
+          },
           "version" : {
             "format" : "int64",
             "type" : "integer"
           }
         },
-        "required" : [ "activityName", "businessName", "businessNumber", "intro", "kind", "nameRequest", "phone", "profileImage", "version" ],
+        "required" : [ "activityName", "businessName", "businessNumber", "intro", "kind", "nameRequest", "phone", "profileImage", "spaceImages", "version" ],
         "type" : "object"
       },
       "HostProgramItem" : {
@@ -4034,7 +4100,7 @@
             }, {
               "type" : "null"
             } ],
-            "description" : "확정됨에만 있음"
+            "description" : "호스트가 탈퇴해 개인정보가 지워졌으면 null"
           },
           "id" : {
             "format" : "int64",
@@ -5330,6 +5396,9 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "hostActivityName" : {
+            "type" : "string"
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -5358,7 +5427,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "badges", "category", "coverImageUrl", "durationMinutes", "id", "level", "otherScheduleCount", "price", "regionName", "schedule", "title" ],
+        "required" : [ "badges", "category", "coverImageUrl", "durationMinutes", "hostActivityName", "id", "level", "otherScheduleCount", "price", "regionName", "schedule", "title" ],
         "type" : "object"
       },
       "ProgramCategory" : {
@@ -5573,6 +5642,18 @@
         "required" : [ "reason" ],
         "type" : "object"
       },
+      "ProgramHostList" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HostName"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
       "ProgramOption" : {
         "properties" : {
           "hostActivityName" : {
@@ -5719,6 +5800,11 @@
           "materials" : {
             "type" : [ "string", "null" ]
           },
+          "maxPartySize" : {
+            "description" : "1회 최대 인원",
+            "format" : "int32",
+            "type" : "integer"
+          },
           "place" : {
             "$ref" : "#/components/schemas/Place"
           },
@@ -5745,7 +5831,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "category", "confirmMode", "durationMinutes", "host", "id", "images", "inclusions", "intro", "level", "materials", "place", "previewImageUrl", "price", "schedules", "title", "type" ],
+        "required" : [ "category", "confirmMode", "durationMinutes", "host", "id", "images", "inclusions", "intro", "level", "materials", "maxPartySize", "place", "previewImageUrl", "price", "schedules", "title", "type" ],
         "type" : "object"
       },
       "PublicBanner" : {
@@ -13882,6 +13968,50 @@
         "tags" : [ "price-range-controller" ]
       }
     },
+    "/api/program-hosts" : {
+      "get" : {
+        "operationId" : "getProgramHosts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "keyword",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "id",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResultProgramHostList"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiFailure"
+                }
+              }
+            },
+            "description" : "실패"
+          }
+        },
+        "tags" : [ "program-search-controller" ]
+      }
+    },
     "/api/program-regions" : {
       "get" : {
         "operationId" : "getProgramRegions",
@@ -13934,6 +14064,16 @@
             "type" : "array"
           }
         }, {
+          "description" : "호스트 번호",
+          "in" : "query",
+          "name" : "hostId",
+          "required" : false,
+          "schema" : {
+            "description" : "호스트 번호",
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
           "description" : "첫 회차가 있는 날. KST이고 그날을 포함한다",
           "in" : "query",
           "name" : "dateFrom",
@@ -13954,13 +14094,17 @@
             "type" : "string"
           }
         }, {
-          "description" : "시·도 코드 2자리",
+          "description" : "시·도 코드 2자리. 그 시·도의 regionCode가 함께 있으면 전체로 보지 않는다",
           "in" : "query",
           "name" : "sido",
           "required" : false,
           "schema" : {
-            "description" : "시·도 코드 2자리",
-            "type" : "string"
+            "description" : "시·도 코드 2자리. 그 시·도의 regionCode가 함께 있으면 전체로 보지 않는다",
+            "items" : {
+              "description" : "시·도 코드 2자리. 그 시·도의 regionCode가 함께 있으면 전체로 보지 않는다",
+              "type" : "string"
+            },
+            "type" : "array"
           }
         }, {
           "description" : "시·군·구 코드 5자리",
@@ -13998,6 +14142,17 @@
             "type" : "array"
           }
         }, {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "SINGLE", "COURSE" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
           "description" : "신청 가능한 일정이 있는 것만",
           "in" : "query",
           "name" : "bookableOnly",
@@ -14014,6 +14169,16 @@
           "schema" : {
             "description" : "schedule,asc(기본), publishedAt,desc, price,asc, price,desc",
             "type" : "string"
+          }
+        }, {
+          "description" : "한 번에 받을 개수. 10(기본), 12",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "description" : "한 번에 받을 개수. 10(기본), 12",
+            "format" : "int32",
+            "type" : "integer"
           }
         }, {
           "description" : "앞 응답의 nextCursor",

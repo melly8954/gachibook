@@ -41,15 +41,24 @@ it('고른 일정을 부모가 정한다', () => {
 
 it('5개를 넘으면 "더 보기"로 펼친다', () => {
   show([1, 2, 3, 4, 5, 6, 7].map((id) => schedule(id)));
-  expect(rows()).toHaveLength(5);
+  // 넓은 화면은 칸 안에서 스크롤하므로 휴대폰 폭에서만 접음
+  const folded = () => rows().filter((row) => row.closest('label')!.className.includes('max-md:hidden'));
+  expect(folded()).toHaveLength(2);
   fireEvent.click(screen.getByRole('button', { name: '더 보기' }));
-  expect(rows()).toHaveLength(7);
+  expect(folded()).toHaveLength(0);
   expect(screen.queryByRole('button', { name: '더 보기' })).toBeNull();
 });
 
 it('5개까지는 "더 보기"가 없다', () => {
   show([1, 2, 3, 4, 5].map((id) => schedule(id)));
   expect(screen.queryByRole('button', { name: '더 보기' })).toBeNull();
+});
+
+it('과정형은 첫 회차 아래에 회차 수와 끝나는 날을 보인다', () => {
+  const sessions = ['2099-01-05T14:00:00+09:00', '2099-01-12T14:00:00+09:00'];
+  show([{ ...schedule(1), sessions }]);
+  expect(screen.getByText(/1월 5일 \(월\) 오후 2:00$/)).toBeTruthy();
+  expect(screen.getByText(/^2회 · 매주 월요일 · .*1월 12일까지$/)).toBeTruthy();
 });
 
 it('일정이 없으면 안내한다', () => {

@@ -2,12 +2,14 @@
 
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { BellOff } from 'lucide-react';
+import { useState } from 'react';
 
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { CursorList, type CursorPage } from '@/components/list/CursorList';
 import { EmptyState } from '@/components/list/EmptyState';
 import { MemberOnly } from '@/components/member/MemberOnly';
 import { BrowserPushButton } from '@/components/notification/BrowserPushButton';
+import { NotificationDialog } from '@/components/notification/NotificationDialog';
 import { NotificationRow } from '@/components/notification/NotificationRow';
 import { ReadAllButton } from '@/components/notification/ReadAllButton';
 import { ButtonLink } from '@/components/ui/Button';
@@ -35,6 +37,13 @@ function Notifications() {
     initialPageParam: '',
     getNextPageParam: (page) => page.nextCursor,
   });
+  const [opened, setOpened] = useState<NotificationItem | null>(null);
+  const open = (item: NotificationItem) => {
+    setOpened(item);
+    if (!item.read) {
+      void read(item.id);
+    }
+  };
   const lastId = query.data?.pages[0].items[0]?.id;
   return (
     <>
@@ -55,7 +64,7 @@ function Notifications() {
             </div>
           )
         }
-        renderItem={(item) => <NotificationRow notification={item} onOpen={() => void read(item.id)} />}
+        renderItem={(item) => <NotificationRow notification={item} onOpen={() => open(item)} />}
         empty={
           <EmptyState
             icon={BellOff}
@@ -64,8 +73,9 @@ function Notifications() {
           />
         }
       />
+      <NotificationDialog notification={opened} onClose={() => setOpened(null)} />
       {lastId !== undefined && !query.hasNextPage && (
-        <p className="pb-4 text-center text-caption text-text-muted">90일이 지난 알림은 사라져요.</p>
+        <p className="py-4 text-center text-caption text-text-muted">90일이 지난 알림은 사라져요.</p>
       )}
     </>
   );

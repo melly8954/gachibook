@@ -33,7 +33,7 @@ public record MyBookingDetail(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = {"string", "null"}) String roadAddress,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = {"string", "null"}) String detailAddress,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = {"object", "null"},
-                description = "확정됨에만 있음") BookedHost host,
+                description = "호스트가 탈퇴해 개인정보가 지워졌으면 null") BookedHost host,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "호스트가 일정에 보낸 안내. 최신순")
         List<Announcement> announcements,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "지금 할 수 있는 동작")
@@ -53,10 +53,12 @@ public record MyBookingDetail(
             String materials) {
     }
 
-    /** 확정된 손님에게만 보이는 호스트의 연락처 (005 FR-005) */
+    /** 예약한 프로그램의 호스트. 연락처는 확정된 손님에게만 보인다 (005 FR-005, 008 C-06) */
     public record BookedHost(
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String activityName,
-            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "숫자만") String phone) {
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = {"string", "null"}) String profileImageUrl,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = {"string", "null"},
+                    description = "숫자만. 확정됨이 아니면 null") String phone) {
     }
 
     @Schema(name = "BookingAnnouncement")

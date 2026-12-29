@@ -38,15 +38,15 @@
 |---|---|---|
 | `GET /api/host/me` | | 200, `activityName`, `status`, `suspension` |
 | `GET /api/host/profile` | | 200, 프로필 |
-| `PUT /api/host/profile` | `kind`, `intro`, `phone`, `businessName`, `businessNumber`, `profileImageId`, `version` | 200, 프로필 |
+| `PUT /api/host/profile` | `kind`, `intro`, `phone`, `businessName`, `businessNumber`, `profileImageId`, `spaceImageIds`, `version` | 200, 프로필 |
 | `PUT /api/host/activity-name-request` | `activityName` | 200, 프로필. 심사 중인 요청이 있으면 새 이름으로 바꾼다 |
 | `GET /api/host/resignation` | | 200, `blockedReasons`. 비어 있으면 그만둘 수 있다 |
 | `POST /api/host/resignation` | | 200, `null` |
 
 - `status`는 `ACTIVE`, `SUSPENDED`다. `suspension`은 정지 중일 때만 `{ "reason", "suspendedAt" }`이고 아니면 `null`이다.
-- 프로필은 호스트 정보에 `profileImage`(001의 올리기 응답과 같은 모양 또는 `null`. 주소와 크기는 긴 변 800px로 줄인 사진의 것이다. 007 research R8), `nameRequest`, `version`을 더한 것이다.
+- 프로필은 호스트 정보에 `profileImage`(001의 올리기 응답과 같은 모양 또는 `null`. 주소와 크기는 긴 변 800px로 줄인 사진의 것이다. 007 research R8), `spaceImages`(같은 모양의 배열), `nameRequest`, `version`을 더한 것이다.
 - `nameRequest`는 마지막 활동명 변경 요청의 `{ "activityName", "status", "rejectReason", "requestedAt" }`이다. 요청이 없거나 마지막 요청이 승인되었으면 `null`이다.
-- `PUT /api/host/profile`에 `activityName`을 넣어도 무시한다.
+- `PUT /api/host/profile`에 `activityName`을 넣어도 무시한다. `spaceImageIds`는 보이는 순서대로 3개까지이고 없으면 빈 배열이다. 같은 사진을 두 번 넣을 수 없다.
 - 사진 올리기는 `POST /api/host/images`(001)를 쓴다. 정지 중에도 쓸 수 있다.
 
 ## 3. 관리자 콘솔 (최고 관리자, 운영 담당)
@@ -83,7 +83,7 @@
 |---|---|---|---|
 | 422 | `HOST_NAME_TAKEN` | 다른 회원이 쓰거나 심사받는 활동명 | |
 | 422 | `HOST_RESIGN_BLOCKED` | 그만둘 수 없음 | `reasons`: 5장의 값 중 해당하는 것 모두 |
-| 400 | `VALIDATION_FAILED` | 입력 규칙 위반, 지금과 같은 활동명(`activityName`), 붙일 수 없는 사진(`profileImageId`) | |
+| 400 | `VALIDATION_FAILED` | 입력 규칙 위반, 지금과 같은 활동명(`activityName`), 붙일 수 없는 사진(`profileImageId`, `spaceImageIds`), 4장이 넘거나 겹친 공간 사진(`spaceImageIds`) | |
 | 409 | `ALREADY_PROCESSED` | 이미 처리한 심사, 지금 상태에서 할 수 없는 신청·정지·해제 | `currentStatus` |
 | 409 | `CONFLICT_MODIFIED` | 프로필이 먼저 바뀜, 심사 중인 활동명이 그사이 바뀜 | |
 

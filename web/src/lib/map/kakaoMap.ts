@@ -7,7 +7,7 @@ type KakaoMaps = {
   Map: new (
     element: HTMLElement,
     options: { center: object; level: number; draggable: boolean; disableDoubleClickZoom: boolean },
-  ) => { setZoomable(on: boolean): void };
+  ) => { setZoomable(on: boolean): void; getLevel(): number; setLevel(level: number): void };
   Marker: new (options: { map: object; position: object }) => object;
   event: { addListener(target: object, name: string, listener: () => void): void };
   services: {
@@ -48,10 +48,10 @@ function loadSdk(): Promise<KakaoMaps> {
 }
 
 const findPosition = (maps: KakaoMaps, roadAddress: string) =>
-  new Promise<object>((resolve, reject) => {
+  new Promise<{ latitude: number; longitude: number }>((resolve, reject) => {
     new maps.services.Geocoder().addressSearch(roadAddress, ([found], status) =>
       status === 'OK' && found
-        ? resolve(new maps.LatLng(Number(found.y), Number(found.x)))
+        ? resolve({ latitude: Number(found.y), longitude: Number(found.x) })
         : reject(new Error(`주소의 위치를 찾지 못함: ${status}`)),
     );
   });
@@ -59,16 +59,19 @@ const findPosition = (maps: KakaoMaps, roadAddress: string) =>
 /** 카카오맵 */
 export const kakaoMap: MapProvider = {
   enabled: true,
-  async draw(element, roadAddress, signal) {
+  async draw(element, roadAddress, { draggable, signal }) {
     const maps = await loadSdk();
     // 그 사이에 화면을 떠났으면 하루 한도가 있는 주소 검색을 부르지 않음
     signal.throwIfAborted();
-    const center = await findPosition(maps, roadAddress);
+    const position = await findPosition(maps, roadAddress);
     signal.throwIfAborted();
-    // 화면을 스크롤하다 지도가 움직이는 것을 막음. setZoomable은 두 번 눌러 확대하는 것을 막지 않음
-    const map = new maps.Map(element, { center, level: LEVEL, draggable: false, disableDoubleClickZoom: true });
+    const center = new maps.LatLng(position.latitude, position.longitude);
+    // 화면을 스크롤하다 지도가 확대되는 것을 막음. setZoomable은 두 번 눌러 확대하는 것을 막지 않음
+    const map = new maps.Map(element, { center, level: LEVEL, draggable, disableDoubleClickZoom: true });
     map.setZoomable(false);
     new maps.Marker({ map, position: center });
     await new Promise<void>((resolve) => maps.event.addListener(map, 'tilesloaded', resolve));
+    // 카카오맵은 단계가 작을수록 크게 보임
+    return { position, zoom: (step) => map.setLevel(map.getLevel() - step) };
   },
 };

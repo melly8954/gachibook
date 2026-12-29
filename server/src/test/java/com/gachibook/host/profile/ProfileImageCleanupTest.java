@@ -41,6 +41,7 @@ class ProfileImageCleanupTest extends HostApiTestBase {
     @AfterEach
     void clearImages() {
         jdbc.sql("update host set profile_image_id = null").update();
+        jdbc.sql("delete from host_space_image").update();
         jdbc.sql("delete from notice_image").update();
         jdbc.sql("delete from banner").update();
         jdbc.sql("delete from stored_image").update();
@@ -71,6 +72,26 @@ class ProfileImageCleanupTest extends HostApiTestBase {
         assertThat(replacedFile).doesNotExist();
         assertThat(unsavedFile).doesNotExist();
         assertThat(file(used)).exists();
+    }
+
+    @Test
+    void 공간_사진도_붙어_있는_동안은_남기고_빼면_지운다() throws Exception {
+        long space = uploaded(host, "PROFILE");
+        Map<String, Object> form = profileForm(host);
+        form.put("spaceImageIds", List.of(space));
+        expectOk(host.put(PROFILE, body(form)));
+        time.advance(Duration.ofHours(24));
+
+        job.run();
+        assertThat(images()).containsExactly(space);
+
+        // 24시간이 지나 액세스 토큰이 끝남
+        expectOk(login(host, EMAIL, PASSWORD));
+        form = profileForm(host);
+        form.put("spaceImageIds", List.of());
+        expectOk(host.put(PROFILE, body(form)));
+        job.run();
+        assertThat(images()).isEmpty();
     }
 
     @Test
@@ -195,7 +216,10 @@ class ProfileImageCleanupTest extends HostApiTestBase {
 
     @Test
     void 개인정보가_지워진_회원의_사진은_바로_지운다() throws Exception {
-        setProfileImage(host, uploaded(host, "PROFILE"));
+        Map<String, Object> form = profileForm(host);
+        form.put("profileImageId", uploaded(host, "PROFILE"));
+        form.put("spaceImageIds", List.of(uploaded(host, "PROFILE")));
+        expectOk(host.put(PROFILE, body(form)));
         expectOk(withdraw(host));
         time.advance(Duration.ofDays(7).minusHours(1));
         App other = approvedHost("b@example.com", "나무와손");
@@ -206,7 +230,7 @@ class ProfileImageCleanupTest extends HostApiTestBase {
         time.advance(Duration.ofHours(1));
 
         job.run();
-        assertThat(images()).hasSize(3);
+        assertThat(images()).hasSize(4);
 
         purges.run();
         job.run();

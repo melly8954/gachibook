@@ -54,7 +54,6 @@ export default function DevListScreen() {
             }
             onReset={() => setFiltered(false)}
             totalElements={totalElements}
-            sortLabel="가까운 일정순"
           >
             {/* 끝에 닿기 전에 미리 이어 불러오므로, 몇 개씩 받았는지는 눈으로 알기 어려움 */}
             <AppText tone="muted">{`${query.data?.pages.map(({ items }) => items.length).join(' + ')}개 받음`}</AppText>
@@ -68,7 +67,7 @@ export default function DevListScreen() {
             <Photo src={null} alt="대표 사진" categoryOrder={item} className="h-36 w-full" />
             <View className="flex-row items-center justify-between p-4">
               <AppText variant="subtitle">{`프로그램 ${item}`}</AppText>
-              <StatusBadge tone="green" label="확정됨" />
+              <StatusBadge tone="green" label="예약됐어요" />
             </View>
           </View>
         )}

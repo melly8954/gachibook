@@ -34,28 +34,30 @@ test('검색하고 필터와 정렬을 바꾸며, 다녀와도 조건과 자리�
   await publishProgram(page, { title: pinch, level: '입문', price: 0, startDate: dayAfter(9) });
 
   await page.goto('/');
-  await page.getByRole('link', { name: '검색', exact: true }).first().click();
+  await page.getByRole('link', { name: '프로그램', exact: true }).click();
   await expect(page).toHaveURL('/programs');
 
   await test.step('여러 단어를 모두 포함한 것만 가까운 일정순으로 나온다', async () => {
     await search(page, word);
-    await expect(page.getByText('2건 · 가까운 일정순')).toBeVisible();
+    await expect(page.getByText('2개', { exact: true })).toBeVisible();
     await expect(cards(page)).toHaveText([wheel, pinch]);
     await search(page, `핀칭 ${word}`);
-    await expect(page.getByText('1건 · 가까운 일정순')).toBeVisible();
+    await expect(page.getByText('1개', { exact: true })).toBeVisible();
     await expect(cards(page)).toHaveText([pinch]);
   });
 
   await test.step('최근 검색어로 다시 검색하고 지운다', async () => {
-    await page.getByRole('searchbox').click();
+    // 최근 검색어는 칸이 비어 있을 때만 보임
+    await page.getByRole('searchbox').fill('');
     await button(page, word).click();
     await expect(cards(page)).toHaveCount(2);
-    await page.getByRole('searchbox').click();
+    await page.getByRole('searchbox').fill('');
     await button(page, `핀칭 ${word} 지우기`).click();
     await expect(button(page, `핀칭 ${word}`)).toHaveCount(0);
     await button(page, '모두 지우기').click();
     await expect(page.getByText('최근 검색어')).toHaveCount(0);
-    await page.keyboard.press('Escape');
+    await search(page, word);
+    await expect(cards(page)).toHaveCount(2);
   });
 
   await test.step('건 조건을 보이고 하나씩 해제하며, 초기화는 정렬만 남긴다', async () => {
@@ -63,16 +65,16 @@ test('검색하고 필터와 정렬을 바꾸며, 다녀와도 조건과 자리�
     await expect(cards(page)).toHaveText([pinch]);
     await page.getByRole('button', { name: '지역' }).click();
     const region = page.getByRole('dialog', { name: '지역' });
-    await region.getByRole('combobox', { name: '시·도' }).selectOption('서울특별시');
+    await region.getByRole('button', { name: '서울' }).click();
     await region.getByRole('checkbox', { name: '중구', exact: true }).check();
     await region.getByRole('button', { name: '닫기' }).click();
-    await expect(button(page, '지역: 서울특별시 중구 해제')).toBeVisible();
-    await expect(page.getByText('1건 · 가까운 일정순')).toBeVisible();
+    await expect(button(page, '서울 중구 해제')).toBeVisible();
+    await expect(page.getByText('1개', { exact: true })).toBeVisible();
 
-    await button(page, '난이도: 입문 해제').click();
+    await button(page, '입문 해제').click();
     await expect(cards(page)).toHaveText([wheel, pinch]);
     await page.getByRole('combobox', { name: '정렬' }).selectOption('가격 낮은순');
-    await expect(page.getByText('2건 · 가격 낮은순')).toBeVisible();
+    await expect(page.getByText('2개', { exact: true })).toBeVisible();
     await expect(cards(page)).toHaveText([pinch, wheel]);
 
     await button(page, '조건 초기화').click();
@@ -91,7 +93,7 @@ test('검색하고 필터와 정렬을 바꾸며, 다녀와도 조건과 자리�
     await page.getByRole('link', { name: '내 정보' }).last().click();
     await expect(page).toHaveURL('/me');
     await page.goBack();
-    await expect(page.getByText('2건 · 가격 낮은순')).toBeAttached();
+    await expect(page.getByText('2개', { exact: true })).toBeAttached();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(300);
 
     // 화면 밖의 고르기 칸을 화면으로 옮기지 않고 바꿔야 자리가 그대로 남음
@@ -99,7 +101,7 @@ test('검색하고 필터와 정렬을 바꾸며, 다녀와도 조건과 자리�
       select.value = 'price,desc';
       select.dispatchEvent(new Event('change', { bubbles: true }));
     });
-    await expect(page.getByText('2건 · 가격 높은순')).toBeVisible();
+    await expect(page.getByText('2개', { exact: true })).toBeVisible();
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     await expect(cards(page)).toHaveText([wheel, pinch]);
   });
@@ -120,4 +122,18 @@ test('저장이 막힌 브라우저에서도 검색하고, 결과가 없으면 �
   await expect(page.getByText('조건에 맞는 프로그램이 없어요. 조건을 바꿔 보세요.')).toBeVisible();
   await page.getByRole('main').getByRole('button', { name: '조건 초기화' }).last().click();
   await expect(page).toHaveURL('/programs');
+});
+
+test('스크립트가 늦게 와도 검색창에 친 검색어가 사라지지 않는다', async ({ page }) => {
+  await page.route('**/_next/static/**/*.js*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.goto('/programs', { waitUntil: 'commit' });
+  await expect(page.getByRole('searchbox')).toBeDisabled();
+  const word = newWord();
+  // 쓸 수 있게 될 때까지 기다렸다가 입력함
+  await search(page, word);
+  await expect(page).toHaveURL(`/programs?keyword=${encodeURIComponent(word)}`);
+  await expect(page.getByRole('searchbox')).toHaveValue(word);
 });

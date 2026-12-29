@@ -2,6 +2,8 @@ package com.gachibook.host.profile;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.util.List;
 
 /** 프로필 수정 요청 (005 FR-005, host-api 2장). 활동명은 변경 요청으로만 바꾼다 */
 @HostInfoForm.BusinessInfo
@@ -17,6 +19,10 @@ public record HostProfileForm(
                 types = {"string", "null"}) String businessNumber,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = {"integer", "null"}, format = "int64",
                 description = "PROFILE 용도로 올린 자기 사진. null이면 사진을 뺀다") Long profileImageId,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED,
+                description = "PROFILE 용도로 올린 자기 공간 사진. 보이는 순서로 3개까지")
+        @NotNull(message = "공간 사진이 없으면 빈 목록을 보내 주세요.")
+        @Size(max = 3, message = "공간 사진은 3장까지 넣을 수 있어요.") List<@NotNull Long> spaceImageIds,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
         @NotNull(message = "화면에서 본 버전이 필요해요.") Long version) implements BusinessFields {
 

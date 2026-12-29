@@ -9,8 +9,8 @@ type PeopleStepperProps = {
   value: number;
   /** 고를 수 있는 가장 많은 인원. 가장 적은 인원은 1명이다 */
   max: number;
-  /** 칸 이름 옆의 보조 글자. 고를 수 있는 범위를 적는다 */
-  hint: string;
+  /** 칸 이름 옆의 보조 글자. 고를 수 있는 범위를 적는다. 없으면 이름과 버튼을 한 줄에 둔다 */
+  hint?: string;
   disabled?: boolean;
   onChange: (value: number) => void;
 };
@@ -19,14 +19,20 @@ type PeopleStepperProps = {
 export function PeopleStepper({ value, max, hint, disabled = false, onChange }: PeopleStepperProps) {
   const id = useId();
   return (
-    <div role="group" aria-labelledby={`${id}-label`} aria-describedby={`${id}-hint`} className="flex flex-col gap-2">
+    <div
+      role="group"
+      aria-labelledby={`${id}-label`} aria-describedby={hint && `${id}-hint`}
+      className={`flex gap-2 ${hint ? 'flex-col' : 'items-center justify-between'}`}
+    >
       <div className="flex flex-wrap items-baseline gap-x-2">
         <span id={`${id}-label`} className="font-bold">
           인원
         </span>
-        <span id={`${id}-hint`} className="text-caption text-text-muted">
-          {hint}
-        </span>
+        {hint && (
+          <span id={`${id}-hint`} className="text-caption text-text-muted">
+            {hint}
+          </span>
+        )}
       </div>
       <div className="flex items-center gap-4">
         <Button

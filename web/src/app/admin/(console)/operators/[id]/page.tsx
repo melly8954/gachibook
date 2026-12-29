@@ -166,7 +166,7 @@ function Operator({ api, detail, reload }: OperatorProps) {
 
   return (
     <>
-      <PageHeader title={detail.name} crumb="시스템 › 운영자 계정" back={{ href: '/admin/operators' }} />
+      <PageHeader title={detail.name} crumb="시스템" back={{ href: '/admin/operators', label: '운영자 계정' }} />
       <div className="flex flex-col gap-5">
         <Panel title="계정">
           <Facts

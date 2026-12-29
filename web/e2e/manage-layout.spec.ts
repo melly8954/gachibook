@@ -49,7 +49,7 @@ async function openHosts(page: Page) {
   await page.goto('/admin/hosts?size=50&status=ACTIVE');
 }
 
-test('행을 눌러 상세로 가고, "목록"으로 보던 조건과 자리에 돌아온다', async ({ page }) => {
+test('행을 눌러 상세로 가고, 제목 위 링크로 보던 조건과 자리에 돌아온다', async ({ page }) => {
   await openHosts(page);
   const row = page.getByRole('row', { name: '공방 40 ' });
   await row.scrollIntoViewIfNeeded();
@@ -60,7 +60,7 @@ test('행을 눌러 상세로 가고, "목록"으로 보던 조건과 자리에 
   await expect(page).toHaveURL(/\/admin\/hosts\/40$/);
   await expect(page.getByRole('heading', { name: '공방 40', level: 1 })).toBeVisible();
 
-  await page.getByRole('main').getByRole('link', { name: '목록' }).click();
+  await page.getByRole('main').getByRole('link', { name: '호스트', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/hosts\?size=50&status=ACTIVE$|\/admin\/hosts\?status=ACTIVE&size=50$/);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
 
@@ -69,7 +69,7 @@ test('행을 눌러 상세로 가고, "목록"으로 보던 조건과 자리에 
   await expect(page).toHaveURL(/\/admin\/hosts$/);
 });
 
-test('저장 버튼은 화면 오른쪽 아래에 고정되고, 고친 내용이 있으면 "목록"도 묻는다', async ({ page }) => {
+test('저장 버튼은 화면 오른쪽 아래에 고정되고, 고친 내용이 있으면 제목 위 링크도 묻는다', async ({ page }) => {
   await mockOperatorLogin(page);
   await mockApi(page, '/api/admin/operators/7', ok(OPERATOR));
   await mockApi(page, '/api/admin/operators', ok({ items: [], page: 1, size: 10, totalElements: 0, totalPages: 0 }));
@@ -82,7 +82,7 @@ test('저장 버튼은 화면 오른쪽 아래에 고정되고, 고친 내용이
   }
 
   await page.getByLabel('이름').fill('이운용');
-  await page.getByRole('main').getByRole('link', { name: '목록' }).click();
+  await page.getByRole('main').getByRole('link', { name: '운영자 계정' }).click();
   await expect(page.getByRole('dialog', { name: '이 화면에서 나가시겠습니까' })).toBeVisible();
   await expect(page).toHaveURL(/\/admin\/operators\/7$/);
 });

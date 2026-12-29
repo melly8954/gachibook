@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { button, pngFile } from './members';
-import { choose, createDraft, dayAfter, field, openPrograms, pickAddress, row } from './programs';
+import { choose, createDraft, dayAfter, field, openProgramList, openPrograms, pickAddress, row } from './programs';
 
 test('등록한 프로그램의 빠진 항목을 채워 공개하고, 과정형 일정을 등록하면 손님에게 보인다', async ({ page, browser }) => {
   test.setTimeout(120_000);
@@ -49,7 +49,7 @@ test('등록한 프로그램의 빠진 항목을 채워 공개하고, 과정형 
   await expect(page).toHaveURL(/\/schedules$/);
   await expect(row(page, `${dayAfter(7)} 19:00`)).toContainText('2회차');
 
-  await page.getByRole('link', { name: '프로그램', exact: true }).click();
+  await openProgramList(page);
   await expect(row(page, '4주 도자기 정규반')).toContainText('1개');
   await expect(row(page, '4주 도자기 정규반')).toContainText('무료');
   await page.getByRole('link', { name: '4주 도자기 정규반' }).click();
@@ -126,7 +126,7 @@ test('프로그램을 복제하고 삭제하며, 삭제할 수 없으면 먼저 
   await button(page, '등록').click();
   await expect(row(page, `${dayAfter(3)} 10:00`)).toBeVisible();
 
-  await page.getByRole('link', { name: '프로그램', exact: true }).click();
+  await openProgramList(page);
   const dialog = page.getByRole('dialog', { name: '프로그램을 삭제할까요?' });
   await row(page, '원본 프로그램').getByRole('button', { name: '더 보기' }).click();
   await row(page, '원본 프로그램').getByRole('button', { name: '삭제' }).click();
@@ -143,7 +143,7 @@ test('프로그램을 복제하고 삭제하며, 삭제할 수 없으면 먼저 
   await button(page, '저장').click();
   await expect(page.getByRole('heading', { name: '복제한 프로그램', level: 1 })).toBeVisible();
 
-  await page.getByRole('link', { name: '프로그램', exact: true }).click();
+  await openProgramList(page);
   await row(page, '복제한 프로그램').getByRole('button', { name: '더 보기' }).click();
   await row(page, '복제한 프로그램').getByRole('button', { name: '삭제' }).click();
   await dialog.getByRole('button', { name: '프로그램 삭제' }).click();

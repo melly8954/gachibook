@@ -19,6 +19,7 @@ const schema = z
   .object({
     ...hostInfoShape,
     images: z.array(z.custom<UploadedImage>()),
+    spaceImages: z.array(z.custom<UploadedImage>()),
     // 화면이 새로 읽은 version이 고치던 옛 값에 붙지 않게 양식의 값으로 함께 듦 (001 FR-022)
     version: z.number(),
   })
@@ -28,6 +29,7 @@ type Values = z.infer<typeof schema>;
 const toValues = (profile: HostProfile): Values => ({
   ...toHostInfoValues(profile),
   images: profile.profileImage ? [profile.profileImage] : [],
+  spaceImages: profile.spaceImages,
   version: profile.version,
 });
 
@@ -49,6 +51,7 @@ export function ProfileForm({ profile, onSave, onReload }: ProfileFormProps) {
         const saved = await onSave({
           ...toHostInfoForm(values),
           profileImageId: values.images[0]?.imageId ?? null,
+          spaceImageIds: values.spaceImages.map(({ imageId }) => imageId),
           version: values.version,
         });
         toast.success('프로필을 저장했어요.');
@@ -57,8 +60,14 @@ export function ProfileForm({ profile, onSave, onReload }: ProfileFormProps) {
       onReload={async () => toValues(await onReload())}
     >
       <div className="flex flex-col gap-5">
-        <ProfileImageField />
+        <ImagesField name="images" label="프로필 사진" max={1} help="소개와 함께 손님에게 보여요." />
         <HostInfoFields />
+        <ImagesField
+          name="spaceImages"
+          label="공간 사진"
+          max={3}
+          help="공방처럼 프로그램을 여는 공간을 보여 주세요. 3장까지 넣고 순서를 바꿀 수 있어요."
+        />
       </div>
       <GuestPreview activityName={profile.activityName} />
       <SaveBar>
@@ -71,6 +80,7 @@ export function ProfileForm({ profile, onSave, onReload }: ProfileFormProps) {
 /** 저장하기 전의 입력으로 그리는, 프로그램 상세의 호스트 영역 */
 function GuestPreview({ activityName }: { activityName: string }) {
   const images = useWatch<Values, 'images'>({ name: 'images' });
+  const spaceImages = useWatch<Values, 'spaceImages'>({ name: 'spaceImages' });
   const intro = useWatch<Values, 'intro'>({ name: 'intro' });
   return (
     <aside aria-label="손님에게 보이는 모습" className="sticky top-19 flex flex-col gap-1.5 self-start">
@@ -82,6 +92,7 @@ function GuestPreview({ activityName }: { activityName: string }) {
         <HostIntro
           activityName={activityName}
           profileImageUrl={images[0]?.url ?? null}
+          spaceImageUrls={spaceImages.map(({ url }) => url)}
           intro={intro.trim() || '소개를 입력하면 여기에 보여요.'}
         />
       </div>
@@ -90,22 +101,24 @@ function GuestPreview({ activityName }: { activityName: string }) {
   );
 }
 
-function ProfileImageField() {
+type ImagesFieldProps = { name: 'images' | 'spaceImages'; label: string; max: number; help: string };
+
+function ImagesField({ name, label, max, help }: ImagesFieldProps) {
   const { getValues, setValue } = useFormContext<Values>();
-  const images = useWatch<Values, 'images'>({ name: 'images' });
+  const images = useWatch<Values, typeof name>({ name });
   return (
     <div className="flex flex-col gap-1.5">
       <p aria-hidden className="font-bold">
-        프로필 사진
+        {label}
       </p>
       <ImagePicker
-        label="프로필 사진"
+        label={label}
         purpose="PROFILE"
-        max={1}
+        max={max}
         value={images}
-        onChange={(update) => setValue('images', update(getValues('images')), { shouldDirty: true })}
+        onChange={(update) => setValue(name, update(getValues(name)), { shouldDirty: true })}
       />
-      <p className="text-admin-caption text-text-muted">소개와 함께 손님에게 보여요.</p>
+      <p className="text-admin-caption text-text-muted">{help}</p>
     </div>
   );
 }

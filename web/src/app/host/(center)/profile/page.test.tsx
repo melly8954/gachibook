@@ -22,6 +22,7 @@ const PROFILE = {
   businessName: null,
   businessNumber: null,
   profileImage: null,
+  spaceImages: [],
   nameRequest: null,
   version: 1,
 };

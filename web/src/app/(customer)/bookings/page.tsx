@@ -69,6 +69,7 @@ function Bookings() {
         key={tab}
         query={query}
         itemKey={(booking) => booking.id}
+        endText="모든 예약을 다 봤어요"
         renderItem={(booking) => <BookingCard booking={booking} />}
         empty={
           <EmptyState

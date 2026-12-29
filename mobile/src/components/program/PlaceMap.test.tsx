@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 
 import { PlaceMap } from './PlaceMap';
@@ -19,11 +19,14 @@ jest.mock('react-native-webview', () => ({
   },
 }));
 
+jest.mock('@/components/feedback/Toast', () => ({ useToast: () => ({ error: jest.fn() }) }));
+
 const ADDRESS = '서울특별시 마포구 와우산로 94';
 const map = () => screen.queryByLabelText('지도');
 const tell = (status: string) =>
   act(() => mockWebView?.onMessage({ nativeEvent: { data: JSON.stringify({ type: 'map', status }) } }));
-const show = (seen = true) => render(<PlaceMap roadAddress={ADDRESS} detailAddress="2층" seen={seen} />);
+const place = (seen: boolean) => <PlaceMap roadAddress={ADDRESS} detailAddress="2층" seen={seen} />;
+const show = (seen = true) => render(place(seen));
 const expectAddressOnly = () => {
   expect(map()).toBeNull();
   expect(screen.getByText(`${ADDRESS}, 2층`)).toBeTruthy();
@@ -31,6 +34,7 @@ const expectAddressOnly = () => {
 
 beforeEach(() => {
   mockWebView = null;
+  jest.clearAllMocks();
   jest.useFakeTimers();
 });
 afterEach(() => {
@@ -42,7 +46,7 @@ it('화면에 들어온 뒤에 상세 주소를 뺀 주소로 웹의 지도를 �
   const { rerender } = await show(false);
   expect(map()).toBeTruthy();
   expect(mockWebView).toBeNull();
-  await rerender(<PlaceMap roadAddress={ADDRESS} detailAddress="2층" seen />);
+  await rerender(place(true));
   expect(mockWebView?.source.uri).toBe(`http://localhost:3000/embed/map?address=${encodeURIComponent(ADDRESS)}`);
 });
 
@@ -69,6 +73,13 @@ it.each([
   await show();
   await fail();
   expectAddressOnly();
+});
+
+it('상세 주소를 뺀 주소로 카카오맵을 연다', async () => {
+  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  await show();
+  await fireEvent.press(screen.getByRole('button', { name: '길찾기' }));
+  expect(openURL).toHaveBeenCalledWith(`https://map.kakao.com/link/search/${encodeURIComponent(ADDRESS)}`);
 });
 
 it('지도 안의 바깥 링크는 휴대폰 브라우저로 연다', async () => {

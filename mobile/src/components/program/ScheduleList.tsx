@@ -1,5 +1,5 @@
 import type { components } from '@gachibook/api-types';
-import { formatSessions, STATUS_LABELS } from '@gachibook/shared';
+import { formatDateTime, sessionSummary, STATUS_LABELS } from '@gachibook/shared';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -28,6 +28,7 @@ export function ScheduleList({ schedules, selectedId, onSelect }: ScheduleListPr
       {shown.map(({ id, sessions, status, remainingSeats }) => {
         const isOpen = status === 'OPEN';
         const isSelected = id === selectedId;
+        const summary = sessionSummary(sessions);
         const tone = isSelected ? 'selected' : isOpen ? 'default' : 'disabled';
         const look = isSelected
           ? 'border-primary-fill bg-selected'
@@ -43,9 +44,16 @@ export function ScheduleList({ schedules, selectedId, onSelect }: ScheduleListPr
             onPress={() => onSelect(id)}
             className={`min-h-12 flex-row items-center justify-between gap-3 rounded-control border px-4 py-3 ${look}`}
           >
-            <AppText tone={tone} className="flex-1">
-              {formatSessions(sessions)}
-            </AppText>
+            <View className="flex-1">
+              <AppText bold tone={tone}>
+                {formatDateTime(sessions[0]!)}
+              </AppText>
+              {summary && (
+                <AppText variant="caption" tone={tone === 'default' ? 'muted' : tone}>
+                  {summary}
+                </AppText>
+              )}
+            </View>
             {isOpen ? (
               <AppText tone={tone}>{`${remainingSeats}자리 남음`}</AppText>
             ) : (

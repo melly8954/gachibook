@@ -47,12 +47,15 @@ test('일정의 손님에게 보낸 안내가 예약 상세에 보이고, 하루
   await guest.goto('/notifications');
   await guest
     .getByRole('main')
-    .getByRole('link', { name: new RegExp(`${title}의 호스트가 안내를 보냈어요`) })
+    .getByRole('button', { name: new RegExp(`${title}의 호스트가 안내를 보냈어요`) })
     .first()
     .click();
+  await guest.getByRole('dialog').getByRole('link', { name: '자세히 보기' }).click();
   await expect(guest).toHaveURL(/\/bookings\/\d+$/);
-  const shown = guest.getByRole('main').getByRole('listitem');
-  await expect(guest.getByRole('heading', { name: '호스트 안내' })).toBeVisible();
+  const heading = guest.getByRole('heading', { name: '호스트 안내' });
+  await expect(heading).toBeVisible();
+  // 진행 단계도 목록이라 안내 구역 안에서만 셈
+  const shown = guest.locator('section').filter({ has: heading }).getByRole('listitem');
   for (const [index, content] of [...contents].reverse().entries()) {
     await expect(shown.nth(index)).toContainText(content);
   }

@@ -20,6 +20,7 @@ public record PublicApis(List<PublicApi> apis) {
             new PublicApi(HttpMethod.GET, "/api/programs"),
             new PublicApi(HttpMethod.GET, "/api/programs/{id}"),
             new PublicApi(HttpMethod.GET, "/api/program-regions"),
+            new PublicApi(HttpMethod.GET, "/api/program-hosts"),
             // 001 FR-023의 조회: 홈 010 FR-004, 공지 010 FR-003 (home-api 1장)
             new PublicApi(HttpMethod.GET, "/api/home"),
             new PublicApi(HttpMethod.GET, "/api/notices"),

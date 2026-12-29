@@ -20,7 +20,7 @@ import { useActionError } from '@/lib/api/useActionError';
 import { BANNERS_API, BANNERS_PATH, type AdminBanner } from './adminHome';
 import { BannerForm, newBannerValues, toBannerValues } from './BannerForm';
 
-const BACK = { crumb: 'CMS › 배너', back: { href: BANNERS_PATH } };
+const BACK = { crumb: 'CMS', back: { href: BANNERS_PATH, label: '배너' } };
 const NEXT_ORDER_API = `${BANNERS_API}/next-order`;
 
 /** A-16 배너 등록. 등록하면 그 배너의 수정 화면으로 간다 */

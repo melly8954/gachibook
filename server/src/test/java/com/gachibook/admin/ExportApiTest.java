@@ -107,8 +107,8 @@ class ExportApiTest extends BookingApiTestBase {
 
         XSSFWorkbook book = open(response);
         assertThat(rows(book)).containsExactly(BOOKING_COLUMNS,
-                numbers.get(0) + "|=1+1|흙과손|2027-01-12 12:05|탈퇴한 회원||1|확정됨|2027-01-05 12:05",
-                numbers.get(1) + "|=1+1|흙과손|2027-01-10 12:00|이손님|010-****-5432|2|신청됨|2027-01-05 12:00");
+                numbers.get(0) + "|=1+1|흙과손|2027-01-12 12:05|탈퇴한 회원||1|예약 확정|2027-01-05 12:05",
+                numbers.get(1) + "|=1+1|흙과손|2027-01-10 12:00|이손님|010-****-5432|2|확정 대기|2027-01-05 12:00");
         assertThat(book.getSheetAt(0).getRow(1).getCell(1).getCellType()).isEqualTo(CellType.STRING);
         assertThat(book.getSheetAt(0).getRow(1).getCell(6).getCellType()).isEqualTo(CellType.NUMERIC);
         expectHeaders(response, "예약목록_20270105_1205.xlsx");

@@ -156,6 +156,8 @@ public abstract class HostApiTestBase extends MemberApiTestBase {
         }
         JsonNode image = profile.get("profileImage");
         form.put("profileImageId", image.isNull() ? null : image.get("imageId").asLong());
+        form.put("spaceImageIds", profile.get("spaceImages").valueStream()
+                .map(space -> space.get("imageId").asLong()).toList());
         form.put("version", profile.get("version").asLong());
         return form;
     }

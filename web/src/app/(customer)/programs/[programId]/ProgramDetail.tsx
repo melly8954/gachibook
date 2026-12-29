@@ -5,25 +5,33 @@ import {
   ApiClientError,
   BOOKING_POLICY,
   categoryOrder,
+  estimatedAmount,
+  formatDateTime,
   formatDuration,
   formatPrice,
   PROGRAM_LABELS,
+  sessionSummary,
 } from '@gachibook/shared';
 import { useQuery } from '@tanstack/react-query';
-import { EyeOff, Share2 } from 'lucide-react';
-import { useState } from 'react';
+import { ChevronDown, ChevronRight, EyeOff, UserRound } from 'lucide-react';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 
 import { categoryIcon } from '@/components/category/CategoryIcon';
+import { Photo } from '@/components/display/Photo';
 import { ErrorPanel } from '@/components/error/ErrorPanel';
-import { useToast } from '@/components/feedback/Toast';
-import { HostIntro } from '@/components/host/HostIntro';
+import { PeopleStepper } from '@/components/form/PeopleStepper';
+import { DetailSection, DetailTop } from '@/components/layout/DetailSection';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { QueryView } from '@/components/list/QueryView';
 import { BottomAction } from '@/components/member/BottomAction';
+import { HostSection } from '@/components/program/HostSection';
 import { PlaceMap } from '@/components/program/PlaceMap';
 import { ProgramPhotos } from '@/components/program/ProgramPhotos';
 import { ScheduleList } from '@/components/program/ScheduleList';
-import { ButtonLink } from '@/components/ui/Button';
+import { SessionDates } from '@/components/program/SessionDates';
+import { ShareButton } from '@/components/program/ShareButton';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { bookPath } from '@/lib/booking/bookings';
 
@@ -31,6 +39,8 @@ type Schemas = components['schemas'];
 type Program = Schemas['ProgramView'];
 
 const CATEGORIES_API = '/api/categories';
+/** C-02 */
+const PROGRAMS_PATH = '/programs';
 
 export function ProgramDetail({ programId }: { programId: string }) {
   const api = `/api/programs/${programId}`;
@@ -54,49 +64,146 @@ function Unavailable({ categoryId }: { categoryId: number | null }) {
   );
 }
 
+/**
+ * 고정한 상단 메뉴 위로 올라간 것만 벗어난 것으로 본다. 화면 아래쪽까지 벗어난 것으로 보면,
+ * 아래에서 위로 한 번에 지나갈 때 바뀐 것이 없어 알림이 오지 않는다.
+ */
+const ABOVE_ONLY = { rootMargin: '-64px 0px 100000px 0px' };
+
+/** 고정한 상단 메뉴에 가리지 않게 옮기고, 화면 낭독기도 그 자리부터 읽게 한다 */
+function goTo(element: HTMLElement | null) {
+  element?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  element?.focus({ preventScroll: true });
+}
+
 function Content({ program }: { program: Program }) {
-  const { category, host, place, schedules } = program;
+  const { category, host, place, price, schedules } = program;
   const categories = useQuery({
     queryKey: [CATEGORIES_API],
     queryFn: () => apiFetch<Schemas['PublicCategoryList']>(CATEGORIES_API),
   });
   const [chosenId, setChosenId] = useState<number | null>(null);
+  const [chosenPeople, setChosenPeople] = useState(1);
+  const hostBox = useRef<HTMLDivElement>(null);
+  const choosing = useRef<HTMLHeadingElement>(null);
   // 고른 뒤 다시 받은 일정이 마감됐으면 고르지 않은 것으로 봄
-  const selectedId = schedules.find(({ id, status }) => id === chosenId && status === 'OPEN')?.id ?? null;
+  const selected = schedules.find(({ id, status }) => id === chosenId && status === 'OPEN') ?? null;
+  const maxPeople = selected ? Math.max(Math.min(program.maxPartySize, selected.remainingSeats), 1) : 1;
+  const people = Math.min(chosenPeople, maxPeople);
+  const amount = formatPrice(estimatedAmount(price, people));
   const duration = formatDuration(program.durationMinutes);
+  const chips = [
+    [`categoryId=${category.id}`, category.name],
+    [`level=${program.level}`, PROGRAM_LABELS.level[program.level]],
+    [`type=${program.type}`, PROGRAM_LABELS.type[program.type]],
+  ];
+  const bookButton = (
+    <ButtonLink
+      href={selected === null ? '#' : bookPath(program.id, selected.id, people)}
+      variant="primary"
+      disabled={selected === null}
+    >
+      예약하기
+    </ButtonLink>
+  );
 
   return (
-    <>
-      <ScreenHeader action={<ShareButton programId={program.id} />} />
-      <div className="flex flex-col gap-8 max-md:pb-20 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:gap-x-10">
-        <div className="flex min-w-0 flex-col gap-6">
-          <div className="-mx-4 max-md:-mt-4 md:mx-0">
-            <ProgramPhotos
-              title={program.title}
-              photos={program.images}
-              categoryOrder={categoryOrder(categories.data?.items, category.id)}
-              icon={categoryIcon(category.icon)}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <ul className="flex flex-wrap gap-1.5">
-              {[category.name, PROGRAM_LABELS.level[program.level], PROGRAM_LABELS.type[program.type]].map((name) => (
-                <li key={name} className="rounded-pill bg-surface px-2 py-1 text-label">
+    <div className="max-md:pb-20">
+      <ScreenHeader
+        parent={{ href: PROGRAMS_PATH, label: '프로그램' }}
+        action={<ShareButton programId={program.id} title={program.title} iconOnly />}
+      />
+      <DetailTop
+        photo={
+          <ProgramPhotos
+            title={program.title}
+            photos={program.images}
+            categoryOrder={categoryOrder(categories.data?.items, category.id)}
+            icon={categoryIcon(category.icon)}
+          />
+        }
+      >
+        <div className="flex flex-col gap-2">
+          <ul className="flex flex-wrap gap-2">
+            {chips.map(([condition, name]) => (
+              <li key={condition}>
+                <Link
+                  href={`${PROGRAMS_PATH}?${condition}`}
+                  className="flex h-9 items-center gap-0.5 rounded-pill border border-divider pr-2 pl-3 text-label"
+                >
                   {name}
-                </li>
-              ))}
-            </ul>
-            <div className="flex items-start justify-between gap-2">
-              <h1 className="min-w-0 text-display break-words">{program.title}</h1>
-              <div className="-my-2 -mr-3 hidden md:block">
-                <ShareButton programId={program.id} />
-              </div>
-            </div>
-            <p className="text-text-muted">{host.activityName}</p>
-            <div className="lg:hidden">
-              <Price value={program.price} />
+                  <ChevronRight aria-hidden className="size-4" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="min-w-0 pt-1 text-display break-words">{program.title}</h1>
+            <div className="shrink-0 max-md:hidden">
+              <ShareButton programId={program.id} title={program.title} />
             </div>
           </div>
+          <button
+            type="button"
+            onClick={() => goTo(hostBox.current)}
+            className="flex min-h-11 max-w-full items-center gap-2 self-start font-bold"
+          >
+            <Photo src={host.profileImageUrl} alt="" icon={UserRound} className="size-7 shrink-0 rounded-pill" />
+            <span className="min-w-0 truncate">{host.activityName}</span>
+            <ChevronDown aria-hidden className="size-4 shrink-0" />
+          </button>
+        </div>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 ref={choosing} tabIndex={-1} className="scroll-mt-20 text-subtitle outline-none">
+              일정 선택
+            </h2>
+            {schedules.length > 0 && (
+              <span className="text-caption text-text-muted tabular-nums">{`${schedules.length}개`}</span>
+            )}
+          </div>
+          <ScheduleList schedules={schedules} selectedId={selected?.id ?? null} onSelect={setChosenId} />
+        </div>
+        {schedules.length > 0 && <PeopleStepper value={people} max={maxPeople} onChange={setChosenPeople} />}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-divider pt-4">
+          <div>
+            <p>예상 금액</p>
+            <p className="text-caption text-text-muted tabular-nums">
+              {price === 0 ? '1인 무료' : `1인 ${formatPrice(price)} · 현장에서 결제`}
+            </p>
+          </div>
+          <strong className="ml-auto text-display tabular-nums" aria-live="polite">
+            {amount}
+          </strong>
+        </div>
+        <BottomAction ownSpace>{bookButton}</BottomAction>
+        {schedules.length > 0 && (
+          <BookingBar
+            schedule={selected && [formatDateTime(selected.sessions[0]), sessionSummary(selected.sessions)]}
+            people={people}
+            amount={amount}
+          >
+            {selected ? (
+              bookButton
+            ) : (
+              <Button variant="primary" onClick={() => goTo(choosing.current)}>
+                일정 고르기
+              </Button>
+            )}
+          </BookingBar>
+        )}
+      </DetailTop>
+
+      <div className="mt-2">
+        <DetailSection title="소개">
+          <LongText>{program.intro}</LongText>
+        </DetailSection>
+        {selected && selected.sessions.length > 1 && (
+          <DetailSection title="회차 날짜">
+            <SessionDates startAts={selected.sessions} />
+          </DetailSection>
+        )}
+        <DetailSection title="진행 정보">
           <dl className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-3 gap-y-2.5 [&_dt]:text-text-muted">
             <dt>소요 시간</dt>
             <dd>{program.type === 'COURSE' ? `회차당 ${duration}` : duration}</dd>
@@ -105,101 +212,83 @@ function Content({ program }: { program: Program }) {
             <dt>확정 방식</dt>
             <dd>{BOOKING_POLICY.confirm[program.confirmMode]}</dd>
           </dl>
-        </div>
+        </DetailSection>
+        {program.inclusions && (
+          <DetailSection title="포함 사항">
+            <LongText>{program.inclusions}</LongText>
+          </DetailSection>
+        )}
+        {program.materials && (
+          <DetailSection title="준비물">
+            <LongText>{program.materials}</LongText>
+          </DetailSection>
+        )}
+        <DetailSection title="장소">
+          <PlaceMap roadAddress={place.roadAddress} detailAddress={place.detailAddress} />
+        </DetailSection>
+        <DetailSection title="호스트">
+          <div ref={hostBox} tabIndex={-1} className="scroll-mt-28 outline-none">
+            <HostSection host={host} programId={program.id} categories={categories.data?.items} />
+          </div>
+        </DetailSection>
+        <DetailSection title="취소 규정">
+          <ul className="flex list-disc flex-col gap-1 pl-5">
+            {BOOKING_POLICY.cancel.map((rule) => (
+              <li key={rule}>{rule}</li>
+            ))}
+          </ul>
+        </DetailSection>
+      </div>
+    </div>
+  );
+}
 
-        <div className="min-w-0 lg:row-span-2">
-          <div className="flex flex-col gap-4 lg:rounded-card lg:border lg:border-divider lg:bg-card lg:p-6 lg:shadow-card">
-            <div className="hidden lg:block">
-              <Price value={program.price} />
+type BookingBarProps = {
+  /** 고른 일정의 일시와 과정형 요약. 고르지 않았으면 null */
+  schedule: [string, string | null] | null;
+  people: number;
+  amount: string;
+  /** 오른쪽 끝의 버튼 */
+  children: React.ReactNode;
+};
+
+/** 넓은 화면에서 카드가 화면 위로 벗어나면 아래에 고정하는 예약 줄 (ui-design 8장) */
+function BookingBar({ schedule, people, amount, children }: BookingBarProps) {
+  const mark = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setShown(!entry.isIntersecting), ABOVE_ONLY);
+    observer.observe(mark.current!);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <>
+      {/* 카드의 맨 아래. 여기가 위로 벗어나면 카드의 예약하기도 보이지 않음 */}
+      <div ref={mark} aria-hidden className="-mt-5 h-px" />
+      {shown && (
+        <div
+          data-bottom-bar
+          role="region"
+          aria-label="예약"
+          className="fixed inset-x-0 bottom-0 z-20 border-t border-divider bg-background shadow-floating max-md:hidden"
+        >
+          <div className="mx-auto flex h-18 max-w-[1248px] items-center gap-6 px-6">
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-bold">{schedule ? schedule[0] : '일정을 골라 주세요'}</p>
+              {schedule && (
+                <p className="truncate text-caption text-text-muted">
+                  {[schedule[1], `${people}명`].filter(Boolean).join(' · ')}
+                </p>
+              )}
             </div>
-            <h2 className="text-title">일정 선택</h2>
-            <ScheduleList schedules={schedules} selectedId={selectedId} onSelect={setChosenId} />
-            <p className="text-caption text-text-muted">{BOOKING_POLICY.payment}</p>
-            <BottomAction ownSpace>
-              <ButtonLink
-                href={selectedId === null ? '#' : bookPath(program.id, selectedId)}
-                variant="primary"
-                disabled={selectedId === null}
-              >
-                예약하기
-              </ButtonLink>
-            </BottomAction>
+            {schedule && <strong className="text-title tabular-nums">{amount}</strong>}
+            <div className="flex w-50 flex-col">{children}</div>
           </div>
         </div>
-
-        <div className="flex min-w-0 flex-col gap-8">
-          <Section title="소개">
-            <LongText>{program.intro}</LongText>
-          </Section>
-          {program.inclusions && (
-            <Section title="포함 사항">
-              <LongText>{program.inclusions}</LongText>
-            </Section>
-          )}
-          {program.materials && (
-            <Section title="준비물">
-              <LongText>{program.materials}</LongText>
-            </Section>
-          )}
-          <Section title="장소">
-            <PlaceMap roadAddress={place.roadAddress} detailAddress={place.detailAddress} />
-          </Section>
-          <Section title="호스트">
-            <HostIntro {...host} />
-          </Section>
-          <Section title="취소 규정">
-            <ul className="flex list-disc flex-col gap-1 pl-5">
-              {BOOKING_POLICY.cancel.map((rule) => (
-                <li key={rule}>{rule}</li>
-              ))}
-            </ul>
-          </Section>
-        </div>
-      </div>
+      )}
     </>
-  );
-}
-
-function Price({ value }: { value: number }) {
-  return (
-    <p className="text-title tabular-nums">
-      {formatPrice(value)} <span className="text-caption text-text-muted">1인</span>
-    </p>
-  );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-title">{title}</h2>
-      {children}
-    </section>
   );
 }
 
 /** 호스트가 줄을 바꿔 쓴 그대로 보인다 */
 const LongText = ({ children }: { children: string }) => <p className="break-words whitespace-pre-line">{children}</p>;
-
-/** 웹의 상세 주소를 복사한다 (007 research R12) */
-function ShareButton({ programId }: { programId: number }) {
-  const toast = useToast();
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(`${window.location.origin}/programs/${programId}`);
-      toast.success('링크를 복사했어요.');
-    } catch {
-      // PC의 IP로 연 개발 화면처럼 https가 아니면 클립보드를 쓸 수 없음
-      toast.error('링크를 복사하지 못했어요. 주소창의 주소를 복사해 주세요.');
-    }
-  };
-  return (
-    <button
-      type="button"
-      aria-label="링크 복사"
-      onClick={() => void copy()}
-      className="flex size-12 items-center justify-center"
-    >
-      <Share2 aria-hidden className="size-6" />
-    </button>
-  );
-}

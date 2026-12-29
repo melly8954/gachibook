@@ -45,7 +45,7 @@ public class ImageCleanup {
 
     private boolean isUsed(StoredImage image) {
         return switch (image.getPurpose()) {
-            case PROFILE -> hosts.existsByProfileImageId(image.getId());
+            case PROFILE -> hosts.existsByImageId(image.getId());
             case PROGRAM -> programs.existsByImageId(image.getId());
             case NOTICE -> notices.existsByImageId(image.getId());
             case BANNER -> banners.existsByImageId(image.getId());

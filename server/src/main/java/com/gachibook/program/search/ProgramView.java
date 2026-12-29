@@ -22,6 +22,7 @@ public record ProgramView(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) int durationMinutes,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) int price,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) ConfirmMode confirmMode,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "1회 최대 인원") int maxPartySize,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = {"string", "null"}) String inclusions,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = {"string", "null"}) String materials,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Place place,
@@ -44,9 +45,14 @@ public record ProgramView(
 
     /** 로그인 없이 보이는 호스트 정보. 연락처와 사업자 정보는 넣지 않는다 (007 research R6) */
     public record GuestHost(
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "호스트 번호. 목록의 hostId로 쓴다") long id,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String activityName,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String intro,
-            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = {"string", "null"}) String profileImageUrl) {
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = {"string", "null"}) String profileImageUrl,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "첫 입점이 승인된 KST 달. 예: 2026-12")
+            String activeSince,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "공간 사진. 없으면 빈 배열")
+            List<String> spaceImageUrls) {
     }
 
     public record UpcomingSchedule(

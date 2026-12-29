@@ -141,6 +141,7 @@ Spring Boot Actuator를 쓰고 `health`(상태 값)만 로그인 없이 공개�
 | 브라우저 알림 | 009 FR-008 | 서버 로그에 남김 | 표준 Web Push(VAPID). 업체 없이 브라우저 푸시 서버로 바로 보낸다. 암호화와 서명은 zerodep-web-push-java를 쓴다 |
 | 주소 검색 | 006 | 행정안전부 도로명주소 API(개발용 승인키). 자동 테스트와 e2e는 코드에 넣어 둔 예시 주소에서 찾음 | 행정안전부 도로명주소 API |
 | 지도 | 007 FR-002 | 지도 없이 주소만 보임 | 카카오맵 JavaScript SDK. 앱은 웹의 지도 화면을 `react-native-webview`로 보인다 |
+| 카카오톡 공유(PC 웹) | 007 C-03 | 키가 없으면 버튼을 두지 않음 | 카카오 JavaScript SDK. 지도와 같은 앱의 키를 쓴다 |
 
 - 결제는 1차에 없다. 2차 후보는 [roadmap](roadmap.md)에 있다.
 

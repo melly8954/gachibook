@@ -5,8 +5,9 @@ import { button, fillSignup, logIn, PASSWORD, signUp } from './members';
 
 const NEW_PASSWORD = 'Gachi-e2e-2!';
 
-/** 회원 정보 수정(C-18)을 연다 */
+/** 휴대폰 폭에만 있는 회원 정보 수정(C-18)을 연다 */
 async function openEdit(page: Page) {
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.getByRole('link', { name: /김가치/ }).click();
   await expect(page).toHaveURL('/me/edit');
 }
@@ -14,7 +15,7 @@ async function openEdit(page: Page) {
 test('로그인이 필요한 화면에서 로그인 화면을 거쳐 가입하면 원래 화면으로 돌아온다', async ({ page }) => {
   await page.goto('/e2e/data?from=mail');
   await expect(page).toHaveURL('/login?next=%2Fe2e%2Fdata%3Ffrom%3Dmail');
-  await page.getByRole('link', { name: '회원가입' }).click();
+  await page.getByRole('main').getByRole('link', { name: '회원가입' }).click();
   await expect(page).toHaveURL('/signup?next=%2Fe2e%2Fdata%3Ffrom%3Dmail');
   const email = newEmail();
   await fillSignup(page, email);
@@ -23,14 +24,14 @@ test('로그인이 필요한 화면에서 로그인 화면을 거쳐 가입하�
   // 로그인한 채 로그인 화면을 열면 원래 화면이나 첫 화면으로 보낸다
   await page.goto('/login?next=%2Fme');
   await expect(page).toHaveURL('/me');
-  await expect(page.getByText(email)).toBeVisible();
+  await expect(page.getByText(email).first()).toBeVisible();
   await page.goto('/signup');
   await expect(page).toHaveURL('/');
 
   // 접근 토큰만 사라지면 갱신해서 로그인을 이어 간다
   await page.context().clearCookies({ name: 'gb_member_access' });
   await page.goto('/me');
-  await expect(page.getByText(email)).toBeVisible();
+  await expect(page.getByText(email).first()).toBeVisible();
 });
 
 test('메일의 링크로 비밀번호를 다시 정하면 새 비밀번호로만 로그인되고, 링크는 한 번만 쓸 수 있다', async ({ page }) => {
@@ -91,7 +92,7 @@ test('문구를 입력해 탈퇴하면 홈으로 가고, 다시 로그인해 철
   await expect(page.getByText(email)).toHaveCount(0);
   await done.getByRole('button', { name: '닫기' }).click();
   await expect(page).toHaveURL('/');
-  await page.getByRole('link', { name: '내 정보' }).click();
+  await page.goto('/me');
   await logIn(page, email, PASSWORD);
   const cancel = page.getByRole('dialog', { name: '탈퇴를 철회할까요?' });
   await cancel.getByRole('button', { name: '닫기' }).click();
@@ -100,7 +101,7 @@ test('문구를 입력해 탈퇴하면 홈으로 가고, 다시 로그인해 철
   await button(page, '로그인').click();
   await cancel.getByRole('button', { name: '탈퇴 철회' }).click();
   await expect(page).toHaveURL('/me');
-  await expect(page.getByText(email)).toBeVisible();
+  await expect(page.getByText(email).first()).toBeVisible();
 });
 
 test('회원 정보 수정은 양식을 하나만 펼치고, 고치던 양식을 닫을 때 묻는다', async ({ page, browser }) => {
@@ -109,7 +110,7 @@ test('회원 정보 수정은 양식을 하나만 펼치고, 고치던 양식을
   const otherPage = await other.newPage();
   await otherPage.goto('/login?next=%2Fme');
   await logIn(otherPage, email, PASSWORD);
-  await expect(otherPage.getByText(email)).toBeVisible();
+  await expect(otherPage.getByText(email).first()).toBeVisible();
   await openEdit(page);
   await openEdit(otherPage);
 
@@ -153,6 +154,37 @@ test('회원 정보 수정은 양식을 하나만 펼치고, 고치던 양식을
   await other.close();
 });
 
+test('넓은 화면은 내 정보에서 창으로 바꾸고, 고치던 창을 닫을 때 묻는다', async ({ page }) => {
+  await signUp(page);
+  // 휴대폰 폭의 주소로 들어와도 내 정보가 열린다
+  await page.goto('/me/edit');
+  await expect(page).toHaveURL('/me');
+
+  const open = button(page, '기본 정보 바꾸기');
+  const dialog = page.getByRole('dialog', { name: '기본 정보 바꾸기' });
+  const leave = page.getByRole('dialog', { name: '이 화면에서 나갈까요?' });
+  await open.click();
+  await dialog.getByRole('textbox', { name: '이름' }).fill('이가치');
+  await page.keyboard.press('Escape');
+  await leave.getByRole('button', { name: '머무르기' }).click();
+  await expect(dialog.getByRole('textbox', { name: '이름' })).toHaveValue('이가치');
+  // 창 바깥을 눌러도 닫으려는 것으로 본다
+  await page.mouse.click(5, 5);
+  await leave.getByRole('button', { name: '나가기' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(open).toBeFocused();
+
+  await open.click();
+  await expect(dialog.getByRole('textbox', { name: '이름' })).toHaveValue('김가치');
+  await dialog.getByRole('textbox', { name: '이름' }).fill('이가치');
+  await button(page, '저장').click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('definition').filter({ hasText: '이가치' })).toBeVisible();
+
+  await button(page, '회원 탈퇴').click();
+  await expect(page.getByRole('dialog', { name: '탈퇴할까요?' })).toBeVisible();
+});
+
 test('로그아웃은 확인한 뒤 홈으로 가고, 그 뒤 내 정보와 내 예약은 로그인 화면을 거친다', async ({ page }) => {
   await signUp(page);
   await button(page, '로그아웃').click();
@@ -164,6 +196,8 @@ test('로그아웃은 확인한 뒤 홈으로 가고, 그 뒤 내 정보와 내 
   await expect(page).toHaveURL('/');
   await expect(page.getByText('로그아웃했어요.')).toBeVisible();
 
+  // 넓은 화면은 로그인 전에 두 메뉴를 보이지 않으므로 휴대폰 폭의 하단 탭으로 확인
+  await page.setViewportSize({ width: 375, height: 812 });
   for (const [name, path] of [
     ['내 정보', '/login?next=%2Fme'],
     ['내 예약', '/login?next=%2Fbookings'],

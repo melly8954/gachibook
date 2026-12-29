@@ -103,8 +103,10 @@ class ProgramSearchFilterTest extends ProgramSearchTestBase {
         assertThat(ids("?sido=11")).containsExactlyInAnyOrder(jongno, mapo);
         assertThat(ids("?sido=36")).containsExactly(sejong);
         assertThat(ids("?regionCode=11440&regionCode=41135")).containsExactlyInAnyOrder(mapo, bundang);
-        assertThat(ids("?sido=11&regionCode=11440&regionCode=41135")).containsExactly(mapo);
-        for (String none : new String[] {"?sido=1", "?sido=%25", "?sido=99", "?regionCode=11", "?regionCode=99999"}) {
+        // 여러 시·도를 함께 고르고, 시·군·구를 고른 시·도는 고른 곳만 찾음
+        assertThat(ids("?sido=36&sido=41")).containsExactlyInAnyOrder(sejong, bundang);
+        assertThat(ids("?sido=11&regionCode=11440&sido=36")).containsExactlyInAnyOrder(mapo, sejong);
+        for (String none : new String[] {"?sido=1", "?sido=%25", "?sido=99", "?regionCode=11", "?sido=11&regionCode=11999", "?regionCode=99999"}) {
             assertThat(ids(none)).as(none).isEmpty();
         }
     }
@@ -124,10 +126,41 @@ class ProgramSearchFilterTest extends ProgramSearchTestBase {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"categoryId=a", "level=NONE", "priceRangeId=a", "bookableOnly=a", "keyword=%00",
-            "sido=%00", "regionCode=%00&regionCode=11440"})
+    @ValueSource(strings = {"categoryId=a", "level=NONE", "type=NONE", "hostId=a", "size=a", "priceRangeId=a", "bookableOnly=a", "keyword=%00",
+            "sido=%00&sido=11", "regionCode=%00&regionCode=11440"})
     void 읽을_수_없는_값은_거절한다(String query) throws Exception {
         expectError(get(SEARCH + "?" + query), 400, "BAD_REQUEST");
+    }
+
+    @Test
+    void 호스트와_유형으로_거른다() throws Exception {
+        App host = host();
+        long course = shown(host, fullForm(), DAY);
+        long single = shown(host, with(fullForm(), "type", "SINGLE"), DAY);
+        long hostId = view(course).at("/host/id").asLong();
+
+        assertThat(ids("?hostId=" + hostId)).containsExactlyInAnyOrder(course, single);
+        assertThat(ids("?hostId=" + hostId + 1)).isEmpty();
+        assertThat(ids("?type=SINGLE")).containsExactly(single);
+        assertThat(ids("?type=SINGLE&type=COURSE")).hasSize(2);
+    }
+
+    @Test
+    void 웹은_열두_개씩_부르고_다른_개수는_거절한다() throws Exception {
+        App host = host();
+        for (int i = 0; i < 13; i++) {
+            shown(host, fullForm(), DAY);
+        }
+
+        assertThat(ids("")).hasSize(10);
+        JsonNode page = search("?size=12");
+        assertThat(idsOf(page)).hasSize(12);
+        assertThat(ids("?size=12&cursor=" + page.get("nextCursor").asString())).hasSize(1);
+        expectInvalid(get(SEARCH + "?size=11"), "size");
+    }
+
+    private JsonNode view(long id) throws Exception {
+        return expectOk(get(SEARCH + "/" + id));
     }
 
     private long priced(App host, int price) throws Exception {

@@ -63,8 +63,8 @@ export function TermsDetail({ id }: { id: string }) {
           <>
             <PageHeader
               title={name}
-              crumb="CMS › 약관"
-              back={{ href: termsListPath(terms.type) }}
+              crumb="CMS"
+              back={{ href: termsListPath(terms.type), label: '약관' }}
               actions={
                 terms.status === 'UPCOMING' && (
                   <>

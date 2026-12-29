@@ -39,7 +39,7 @@ const BOOKING: Schemas['MyBookingDetail'] = {
   sessionStartAts: ['2099-01-09T14:00:00+09:00'],
   roadAddress: '서울특별시 마포구 와우산로 94',
   detailAddress: '2층',
-  host: { activityName: '흙과손', phone: '01098765432' },
+  host: { activityName: '흙과손', profileImageUrl: null, phone: '01098765432' },
   announcements: [],
   availableActions: ['CANCEL', 'REDUCE_PEOPLE'],
 };
@@ -137,6 +137,30 @@ describe('C-06 내 예약 상세', () => {
     expect(screen.getByText(/1월 8일 \(목\) 오후 6:30/)).toBeTruthy();
   });
 
+  it('확정 전에도 호스트를 보이고, 자동 거절 기한을 상태 상자에서 알린다', async () => {
+    booking = {
+      ...BOOKING,
+      status: 'REQUESTED',
+      rejectDueAt: '2099-01-07T15:20:00+09:00',
+      host: { ...BOOKING.host!, phone: null },
+    };
+    await open('/bookings/77');
+    expect(await screen.findByText('호스트의 확정을 기다리고 있어요')).toBeTruthy();
+    expect(screen.getByText(/1월 7일 \(수\) 오후 3:20까지 확정되지 않으면 자동으로 거절돼요/)).toBeTruthy();
+    expect(screen.getByLabelText('확정, 지금 단계')).toBeTruthy();
+    expect(screen.getByText('흙과손')).toBeTruthy();
+    expect(screen.getByText('예약이 확정되면 연락처가 보여요')).toBeTruthy();
+  });
+
+  it('과정형은 지난 회차와 다음 회차를 구분한다', async () => {
+    const sessionStartAts = ['2020-01-06', '2099-01-05', '2099-01-12'].map((date) => `${date}T14:00:00+09:00`);
+    booking = { ...BOOKING, sessionStartAts };
+    await open('/bookings/77');
+    expect(await screen.findByText('다음은 2회차예요')).toBeTruthy();
+    expect(screen.getByLabelText('지난 회차 6일 (월)')).toBeTruthy();
+    expect(screen.getByLabelText('다음 회차 5일 (월)')).toBeTruthy();
+  });
+
   it('확정 예약의 기한과 호스트 연락처를 보이고, 사유를 골라 취소한다', async () => {
     await open('/bookings/77');
     expect(await screen.findByText(/1월 8일 \(목\) 오후 2:00까지 취소할 수 있어요/)).toBeTruthy();
@@ -151,7 +175,7 @@ describe('C-06 내 예약 상세', () => {
       return ok(null);
     };
     await pressLast('예약 취소');
-    expect(await screen.findByText('손님 취소')).toBeTruthy();
+    expect(await screen.findByText('내가 취소했어요')).toBeTruthy();
     expect(sent).toEqual([
       { api: 'POST /api/bookings/77/cancellation', json: { reasonCode: 'OTHER', reasonText: '비가 와서요' } },
     ]);
@@ -205,8 +229,8 @@ describe('C-06 내 예약 상세', () => {
     };
     await press('예약 취소');
     await pressLast('예약 취소');
-    expect(await screen.findByText('이미 처리됐어요. 현재 상태: 호스트 취소')).toBeTruthy();
-    expect(await screen.findByText('호스트 취소')).toBeTruthy();
+    expect(await screen.findByText('이미 처리됐어요. 현재 상태: 호스트가 취소했어요')).toBeTruthy();
+    expect(await screen.findByText('호스트가 취소했어요')).toBeTruthy();
   });
 
   it.each<[string, Partial<Schemas['MyBookingDetail']>, RegExp]>([

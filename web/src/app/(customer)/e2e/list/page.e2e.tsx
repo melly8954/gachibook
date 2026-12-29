@@ -6,9 +6,9 @@ import Link from 'next/link';
 import { Photo } from '@/components/display/Photo';
 import { StatusBadge } from '@/components/display/StatusBadge';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
-import { AppliedConditions } from '@/components/list/AppliedConditions';
 import { CursorList, type CursorPage } from '@/components/list/CursorList';
 import { EmptyState } from '@/components/list/EmptyState';
+import { ListConditions, ResultCount } from '@/components/list/ListConditions';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 
@@ -26,20 +26,19 @@ export default function Page() {
       <CursorList
         query={query}
         itemKey={(item) => item}
+        endText="모든 항목을 다 봤어요"
         header={(total) => (
-          <AppliedConditions
-            conditions={[{ label: '공예', onRemove: () => undefined }]}
-            onReset={() => undefined}
-            totalElements={total}
-            sortLabel="가까운 일정순"
-          />
+          <>
+            <ListConditions conditions={[{ label: '공예', onRemove: () => undefined }]} onReset={() => undefined} />
+            <ResultCount value={total} />
+          </>
         )}
         renderItem={(item) => (
           <Link href="/e2e/theme" className="block overflow-hidden rounded-card border border-divider bg-card shadow-card">
             <Photo src={null} alt="대표 사진" className="h-40 w-full" />
             <span className="flex items-center justify-between p-4">
               <span className="text-subtitle">{item}</span>
-              <StatusBadge tone="green" label="확정됨" />
+              <StatusBadge tone="green" label="예약됐어요" />
             </span>
           </Link>
         )}

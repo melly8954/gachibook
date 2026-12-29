@@ -38,7 +38,7 @@
 - `program`: `id`, `title`, `coverImageUrl`, `deleted`, `materials`(준비물의 현재 값)
 - `sessionStartAts`, `roadAddress`, `detailAddress`. 지도는 `roadAddress`로 그린다(007 research R7)
 - 호스트가 탈퇴해 개인정보가 지워졌으면 `coverImageUrl`, `materials`, 주소가 `null`이고 `deleted`는 참이다
-- `host`: 확정됨일 때만 `{ "activityName", "phone" }`, 아니면 `null`
+- `host`: `{ "activityName", "profileImageUrl", "phone" }`. `phone`은 확정됨일 때만 있고 아니면 `null`이다. 호스트가 탈퇴해 개인정보가 지워졌으면 `host`가 `null`이다
 - `availableActions`: `CANCEL`, `REDUCE_PEOPLE` 가운데 지금 할 수 있는 것. 인원이 1명이면 `REDUCE_PEOPLE`이 없다
 
 목록의 행: `id`, `bookingNumber`, `status`, `programTitle`, `coverImageUrl`, `programDeleted`, `firstSessionStartAt`, `sessionCount`, `people`.

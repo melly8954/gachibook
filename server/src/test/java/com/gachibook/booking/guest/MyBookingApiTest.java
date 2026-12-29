@@ -128,7 +128,10 @@ class MyBookingApiTest extends BookingApiTestBase {
         assertThat(data.get("rejectDueAt").asString()).isEqualTo("2027-01-07T12:00:00+09:00");
         assertThat(data.get("guestCancelDueAt").asString()).isEqualTo("2027-01-07T12:00:00+09:00");
         assertThat(data.get("reason").isNull()).isTrue();
-        assertThat(data.get("host").isNull()).isTrue();
+        assertThat(data.get("host").propertyNames())
+                .containsExactlyInAnyOrder("activityName", "profileImageUrl", "phone");
+        assertThat(data.get("host").get("activityName").asString()).isEqualTo("흙과손");
+        assertThat(data.get("host").get("profileImageUrl").isNull()).isTrue();
     }
 
     @ParameterizedTest
@@ -139,12 +142,11 @@ class MyBookingApiTest extends BookingApiTestBase {
         setBookingStatus(id, status);
 
         JsonNode data = booking(guest, id);
+        assertThat(data.get("host").get("activityName").asString()).isEqualTo("흙과손");
         if (status.equals("CONFIRMED")) {
-            assertThat(data.get("host").propertyNames()).containsExactlyInAnyOrder("activityName", "phone");
-            assertThat(data.get("host").get("activityName").asString()).isEqualTo("흙과손");
             assertThat(data.get("host").get("phone").asString()).isEqualTo("021234567");
         } else {
-            assertThat(data.get("host").isNull()).isTrue();
+            assertThat(data.get("host").get("phone").isNull()).isTrue();
         }
         assertThat(data.get("rejectDueAt").isNull()).isEqualTo(!status.equals("REQUESTED"));
         boolean active = status.equals("REQUESTED") || status.equals("CONFIRMED");

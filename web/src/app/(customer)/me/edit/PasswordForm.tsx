@@ -12,9 +12,10 @@ import { z } from 'zod';
 import { useToast } from '@/components/feedback/Toast';
 import { AppForm } from '@/components/form/AppForm';
 import { TextField } from '@/components/form/fields';
-import { SubmitButton } from '@/components/form/SubmitButton';
 import { apiFetch } from '@/lib/api/client';
 import { useSetMember, type MyInfo } from '@/lib/member/session';
+
+import { FormButtons } from './FormButtons';
 
 const schema = z
   .object({
@@ -27,12 +28,19 @@ const schema = z
     message: PASSWORD_MISMATCH,
   });
 
+type PasswordFormProps = {
+  onSaved: () => void;
+  /** 창 안에 둘 때만 넘긴다 */
+  onClose?: () => void;
+};
+
 /** 비밀번호 변경. 지금 쓰는 기기만 로그인을 유지한다 (004 FR-003) */
-export function PasswordForm({ onSaved }: { onSaved: () => void }) {
+export function PasswordForm({ onSaved, onClose }: PasswordFormProps) {
   const toast = useToast();
   const setMember = useSetMember();
   return (
     <AppForm
+      inDialog={onClose !== undefined}
       schema={schema}
       defaultValues={{ currentPassword: '', newPassword: '', newPasswordConfirm: '' }}
       onSubmit={async (values) => {
@@ -68,7 +76,7 @@ export function PasswordForm({ onSaved }: { onSaved: () => void }) {
         autoComplete="new-password"
         required
       />
-      <SubmitButton>비밀번호 바꾸기</SubmitButton>
+      <FormButtons onClose={onClose}>비밀번호 바꾸기</FormButtons>
     </AppForm>
   );
 }

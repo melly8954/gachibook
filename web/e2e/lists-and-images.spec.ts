@@ -12,12 +12,13 @@ test.describe('손님 목록', () => {
     });
   });
 
-  test('끝에 닿으면 이어 불러오고, 상세에서 돌아오면 보던 자리다', async ({ page }) => {
+  test('더보기를 누르면 이어 불러오고, 상세에서 돌아오면 보던 자리다', async ({ page }) => {
     await page.goto('/e2e/list');
-    await expect(page.getByText('25건')).toBeVisible();
+    await expect(page.getByText('25개', { exact: true })).toBeVisible();
     await expect(page.getByRole('listitem')).toHaveCount(10);
 
-    await page.getByText('항목 10', { exact: true }).scrollIntoViewIfNeeded();
+    await expect(page.getByText('25개 중 10개를 봤어요')).toBeVisible();
+    await page.getByRole('button', { name: '더보기' }).click();
     await expect(page.getByRole('listitem')).toHaveCount(20);
     await page.getByText('항목 15', { exact: true }).scrollIntoViewIfNeeded();
     const before = await page.evaluate(() => window.scrollY);

@@ -43,7 +43,7 @@ export function ProgramPhotos({ title, photos, categoryOrder, icon }: ProgramPho
   };
 
   return (
-    <div className="relative">
+    <div className="relative md:h-full">
       <div
         ref={track}
         role="group"
@@ -51,7 +51,7 @@ export function ProgramPhotos({ title, photos, categoryOrder, icon }: ProgramPho
         tabIndex={isMany ? 0 : undefined}
         onScroll={onScroll}
         onKeyDown={onKeyDown}
-        className="flex aspect-[3/2] snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:scroll-auto md:rounded-card"
+        className="flex aspect-[3/2] snap-x md:absolute md:inset-0 md:aspect-auto snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:scroll-auto md:rounded-card"
       >
         {photos.map(({ url }, order) => (
           <div key={url} className="size-full shrink-0 snap-center snap-always bg-surface">

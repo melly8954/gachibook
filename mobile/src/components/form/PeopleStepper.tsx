@@ -10,8 +10,8 @@ type PeopleStepperProps = {
   value: number;
   /** 고를 수 있는 가장 많은 인원. 가장 적은 인원은 1명이다 */
   max: number;
-  /** 칸 이름 옆의 보조 글자. 고를 수 있는 범위를 적는다 */
-  hint: string;
+  /** 칸 이름 옆의 보조 글자. 고를 수 있는 범위를 적는다. 없으면 이름과 버튼을 한 줄에 둔다 */
+  hint?: string;
   disabled?: boolean;
   onChange: (value: number) => void;
 };
@@ -19,12 +19,14 @@ type PeopleStepperProps = {
 /** 인원 고르기 (ui-design 8장 "수 고르기") */
 export function PeopleStepper({ value, max, hint, disabled = false, onChange }: PeopleStepperProps) {
   return (
-    <View className="gap-2">
+    <View className={hint ? 'gap-2' : 'flex-row items-center justify-between gap-2'}>
       <View className="flex-row flex-wrap items-baseline gap-x-2">
         <AppText bold>인원</AppText>
-        <AppText variant="caption" tone="muted">
-          {hint}
-        </AppText>
+        {hint && (
+          <AppText variant="caption" tone="muted">
+            {hint}
+          </AppText>
+        )}
       </View>
       <View className="flex-row items-center gap-4">
         <StepButton

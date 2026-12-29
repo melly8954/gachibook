@@ -1,5 +1,5 @@
 /**
- * 상태 이름표. 모든 영역이 같은 이름을 쓰게 여기에만 둔다 (001 FR-014)
+ * 상태 이름표. 화면마다 따로 적지 않게 여기에만 둔다 (001 FR-014)
  *
  * 상태 값은 그 상태를 만드는 spec이 채운다. 상태 전이 같은 업무 규칙은 서버에만 둔다.
  */
@@ -18,14 +18,25 @@ export const STATUS_LABELS = {
   schedule: { UPCOMING: '예정', BOOKING_CLOSED: '예약 마감', ENDED: '종료', CANCELLED: '취소' },
   // API의 상태 값이 아니라 삭제 여부로 정함. 호스트의 상태 조건에 나오지 않게 program과 나눔 (006 FR-010)
   deletedProgram: { DELETED: '삭제됨' },
+  // 호스트 센터와 관리자 콘솔의 예약 상태. 손님에게는 guestBooking을 보임 (008 FR-007)
   booking: {
-    REQUESTED: '신청됨',
-    CONFIRMED: '확정됨',
-    REJECTED: '거절됨',
+    REQUESTED: '확정 대기',
+    CONFIRMED: '예약 확정',
+    REJECTED: '예약 거절',
     CANCELLED_BY_GUEST: '손님 취소',
     CANCELLED_BY_HOST: '호스트 취소',
-    COMPLETED: '완료',
+    COMPLETED: '참여 완료',
     NO_SHOW: '노쇼',
+  },
+  // "손님 취소"처럼 호스트가 부르는 말은 손님에게 어색하므로 손님이 읽는 말로 따로 둠 (008 FR-007)
+  guestBooking: {
+    REQUESTED: '확정을 기다려요',
+    CONFIRMED: '예약됐어요',
+    REJECTED: '거절됐어요',
+    CANCELLED_BY_GUEST: '내가 취소했어요',
+    CANCELLED_BY_HOST: '호스트가 취소했어요',
+    COMPLETED: '다녀왔어요',
+    NO_SHOW: '참여하지 않았어요',
   },
   // 개인정보를 지운 회원은 목록에 없으므로 이름을 두지 않음 (011 research R5)
   member: { ACTIVE: '활성', WITHDRAWING: '탈퇴 유예' },

@@ -9,6 +9,7 @@ import com.gachibook.category.CategoryRepository;
 import com.gachibook.category.PublicCategoryList.PublicCategory;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
+import com.gachibook.common.time.ClockConfig;
 import com.gachibook.host.profile.Host;
 import com.gachibook.host.profile.HostRepository;
 import com.gachibook.image.ImageFiles;
@@ -32,6 +33,7 @@ import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -102,7 +104,7 @@ public class ProgramViewService {
                 files.find(photos.getFirst(), ImageSize.SMALL).url(),
                 new PublicCategory(category.getId(), category.getName(), category.getIcon()), content.getType(),
                 content.getLevel(), content.getDurationMinutes(), content.getPrice(), content.getConfirmMode(),
-                content.getInclusions(), content.getMaterials(),
+                content.getMaxPartySize(), content.getInclusions(), content.getMaterials(),
                 new Place(found.getPlace().getRoadAddress(), content.getDetailAddress(),
                         found.getPlace().getRegionName()),
                 hostOf(found.getHostMemberId()), upcomingOf(found));
@@ -122,8 +124,11 @@ public class ProgramViewService {
     private GuestHost hostOf(long memberId) {
         Host host = hosts.findByMemberId(memberId).orElseThrow();
         UploadedImage photo = profileImages.find(host.getProfileImageId());
-        return new GuestHost(host.getInfo().getActivityName(), host.getInfo().getIntro(),
-                photo == null ? null : photo.url());
+        return new GuestHost(host.getId(), host.getInfo().getActivityName(), host.getInfo().getIntro(),
+                photo == null ? null : photo.url(),
+                // 승인일은 다시 입점하면 바뀌므로 행을 만든 때를 씀 (005 data-model 2장)
+                YearMonth.from(host.getCreatedAt().atZone(ClockConfig.KST)).toString(),
+                host.getSpaceImageIds().stream().map(id -> profileImages.find(id).url()).toList());
     }
 
     private List<UpcomingSchedule> upcomingOf(Program found) {

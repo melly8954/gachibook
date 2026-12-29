@@ -3,7 +3,7 @@
 import { errorKind, type ApiClientError } from '@gachibook/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CircleAlert } from 'lucide-react';
-import { createContext, useContext, useId, useState } from 'react';
+import { createContext, useCallback, useContext, useId, useState } from 'react';
 import {
   FormProvider,
   get,
@@ -55,6 +55,8 @@ type AppFormProps<T extends FieldValues> = {
   statusLabel?: (status: string) => string;
   /** 저장하지 않은 입력이 있을 때 나가면 묻는지 여부. 로그인처럼 저장할 내용이 없는 양식에서만 끈다 */
   warnOnLeave?: boolean;
+  /** 창 안의 양식. 짧은 안내는 창 뒤에 가려지므로 저장 실패도 양식 안에 보인다 */
+  inDialog?: boolean;
   className?: string;
   children: React.ReactNode;
 };
@@ -67,13 +69,15 @@ export function AppForm<T extends FieldValues>({
   onReload,
   statusLabel,
   warnOnLeave = true,
+  inDialog = false,
   className = 'flex flex-col gap-5',
   children,
 }: AppFormProps<T>) {
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [conflict, setConflict] = useState<ApiClientError | null>(null);
   const [reloading, setReloading] = useState(false);
-  const showActionError = useActionError();
+  const showInForm = useCallback((message: string) => setFormErrors([message]), []);
+  const showActionError = useActionError(inDialog ? showInForm : undefined);
   const id = useId();
   const form = useForm<T, unknown, T>({
     resolver: zodResolver(schema),

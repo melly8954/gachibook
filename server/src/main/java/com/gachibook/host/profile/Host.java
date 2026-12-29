@@ -1,12 +1,18 @@
 package com.gachibook.host.profile;
 
 import com.gachibook.common.persistence.MutableEntity;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderBy;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import org.hibernate.annotations.DynamicUpdate;
 
 /** 호스트 (005 data-model 2장). 회원마다 하나이며 밖에서는 회원 번호로 가리킨다 */
@@ -21,6 +27,12 @@ public class Host extends MutableEntity {
     private HostInfo info;
 
     private Long profileImageId;
+
+    // 이 목록만 바뀌어도 호스트의 버전이 오른다
+    @ElementCollection
+    @CollectionTable(name = "host_space_image", joinColumns = @JoinColumn(name = "host_id"))
+    @OrderBy("sortOrder")
+    private List<HostSpaceImage> spaceImages = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
@@ -38,16 +50,24 @@ public class Host extends MutableEntity {
         onboard(info, approvedAt);
     }
 
-    /** 입점 승인. 그만둔 호스트도 같은 행을 되돌려 쓰며, 양식에 없는 프로필 사진은 그대로 둔다 (005 research R8) */
+    /** 입점 승인. 그만둔 호스트도 같은 행을 되돌려 쓰며, 양식에 없는 프로필 사진과 공간 사진은 그대로 둔다 (005 research R8) */
     public void onboard(HostInfo info, Instant approvedAt) {
         this.info = info;
         this.status = HostStatus.ACTIVE;
         this.approvedAt = approvedAt;
     }
 
-    void changeProfile(HostInfo info, Long profileImageId) {
+    /** @param spaceImageIds 보이는 순서 */
+    void changeProfile(HostInfo info, Long profileImageId, List<Long> spaceImageIds) {
         this.info = info;
         this.profileImageId = profileImageId;
+        // 바뀌지 않은 목록을 다시 쓰면 고치지 않은 저장에도 버전이 오름
+        if (!spaceImageIds.equals(getSpaceImageIds())) {
+            spaceImages.clear();
+            for (int i = 0; i < spaceImageIds.size(); i++) {
+                spaceImages.add(new HostSpaceImage(i, spaceImageIds.get(i)));
+            }
+        }
     }
 
     /** 활동명 변경 승인 */
@@ -80,6 +100,11 @@ public class Host extends MutableEntity {
     /** 프로필 사진의 ID. 없으면 null */
     public Long getProfileImageId() {
         return profileImageId;
+    }
+
+    /** 공간 사진의 ID. 보이는 순서다 */
+    public List<Long> getSpaceImageIds() {
+        return spaceImages.stream().map(HostSpaceImage::getImageId).toList();
     }
 
     /** 호스트 센터를 쓸 수 있는지 여부 */

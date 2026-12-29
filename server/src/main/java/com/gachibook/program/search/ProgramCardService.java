@@ -1,6 +1,7 @@
 package com.gachibook.program.search;
 
 import static com.gachibook.category.QCategory.category;
+import static com.gachibook.host.profile.QHost.host;
 import static com.gachibook.image.QStoredImage.storedImage;
 import static com.gachibook.program.QProgram.program;
 import static com.gachibook.program.schedule.QProgramSchedule.programSchedule;
@@ -62,7 +63,8 @@ public class ProgramCardService {
         if (ids.isEmpty()) {
             return List.of();
         }
-        Map<Long, Tuple> rows = queries.select(program, category, storedImage).from(program)
+        Map<Long, Tuple> rows = queries.select(program, host.info.activityName, category, storedImage).from(program)
+                .join(host).on(host.memberId.eq(program.hostMemberId))
                 .join(category).on(category.id.eq(program.content.categoryId))
                 .join(program.images, cover).on(cover.position.eq(0))
                 .join(storedImage).on(storedImage.id.eq(cover.imageId))
@@ -103,7 +105,7 @@ public class ProgramCardService {
         List<Upcoming> open = upcoming.stream().filter(one -> one.view().status() == Status.OPEN).toList();
         List<Upcoming> shown = open.isEmpty() ? upcoming : open;
         Upcoming nearest = shown.getFirst();
-        return new ProgramCard(found.getId(), content.getTitle(),
+        return new ProgramCard(found.getId(), content.getTitle(), row.get(host.info.activityName),
                 files.find(row.get(storedImage), ImageSize.SMALL).url(),
                 new PublicCategory(used.getId(), used.getName(), used.getIcon()), found.getPlace().getRegionName(),
                 content.getLevel(), content.getDurationMinutes(), content.getPrice(),

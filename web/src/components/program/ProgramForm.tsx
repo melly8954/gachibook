@@ -220,8 +220,7 @@ export function ProgramForm({ initial, categories, suspended, onCreated }: Progr
       <div className="-mb-5">
         <PageHeader
           title={program?.title ?? '프로그램 등록'}
-          crumb={program ? '프로그램 › 상세' : '프로그램'}
-          back={{ href: PROGRAMS_PATH }}
+          back={{ href: PROGRAMS_PATH, label: '프로그램' }}
           actions={
             <Actions
               program={program}

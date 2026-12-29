@@ -10,7 +10,6 @@ import {
   formatMoney,
   formatPhone,
   formatPrice,
-  formatSessions,
 } from '@gachibook/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarX2 } from 'lucide-react';
@@ -25,6 +24,7 @@ import { EmptyState } from '@/components/list/EmptyState';
 import { QueryView } from '@/components/list/QueryView';
 import { BottomAction } from '@/components/member/BottomAction';
 import { Notice } from '@/components/member/Notice';
+import { SessionDates } from '@/components/program/SessionDates';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { useActionError } from '@/lib/api/useActionError';
@@ -44,7 +44,6 @@ type BookingFormProps = { programId: string; member: MyInfo };
 export function BookingForm(props: BookingFormProps) {
   return (
     <LeaveScope>
-      <ScreenHeader title="예약 신청" />
       <Booking {...props} />
     </LeaveScope>
   );
@@ -76,27 +75,31 @@ function Booking({ programId, member }: BookingFormProps) {
   const [rejection, setRejection] = useState<ApiClientError | null>(null);
   const [booked, setBooked] = useState<Booking | null>(null);
 
-  if (booked) {
-    return <BookingResult booking={booked} />;
-  }
+  const title = query.data?.programTitle;
   const blocked = rejection ?? (isBlocking(query.error) ? query.error : null);
-  if (blocked) {
-    return <Blocked error={blocked} programId={programId} />;
-  }
   return (
-    <QueryView query={query} fresh>
-      {(form) => (
-        <Fields
-          form={form}
-          programId={programId}
-          member={member}
-          formKey={api}
-          reload={query.refetch}
-          onBlocked={setRejection}
-          onBooked={setBooked}
-        />
+    <>
+      <ScreenHeader title="예약 신청" parent={title ? { href: `/programs/${programId}`, label: title } : undefined} />
+      {booked ? (
+        <BookingResult booking={booked} />
+      ) : blocked ? (
+        <Blocked error={blocked} programId={programId} />
+      ) : (
+        <QueryView query={query} fresh>
+          {(form) => (
+            <Fields
+              form={form}
+              programId={programId}
+              member={member}
+              formKey={api}
+              reload={query.refetch}
+              onBlocked={setRejection}
+              onBooked={setBooked}
+            />
+          )}
+        </QueryView>
       )}
-    </QueryView>
+    </>
   );
 }
 
@@ -257,7 +260,11 @@ function Fields({ form, programId, member, formKey, reload, onBlocked, onBooked 
             </div>
           </div>
           <Section title="일정과 장소">
-            <p>{formatSessions(form.sessionStartAts)}</p>
+            {form.sessionStartAts.length > 1 ? (
+              <SessionDates startAts={form.sessionStartAts} />
+            ) : (
+              <p>{formatDateTime(form.sessionStartAts[0])}</p>
+            )}
             <p className="break-words text-text-muted">{place}</p>
           </Section>
           <PeopleStepper

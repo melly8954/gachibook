@@ -19,6 +19,7 @@ class ProgramViewTest extends ProgramSearchTestBase {
 
         assertThat(view.propertyNames()).containsExactlyInAnyOrder("id", "title", "intro", "images",
                 "previewImageUrl", "category", "type", "level", "durationMinutes", "price", "confirmMode",
+                "maxPartySize",
                 "inclusions", "materials", "place", "host", "schedules");
         assertThat(view.get("type").asString()).isEqualTo("COURSE");
         assertThat(view.get("confirmMode").asString()).isEqualTo("APPROVAL");
@@ -29,7 +30,10 @@ class ProgramViewTest extends ProgramSearchTestBase {
         assertThat(view.at("/place/detailAddress").asString()).isEqualTo("2층");
         assertThat(view.at("/place/regionName").asString()).isEqualTo("성남시 분당구");
         assertThat(view.get("host").propertyNames())
-                .containsExactlyInAnyOrder("activityName", "intro", "profileImageUrl");
+                .containsExactlyInAnyOrder("id", "activityName", "intro", "profileImageUrl", "activeSince",
+                        "spaceImageUrls");
+        assertThat(view.at("/host/activeSince").asString()).isEqualTo("2027-01");
+        assertThat(view.at("/host/spaceImageUrls")).isEmpty();
         assertThat(view.at("/host/activityName").asString()).isEqualTo("흙과손");
         assertThat(view.at("/host/profileImageUrl").isNull()).isTrue();
         // 005 FR-005: 연락처와 사업자 정보는 로그인 없이 보이지 않음
@@ -95,12 +99,14 @@ class ProgramViewTest extends ProgramSearchTestBase {
         Map<String, Object> form = profileForm(host);
         form.put("intro", "새 소개");
         form.put("profileImageId", uploaded(host, "PROFILE"));
+        form.put("spaceImageIds", List.of(uploaded(host, "PROFILE")));
         expectOk(host.put(PROFILE, body(form)));
 
         JsonNode shown = view(id).get("host");
 
         assertThat(shown.get("intro").asString()).isEqualTo("새 소개");
         assertThat(shown.get("profileImageUrl").asString()).endsWith("-800.jpg");
+        assertThat(texts(shown.get("spaceImageUrls"))).singleElement().asString().endsWith("-800.jpg");
     }
 
     @Test

@@ -45,7 +45,7 @@ export function TermsCreate({ initialType }: { initialType: TermsType }) {
   }
   return (
     <>
-      <PageHeader title="약관 새 버전 등록" crumb="CMS › 약관" back={{ href: termsListPath(initialType) }} />
+      <PageHeader title="약관 새 버전 등록" crumb="CMS" back={{ href: termsListPath(initialType), label: '약관' }} />
       <TermsForm
         defaultValues={{ type: initialType, effectiveDate: '', body: '' }}
         onSubmit={create}

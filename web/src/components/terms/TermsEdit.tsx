@@ -9,7 +9,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { QueryView } from '@/components/list/QueryView';
 import { apiFetch } from '@/lib/api/client';
 
-import { TERMS_API, termsLabel, type AdminTerms } from './adminTerms';
+import { TERMS_API, termsLabel, termsListPath, type AdminTerms } from './adminTerms';
 import { TermsForm, type TermsValues } from './TermsForm';
 
 const toValues = ({ type, effectiveDate, body }: AdminTerms): TermsValues => ({ type, effectiveDate, body });
@@ -36,8 +36,11 @@ export function TermsEdit({ id }: { id: string }) {
           <>
             <PageHeader
               title={`${termsLabel(terms.type)} v${terms.versionNo} 수정`}
-              crumb="CMS › 약관"
-              back={{ href: detailPath, label: '약관 상세' }}
+              crumb="CMS"
+              back={[
+                { href: termsListPath(terms.type), label: '약관' },
+                { href: detailPath, label: `${termsLabel(terms.type)} v${terms.versionNo}` },
+              ]}
             />
             <TermsForm
               typeFixed

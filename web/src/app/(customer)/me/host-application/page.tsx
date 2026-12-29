@@ -23,7 +23,7 @@ export default function Page() {
   return (
     <LeaveScope>
       <div className="mx-auto max-w-[760px]">
-        <ScreenHeader title="호스트 입점 신청" />
+        <ScreenHeader title="호스트 입점 신청" parent={{ href: '/me', label: '내 정보' }} />
         <MemberOnly>{() => <Application />}</MemberOnly>
       </div>
     </LeaveScope>

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { useColors } from '@/lib/theme/useColors';
 
 export type AppliedCondition = {
-  /** 예: 지역: 서울 */
+  /** 예: 서울 중구 */
   label: string;
   onRemove: () => void;
 };
@@ -16,13 +16,12 @@ type AppliedConditionsProps = {
   /** 없으면 처음 조건 그대로라 초기화 버튼을 두지 않는다 */
   onReset?: () => void;
   totalElements: number;
-  sortLabel: string;
-  /** 정렬 바꾸기 */
+  /** 지금 정렬을 보이고 바꾸는 칩 */
   children?: React.ReactNode;
 };
 
 /** 목록 위의 적용 중인 조건, 정렬, 결과 건수 (001 FR-019) */
-export function AppliedConditions({ conditions, onReset, totalElements, sortLabel, children }: AppliedConditionsProps) {
+export function AppliedConditions({ conditions, onReset, totalElements, children }: AppliedConditionsProps) {
   const colors = useColors();
   return (
     <View className="mb-4 gap-2">
@@ -53,7 +52,7 @@ export function AppliedConditions({ conditions, onReset, totalElements, sortLabe
       )}
       <View className="flex-row items-center justify-between gap-3">
         <AppText variant="caption" tone="muted" className="flex-1">
-          {`${String(totalElements).replace(/\B(?=(\d{3})+$)/g, ',')}건 · ${sortLabel}`}
+          {`${String(totalElements).replace(/\B(?=(\d{3})+$)/g, ',')}개`}
         </AppText>
         {children}
       </View>

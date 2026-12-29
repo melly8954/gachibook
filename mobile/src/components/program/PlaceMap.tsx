@@ -1,8 +1,11 @@
+import { kakaoMapUrl } from '@gachibook/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
+import { useToast } from '@/components/feedback/Toast';
 import { AppText } from '@/components/ui/AppText';
+import { Button } from '@/components/ui/Button';
 import { config } from '@/lib/config';
 
 const LIMIT_MS = 10_000;
@@ -16,11 +19,19 @@ type PlaceMapProps = {
 
 /** 장소의 지도와 주소. 지도가 없어도 주소는 늘 보인다 (007 FR-002). 예약 상세도 함께 쓴다 */
 export function PlaceMap({ roadAddress, detailAddress, seen = true }: PlaceMapProps) {
+  const toast = useToast();
+  // 앱은 지도의 좌표를 모르므로 주소로 찾은 화면을 엶 (007 research R7)
+  const findWay = () =>
+    Linking.openURL(kakaoMapUrl(roadAddress)).catch(() => toast.error('카카오맵을 열지 못했어요. 다시 시도해 주세요.'));
   return (
     <View className="gap-2">
       {/* 상세 주소는 지도 업체에 보내지 않음. 지도를 없앤 뒤 주소가 바뀌면 새로 그림 */}
       <EmbeddedMap key={roadAddress} roadAddress={roadAddress} seen={seen} />
-      <AppText>{detailAddress ? `${roadAddress}, ${detailAddress}` : roadAddress}</AppText>
+      {/* 길게 누르면 휴대폰의 복사 메뉴가 나옴 (007 FR-002) */}
+      <AppText selectable>{detailAddress ? `${roadAddress}, ${detailAddress}` : roadAddress}</AppText>
+      <Button className="self-start" onPress={() => void findWay()}>
+        길찾기
+      </Button>
     </View>
   );
 }
