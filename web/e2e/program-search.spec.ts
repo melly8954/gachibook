@@ -123,3 +123,17 @@ test('저장이 막힌 브라우저에서도 검색하고, 결과가 없으면 �
   await page.getByRole('main').getByRole('button', { name: '조건 초기화' }).last().click();
   await expect(page).toHaveURL('/programs');
 });
+
+test('스크립트가 늦게 와도 검색창에 친 검색어가 사라지지 않는다', async ({ page }) => {
+  await page.route('**/_next/static/**/*.js*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.goto('/programs', { waitUntil: 'commit' });
+  await expect(page.getByRole('searchbox')).toBeDisabled();
+  const word = newWord();
+  // 쓸 수 있게 될 때까지 기다렸다가 입력함
+  await search(page, word);
+  await expect(page).toHaveURL(`/programs?keyword=${encodeURIComponent(word)}`);
+  await expect(page.getByRole('searchbox')).toHaveValue(word);
+});

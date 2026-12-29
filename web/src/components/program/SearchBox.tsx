@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CursorPage } from '@/components/list/CursorList';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
+import { useIsReady } from '@/lib/layout/useIsReady';
 import { splitMatches } from '@/lib/program/highlight';
 import { useHostsByName, type ProgramHost } from '@/lib/program/programHosts';
 import { readRecentSearches, saveRecentSearches } from '@/lib/program/recentSearchStore';
@@ -34,6 +35,7 @@ type SearchBoxProps = {
 /** 프로그램 검색창. 누르면 최근 검색어를, 입력하면 맞는 것을 아래에 보인다 (007 FR-004, C-02) */
 export function SearchBox({ keyword, onSearch, onHost, list }: SearchBoxProps) {
   const input = useRef<HTMLInputElement>(null);
+  const isReady = useIsReady();
   const [text, setText] = useState(keyword);
   const [applied, setApplied] = useState(keyword);
   const [hasFocus, setFocus] = useState(false);
@@ -118,6 +120,8 @@ export function SearchBox({ keyword, onSearch, onHost, list }: SearchBoxProps) {
         <input
           ref={input}
           type="search"
+          // 느린 기기에서 먼저 친 검색어가 사라지지 않게 함
+          disabled={!isReady}
           aria-label="프로그램 검색"
           placeholder={host ? '이 호스트 안에서 검색' : '프로그램, 호스트 검색'}
           value={text}
