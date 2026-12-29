@@ -5,8 +5,9 @@ import { button, fillSignup, logIn, PASSWORD, signUp } from './members';
 
 const NEW_PASSWORD = 'Gachi-e2e-2!';
 
-/** 회원 정보 수정(C-18)을 연다 */
+/** 휴대폰 폭에만 있는 회원 정보 수정(C-18)을 연다 */
 async function openEdit(page: Page) {
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.getByRole('link', { name: /김가치/ }).click();
   await expect(page).toHaveURL('/me/edit');
 }
@@ -151,6 +152,37 @@ test('회원 정보 수정은 양식을 하나만 펼치고, 고치던 양식을
   await otherPage.reload();
   await expect(otherPage).toHaveURL('/login?next=%2Fme%2Fedit');
   await other.close();
+});
+
+test('넓은 화면은 내 정보에서 창으로 바꾸고, 고치던 창을 닫을 때 묻는다', async ({ page }) => {
+  await signUp(page);
+  // 휴대폰 폭의 주소로 들어와도 내 정보가 열린다
+  await page.goto('/me/edit');
+  await expect(page).toHaveURL('/me');
+
+  const open = button(page, '기본 정보 바꾸기');
+  const dialog = page.getByRole('dialog', { name: '기본 정보 바꾸기' });
+  const leave = page.getByRole('dialog', { name: '이 화면에서 나갈까요?' });
+  await open.click();
+  await dialog.getByRole('textbox', { name: '이름' }).fill('이가치');
+  await page.keyboard.press('Escape');
+  await leave.getByRole('button', { name: '머무르기' }).click();
+  await expect(dialog.getByRole('textbox', { name: '이름' })).toHaveValue('이가치');
+  // 창 바깥을 눌러도 닫으려는 것으로 본다
+  await page.mouse.click(5, 5);
+  await leave.getByRole('button', { name: '나가기' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(open).toBeFocused();
+
+  await open.click();
+  await expect(dialog.getByRole('textbox', { name: '이름' })).toHaveValue('김가치');
+  await dialog.getByRole('textbox', { name: '이름' }).fill('이가치');
+  await button(page, '저장').click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('definition').filter({ hasText: '이가치' })).toBeVisible();
+
+  await button(page, '회원 탈퇴').click();
+  await expect(page.getByRole('dialog', { name: '탈퇴할까요?' })).toBeVisible();
 });
 
 test('로그아웃은 확인한 뒤 홈으로 가고, 그 뒤 내 정보와 내 예약은 로그인 화면을 거친다', async ({ page }) => {

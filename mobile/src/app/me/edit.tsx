@@ -82,7 +82,9 @@ function Edit({ member, onWithdrawn }: { member: MyInfo; onWithdrawn: (deletionS
           <AppText>
             탈퇴하면 바로 서비스를 쓸 수 없고, 7일 뒤에 개인정보를 삭제해요. 그 전에 로그인하면 탈퇴를 철회할 수 있어요.
           </AppText>
-          <Button onPress={() => setWithdrawing(true)}>회원 탈퇴</Button>
+          <Button variant="dangerOutline" onPress={() => setWithdrawing(true)}>
+            회원 탈퇴
+          </Button>
         </View>
       </EditRow>
       {withdrawing && (

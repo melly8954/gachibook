@@ -1,5 +1,5 @@
 import type { components } from '@gachibook/api-types';
-import { formatDay } from '@gachibook/shared';
+import { formatDateTime } from '@gachibook/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
@@ -35,7 +35,7 @@ function NoticeDetail({ id }: { id: string }) {
               {title}
             </AppText>
             <AppText variant="caption" tone="muted">
-              {formatDay(publishedAt)}
+              {formatDateTime(publishedAt)}
             </AppText>
           </View>
           <RichText markdown={body} images={images} />

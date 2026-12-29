@@ -64,28 +64,31 @@ export function useReadAll() {
   };
 }
 
-/** 알림을 읽음으로 바꾸면서 응답을 기다리지 않고 연결 대상을 여는 함수 (009 screens 2장) */
-export function useOpenNotification() {
-  const router = useRouter();
-  const toast = useToast();
+/** 알림 하나를 읽음으로 바꾸는 함수. 실패해도 안 읽음으로 남을 뿐이라 알리지 않는다 (009 screens 2장) */
+export function useReadNotification() {
   const setUnreadCount = useSetUnreadCount();
   const reload = useReloadNotifications();
   return useCallback(
-    (id: number, path: string) => {
-      const read = async () => {
-        try {
-          const { count } = await apiFetch<UnreadCount>(`${NOTIFICATIONS_API}/${id}/read`, { method: 'POST' });
-          setUnreadCount(count);
-          await reload();
-        } catch {
-          // 안 읽음으로 남을 뿐임
-        }
-      };
-      const target = openTarget(path, id);
-      // 호스트 알림은 앱에 알림함이 없어, 여는 웹이 읽음으로 바꿈
-      if (!isHostPath(path)) {
-        void read();
+    async (id: number) => {
+      try {
+        const { count } = await apiFetch<UnreadCount>(`${NOTIFICATIONS_API}/${id}/read`, { method: 'POST' });
+        setUnreadCount(count);
+        await reload();
+      } catch {
+        // 안 읽음으로 남을 뿐임
       }
+    },
+    [reload, setUnreadCount],
+  );
+}
+
+/** 알림의 연결 대상을 여는 함수. 앱에 없는 화면은 휴대폰 브라우저로 연다 */
+export function useOpenTarget() {
+  const router = useRouter();
+  const toast = useToast();
+  return useCallback(
+    (id: number, path: string) => {
+      const target = openTarget(path, id);
       if (target?.kind === 'app') {
         // 보던 화면 위에 열어 적던 내용이 남게 함
         router.push(target.path as Href);
@@ -93,6 +96,22 @@ export function useOpenNotification() {
         Linking.openURL(target.url).catch(() => toast.error('웹 브라우저를 열지 못했어요.'));
       }
     },
-    [reload, router, setUnreadCount, toast],
+    [router, toast],
+  );
+}
+
+/** 알림을 읽음으로 바꾸면서 응답을 기다리지 않고 연결 대상을 여는 함수 (009 screens 2장) */
+export function useOpenNotification() {
+  const read = useReadNotification();
+  const go = useOpenTarget();
+  return useCallback(
+    (id: number, path: string) => {
+      // 호스트 알림은 앱에 알림함이 없어, 여는 웹이 읽음으로 바꿈
+      if (!isHostPath(path)) {
+        void read(id);
+      }
+      go(id, path);
+    },
+    [read, go],
   );
 }

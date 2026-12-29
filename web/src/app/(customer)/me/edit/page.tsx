@@ -1,57 +1,49 @@
 'use client';
 
-import { formatDateTime, formatPhone } from '@gachibook/shared';
-import { useQueryClient } from '@tanstack/react-query';
+import { formatPhone } from '@gachibook/shared';
 import { ChevronDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
-import { Dialog } from '@/components/feedback/Dialog';
-import { LeaveScope, useConfirmLeave } from '@/components/form/LeaveScope';
+import { useConfirmLeave } from '@/components/form/LeaveScope';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
-import { MemberOnly } from '@/components/member/MemberOnly';
-import { Button } from '@/components/ui/Button';
-import { forgetMember, type MyInfo } from '@/lib/member/session';
+import { isWide } from '@/lib/layout/useIsWide';
+import type { MyInfo } from '@/lib/member/session';
 
 import { PasswordForm } from './PasswordForm';
 import { ProfileForm } from './ProfileForm';
-import { WithdrawDialog } from './WithdrawDialog';
+import { AccountArea, WithdrawButton } from './Withdrawal';
 
 /** C-18 회원 정보 수정 (004 FR-003, FR-004) */
 export default function Page() {
-  const router = useRouter();
-  const [deletionScheduledAt, setDeletionScheduledAt] = useState<string | null>(null);
-  const goHome = () => router.replace('/');
   return (
-    <LeaveScope>
-      <div className="mx-auto max-w-[760px]">
-        <ScreenHeader title="회원 정보 수정" />
-        <MemberOnly leaving={deletionScheduledAt !== null}>
-          {(member) => <Edit member={member} onWithdrawn={setDeletionScheduledAt} />}
-        </MemberOnly>
-      </div>
-      <Dialog open={deletionScheduledAt !== null} title="탈퇴했어요" onEscape={goHome}>
-        <p className="mt-2 text-text-muted">
-          {deletionScheduledAt && formatDateTime(deletionScheduledAt)}에 개인정보를 삭제해요. 그 전에 로그인하면 탈퇴를
-          철회할 수 있어요.
-        </p>
-        <div className="mt-5 flex flex-col md:flex-row md:justify-end">
-          <Button onClick={goHome}>닫기</Button>
-        </div>
-      </Dialog>
-    </LeaveScope>
+    <div className="mx-auto max-w-[760px]">
+      <ScreenHeader title="회원 정보 수정" />
+      <AccountArea>{(member) => <PhoneOnlyEdit member={member} />}</AccountArea>
+    </div>
   );
+}
+
+/** 넓은 화면에서 열면 같은 일을 하는 내 정보(C-11)로 보낸다 (004 screens 1장) */
+function PhoneOnlyEdit({ member }: { member: MyInfo }) {
+  const router = useRouter();
+  // 휴대폰을 돌려 넓어져도 고치던 입력이 남게, 열 때의 폭만 봄
+  const [openedWide] = useState(isWide);
+  useEffect(() => {
+    if (openedWide) {
+      router.replace('/me');
+    }
+  }, [openedWide, router]);
+  return openedWide ? null : <Edit member={member} />;
 }
 
 type EditTarget = 'profile' | 'password' | 'withdraw';
 
 const rowButtonId = (target: EditTarget) => `edit-${target}`;
 
-function Edit({ member, onWithdrawn }: { member: MyInfo; onWithdrawn: (deletionScheduledAt: string) => void }) {
-  const queryClient = useQueryClient();
+function Edit({ member }: { member: MyInfo }) {
   const confirmLeave = useConfirmLeave();
   const [editing, setEditing] = useState<EditTarget | null>(null);
-  const [withdrawing, setWithdrawing] = useState(false);
   const row = (target: EditTarget) => ({
     target,
     open: editing === target,
@@ -84,19 +76,8 @@ function Edit({ member, onWithdrawn }: { member: MyInfo; onWithdrawn: (deletionS
         <p className="mb-4">
           탈퇴하면 바로 서비스를 쓸 수 없고, 7일 뒤에 개인정보를 삭제해요. 그 전에 로그인하면 탈퇴를 철회할 수 있어요.
         </p>
-        <Button className="w-full" onClick={() => setWithdrawing(true)}>
-          회원 탈퇴
-        </Button>
+        <WithdrawButton className="w-full" />
       </EditRow>
-      {withdrawing && (
-        <WithdrawDialog
-          onClose={() => setWithdrawing(false)}
-          onWithdrawn={async (deletionScheduledAt) => {
-            onWithdrawn(deletionScheduledAt);
-            await forgetMember(queryClient);
-          }}
-        />
-      )}
     </div>
   );
 }

@@ -1,10 +1,12 @@
-import { KeyboardAvoidingView, Modal, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 
 type ConfirmDialogProps = {
   open: boolean;
+  /** 제목 위의 보조 글. 있으면 제목은 소제목 크기다 */
+  caption?: string;
   title: string;
   /** 처리의 대상과 결과 */
   body?: string;
@@ -18,6 +20,8 @@ type ConfirmDialogProps = {
   closeLabel?: string;
   /** 처리 중. 창을 닫거나 다시 누를 수 없다 */
   pending?: boolean;
+  /** 내용만 보이는 창. 바깥을 눌러도 닫힌다 (ui-design 8장 내용 창) */
+  dismissible?: boolean;
   onConfirm?: () => void;
   onClose: () => void;
 };
@@ -29,6 +33,7 @@ type ConfirmDialogProps = {
  */
 export function ConfirmDialog({
   open,
+  caption,
   title,
   body,
   children,
@@ -37,6 +42,7 @@ export function ConfirmDialog({
   confirmDisabled,
   closeLabel = '닫기',
   pending = false,
+  dismissible = false,
   onConfirm,
   onClose,
 }: ConfirmDialogProps) {
@@ -55,13 +61,28 @@ export function ConfirmDialog({
     >
       {/* 입력 칸이 있는 창에서 키보드가 칸과 버튼을 가리지 않게 하고, 그래도 좁으면 창 안에서 스크롤 */}
       <KeyboardAvoidingView behavior="padding" className="flex-1 items-center justify-center bg-black/40 px-4">
+        {/* 화면 읽기 도구에는 닫기 버튼이 따로 있어 읽히지 않게 함 */}
+        {dismissible && (
+          <Pressable
+            testID="dialog-outside"
+            accessible={false}
+            importantForAccessibility="no-hide-descendants"
+            onPress={onClose}
+            className="absolute inset-0"
+          />
+        )}
         <ScrollView
           accessibilityViewIsModal
           keyboardShouldPersistTaps="handled"
           className="my-4 w-full max-w-[400px] grow-0 rounded-card border border-transparent bg-card shadow-floating dark:shadow-none dark:border-divider"
           contentContainerClassName="p-6"
         >
-          <AppText accessibilityRole="header" variant="title">
+          {caption && (
+            <AppText variant="caption" tone="muted" className="mb-2">
+              {caption}
+            </AppText>
+          )}
+          <AppText accessibilityRole="header" variant={caption ? 'subtitle' : 'title'}>
             {title}
           </AppText>
           {body && (

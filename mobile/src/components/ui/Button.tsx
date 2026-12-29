@@ -5,7 +5,7 @@ import { useColors } from '@/lib/theme/useColors';
 
 import { AppText, type TextTone } from './AppText';
 
-type Variant = 'primary' | 'secondary' | 'text' | 'danger';
+type Variant = 'primary' | 'secondary' | 'text' | 'danger' | 'dangerOutline';
 
 const VARIANTS: Record<Variant, { box: string; pressedBox: string; tone: TextTone; pressedTone: TextTone }> = {
   primary: { box: 'bg-primary', pressedBox: 'bg-primary-pressed', tone: 'onPrimary', pressedTone: 'onPrimary' },
@@ -17,6 +17,13 @@ const VARIANTS: Record<Variant, { box: string; pressedBox: string; tone: TextTon
   },
   text: { box: '', pressedBox: 'bg-surface', tone: 'primary', pressedTone: 'primary' },
   danger: { box: 'bg-error', pressedBox: 'bg-surface', tone: 'onPrimary', pressedTone: 'default' },
+  // 확인 창을 여는 되돌리기 어려운 처리의 버튼. 확인 창 안에서는 danger를 씀
+  dangerOutline: {
+    box: 'border border-error bg-background',
+    pressedBox: 'border border-error bg-surface',
+    tone: 'error',
+    pressedTone: 'error',
+  },
 };
 
 type ButtonProps = {

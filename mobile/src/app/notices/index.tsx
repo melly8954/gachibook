@@ -1,5 +1,5 @@
 import type { components } from '@gachibook/api-types';
-import { formatDay, KEYWORD_MAX_LENGTH, normalizeSearch } from '@gachibook/shared';
+import { formatDateTime, KEYWORD_MAX_LENGTH, normalizeSearch } from '@gachibook/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Megaphone from 'lucide-react-native/icons/megaphone';
@@ -100,13 +100,13 @@ function NoticeRow({ notice: { id, title, pinned, publishedAt } }: { notice: Not
       onPress={() => router.push({ pathname: '/notices/[id]', params: { id } })}
       className="min-h-14 justify-center gap-1 border-b border-divider py-3"
     >
-      <View className="flex-row items-start gap-1.5">
+      <AppText>{title}</AppText>
+      <View className="flex-row flex-wrap items-center gap-1.5">
         {pinned && <StatusBadge tone="yellow" label="고정" />}
-        <AppText className="flex-1">{title}</AppText>
+        <AppText variant="caption" tone="muted">
+          {formatDateTime(publishedAt)}
+        </AppText>
       </View>
-      <AppText variant="caption" tone="muted">
-        {formatDay(publishedAt)}
-      </AppText>
     </Pressable>
   );
 }

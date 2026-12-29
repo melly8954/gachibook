@@ -112,9 +112,12 @@ describe('C-16 알림함', () => {
     expect(screen.getByText('90일이 지난 알림은 사라져요.')).toBeTruthy();
   });
 
-  it('누르면 읽음으로 바꾸면서 앱 화면을 연다', async () => {
+  it('누르면 읽음으로 바꾸면서 창을 열고, 자세히 보기로 앱 화면을 연다', async () => {
     const app = await open('/notifications');
-    await fireEvent.press(await screen.findByRole('link', { name: /안 읽음, 핸드드립/ }));
+    await fireEvent.press(await screen.findByRole('button', { name: /안 읽음, 핸드드립/ }));
+    expect(await screen.findByRole('header', { name: CONFIRMED.message })).toBeTruthy();
+    expect(app.getPathname()).toBe('/notifications');
+    await fireEvent.press(screen.getByRole('button', { name: '자세히 보기' }));
     await waitFor(() => expect(app.getPathname()).toBe('/bookings/77'));
     expect(sent).toEqual([{ api: 'POST /api/notifications/9/read', json: null }]);
   });
@@ -122,9 +125,23 @@ describe('C-16 알림함', () => {
   it('앱에 없는 화면은 웹 브라우저로 연다', async () => {
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue();
     const app = await open('/notifications');
-    await fireEvent.press(await screen.findByRole('link', { name: /반려됐어요., 서류가 흐려요/ }));
+    await fireEvent.press(await screen.findByRole('button', { name: /반려됐어요., 서류가 흐려요/ }));
+    await fireEvent.press(await screen.findByRole('button', { name: '자세히 보기' }));
     expect(openURL).toHaveBeenCalledWith('http://localhost:3000/me/host-application#notification=4');
     expect(app.getPathname()).toBe('/notifications');
+  });
+
+  it('목록은 한 줄로 이어 보이고, 창은 줄바꿈까지 전체 글을 보이며 바깥을 누르면 닫힌다', async () => {
+    items = [{ ...REJECTED, detail: '서류가 흐려요.\n\n다시 올려 주세요.' }];
+    await open('/notifications');
+    expect((await screen.findByText('서류가 흐려요. 다시 올려 주세요.')).props.numberOfLines).toBe(1);
+    await fireEvent.press(screen.getByRole('button', { name: /반려됐어요/ }));
+    await screen.findByRole('button', { name: '자세히 보기' });
+    const shown = screen.getAllByText(/서류가 흐려요/).map(({ props }) => props.children);
+    expect(shown).toContain(items[0]!.detail);
+    await fireEvent.press(screen.getByTestId('dialog-outside', { includeHiddenElements: true }));
+    expect(screen.queryByRole('button', { name: '자세히 보기' })).toBeNull();
+    expect(sent).toEqual([]);
   });
 
   it('화면이 받은 가장 최근 알림까지 모두 읽음으로 바꾼다', async () => {

@@ -6,29 +6,37 @@ import Link from 'next/link';
 
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { useLogout } from '@/components/member/LogoutProvider';
-import { MemberOnly } from '@/components/member/MemberOnly';
 import { Button } from '@/components/ui/Button';
 import { AREAS } from '@/lib/area/area';
+import { useIsWide } from '@/lib/layout/useIsWide';
 import type { MyInfo } from '@/lib/member/session';
 
-/** C-11 내 정보 (004 FR-001, FR-003) */
+import { AccountArea } from './edit/Withdrawal';
+import { WideAccount } from './WideAccount';
+
+/** C-11 내 정보 (004 FR-001, FR-003, FR-004) */
 export default function Page() {
-  const logout = useLogout();
   return (
     // 휴대폰 폭에서는 내용이 짧아도 로그아웃이 하단 탭 바로 위에 오게 함. 96px은 하단 탭이 가리는 자리 (004 C-11)
     <div className="mx-auto max-w-[760px] max-md:flex max-md:min-h-[calc(100dvh-96px)] max-md:flex-col">
       <ScreenHeader title="내 정보" />
-      <MemberOnly>
-        {(member) => (
-          <div className="flex flex-col gap-8 max-md:flex-1 max-md:justify-between">
-            <div className="flex flex-col gap-8">
-              <ProfileLink member={member} />
-              <HostLink host={member.host} />
-            </div>
-            <Button onClick={logout.ask}>로그아웃</Button>
-          </div>
-        )}
-      </MemberOnly>
+      <AccountArea>{(member) => <Account member={member} />}</AccountArea>
+    </div>
+  );
+}
+
+function Account({ member }: { member: MyInfo }) {
+  const logout = useLogout();
+  if (useIsWide()) {
+    return <WideAccount member={member} />;
+  }
+  return (
+    <div className="flex flex-1 flex-col justify-between gap-8">
+      <div className="flex flex-col gap-8">
+        <ProfileLink member={member} />
+        <HostLink host={member.host} />
+      </div>
+      <Button onClick={logout.ask}>로그아웃</Button>
     </div>
   );
 }

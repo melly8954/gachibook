@@ -69,14 +69,14 @@ it('설정에서 공지 목록과 상세로 간다', async () => {
   expect(app.getPathname()).toBe('/notices/7');
   expect(await screen.findByText('쉬는 날이에요.')).toBeTruthy();
   expect(screen.getByRole('image', { name: '운영 시간표' })).toBeTruthy();
-  expect(screen.getByText('1월 18일')).toBeTruthy();
+  expect(screen.getByText(/^1월 18일 .*오전 9:00$/)).toBeTruthy();
 });
 
-it('목록은 고정 표시와 게시일을 보이고, 올해가 아니면 연도를 붙인다', async () => {
+it('목록은 고정 표시와 게시 일시를 보이고, 올해가 아니면 연도를 붙인다', async () => {
   await open('/notices');
-  expect(await screen.findByText('1월 18일')).toBeTruthy();
+  expect(await screen.findByText(/^1월 18일 .*오전 9:00$/)).toBeTruthy();
   expect(screen.getAllByText('고정')).toHaveLength(1);
-  expect(screen.getByText('2020년 11월 1일')).toBeTruthy();
+  expect(screen.getByText('2020년 11월 1일 (일) 오전 9:00')).toBeTruthy();
 });
 
 it('제목으로 찾고, 맞는 공지가 없으면 전체로 돌아갈 수 있다', async () => {

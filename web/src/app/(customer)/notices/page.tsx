@@ -1,7 +1,7 @@
 'use client';
 
 import type { components } from '@gachibook/api-types';
-import { formatDay, KEYWORD_MAX_LENGTH, normalizeSearch } from '@gachibook/shared';
+import { formatDateTime, KEYWORD_MAX_LENGTH, normalizeSearch } from '@gachibook/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Megaphone, Search, SearchX } from 'lucide-react';
 import Link from 'next/link';
@@ -51,6 +51,7 @@ function Notices() {
     window.scrollTo(0, 0);
   };
   const reset = () => search('');
+  const hasPinned = query.data?.pages.some((page) => page.items.some(({ pinned }) => pinned)) ?? false;
 
   return (
     <>
@@ -91,7 +92,7 @@ function Notices() {
             <ResultCount value={total} />
           </div>
         )}
-        renderItem={(notice) => <NoticeRow notice={notice} />}
+        renderItem={(notice) => <NoticeRow notice={notice} hasPinned={hasPinned} />}
         empty={
           keyword ? (
             <EmptyState
@@ -108,18 +109,30 @@ function Notices() {
   );
 }
 
-function NoticeRow({ notice: { id, title, pinned, publishedAt } }: { notice: NoticeItem }) {
+type NoticeRowProps = {
+  notice: NoticeItem;
+  /** 보이는 목록에 고정 공지가 있는지. 없으면 고정 표시 칸을 두지 않는다 */
+  hasPinned: boolean;
+};
+
+/** 넓은 화면은 고정 표시, 제목, 일시를 칸으로 맞추고, 휴대폰 폭은 제목 아래에 일시와 고정 표시를 둔다 (ui-design 8장) */
+function NoticeRow({ notice: { id, title, pinned, publishedAt }, hasPinned }: NoticeRowProps) {
   return (
-    <Link href={`/notices/${id}`} className="flex min-h-14 flex-col justify-center gap-1 border-b border-divider py-3">
-      <span className="wrap-anywhere">
+    <Link
+      href={`/notices/${id}`}
+      className="flex min-h-14 flex-col justify-center gap-1 border-b border-divider py-3 md:flex-row md:items-center md:justify-start md:gap-0"
+    >
+      {hasPinned && <span className="flex w-14 shrink-0 max-md:hidden">{pinned && <PinnedBadge />}</span>}
+      <span className="min-w-0 wrap-anywhere md:flex-1 md:pr-6">{title}</span>
+      <span className="flex items-center gap-1.5 text-caption text-text-muted tabular-nums md:w-40 md:shrink-0">
         {pinned && (
-          <span className="mr-1.5">
+          <span className="flex md:hidden">
             <PinnedBadge />
           </span>
         )}
-        {title}
+        {/* 연도가 붙어 두 줄이 되어도 오전·오후와 시각이 갈리지 않게 함 */}
+        {formatDateTime(publishedAt).replace(/ (?=\S+$)/, '\u00a0')}
       </span>
-      <span className="text-caption text-text-muted">{formatDay(publishedAt)}</span>
     </Link>
   );
 }

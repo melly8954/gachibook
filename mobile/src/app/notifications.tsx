@@ -1,9 +1,11 @@
+import { formatDateTime } from '@gachibook/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import BellOff from 'lucide-react-native/icons/bell-off';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { Screen } from '@/components/layout/Screen';
 import { CursorList, type CursorPage } from '@/components/list/CursorList';
 import { EmptyState } from '@/components/list/EmptyState';
@@ -15,8 +17,9 @@ import { apiFetch } from '@/lib/api/client';
 import { useActionError } from '@/lib/api/useActionError';
 import {
   NOTIFICATIONS_API,
-  useOpenNotification,
+  useOpenTarget,
   useReadAll,
+  useReadNotification,
   useUnreadCount,
   type NotificationItem,
 } from '@/lib/notification/notifications';
@@ -32,7 +35,16 @@ export default function NotificationsScreen() {
 
 function Notifications() {
   const router = useRouter();
-  const open = useOpenNotification();
+  const read = useReadNotification();
+  const goTo = useOpenTarget();
+  const [opened, setOpened] = useState<NotificationItem | null>(null);
+  const open = (item: NotificationItem) => {
+    setOpened(item);
+    if (!item.read) {
+      void read(item.id);
+    }
+  };
+  const close = () => setOpened(null);
   const query = useInfiniteQuery({
     queryKey: [NOTIFICATIONS_API],
     queryFn: ({ pageParam }) =>
@@ -44,27 +56,47 @@ function Notifications() {
   });
   const lastId = query.data?.pages[0].items[0]?.id;
   return (
-    <CursorList
-      query={query}
-      itemKey={({ id }) => String(id)}
-      divided
-      header={() => (lastId === undefined ? <></> : <ListHeader lastId={lastId} />)}
-      renderItem={(item) => <NotificationRow notification={item} onOpen={() => open(item.id, item.targetPath)} />}
-      footer={
-        lastId !== undefined && !query.hasNextPage ? (
-          <AppText variant="caption" tone="muted">
-            90일이 지난 알림은 사라져요.
-          </AppText>
-        ) : undefined
-      }
-      empty={
-        <EmptyState
-          icon={BellOff}
-          message="아직 받은 알림이 없어요."
-          action={<Button onPress={() => router.navigate('/programs')}>프로그램 둘러보기</Button>}
-        />
-      }
-    />
+    <>
+      <CursorList
+        query={query}
+        itemKey={({ id }) => String(id)}
+        divided
+        header={() => (lastId === undefined ? <></> : <ListHeader lastId={lastId} />)}
+        renderItem={(item) => <NotificationRow notification={item} onOpen={() => open(item)} />}
+        footer={
+          lastId !== undefined && !query.hasNextPage ? (
+            <AppText variant="caption" tone="muted">
+              90일이 지난 알림은 사라져요.
+            </AppText>
+          ) : undefined
+        }
+        empty={
+          <EmptyState
+            icon={BellOff}
+            message="아직 받은 알림이 없어요."
+            action={<Button onPress={() => router.navigate('/programs')}>프로그램 둘러보기</Button>}
+          />
+        }
+      />
+      {opened && (
+        <ConfirmDialog
+          open
+          dismissible
+          caption={formatDateTime(opened.createdAt)}
+          title={opened.message}
+          confirmLabel="자세히 보기"
+          confirmVariant="primary"
+          onConfirm={() => {
+            // 뒤로 오면 창이 닫힌 알림함이 보이게 함
+            close();
+            goTo(opened.id, opened.targetPath);
+          }}
+          onClose={close}
+        >
+          {opened.detail && <AppText>{opened.detail}</AppText>}
+        </ConfirmDialog>
+      )}
+    </>
   );
 }
 

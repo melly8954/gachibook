@@ -3,10 +3,10 @@
 import { Minus, Plus, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { isWide } from '@/lib/layout/useIsWide';
 import { type DrawnMap, mapProvider } from '@/lib/map/MapProvider';
 
 const LIMIT_MS = 10_000;
-const WIDE = '(min-width: 48rem)';
 
 type MapViewProps = {
   roadAddress: string;
@@ -53,7 +53,7 @@ export function MapView({ roadAddress, className = '', controls = false, onResul
       if (entry.isIntersecting) {
         observer.disconnect();
         timer = setTimeout(() => finish(null), LIMIT_MS);
-        const draggable = controls && window.matchMedia(WIDE).matches;
+        const draggable = controls && isWide();
         mapProvider.draw(element, roadAddress, { draggable, signal: abort.signal }).then(finish, () => finish(null));
       }
     });
