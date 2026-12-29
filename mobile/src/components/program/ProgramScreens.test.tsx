@@ -39,6 +39,7 @@ const PROGRAM = {
   durationMinutes: 150,
   price: 45000,
   confirmMode: 'APPROVAL',
+  maxPartySize: 4,
   inclusions: null,
   materials: null,
   place: { roadAddress: '서울특별시 마포구 와우산로 94', detailAddress: '2층', regionName: '마포구' },
@@ -51,7 +52,7 @@ const PROGRAM = {
     spaceImageUrls: ['http://files.example/space.jpg'],
   },
   schedules: [
-    { id: 1, status: 'OPEN', remainingSeats: 3, sessions: ['2027-01-04T14:00:00+09:00'] },
+    { id: 1, status: 'OPEN', remainingSeats: 3, sessions: ['2099-01-05T14:00:00+09:00', '2099-01-12T14:00:00+09:00'] },
     { id: 2, status: 'SOLD_OUT', remainingSeats: 0, sessions: ['2027-01-05T14:00:00+09:00'] },
   ],
 };
@@ -190,12 +191,34 @@ describe('C-03 상세', () => {
     await fireEvent.press(openSchedule!);
     await fireEvent.press(screen.getByRole('button', { name: '예약하기' }));
     await waitFor(() => expect(app.getPathname()).toBe('/login'));
-    expect(app.getSearchParams()).toEqual({ next: '/programs/12/book?scheduleId=1' });
+    expect(app.getSearchParams()).toEqual({ next: '/programs/12/book?scheduleId=1&people=1' });
     // 로그인한 뒤에도 뒤로 가면 보던 프로그램이 나옴
     await act(() => router.dismissTo('/programs/12/book?scheduleId=1' as '/'));
     expect(app.getPathname()).toBe('/programs/12/book');
     await act(() => router.back());
     expect(app.getPathname()).toBe('/programs/12');
+  });
+
+  it('고른 일정의 모든 날짜를 보이고, 남은 자리까지 고른 인원을 신청 화면으로 넘긴다', async () => {
+    const app = await open('/programs/12');
+    const [openSchedule] = await screen.findAllByRole('radio');
+    expect(screen.getByText(/^2회 · 매주 월요일 · .*까지$/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: '한 명 더하기' })).toBeDisabled();
+    await fireEvent.press(openSchedule!);
+    expect(screen.getByText('12일 (월)')).toBeTruthy();
+    // 1회 최대 4명이지만 3자리만 남음
+    await fireEvent.press(screen.getByRole('button', { name: '한 명 더하기' }));
+    await fireEvent.press(screen.getByRole('button', { name: '한 명 더하기' }));
+    expect(screen.getByRole('button', { name: '한 명 더하기' })).toBeDisabled();
+    expect(screen.getByText('135,000원')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: '예약하기' }));
+    await waitFor(() => expect(app.getSearchParams()).toEqual({ next: '/programs/12/book?scheduleId=1&people=3' }));
+  });
+
+  it('난이도를 누르면 그 조건만 건 목록으로 간다', async () => {
+    await open('/programs/12');
+    await fireEvent.press(await screen.findByRole('link', { name: '초급' }));
+    await waitFor(() => expect(searches().at(-1)?.searchParams.getAll('level')).toEqual(['BEGINNER']));
   });
 
   it('일정이 없으면 없다고 안내한다', async () => {

@@ -16,6 +16,8 @@ import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
 import com.gachibook.host.profile.HostInfo;
 import com.gachibook.host.profile.HostRepository;
+import com.gachibook.image.UploadedImage;
+import com.gachibook.image.UploadedImages;
 import com.gachibook.notification.announcement.ScheduleAnnouncementRepository;
 import com.gachibook.program.Program;
 import com.gachibook.program.ProgramRepository;
@@ -73,18 +75,21 @@ public class MyBookingQuery {
     private final ProgramScheduleRepository schedules;
     private final ProgramRepository programs;
     private final HostRepository hosts;
+    private final UploadedImages profileImages;
     private final BookingDetailReader details;
     private final ScheduleAnnouncementRepository announcements;
     private final Clock clock;
 
     public MyBookingQuery(EntityManager entityManager, BookingRepository bookings,
             ProgramScheduleRepository schedules, ProgramRepository programs, HostRepository hosts,
-            BookingDetailReader details, ScheduleAnnouncementRepository announcements, Clock clock) {
+            UploadedImages profileImages, BookingDetailReader details,
+            ScheduleAnnouncementRepository announcements, Clock clock) {
         this.queries = new JPAQueryFactory(entityManager);
         this.bookings = bookings;
         this.schedules = schedules;
         this.programs = programs;
         this.hosts = hosts;
+        this.profileImages = profileImages;
         this.details = details;
         this.announcements = announcements;
         this.clock = clock;
@@ -158,12 +163,11 @@ public class MyBookingQuery {
 
     // 005 FR-005: 호스트의 연락처는 확정된 손님에게만 보임
     private BookedHost hostOf(Booking found, Program booked) {
-        if (found.getStatus() != BookingStatus.CONFIRMED) {
-            return null;
-        }
         return hosts.findByMemberId(booked.getHostMemberId()).map(host -> {
             HostInfo info = host.getInfo();
-            return new BookedHost(info.getActivityName(), info.getPhone());
+            UploadedImage photo = profileImages.find(host.getProfileImageId());
+            return new BookedHost(info.getActivityName(), photo == null ? null : photo.url(),
+                    found.getStatus() == BookingStatus.CONFIRMED ? info.getPhone() : null);
         }).orElse(null);
     }
 }

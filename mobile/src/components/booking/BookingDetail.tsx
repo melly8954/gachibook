@@ -1,21 +1,28 @@
 import type { components } from '@gachibook/api-types';
+import { badgeColors } from '@gachibook/design-tokens';
 import {
   ApiClientError,
   BOOKING_POLICY,
   BOOKING_REASON_LABELS,
+  BOOKING_STEPS,
+  type BookingProgress,
+  bookingProgress,
   errorKind,
   formatDateTime,
   formatPhone,
   formatPrice,
-  formatSessions,
   POLITE_COPY,
   STATUS_LABELS,
 } from '@gachibook/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
+import Check from 'lucide-react-native/icons/check';
+import UserRound from 'lucide-react-native/icons/user-round';
+import { useColorScheme } from 'nativewind';
 import { useState } from 'react';
-import { Linking, Pressable, View, type ViewProps } from 'react-native';
+import { Linking, Pressable, Text, View, type ViewProps } from 'react-native';
 
+import { BOOKING_TONES } from '@/components/display/bookingStatusTone';
 import { Photo } from '@/components/display/Photo';
 import { currentStatus } from '@/components/feedback/ConflictNotice';
 import { useToast } from '@/components/feedback/Toast';
@@ -23,6 +30,7 @@ import { Section } from '@/components/layout/Section';
 import { QueryView } from '@/components/list/QueryView';
 import { Notice } from '@/components/member/Notice';
 import { PlaceMap } from '@/components/program/PlaceMap';
+import { SessionDates } from '@/components/program/SessionDates';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
@@ -54,7 +62,8 @@ export function BookingDetail({ id, ...map }: MapProps & { id: string }) {
 type ContentProps = MapProps & { booking: Booking; api: string; reload: () => Promise<unknown> };
 
 function Content({ booking, api, reload, mapSeen, onMapLayout }: ContentProps) {
-  const { announcements, availableActions, guestCancelDueAt, host, program, reason, roadAddress } = booking;
+  const { announcements, availableActions, guestCancelDueAt, host, program, roadAddress, sessionStartAts } = booking;
+  const progress = bookingProgress(booking);
   const [opened, setOpened] = useState<'cancel' | 'reduce' | null>(null);
   const [pending, setPending] = useState(false);
   const toast = useToast();
@@ -99,19 +108,9 @@ function Content({ booking, api, reload, mapSeen, onMapLayout }: ContentProps) {
           <AppText variant="caption" tone="muted">{`예약 번호 ${booking.bookingNumber}`}</AppText>
         </View>
         <ProgramSummary program={program} />
-      </View>
-
-      <View className="gap-2.5">
-        {reason && (
-          <Info name="사유">{[reason.code && REASON_NAMES[reason.code], reason.text].filter(Boolean).join('\n')}</Info>
-        )}
-        <Info name="일시">{formatSessions(booking.sessionStartAts)}</Info>
-        <Info name="인원">{`${booking.people}명`}</Info>
-        <Info name="1인당 가격">{formatPrice(booking.unitPrice)}</Info>
-        <Info name="예상 금액" bold>
-          {formatPrice(booking.estimatedAmount)}
-        </Info>
-        <Info name="신청 시각">{formatDateTime(booking.requestedAt)}</Info>
+        <StatusBox booking={booking} progress={progress} />
+        {host && <Host host={host} canCallLater={booking.status === 'REQUESTED'} />}
+        <Actions booking={booking} onCancel={() => setOpened('cancel')} onReduce={() => setOpened('reduce')} />
       </View>
 
       {/* 009 FR-007: 최신순. 취소·거절된 예약에는 그 전에 보낸 것만 서버가 넘김 */}
@@ -129,7 +128,23 @@ function Content({ booking, api, reload, mapSeen, onMapLayout }: ContentProps) {
           </View>
         </Section>
       )}
-      {host && <Host host={host} />}
+      <Section title="일정">
+        {sessionStartAts.length > 1 ? (
+          <SessionDates startAts={sessionStartAts} pastCount={progress.pastCount} nextOrder={progress.nextOrder} />
+        ) : (
+          <AppText>{formatDateTime(sessionStartAts[0]!)}</AppText>
+        )}
+      </Section>
+      <Section title="예약 정보">
+        <View className="gap-2.5">
+          <Info name="인원">{`${booking.people}명`}</Info>
+          <Info name="1인당 가격">{formatPrice(booking.unitPrice)}</Info>
+          <Info name="예상 금액" bold>
+            {formatPrice(booking.estimatedAmount)}
+          </Info>
+          <Info name="신청 시각">{formatDateTime(booking.requestedAt)}</Info>
+        </View>
+      </Section>
       {roadAddress && (
         <Section title="장소" onLayout={onMapLayout}>
           <PlaceMap roadAddress={roadAddress} detailAddress={booking.detailAddress} seen={mapSeen} />
@@ -141,7 +156,6 @@ function Content({ booking, api, reload, mapSeen, onMapLayout }: ContentProps) {
         </Section>
       )}
 
-      <Actions booking={booking} onCancel={() => setOpened('cancel')} onReduce={() => setOpened('reduce')} />
       {availableActions.includes('CANCEL') && (
         <CancelDialog
           open={opened === 'cancel'}
@@ -191,21 +205,142 @@ function ProgramSummary({ program }: { program: Booking['program'] }) {
   );
 }
 
-function Host({ host: { activityName, phone } }: { host: NonNullable<Booking['host']> }) {
+const BOX_LOOKS = {
+  yellow: {
+    box: 'bg-badge-yellow',
+    text: 'text-badge-yellow-text',
+    line: 'bg-badge-yellow-text',
+    ring: 'border-badge-yellow-text',
+  },
+  green: {
+    box: 'bg-badge-green',
+    text: 'text-badge-green-text',
+    line: 'bg-badge-green-text',
+    ring: 'border-badge-green-text',
+  },
+  blue: {
+    box: 'bg-badge-blue',
+    text: 'text-badge-blue-text',
+    line: 'bg-badge-blue-text',
+    ring: 'border-badge-blue-text',
+  },
+  gray: {
+    box: 'bg-badge-gray',
+    text: 'text-badge-gray-text',
+    line: 'bg-badge-gray-text',
+    ring: 'border-badge-gray-text',
+  },
+};
+
+/** 진행 단계, 상태 문장, 회차·인원·예상 금액을 모은 상자 (008 C-06, ui-design 8장) */
+function StatusBox({ booking, progress }: { booking: Booking; progress: BookingProgress }) {
+  const { reason, status } = booking;
+  const { body, doneSteps, session, title } = progress;
+  const tone = BOOKING_TONES[status];
+  const { box, text, line, ring } = BOX_LOOKS[tone];
+  const mark = badgeColors[useColorScheme().colorScheme === 'dark' ? 'dark' : 'light'][tone].background;
+  const facts = [
+    [session.name, formatDateTime(session.startAt)],
+    ['인원', `${booking.people}명`],
+    ['예상 금액', formatPrice(booking.estimatedAmount)],
+  ];
+  return (
+    <View className={`gap-4 rounded-card p-4 ${box}`}>
+      {doneSteps !== null && (
+        <View className="flex-row">
+          {BOOKING_STEPS.map((name, index) => {
+            const isDone = index < doneSteps;
+            const isCurrent = index === doneSteps;
+            const state = isDone ? '마침' : isCurrent ? '지금 단계' : '남음';
+            return (
+              <View
+                key={name}
+                accessible
+                accessibilityLabel={`${name}, ${state}`}
+                className="flex-1 items-center gap-1"
+              >
+                {index > 0 && (
+                  <View
+                    className={`absolute top-3.5 right-1/2 left-[-50%] mx-3.5 h-0.5 ${line} ${index <= doneSteps ? '' : 'opacity-30'}`}
+                  />
+                )}
+                <View
+                  className={`size-7 items-center justify-center rounded-pill border-2 ${ring} ${isDone ? line : ''} ${isDone || isCurrent ? '' : 'opacity-50'}`}
+                >
+                  {isDone ? (
+                    <Check color={mark} size={16} />
+                  ) : (
+                    <Text className={`text-label ${text}`}>{index + 1}</Text>
+                  )}
+                </View>
+                <Text className={`text-label ${text}`}>{name}</Text>
+              </View>
+            );
+          })}
+        </View>
+      )}
+      <View className="gap-1">
+        <Text className={`text-subtitle ${text}`}>{title}</Text>
+        {body && <Text className={`text-body ${text}`}>{body}</Text>}
+        {reason && (
+          <View className="flex-row gap-2">
+            <Text className={`text-body font-bold ${text}`}>사유</Text>
+            <Text className={`flex-1 text-body ${text}`}>
+              {[reason.code && REASON_NAMES[reason.code], reason.text].filter(Boolean).join('\n')}
+            </Text>
+          </View>
+        )}
+      </View>
+      <View className={`h-px opacity-20 ${line}`} />
+      <View className="flex-row flex-wrap gap-x-6 gap-y-2">
+        {facts.map(([name, value]) => (
+          <View key={name}>
+            <Text className={`text-caption ${text}`}>{name}</Text>
+            <Text className={`text-body font-bold ${text}`}>{value}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+type HostProps = {
+  host: NonNullable<Booking['host']>;
+  /** 확정을 기다리는 중이라 연락처가 나중에 보인다 */
+  canCallLater: boolean;
+};
+
+/** 호스트의 사진과 활동명. 연락처는 확정된 예약에만 온다 (005 FR-005) */
+function Host({ host: { activityName, phone, profileImageUrl }, canCallLater }: HostProps) {
   const toast = useToast();
   const call = () => Linking.openURL(`tel:${phone}`).catch(() => toast.error('전화 앱을 열지 못했어요.'));
   return (
-    <Section title="호스트">
-      <AppText bold>{activityName}</AppText>
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={`전화 걸기, ${formatPhone(phone)}`}
-        onPress={() => void call()}
-        className="min-h-12 justify-center self-start"
-      >
-        <AppText tone="primary">{formatPhone(phone)}</AppText>
-      </Pressable>
-    </Section>
+    <View className="flex-row items-center gap-3">
+      <Photo
+        src={profileImageUrl}
+        alt={`${activityName} 프로필 사진`}
+        icon={UserRound}
+        className="size-11 rounded-pill"
+      />
+      <View className="flex-1">
+        <AppText bold>{activityName}</AppText>
+        {canCallLater && (
+          <AppText variant="caption" tone="muted">
+            예약이 확정되면 연락처가 보여요
+          </AppText>
+        )}
+        {phone && (
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={`전화 걸기, ${formatPhone(phone)}`}
+            onPress={() => void call()}
+            className="min-h-12 justify-center self-start"
+          >
+            <AppText tone="primary">{formatPhone(phone)}</AppText>
+          </Pressable>
+        )}
+      </View>
+    </View>
   );
 }
 
@@ -226,24 +361,15 @@ type ActionsProps = { booking: Booking; onCancel: () => void; onReduce: () => vo
 
 /** 지금 할 수 있는 동작과 기한. 할 수 없으면 이유를 알린다 (008 contracts/screens.md 2장) */
 function Actions({ booking, onCancel, onReduce }: ActionsProps) {
-  const { availableActions, guestCancelDueAt, rejectDueAt, status } = booking;
-  if (status !== 'REQUESTED' && status !== 'CONFIRMED') {
-    return null;
-  }
+  const { availableActions, guestCancelDueAt, status } = booking;
   if (!availableActions.includes('CANCEL')) {
-    return (
-      <Notice>
-        {status === 'REQUESTED'
-          ? '처리 기한이 지나 곧 거절로 바뀌어요.'
-          : '취소할 수 있는 기한이 지났어요. 바꿀 일이 있으면 호스트에게 연락해 주세요.'}
-      </Notice>
-    );
+    // 기한이 지난 신청됨은 상태 상자가 곧 거절된다고 알림
+    return status === 'CONFIRMED' ? (
+      <Notice>취소할 수 있는 기한이 지났어요. 바꿀 일이 있으면 호스트에게 연락해 주세요.</Notice>
+    ) : null;
   }
   return (
     <View className="gap-3">
-      {status === 'REQUESTED' && rejectDueAt && (
-        <AppText>{`${formatDateTime(rejectDueAt)}까지 확정되지 않으면 자동으로 거절돼요.`}</AppText>
-      )}
       {guestCancelDueAt && (
         <AppText tone="muted">{`${formatDateTime(guestCancelDueAt)}까지 취소할 수 있어요.`}</AppText>
       )}

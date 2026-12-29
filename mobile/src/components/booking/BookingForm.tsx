@@ -8,7 +8,6 @@ import {
   formatMoney,
   formatPhone,
   formatPrice,
-  formatSessions,
 } from '@gachibook/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -24,6 +23,7 @@ import { Section } from '@/components/layout/Section';
 import { EmptyState } from '@/components/list/EmptyState';
 import { QueryView } from '@/components/list/QueryView';
 import { Notice } from '@/components/member/Notice';
+import { SessionDates } from '@/components/program/SessionDates';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
@@ -236,7 +236,11 @@ function Fields({ form, initialPeople, member, formKey, reload, onBlocked, onBoo
           </View>
         </View>
         <Section title="일정과 장소">
-          <AppText>{formatSessions(form.sessionStartAts)}</AppText>
+          {form.sessionStartAts.length > 1 ? (
+            <SessionDates startAts={form.sessionStartAts} />
+          ) : (
+            <AppText>{formatDateTime(form.sessionStartAts[0]!)}</AppText>
+          )}
           <AppText tone="muted">
             {form.detailAddress ? `${form.roadAddress}, ${form.detailAddress}` : form.roadAddress}
           </AppText>

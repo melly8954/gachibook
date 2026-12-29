@@ -70,6 +70,8 @@ test('손님이 인원을 줄이고 사유를 골라 취소하면 호스트 상�
   const guest = await openGuest(browser);
   await signUp(guest);
   await chooseSchedule(guest, programId);
+  // 프로그램 상세에도 같은 버튼이 있어 신청 화면이 열린 뒤에 누름
+  await expect(guest).toHaveURL(/\/book\?/);
   await button(guest, '한 명 더하기').click();
   await button(guest, '한 명 더하기').click();
   await expect(guest.getByText('135,000원')).toBeVisible();

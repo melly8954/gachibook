@@ -25,8 +25,7 @@ test('목록에서 상세를 열고 돌아오면 조건과 자리가 남고, 비
   await page.getByRole('link', { name: title }).click();
   await expect(page).toHaveURL(`/programs/${id}`);
   await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
-  // 가격은 화면 폭에 따라 다른 자리에 하나만 보임
-  await expect(page.getByText('45,000원').filter({ visible: true })).toHaveCount(1);
+  await expect(page.getByText('45,000원', { exact: true })).toBeVisible();
   await expect(page.getByText(/^서울특별시 중구 세종대로 110/)).toBeVisible();
   await page.getByText('10자리 남음').click();
   await expect(page.getByRole('radio', { name: /10자리 남음/ })).toBeChecked();
@@ -69,10 +68,18 @@ test.describe('일정과 공유', () => {
       durationMinutes: 150,
       price: 0,
       confirmMode: 'APPROVAL',
+      maxPartySize: 4,
       inclusions: null,
       materials: null,
       place: { roadAddress: '서울특별시 마포구 와우산로 94', detailAddress: '2층', regionName: '마포구' },
-      host: { activityName: '흙과손', intro: '도자기 공방이에요.', profileImageUrl: null },
+      host: {
+        id: 3,
+        activityName: '흙과손',
+        intro: '도자기 공방이에요.',
+        profileImageUrl: null,
+        activeSince: '2026-12',
+        spaceImageUrls: [],
+      },
       schedules,
     });
   const schedule = (id: number, status = 'OPEN') => ({
@@ -82,7 +89,8 @@ test.describe('일정과 공유', () => {
     sessions: [`2099-01-0${id}T14:00:00+09:00`],
   });
 
-  test('마감된 일정은 고를 수 없고, 5개를 넘으면 더 보기로 펼친다', async ({ page }) => {
+  test('마감된 일정은 고를 수 없고, 휴대폰 폭은 5개를 넘으면 더 보기로 펼친다', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
     const schedules = [schedule(1, 'CLOSED'), schedule(2, 'SOLD_OUT'), ...[3, 4, 5, 6].map((id) => schedule(id))];
     await mockApi(page, '/api/programs/7', program(schedules));
     await page.goto('/programs/7');
@@ -114,11 +122,13 @@ test.describe('일정과 공유', () => {
     await expect(page.getByText('지금 신청할 수 있는 일정이 없어요')).toBeVisible();
     await expect(page.getByRole('radio')).toHaveCount(0);
 
+    await button(page, '공유').click();
     await button(page, '링크 복사').click();
     await expect(page.getByText('링크를 복사했어요.')).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { copied: string[] }).copied)).toEqual([
       new URL('/programs/7', page.url()).href,
     ]);
+    await button(page, '공유').click();
     await button(page, '링크 복사').click();
     await expect(page.getByText('링크를 복사하지 못했어요. 주소창의 주소를 복사해 주세요.')).toBeVisible();
   });

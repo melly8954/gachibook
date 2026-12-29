@@ -2569,11 +2569,14 @@
             "type" : "string"
           },
           "phone" : {
-            "description" : "숫자만",
-            "type" : "string"
+            "description" : "숫자만. 확정됨이 아니면 null",
+            "type" : [ "string", "null" ]
+          },
+          "profileImageUrl" : {
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "activityName", "phone" ],
+        "required" : [ "activityName", "phone", "profileImageUrl" ],
         "type" : "object"
       },
       "BookedProgram" : {
@@ -4097,7 +4100,7 @@
             }, {
               "type" : "null"
             } ],
-            "description" : "확정됨에만 있음"
+            "description" : "호스트가 탈퇴해 개인정보가 지워졌으면 null"
           },
           "id" : {
             "format" : "int64",

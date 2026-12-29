@@ -3360,8 +3360,9 @@ export interface components {
         };
         BookedHost: {
             activityName: string;
-            /** @description 숫자만 */
-            phone: string;
+            /** @description 숫자만. 확정됨이 아니면 null */
+            phone: string | null;
+            profileImageUrl: string | null;
         };
         BookedProgram: {
             coverImageUrl: string | null;
@@ -4033,7 +4034,7 @@ export interface components {
              * @description 취소와 인원 줄이기 기한. 신청됨과 확정됨에만 있음
              */
             guestCancelDueAt: string | null;
-            /** @description 확정됨에만 있음 */
+            /** @description 호스트가 탈퇴해 개인정보가 지워졌으면 null */
             host: components["schemas"]["BookedHost"] | null;
             /** Format: int64 */
             id: number;

@@ -29,5 +29,5 @@ function EmbeddedMap() {
       notifyApp(false);
     }
   }, [isValid]);
-  return isValid && <MapView key={address} roadAddress={address} className="h-dvh w-full" onResult={notifyApp} />;
+  return isValid && <MapView key={address} roadAddress={address} className="h-dvh w-full" onResult={(map) => notifyApp(map !== null)} />;
 }

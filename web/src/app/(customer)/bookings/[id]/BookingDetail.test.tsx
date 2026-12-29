@@ -29,7 +29,7 @@ const BOOKING: Booking = {
   sessionStartAts: ['2099-01-09T14:00:00+09:00'],
   roadAddress: '서울특별시 마포구 와우산로 94',
   detailAddress: '2층',
-  host: null,
+  host: { activityName: '흙과손', profileImageUrl: null, phone: null },
   announcements: [],
   availableActions: ['CANCEL', 'REDUCE_PEOPLE'],
 };
@@ -37,7 +37,7 @@ const CONFIRMED: Partial<Booking> = {
   status: 'CONFIRMED',
   rejectDueAt: null,
   guestCancelDueAt: '2099-01-08T14:00:00+09:00',
-  host: { activityName: '흙과손', phone: '01098765432' },
+  host: { activityName: '흙과손', profileImageUrl: null, phone: '01098765432' },
 };
 const CLOSED: Partial<Booking> = { rejectDueAt: null, guestCancelDueAt: null, availableActions: [] };
 
@@ -64,8 +64,10 @@ it('신청됨은 자동 거절 기한과 할 수 있는 동작을 보인다', as
   expect(screen.getByText(/1월 7일 \(수\) 오후 3:20까지 확정되지 않으면 자동으로 거절돼요/)).toBeTruthy();
   expect(actions()).toEqual(['인원 줄이기', '예약 취소']);
   expect(screen.queryByText('연락처')).toBeNull();
+  expect(screen.getByRole('listitem', { current: 'step' }).textContent).toBe('2확정');
+  expect(screen.getByText('흙과손')).toBeTruthy();
   for (const text of ['3명', '45,000원', '135,000원', '앞치마', /와우산로 94, 2층/]) {
-    expect(screen.getByText(text)).toBeTruthy();
+    expect(screen.getAllByText(text).length).toBeGreaterThan(0);
   }
   expect(screen.getByRole('link', { name: BOOKING.program.title }).getAttribute('href')).toBe('/programs/12');
 });
@@ -126,6 +128,15 @@ it.each<[Booking['status'], string, Booking['reason'], string[]]>([
   }
   expect(screen.queryAllByText('사유')).toHaveLength(reason ? 1 : 0);
   expect(actions()).toEqual([]);
+  expect(screen.queryByRole('list', { name: '진행 단계' }) !== null).toBe(status === 'COMPLETED');
+});
+
+it('과정형은 지난 회차와 다음 회차를 구분한다', async () => {
+  const sessionStartAts = ['2020-01-06T14:00:00+09:00', '2099-01-05T14:00:00+09:00', '2099-01-12T14:00:00+09:00'];
+  await open({ ...CONFIRMED, sessionStartAts });
+  expect(screen.getByText('다음은 2회차예요')).toBeTruthy();
+  expect(screen.getByText('지난 회차').parentElement?.textContent).toBe('지난 회차 6일 (월)');
+  expect(screen.getByText('다음 회차', { selector: 'li *' }).parentElement?.textContent).toBe('다음 회차 5일 (월)');
 });
 
 it('인원이 1명이면 취소만 할 수 있다', async () => {
