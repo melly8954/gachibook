@@ -1884,22 +1884,6 @@
         "required" : [ "data", "error", "success" ],
         "type" : "object"
       },
-      "ApiResultPageResponseNotificationItem" : {
-        "properties" : {
-          "data" : {
-            "$ref" : "#/components/schemas/PageResponseNotificationItem"
-          },
-          "error" : {
-            "type" : "null"
-          },
-          "success" : {
-            "const" : true,
-            "type" : "boolean"
-          }
-        },
-        "required" : [ "data", "error", "success" ],
-        "type" : "object"
-      },
       "ApiResultPageResponseOperatorSummary" : {
         "properties" : {
           "data" : {
@@ -3302,6 +3286,14 @@
       },
       "HostBookingItem" : {
         "properties" : {
+          "availableActions" : {
+            "description" : "지금 할 수 있는 동작",
+            "items" : {
+              "enum" : [ "CONFIRM", "REJECT", "CANCEL", "MARK_NO_SHOW", "WITHDRAW_NO_SHOW" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "bookingNumber" : {
             "type" : "string"
           },
@@ -3354,7 +3346,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "bookingNumber", "confirmable", "firstSessionStartAt", "guestName", "guestPhone", "id", "people", "programTitle", "rejectDueAt", "rejectDueSoon", "requestedAt", "sessionCount", "status" ],
+        "required" : [ "availableActions", "bookingNumber", "confirmable", "firstSessionStartAt", "guestName", "guestPhone", "id", "people", "programTitle", "rejectDueAt", "rejectDueSoon", "requestedAt", "sessionCount", "status" ],
         "type" : "object"
       },
       "HostBookingReasonForm" : {
@@ -5059,35 +5051,6 @@
           "items" : {
             "items" : {
               "$ref" : "#/components/schemas/MemberBookingItem"
-            },
-            "type" : "array"
-          },
-          "page" : {
-            "description" : "1부터 센다",
-            "format" : "int32",
-            "type" : "integer"
-          },
-          "size" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
-          "totalElements" : {
-            "format" : "int64",
-            "type" : "integer"
-          },
-          "totalPages" : {
-            "format" : "int32",
-            "type" : "integer"
-          }
-        },
-        "required" : [ "items", "page", "size", "totalElements", "totalPages" ],
-        "type" : "object"
-      },
-      "PageResponseNotificationItem" : {
-        "properties" : {
-          "items" : {
-            "items" : {
-              "$ref" : "#/components/schemas/NotificationItem"
             },
             "type" : "array"
           },
@@ -11558,8 +11521,11 @@
           "name" : "status",
           "required" : false,
           "schema" : {
-            "enum" : [ "REQUESTED", "CONFIRMED", "REJECTED", "CANCELLED_BY_GUEST", "CANCELLED_BY_HOST", "COMPLETED", "NO_SHOW" ],
-            "type" : "string"
+            "items" : {
+              "enum" : [ "REQUESTED", "CONFIRMED", "REJECTED", "CANCELLED_BY_GUEST", "CANCELLED_BY_HOST", "COMPLETED", "NO_SHOW" ],
+              "type" : "string"
+            },
+            "type" : "array"
           }
         }, {
           "in" : "query",
@@ -12248,19 +12214,18 @@
         "operationId" : "getHostNotifications",
         "parameters" : [ {
           "in" : "query",
-          "name" : "page",
+          "name" : "cursor",
           "required" : false,
           "schema" : {
-            "format" : "int32",
-            "type" : "integer"
+            "type" : "string"
           }
         }, {
           "in" : "query",
-          "name" : "size",
+          "name" : "unread",
           "required" : false,
           "schema" : {
-            "format" : "int32",
-            "type" : "integer"
+            "default" : false,
+            "type" : "boolean"
           }
         } ],
         "responses" : {
@@ -12268,7 +12233,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResultPageResponseNotificationItem"
+                  "$ref" : "#/components/schemas/ApiResultCursorResponseNotificationItem"
                 }
               }
             },
@@ -12488,11 +12453,47 @@
         "operationId" : "getHostPrograms",
         "parameters" : [ {
           "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "SINGLE", "COURSE" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
           "name" : "status",
           "required" : false,
           "schema" : {
-            "enum" : [ "DRAFT", "PUBLIC", "PRIVATE", "OPERATOR_HIDDEN" ],
-            "type" : "string"
+            "items" : {
+              "enum" : [ "DRAFT", "PUBLIC", "PRIVATE", "OPERATOR_HIDDEN" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "priceRangeId",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "confirmMode",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "AUTO", "APPROVAL" ],
+              "type" : "string"
+            },
+            "type" : "array"
           }
         }, {
           "in" : "query",

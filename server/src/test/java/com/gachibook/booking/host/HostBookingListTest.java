@@ -33,7 +33,7 @@ class HostBookingListTest extends BookingApiTestBase {
         JsonNode row = list("").get("items").get(0);
         assertThat(row.propertyNames()).containsExactlyInAnyOrder("id", "bookingNumber", "programTitle",
                 "firstSessionStartAt", "sessionCount", "guestName", "guestPhone", "people", "status", "requestedAt",
-                "rejectDueAt", "rejectDueSoon", "confirmable");
+                "rejectDueAt", "rejectDueSoon", "confirmable", "availableActions");
         assertThat(row.get("guestName").asString()).isEqualTo("이손님");
         assertThat(row.get("guestPhone").asString()).isEqualTo("01098765432");
         assertThat(row.get("sessionCount").asInt()).isEqualTo(2);
@@ -78,6 +78,8 @@ class HostBookingListTest extends BookingApiTestBase {
         assertThat(ids("?scheduleId=" + two.getId())).containsExactly(b);
         assertThat(ids("?status=CONFIRMED")).containsExactlyInAnyOrder(b, c);
         assertThat(ids("?status=CONFIRMED&programId=" + second)).containsExactly(c);
+        assertThat(ids("?status=CONFIRMED&status=REQUESTED")).containsExactlyInAnyOrder(a, b, c);
+        assertThat(ids("?status=REQUESTED&status=REJECTED")).containsExactly(a);
     }
 
     @Test
@@ -134,6 +136,26 @@ class HostBookingListTest extends BookingApiTestBase {
         JsonNode page = list("?size=10&page=2");
         assertThat(page.get("items")).isEmpty();
         assertThat(page.get("totalElements").asInt()).isEqualTo(3);
+    }
+
+    @Test
+    void 처리_기한순은_기한이_없는_예약을_맨_뒤에_둔다() throws Exception {
+        long late = requestedBooking(GUEST, newSchedule(program, DAY.multipliedBy(5)), 1);
+        long confirmed = confirmedBooking(GUEST, newSchedule(program, DAY), 1);
+        long soon = requestedBooking(GUEST, newSchedule(program, DAY), 1);
+
+        assertThat(ids("?sort=rejectDueAt,asc")).containsExactly(soon, late, confirmed);
+        assertThat(ids("?sort=rejectDueAt,desc")).containsExactly(late, soon, confirmed);
+    }
+
+    @Test
+    void 행에도_상세와_같은_동작을_준다() throws Exception {
+        long id = requestedBooking(GUEST, newSchedule(program, DAY.multipliedBy(5), DAY.multipliedBy(6)), 1);
+        for (String status : List.of("REQUESTED", "CONFIRMED", "COMPLETED", "NO_SHOW", "CANCELLED_BY_GUEST")) {
+            setBookingStatus(id, status);
+            assertThat(list("").get("items").get(0).get("availableActions")).as(status)
+                    .isEqualTo(hostBooking(host, id).get("availableActions"));
+        }
     }
 
     @Test

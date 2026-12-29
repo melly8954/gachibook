@@ -2,7 +2,7 @@ package com.gachibook.program;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.gachibook.support.ProgramApiTestBase;
+import com.gachibook.support.BookingApiTestBase;
 import jakarta.persistence.EntityManagerFactory;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -11,15 +11,22 @@ import java.util.List;
 import java.util.Map;
 import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /** 호스트의 프로그램 목록 (006 H-03, program-api 1장) */
-class ProgramListTest extends ProgramApiTestBase {
+class ProgramListTest extends BookingApiTestBase {
 
     @Autowired
     EntityManagerFactory entityManagers;
+
+    // 겹치는 구간은 저장되지 않아, 남겨 두면 구간을 만드는 다른 테스트가 실패함
+    @AfterEach
+    void clearPriceRanges() {
+        jdbc.sql("delete from price_range").update();
+    }
 
     @Test
     void 상태로_거른다() throws Exception {
@@ -35,6 +42,7 @@ class ProgramListTest extends ProgramApiTestBase {
         assertThat(ids(host, "?status=PUBLIC")).containsExactly(shown);
         assertThat(ids(host, "?status=PRIVATE")).containsExactly(hiddenByHost);
         assertThat(ids(host, "?status=OPERATOR_HIDDEN")).containsExactly(hiddenByOperator);
+        assertThat(ids(host, "?status=DRAFT&status=OPERATOR_HIDDEN")).containsExactly(hiddenByOperator, draft);
         assertThat(ids(host, "")).hasSize(4);
         expectError(host.get(PROGRAMS + "?status=NONE"), 400, "BAD_REQUEST");
     }
@@ -65,7 +73,42 @@ class ProgramListTest extends ProgramApiTestBase {
 
         assertThat(ids(host, "")).containsExactly(first, third, second);
         assertThat(ids(host, "?sort=updatedAt,asc")).containsExactly(third, second, first);
-        expectInvalid(host.get(PROGRAMS + "?sort=title,asc"), "sort");
+        expectInvalid(host.get(PROGRAMS + "?sort=type,asc"), "sort");
+    }
+
+    @Test
+    void 유형과_가격대와_확정_방식으로_거른다() throws Exception {
+        App host = host();
+        long draft = created(host, titleOnly());
+        long course = created(host, with(fullForm(), "price", 180000));
+        long cheap = created(host, with(singleForm(ConfirmMode.AUTO), "price", 9999));
+        long edge = created(host, with(singleForm(ConfirmMode.AUTO), "price", 10000));
+        clearPriceRanges();
+        long low = priceRange(0, 10000);
+        long high = priceRange(10000, null);
+
+        assertThat(ids(host, "?type=COURSE")).containsExactly(course);
+        assertThat(ids(host, "?type=COURSE&type=SINGLE")).containsExactly(edge, cheap, course);
+        assertThat(ids(host, "?confirmMode=AUTO")).containsExactly(edge, cheap);
+        assertThat(ids(host, "?priceRangeId=" + low)).containsExactly(cheap);
+        assertThat(ids(host, "?priceRangeId=" + high)).containsExactly(edge, course);
+        assertThat(ids(host, "?priceRangeId=" + low + "&priceRangeId=" + high)).doesNotContain(draft).hasSize(3);
+        assertThat(ids(host, "?priceRangeId=" + high + "&type=SINGLE")).containsExactly(edge);
+    }
+
+    @Test
+    void 제목과_가격과_처리_대기_순으로_정렬한다() throws Exception {
+        App host = host();
+        long none = created(host, with(titleOnly(), "title", "나무"));
+        long high = published(host, with(with(singleForm(ConfirmMode.APPROVAL), "title", "다리"), "price", 50000));
+        long low = published(host, with(with(singleForm(ConfirmMode.APPROVAL), "title", "가마"), "price", 10000));
+        newMember("guest@example.com");
+        requestedBooking("guest@example.com", newSchedule(high, Duration.ofDays(3)), 1);
+
+        assertThat(ids(host, "?sort=title,asc")).containsExactly(low, none, high);
+        assertThat(ids(host, "?sort=price,asc")).containsExactly(low, high, none);
+        assertThat(ids(host, "?sort=price,desc")).containsExactly(high, low, none);
+        assertThat(ids(host, "?sort=pendingBookingCount,desc")).containsExactly(high, low, none);
     }
 
     @Test
@@ -121,6 +164,12 @@ class ProgramListTest extends ProgramApiTestBase {
         assertThat(second.get("items")).hasSize(2);
         assertThat(second.get("totalElements").asInt()).isEqualTo(12);
         assertThat(second.get("totalPages").asInt()).isEqualTo(2);
+    }
+
+    private long priceRange(int lower, Integer upper) {
+        return jdbc.sql("""
+                insert into price_range (lower_bound, upper_bound, display_order, version, created_at, updated_at)
+                values (?, ?, 1, 0, now(), now()) returning id""").param(lower).param(upper).query(Long.class).single();
     }
 
     private long statementsOf(App host) throws Exception {

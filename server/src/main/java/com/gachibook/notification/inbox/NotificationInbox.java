@@ -1,8 +1,6 @@
 package com.gachibook.notification.inbox;
 
 import com.gachibook.common.paging.CursorResponse;
-import com.gachibook.common.paging.PageQuery;
-import com.gachibook.common.paging.PageResponse;
 import com.gachibook.common.response.BusinessException;
 import com.gachibook.common.response.ErrorCode;
 import com.gachibook.notification.core.Inbox;
@@ -12,9 +10,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import org.springframework.data.domain.Limit;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,33 +30,27 @@ public class NotificationInbox {
     }
 
     /**
-     * 손님 알림함의 한 쪽. 전체 수는 첫 쪽에만 담는다
+     * 알림함의 한 쪽. 전체 수는 첫 쪽에만 담는다
      *
      * @param encodedCursor 첫 쪽이면 null
      * @param unreadOnly 안 읽은 알림만. 전체 수도 안 읽은 수가 된다
      */
     @Transactional(readOnly = true)
-    public CursorResponse<NotificationItem> findForGuest(long memberId, String encodedCursor, boolean unreadOnly) {
+    public CursorResponse<NotificationItem> find(long memberId, Inbox inbox, String encodedCursor,
+            boolean unreadOnly) {
         long before = encodedCursor == null ? Long.MAX_VALUE : NotificationCursor.decode(encodedCursor).id();
         Instant expiredUntil = expiredUntil();
         // 하나 더 읽어 다음 쪽이 있는지 확인
-        List<Notification> rows = notifications.findBefore(memberId, Inbox.CUSTOMER, expiredUntil, before,
-                unreadOnly, Limit.of(PAGE_SIZE + 1));
+        List<Notification> rows = notifications.findBefore(memberId, inbox, expiredUntil, before, unreadOnly,
+                Limit.of(PAGE_SIZE + 1));
         List<NotificationItem> items = rows.stream().limit(PAGE_SIZE).map(NotificationItem::of).toList();
         String next = rows.size() > PAGE_SIZE ? new NotificationCursor(items.getLast().id()).encode() : null;
         if (encodedCursor != null) {
             return CursorResponse.next(items, next);
         }
-        long total = unreadOnly ? notifications.countUnread(memberId, Inbox.CUSTOMER, expiredUntil)
-                : notifications.count(memberId, Inbox.CUSTOMER, expiredUntil);
+        long total = unreadOnly ? notifications.countUnread(memberId, inbox, expiredUntil)
+                : notifications.count(memberId, inbox, expiredUntil);
         return CursorResponse.first(items, next, total);
-    }
-
-    /** 호스트 센터 알림함의 한 쪽 */
-    @Transactional(readOnly = true)
-    public PageResponse<NotificationItem> findForHost(long memberId, PageQuery page) {
-        return PageResponse.from(notifications.findPage(memberId, Inbox.HOST, expiredUntil(),
-                page.toPageable(Set.of(), Sort.unsorted())).map(NotificationItem::of));
     }
 
     /** 안 읽은 수 */
