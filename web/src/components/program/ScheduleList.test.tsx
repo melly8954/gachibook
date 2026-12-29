@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { AreaProvider } from '@/lib/area/AreaProvider';
@@ -52,6 +52,22 @@ it('5개를 넘으면 "더 보기"로 펼친다', () => {
 it('5개까지는 "더 보기"가 없다', () => {
   show([1, 2, 3, 4, 5].map((id) => schedule(id)));
   expect(screen.queryByRole('button', { name: '더 보기' })).toBeNull();
+});
+
+it('두 달 이상이면 월 버튼으로 한 달씩 보이고, 고른 일정이 있는 달을 표시한다', () => {
+  const inFebruary = { ...schedule(9), sessions: ['2099-02-03T14:00:00+09:00'] };
+  show([schedule(1), schedule(2), inFebruary], 2);
+  const months = () => within(screen.getByRole('group', { name: '달' })).getAllByRole('button');
+  expect(months().map((month) => month.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
+  expect(rows()).toHaveLength(2);
+  fireEvent.click(months()[1]);
+  expect(rows().map((row) => row.value)).toEqual(['9']);
+  expect(within(months()[0]).getByLabelText('고른 일정이 있는 달')).toBeTruthy();
+});
+
+it('한 달뿐이면 월 버튼을 두지 않는다', () => {
+  show([schedule(1), schedule(2)]);
+  expect(screen.queryByRole('group', { name: '달' })).toBeNull();
 });
 
 it('과정형은 첫 회차 아래에 회차 수와 끝나는 날을 보인다', () => {

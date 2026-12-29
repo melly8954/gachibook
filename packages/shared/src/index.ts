@@ -15,6 +15,7 @@ export { formatPhone } from './format/phone';
 export { formatPrice } from './format/price';
 export { formatPriceRange } from './format/priceRange';
 export { kakaoMapUrl } from './program/kakaoMapUrl';
+export { groupSchedulesByMonth, type ScheduleMonth } from './program/schedules';
 export { formatSessions, groupSessionsByMonth, sessionSummary, type SessionMonth } from './program/sessions';
 export { BANNER_INTERVAL_MS, bannerAt, bannerPath, bannerSlot, isBannerRatio, stepBanner } from './home/banner';
 export { openNotificationStream, type ArrivedNotification } from './notification/eventStream';

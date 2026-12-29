@@ -12,15 +12,9 @@
     scroll-padding-bottom: 80px;
   }
 
-  /* 화면 아래에 고정한 줄이나 막대의 버튼을 짧은 안내가 가리지 않게 함 (ui-design 7장) */
-  html:has([data-save-bar]:not(:empty)),
-  html:has([data-bottom-bar]) {
+  /* 화면 아래에 고정한 막대의 버튼을 짧은 안내가 가리지 않게 함 (ui-design 7장) */
+  html:has([data-save-bar]:not(:empty)) {
     --toast-bottom: 96px;
-  }
-
-  /* 고정한 예약 줄이 바닥 영역을 가리지 않게 그만큼 올림 (ui-design 8장) */
-  html:has([data-bottom-bar]) {
-    --bottom-bar: 73px;
   }
 
   /* Tailwind 4의 기본값은 화살표 커서라 누를 수 있는지 알기 어려움 */

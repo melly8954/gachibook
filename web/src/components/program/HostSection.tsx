@@ -24,20 +24,24 @@ import { programsUrl } from '@/lib/program/programs';
 type Schemas = components['schemas'];
 
 const OTHER_COUNT = 4;
+const CATEGORIES_API = '/api/categories';
 
 type HostSectionProps = {
   host: Schemas['GuestHost'];
   /** 보고 있는 프로그램. 다른 프로그램에서 뺀다 */
   programId: number;
-  categories: Schemas['PublicCategory'][] | undefined;
 };
 
-/** C-03의 호스트 소개와 그 호스트의 다른 프로그램. 불러오지 못하면 소개만 보인다 (007 C-03) */
-export function HostSection({ host, programId, categories }: HostSectionProps) {
+/** 호스트 소개와 그 호스트의 다른 프로그램. 불러오지 못하면 소개만 보인다 (007 C-03, 008 C-06) */
+export function HostSection({ host, programId }: HostSectionProps) {
   const api = `/api/programs?hostId=${host.id}`;
   const { data } = useQuery({
     queryKey: [api],
     queryFn: () => apiFetch<CursorPage<Schemas['ProgramCard']>>(api),
+  });
+  const categories = useQuery({
+    queryKey: [CATEGORIES_API],
+    queryFn: () => apiFetch<Schemas['PublicCategoryList']>(CATEGORIES_API),
   });
   const total = data?.totalElements ?? 0;
   const others = data?.items.filter(({ id }) => id !== programId).slice(0, OTHER_COUNT) ?? [];
@@ -60,7 +64,7 @@ export function HostSection({ host, programId, categories }: HostSectionProps) {
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {others.map((program) => (
               <li key={program.id}>
-                <SmallCard program={program} order={categoryOrder(categories, program.category.id)} />
+                <SmallCard program={program} order={categoryOrder(categories.data?.items, program.category.id)} />
               </li>
             ))}
           </ul>

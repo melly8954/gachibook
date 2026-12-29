@@ -10,7 +10,7 @@ export function CustomerFooter({ isHost }: { isHost: boolean }) {
   // 동의문은 가입할 때 읽는 글이라 두지 않음
   const terms = TERMS_KINDS.filter(({ type }) => type !== 'PRIVACY_CONSENT');
   return (
-    <footer className="mb-[var(--bottom-bar,0px)] border-t border-divider bg-surface max-md:hidden">
+    <footer className="border-t border-divider bg-surface max-md:hidden">
       <div className="mx-auto flex h-18 max-w-[1248px] items-center gap-7 px-6">
         <span className="text-subtitle text-primary">{AREAS.customer.name}</span>
         <Link href="/notices" className={LINK}>

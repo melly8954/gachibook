@@ -266,7 +266,7 @@ function Content({
         <PlaceMap roadAddress={place.roadAddress} detailAddress={place.detailAddress} seen={mapSeen} />
       </Section>
       <Section title="호스트" onLayout={onHostLayout}>
-        <HostSection host={host} programId={program.id} categories={categories.data?.items} />
+        <HostSection host={host} programId={program.id} />
       </Section>
       <Section title="취소 규정">
         {BOOKING_POLICY.cancel.map((rule) => (
