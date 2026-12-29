@@ -59,10 +59,10 @@
 | `POST /api/host/bookings/{id}/no-show-withdrawal` | | 200, 호스트 예약 상세 |
 
 - 활동 정지 중인 호스트도 모두 쓸 수 있다(005 FR-003).
-- 목록 조건: `programId`, `scheduleId`, `status`(생략하면 전체), `dateBasis`(`FIRST_SESSION`, `REQUESTED`)와 `from`·`to`, `q`(예약 번호, 예약자 이름, 연락처).
+- 목록 조건: `programId`, `scheduleId`, `status`(여러 번 적을 수 있고 하나라도 맞으면 나온다. 생략하면 전체), `dateBasis`(`FIRST_SESSION`, `REQUESTED`)와 `from`·`to`, `q`(예약 번호, 예약자 이름, 연락처).
   `from`·`to`는 `2026-12-20` 형식의 KST 날짜이고 양 끝을 포함한다. 기간이 있는데 `dateBasis`가 없으면 `VALIDATION_FAILED`다.
-- 정렬: `firstSessionStartAt`, `requestedAt`. 생략하면 `status=REQUESTED`일 때 `firstSessionStartAt,asc`, 그 밖에는 `requestedAt,desc`다. 값이 같으면 `id` 순이다.
-- 행: `id`, `bookingNumber`, `programTitle`, `firstSessionStartAt`, `sessionCount`, `guestName`, `guestPhone`, `people`, `status`, `requestedAt`, `rejectDueAt`, `rejectDueSoon`, `confirmable`.
+- 정렬: `firstSessionStartAt`, `requestedAt`, `rejectDueAt`(`null`은 맨 뒤). 생략하면 `status`가 `REQUESTED` 하나일 때 `firstSessionStartAt,asc`, 그 밖에는 `requestedAt,desc`다. 값이 같으면 `id` 순이다.
+- 행: `id`, `bookingNumber`, `programTitle`, `firstSessionStartAt`, `sessionCount`, `guestName`, `guestPhone`, `people`, `status`, `requestedAt`, `rejectDueAt`, `rejectDueSoon`, `confirmable`, `availableActions`(아래 예약 상세와 같다).
   - `rejectDueSoon`은 신청됨이고 자동 거절까지 24시간 이내이면 참이다. 기한이 이미 지났으면 거짓이다.
   - `confirmable`은 지금 확정할 수 있으면 참이다. 신청됨이고 자동 거절 기한 전이어야 한다.
 - 고를 프로그램과 일정: `programs`는 `id`, `title`, `deleted`이고 제목 순이다. `schedules`는 `programId`를 보냈을 때만 `id`, `firstSessionStartAt`, `sessionCount`, `cancelled`이고 첫 회차 최신순이다. 예약을 받은 적이 있는 자기 것만 준다. 남의 `programId`면 `schedules`가 비어 있다.
