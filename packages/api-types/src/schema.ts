@@ -10527,6 +10527,7 @@ export interface operations {
         parameters: {
             query?: {
                 cursor?: string;
+                unread?: boolean;
             };
             header?: never;
             path?: never;

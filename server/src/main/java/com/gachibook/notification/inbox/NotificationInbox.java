@@ -37,19 +37,23 @@ public class NotificationInbox {
      * 손님 알림함의 한 쪽. 전체 수는 첫 쪽에만 담는다
      *
      * @param encodedCursor 첫 쪽이면 null
+     * @param unreadOnly 안 읽은 알림만. 전체 수도 안 읽은 수가 된다
      */
     @Transactional(readOnly = true)
-    public CursorResponse<NotificationItem> findForGuest(long memberId, String encodedCursor) {
+    public CursorResponse<NotificationItem> findForGuest(long memberId, String encodedCursor, boolean unreadOnly) {
         long before = encodedCursor == null ? Long.MAX_VALUE : NotificationCursor.decode(encodedCursor).id();
         Instant expiredUntil = expiredUntil();
         // 하나 더 읽어 다음 쪽이 있는지 확인
         List<Notification> rows = notifications.findBefore(memberId, Inbox.CUSTOMER, expiredUntil, before,
-                Limit.of(PAGE_SIZE + 1));
+                unreadOnly, Limit.of(PAGE_SIZE + 1));
         List<NotificationItem> items = rows.stream().limit(PAGE_SIZE).map(NotificationItem::of).toList();
         String next = rows.size() > PAGE_SIZE ? new NotificationCursor(items.getLast().id()).encode() : null;
-        return encodedCursor == null
-                ? CursorResponse.first(items, next, notifications.count(memberId, Inbox.CUSTOMER, expiredUntil))
-                : CursorResponse.next(items, next);
+        if (encodedCursor != null) {
+            return CursorResponse.next(items, next);
+        }
+        long total = unreadOnly ? notifications.countUnread(memberId, Inbox.CUSTOMER, expiredUntil)
+                : notifications.count(memberId, Inbox.CUSTOMER, expiredUntil);
+        return CursorResponse.first(items, next, total);
     }
 
     /** 호스트 센터 알림함의 한 쪽 */

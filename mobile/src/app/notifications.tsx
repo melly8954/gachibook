@@ -9,6 +9,7 @@ import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { Screen } from '@/components/layout/Screen';
 import { CursorList, type CursorPage } from '@/components/list/CursorList';
 import { EmptyState } from '@/components/list/EmptyState';
+import { Tabs } from '@/components/list/Tabs';
 import { MemberOnly } from '@/components/member/MemberOnly';
 import { NotificationRow } from '@/components/notification/NotificationRow';
 import { AppText } from '@/components/ui/AppText';
@@ -24,6 +25,9 @@ import {
   type NotificationItem,
 } from '@/lib/notification/notifications';
 
+const TABS = { all: '전체', unread: '안 읽음' };
+type Tab = keyof typeof TABS;
+
 /** C-16 알림함 (009 FR-004) */
 export default function NotificationsScreen() {
   return (
@@ -37,6 +41,7 @@ function Notifications() {
   const router = useRouter();
   const read = useReadNotification();
   const goTo = useOpenTarget();
+  const [tab, setTab] = useState<Tab>('all');
   const [opened, setOpened] = useState<NotificationItem | null>(null);
   const open = (item: NotificationItem) => {
     setOpened(item);
@@ -46,22 +51,31 @@ function Notifications() {
   };
   const close = () => setOpened(null);
   const query = useInfiniteQuery({
-    queryKey: [NOTIFICATIONS_API],
+    queryKey: [NOTIFICATIONS_API, tab],
     queryFn: ({ pageParam }) =>
       apiFetch<CursorPage<NotificationItem>>(
-        NOTIFICATIONS_API + (pageParam ? `?cursor=${encodeURIComponent(pageParam)}` : ''),
+        `${NOTIFICATIONS_API}?unread=${tab === 'unread'}${pageParam && `&cursor=${encodeURIComponent(pageParam)}`}`,
       ),
     initialPageParam: '',
     getNextPageParam: (page) => page.nextCursor,
   });
-  const lastId = query.data?.pages[0].items[0]?.id;
+  const first = query.data?.pages[0];
+  const lastId = first?.items[0]?.id;
   return (
     <>
+      <Tabs
+        label="알림 구분"
+        tabs={TABS}
+        current={tab}
+        onChange={setTab}
+        action={lastId !== undefined && <ListActions lastId={lastId} total={first?.totalElements ?? 0} />}
+      />
       <CursorList
+        // 탭을 바꾸면 맨 위에서 시작
+        key={tab}
         query={query}
         itemKey={({ id }) => String(id)}
         divided
-        header={() => (lastId === undefined ? <></> : <ListHeader lastId={lastId} />)}
         renderItem={(item) => <NotificationRow notification={item} onOpen={() => open(item)} />}
         footer={
           lastId !== undefined && !query.hasNextPage ? (
@@ -73,7 +87,7 @@ function Notifications() {
         empty={
           <EmptyState
             icon={BellOff}
-            message="아직 받은 알림이 없어요."
+            message={tab === 'unread' ? '안 읽은 알림이 없어요.' : '아직 받은 알림이 없어요.'}
             action={<Button onPress={() => router.navigate('/programs')}>프로그램 둘러보기</Button>}
           />
         }
@@ -100,8 +114,8 @@ function Notifications() {
   );
 }
 
-/** 안 읽은 수와, 화면이 받은 가장 최근 알림까지 읽음으로 바꾸는 버튼 (009 research R13) */
-function ListHeader({ lastId }: { lastId: number }) {
+/** 고른 탭의 건수와 정렬, 화면이 받은 가장 최근 알림까지 읽음으로 바꾸는 버튼 (009 research R13) */
+function ListActions({ lastId, total }: { lastId: number; total: number }) {
   const { count } = useUnreadCount();
   const readAll = useReadAll();
   const showActionError = useActionError();
@@ -117,8 +131,8 @@ function ListHeader({ lastId }: { lastId: number }) {
     }
   };
   return (
-    <View className="flex-row items-center justify-between gap-3 border-b border-divider">
-      <AppText variant="caption" tone="muted">{`안 읽은 알림 ${count.toLocaleString('ko-KR')}개`}</AppText>
+    <View className="flex-row items-center">
+      <AppText variant="caption" tone="muted">{`${total.toLocaleString('ko-KR')}건 · 최신순`}</AppText>
       {/* 글자 버튼의 안쪽 여백만큼 밀어 글자를 목록의 오른쪽 끝에 맞춤 */}
       <Button variant="text" className="-mr-5" disabled={count === 0} loading={sending} onPress={() => void send()}>
         모두 읽음
