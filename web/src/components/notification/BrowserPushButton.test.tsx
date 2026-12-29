@@ -5,6 +5,7 @@ import { forgetBrowserPush, syncBrowserPush } from '@/lib/notification/browserPu
 import { renderInArea } from '@/lib/testing';
 
 import { BrowserPushButton } from './BrowserPushButton';
+import { BrowserPushSwitch } from './BrowserPushSwitch';
 
 const ORIGIN = window.location.origin;
 const KEY = 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM';
@@ -141,6 +142,30 @@ it('설정 화면에는 켜져 있다는 글과 끄는 방법을 보인다', asy
   renderInArea('customer', <BrowserPushButton showWhenOn />);
   await screen.findByText(/끄려면 브라우저 설정/);
   expect(screen.queryByRole('button', { name: '브라우저 알림 켜기' })).toBeNull();
+});
+
+it('호스트 센터의 스위치는 켜고 끄며, 끄면 이 영역의 구독만 없앤다', async () => {
+  const customer = turnedOn('/', 'customer', 1);
+  const host = turnedOn('/host', 'host', 1);
+  renderInArea('host', <BrowserPushSwitch />);
+  const toggle = await screen.findByRole('switch', { name: '브라우저 알림' });
+  expect(toggle.getAttribute('aria-checked')).toBe('true');
+  fireEvent.click(toggle);
+  await waitFor(() => expect(toggle.getAttribute('aria-checked')).toBe('false'));
+  expect(host.subscription.unsubscribe).toHaveBeenCalled();
+  expect(customer.subscription.unsubscribe).not.toHaveBeenCalled();
+  fireEvent.click(toggle);
+  await waitFor(() => expect(toggle.getAttribute('aria-checked')).toBe('true'));
+  expect(puts()).toEqual(['/api/host/notification-devices/browser']);
+});
+
+it('스위치는 알림을 허용하지 않으면 꺼진 채로 둔다', async () => {
+  requestPermission.mockResolvedValue('denied');
+  renderInArea('host', <BrowserPushSwitch />);
+  const toggle = await screen.findByRole('switch', { name: '브라우저 알림' });
+  fireEvent.click(toggle);
+  await screen.findByText(/브라우저 설정에서/);
+  expect(toggle.getAttribute('aria-checked')).toBe('false');
 });
 
 it('다른 영역의 등록만 있으면 꺼진 것으로 본다', async () => {

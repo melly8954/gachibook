@@ -4,7 +4,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 import { renderInHostCenter } from '@/lib/testing';
 
-import { ImagePicker, type UploadedImage } from './ImagePicker';
+import { ImagePicker } from './ImagePicker';
+import type { UploadedImage } from './useImageUpload';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn() }) }));
 

@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 
-import { ImagePicker, type UploadedImage } from '@/components/image/ImagePicker';
+import { ImagePicker } from '@/components/image/ImagePicker';
+import type { UploadedImage } from '@/components/image/useImageUpload';
 import { PageHeader } from '@/components/layout/PageHeader';
 
 export default function Page() {

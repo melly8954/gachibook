@@ -46,9 +46,9 @@ test('겸직 계정을 만들고, 그 계정이 처음 로그인을 마치면 �
   await enterPassword(both, BOTH.email, tempPassword);
   const authenticator = await finishFirstLogin(both, tempPassword);
   await expect(both).toHaveURL('/admin');
-  await expect(both.getByRole('banner').getByText('운영 담당, 콘텐츠 담당')).toBeVisible();
+  await expect(both.getByRole('button', { name: /계정 메뉴$/ }).getByText('운영 담당, 콘텐츠 담당')).toBeVisible();
   await expect(both.getByRole('link', { name: '대시보드' })).toBeVisible();
-  await expect(both.getByRole('link', { name: '운영자 계정' })).toHaveCount(0);
+  await expect(both.getByRole('button', { name: '시스템' })).toHaveCount(0);
 
   await both.goto('/admin/operators');
   await expect(both.getByRole('heading', { name: '권한이 없는 메뉴입니다' })).toBeVisible();
@@ -75,6 +75,9 @@ test('콘텐츠 담당은 CMS 화면을 쓰고, 운영 담당은 볼 수 없다'
   const admin = await (await browser.newContext({ storageState: adminLogin })).newPage();
   const content = await openAs(browser, admin, '김콘텐', '콘텐츠 담당');
   const menu = content.getByRole('navigation', { name: /메뉴/ });
+  // 대시보드로 들어오면 묶음이 닫혀 있다
+  await expect(menu.getByRole('link')).toHaveText(['대시보드']);
+  await menu.getByRole('button', { name: 'CMS' }).click();
   await expect(menu.getByRole('link')).toHaveText(['대시보드', '카테고리', '배너', '추천 프로그램', '공지', '약관', '가격 구간']);
 
   await menu.getByRole('link', { name: '카테고리' }).click();
@@ -117,6 +120,7 @@ test('콘텐츠 담당은 CMS 화면을 쓰고, 운영 담당은 볼 수 없다'
   await expect(content.getByRole('link', { name: 'v2' })).toHaveCount(0);
 
   const operations = await openAs(browser, admin, '이백오', '운영 담당');
+  await operations.getByRole('button', { name: '백오피스' }).click();
   await expect(operations.getByRole('navigation', { name: /메뉴/ }).getByRole('link')).toHaveText([
     '대시보드',
     '입점 신청',

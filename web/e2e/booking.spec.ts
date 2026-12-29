@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
 import { button, logIn, PASSWORD, signUp } from './members';
-import { dayAfter, openPrograms, publishProgram, row } from './programs';
+import { dayAfter, openBookingList, openPrograms, publishProgram, row } from './programs';
 
 const newTitle = () => `도자기${randomUUID().slice(0, 8)}`;
 const openGuest = async (browser: Browser) => (await browser.newContext()).newPage();
@@ -44,15 +44,15 @@ test('일정을 고르고 로그인해 신청한 예약을 호스트가 확정�
   await expect(guest.getByText(title)).toBeVisible();
 
   // 처리 대기가 있어 신청됨만 걸러 열린다
-  await page.getByRole('link', { name: /^예약/ }).click();
-  await expect(page.getByRole('link', { name: /^예약 처리 대기 1 ?건$/ })).toBeVisible();
+  await openBookingList(page);
+  await expect(page.getByText('처리 대기 1건')).toBeVisible();
   await expect(page.getByRole('button', { name: '상태: 확정 대기 해제' })).toBeVisible();
   await expect(row(page, title)).toContainText('김가치');
   await row(page, title).getByRole('checkbox').check();
   await button(page, '선택한 1건 확정').click();
   await expect(page.getByText('1건을 확정했어요.')).toBeVisible();
   await expect(row(page, title)).toBeHidden();
-  await expect(page.getByRole('link', { name: '예약', exact: true })).toBeVisible();
+  await expect(page.getByText('처리 대기 1건')).toBeHidden();
 
   // 새 알림의 안내에도 같은 제목의 링크가 있어 본문에서 고름
   await guest.getByRole('main').getByRole('link', { name: title }).click();
@@ -89,9 +89,7 @@ test('손님이 인원을 줄이고 사유를 골라 취소하면 호스트 상�
   await guest.context().close();
 
   // 처리 대기가 없으므로 전체로 열린다
-  await page.getByRole('link', { name: /^예약/ }).click();
-  // 프로그램 목록에도 같은 제목의 행이 있어 화면이 바뀐 뒤에 고름
-  await expect(page.getByRole('heading', { name: '예약', level: 1 })).toBeVisible();
+  await openBookingList(page);
   await row(page, title).getByRole('link').click();
   await expect(page.getByRole('heading', { name: /^예약 B-/ })).toBeVisible();
   await expect(page.getByText('손님 취소')).toBeVisible();

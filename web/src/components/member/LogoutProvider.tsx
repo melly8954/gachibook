@@ -19,8 +19,20 @@ const LogoutContext = createContext({
 
 export const useLogout = () => useContext(LogoutContext);
 
-/** 로그아웃 확인과 처리. 상단 메뉴와 내 정보가 함께 쓴다 (004 FR-001) */
-export function LogoutProvider({ children }: { children: React.ReactNode }) {
+type LogoutProviderProps = {
+  /** 로그아웃한 뒤 옮길 화면 */
+  next?: string;
+  /** 확인 창의 안내 */
+  notice?: string;
+  children: React.ReactNode;
+};
+
+/** 로그아웃 확인과 처리. 손님 화면의 상단 메뉴와 내 정보, 호스트 센터의 계정 메뉴가 함께 쓴다 (004 FR-001, 005 H-02) */
+export function LogoutProvider({
+  next = AREAS.customer.home,
+  notice = '다시 쓰려면 로그인해야 해요.',
+  children,
+}: LogoutProviderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
@@ -40,7 +52,7 @@ export function LogoutProvider({ children }: { children: React.ReactNode }) {
       await apiFetch('/api/auth/logout', { method: 'POST' });
       setLeftFrom(pathname);
       await forgetMember(queryClient);
-      router.replace(AREAS.customer.home);
+      router.replace(next);
       toast.success('로그아웃했어요.');
     } catch (error) {
       showActionError(error);
@@ -63,7 +75,7 @@ export function LogoutProvider({ children }: { children: React.ReactNode }) {
         onConfirm={() => void logout()}
         onClose={() => setAsking(false)}
       >
-        다시 쓰려면 로그인해야 해요.
+        {notice}
       </ConfirmDialog>
     </LogoutContext>
   );

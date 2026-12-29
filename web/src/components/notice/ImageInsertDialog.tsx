@@ -5,7 +5,8 @@ import { useId, useState } from 'react';
 
 import { Dialog } from '@/components/feedback/Dialog';
 import { controlClass } from '@/components/form/fieldStyle';
-import { ImagePicker, type UploadedImage } from '@/components/image/ImagePicker';
+import { ImagePicker } from '@/components/image/ImagePicker';
+import type { UploadedImage } from '@/components/image/useImageUpload';
 import { Button } from '@/components/ui/Button';
 
 type ImageInsertDialogProps = {

@@ -4,9 +4,10 @@ import { X } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
+import { useArea } from '@/lib/area/AreaProvider';
 
 import type { AppliedCondition } from './AppliedConditions';
-import { filterChipClass } from './FilterMenu';
+import { filterChipClass, manageChipClass } from './FilterMenu';
 import { fitCount } from './fitCount';
 
 const GAP = 8;
@@ -17,8 +18,10 @@ type ListConditionsProps = {
   onReset?: () => void;
 };
 
-/** 손님 목록의 적용 중인 조건. 한 줄에 넘치는 것은 접어 두고, 초기화 버튼은 늘 줄 끝에 남긴다 (001 FR-019) */
+/** 목록의 적용 중인 조건. 한 줄에 넘치는 것은 접어 두고, 초기화 버튼은 늘 줄 끝에 남긴다 (001 FR-019) */
 export function ListConditions({ conditions, onReset }: ListConditionsProps) {
+  const { isManage } = useArea();
+  const chipClass = isManage ? manageChipClass : filterChipClass;
   const row = useRef<HTMLDivElement>(null);
   const sizes = useRef<HTMLDivElement>(null);
   const [isOpen, setOpen] = useState(false);
@@ -37,10 +40,14 @@ export function ListConditions({ conditions, onReset }: ListConditionsProps) {
       }
     };
     measure();
-    window.addEventListener('resize', measure);
+    // 결과 건수의 자릿수가 바뀌어도 줄의 폭이 달라짐
+    const observer = new ResizeObserver(measure);
+    if (row.current) {
+      observer.observe(row.current);
+    }
     // 글꼴이 늦게 오면 폭이 달라짐
     void document.fonts?.ready.then(measure);
-    return () => window.removeEventListener('resize', measure);
+    return () => observer.disconnect();
   }, [labels, hasReset]);
 
   if (conditions.length === 0 && !hasReset) {
@@ -53,7 +60,8 @@ export function ListConditions({ conditions, onReset }: ListConditionsProps) {
     </Button>
   );
   return (
-    <div ref={row} className={`relative flex items-center gap-2 ${isOpen ? 'flex-wrap' : ''}`}>
+    <div ref={row} // 관리 화면은 옆의 건수, 정렬과 첫 줄의 가운데를 맞추려고 첫 줄의 높이를 칸 높이로 고정
+      className={`relative flex items-center gap-2 ${isOpen ? 'flex-wrap' : ''} ${isManage ? 'min-h-9 before:-mr-2 before:h-9 before:w-0' : ''}`}>
       {(isOpen ? conditions : conditions.slice(0, fit)).map(({ label, onRemove }) => (
         <button
           key={label}
@@ -61,14 +69,14 @@ export function ListConditions({ conditions, onReset }: ListConditionsProps) {
           aria-label={`${label} 해제`}
           onClick={onRemove}
           // 조건 하나가 줄보다 길 때만 줄임
-          className={`${filterChipClass(true)} max-w-full ${fit === 1 ? 'min-w-0 shrink!' : ''}`}
+          className={`${chipClass(true)} max-w-full ${fit === 1 ? 'min-w-0 shrink!' : ''}`}
         >
           <span className="truncate">{label}</span>
           <X aria-hidden className="size-4 shrink-0" />
         </button>
       ))}
       {hiddenCount > 0 && (
-        <button type="button" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)} className={filterChipClass(false)}>
+        <button type="button" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)} className={chipClass(false)}>
           {isOpen ? '접기' : `+${hiddenCount}개 더`}
         </button>
       )}
@@ -77,13 +85,13 @@ export function ListConditions({ conditions, onReset }: ListConditionsProps) {
       <div className="invisible absolute inset-x-0 h-0 overflow-hidden" aria-hidden inert>
         <div ref={sizes} className="flex w-max gap-2">
           {conditions.map(({ label }) => (
-            <span key={label} className={filterChipClass(true)}>
+            <span key={label} className={chipClass(true)}>
               {label}
               <X className="size-4" />
             </span>
           ))}
-          <span className={filterChipClass(false)}>{`+${conditions.length}개 더`}</span>
-          <span className="shrink-0 px-5 font-bold">조건 초기화</span>
+          <span className={chipClass(false)}>{`+${conditions.length}개 더`}</span>
+          <span className={`shrink-0 font-bold ${isManage ? 'px-3.5' : 'px-5'}`}>조건 초기화</span>
         </div>
       </div>
     </div>

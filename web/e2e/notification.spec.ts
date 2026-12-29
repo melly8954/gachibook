@@ -10,7 +10,7 @@ test('신청과 확정이 상대의 화면에 바로 안내되고, 눌러서 열
   const title = `도자기${randomUUID().slice(0, 8)}`;
   await openPrograms(page, browser);
   const programId = await publishProgram(page, { title, level: '입문', price: 45_000, startDate: dayAfter(5) });
-  const hostBell = page.getByRole('banner').getByRole('link', { name: /^알림함/ });
+  const hostBell = page.getByRole('navigation', { name: /메뉴/ }).getByRole('link', { name: /^알림함/ });
   await expect(hostBell).toHaveAccessibleName('알림함');
 
   const guest = await (await browser.newContext()).newPage();
@@ -42,6 +42,6 @@ test('신청과 확정이 상대의 화면에 바로 안내되고, 눌러서 열
   // 호스트의 알림함에도 읽은 채로 남아 있다
   await hostBell.click();
   await expect(page).toHaveURL('/host/notifications');
-  await expect(page.getByRole('main').getByRole('link', { name: new RegExp(title) })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('button', { name: new RegExp(title) })).toBeVisible();
   await expect(button(page, '모두 읽음')).toBeDisabled();
 });

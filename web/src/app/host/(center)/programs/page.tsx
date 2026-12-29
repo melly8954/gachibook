@@ -5,20 +5,21 @@ import {
   type ApiClientError,
   formatAdminDateTime,
   formatPrice,
+  formatPriceRange,
   PROGRAM_LABELS,
   STATUS_LABELS,
 } from '@gachibook/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Suspense, useState } from 'react';
 
 import { Photo } from '@/components/display/Photo';
-import { PROGRAM_TONES } from '@/components/display/programStatusTone';
-import { StatusBadge } from '@/components/display/StatusBadge';
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { ConflictNotice } from '@/components/feedback/ConflictNotice';
 import { useMyHost } from '@/components/host/HostCenter';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { ChipCondition, chipConditions, ConditionTable, SearchCondition } from '@/components/list/ConditionTable';
 import { EmptyState } from '@/components/list/EmptyState';
 import { PagedList, type PagedResult } from '@/components/list/PagedList';
 import { RowMenu } from '@/components/list/RowMenu';
@@ -27,6 +28,7 @@ import { Switch } from '@/components/form/Switch';
 import { ButtonLink } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { useProcess } from '@/lib/api/useProcess';
+import { pendingBookingsPath } from '@/lib/host/bookings';
 import {
   programApi,
   programPath,
@@ -42,9 +44,17 @@ import { useListParams } from '@/lib/list/useListParams';
 type ProgramSummary = components['schemas']['ProgramSummary'];
 
 const SPEC: ListSpec = {
-  filters: ['status', 'title'],
-  sorts: [{ value: 'updatedAt,desc', label: '수정일 최신순' }],
+  filters: ['type', 'status', 'priceRangeId', 'confirmMode', 'title'],
+  multiple: ['type', 'status', 'priceRangeId', 'confirmMode'],
+  sorts: [
+    { value: 'updatedAt,desc', label: '수정일 최신순' },
+    { value: 'title,asc', label: '제목 가나다순' },
+    { value: 'price,asc', label: '가격 낮은순' },
+    { value: 'price,desc', label: '가격 높은순' },
+    { value: 'pendingBookingCount,desc', label: '처리 대기 많은순' },
+  ],
 };
+const PRICE_RANGES_API = '/api/price-ranges';
 
 const DELETE_BLOCKED: Record<string, string> = {
   PUBLIC: '공개 중인 프로그램은 삭제할 수 없어요. 먼저 비공개로 바꿔 주세요.',
@@ -78,7 +88,7 @@ function visibilityResult({ status, categoryHidden, upcomingScheduleCount }: Pro
 export default function Page() {
   return (
     <>
-      <PageHeader title="프로그램" crumb="호스트 센터" actions={<NewProgramLink />} />
+      <PageHeader title="프로그램 관리" crumb="호스트 센터" actions={<NewProgramLink />} />
       <Suspense>
         <ProgramList />
       </Suspense>
@@ -101,12 +111,30 @@ function ProgramList() {
   const router = useRouter();
   const suspended = useSuspended();
   const control = useListParams(SPEC);
-  const search = toApiQuery(control.params);
+  const search = toApiQuery(control.params, SPEC);
   const query = useQuery({
     queryKey: [PROGRAMS_API, search],
     queryFn: () => apiFetch<PagedResult<ProgramSummary>>(`${PROGRAMS_API}?${search}`),
     placeholderData: keepPreviousData,
   });
+  const priceRanges = useQuery({
+    queryKey: [PRICE_RANGES_API],
+    queryFn: () => apiFetch<components['schemas']['PublicPriceRangeList']>(PRICE_RANGES_API),
+  });
+  const chips = [
+    { name: 'type', label: '유형', options: toOptions(PROGRAM_LABELS.type) },
+    { name: 'status', label: '상태', options: toOptions(STATUS_LABELS.program) },
+    {
+      name: 'priceRangeId',
+      label: '1인당 가격대',
+      options: (priceRanges.data?.items ?? []).map(({ id, lowerBound, upperBound }) => ({
+        value: String(id),
+        label: formatPriceRange(lowerBound, upperBound),
+      })),
+    },
+    { name: 'confirmMode', label: '확정 방식', options: toOptions(PROGRAM_LABELS.confirmMode) },
+  ];
+  const { title } = control.params.filters;
   const [deleting, setDeleting] = useState<ProgramSummary | null>(null);
   const [switching, setSwitching] = useState<ProgramSummary | null>(null);
   const { run, pending, conflict, reloadLatest } = useProcess<'copy' | 'delete' | 'visibility'>({
@@ -155,10 +183,20 @@ function ProgramList() {
         caption="프로그램"
         control={control}
         query={query}
-        filters={[
-          { name: 'status', label: '상태', options: toOptions(STATUS_LABELS.program) },
-          { name: 'title', label: '제목', placeholder: '프로그램 제목' },
-        ]}
+        panel={{
+          table: (
+            <ConditionTable>
+              {chips.map((chip) => (
+                <ChipCondition key={chip.name} control={control} {...chip} />
+              ))}
+              <SearchCondition control={control} name="title" label="제목" placeholder="프로그램 제목" />
+            </ConditionTable>
+          ),
+          conditions: [
+            ...chips.flatMap((chip) => chipConditions(control, chip)),
+            ...(title ? [{ label: `제목: ${title}`, onRemove: () => control.setFilters({ title: '' }) }] : []),
+          ],
+        }}
         rowKey={({ id }) => id}
         columns={[
           {
@@ -173,44 +211,24 @@ function ProgramList() {
           },
           { key: 'type', header: '유형', render: ({ type }) => (type ? PROGRAM_LABELS.type[type] : '-') },
           {
-            key: 'status',
-            header: '상태',
+            key: 'visibility',
+            header: '손님에게 공개',
             render: (program) => (
-              <span className="flex flex-col items-start">
-                {isSwitchable(program) ? (
-                  <span className="flex items-center gap-2">
-                    <Switch
-                      checked={program.status === 'PUBLIC'}
-                      label={`${program.title} 공개`}
-                      disabled={pending !== null || (suspended && program.status !== 'PUBLIC')}
-                      onChange={() => setSwitching(program)}
-                    />
-                    {STATUS_LABELS.program[program.status]}
-                  </span>
-                ) : (
-                  <StatusBadge tone={PROGRAM_TONES[program.status]} label={STATUS_LABELS.program[program.status]} />
+              <span className="flex items-center gap-2">
+                <Switch
+                  checked={program.status === 'PUBLIC'}
+                  label={`${program.title} 공개`}
+                  disabled={!isSwitchable(program) || pending !== null || (suspended && program.status !== 'PUBLIC')}
+                  onChange={() => setSwitching(program)}
+                />
+                {!isSwitchable(program) && (
+                  <span className="text-text-muted">{STATUS_LABELS.program[program.status]}</span>
                 )}
-                {program.categoryHidden && <span className="text-admin-caption text-text-muted">카테고리 숨김</span>}
+                {program.categoryHidden && <span className="text-text-muted">카테고리 숨김</span>}
               </span>
             ),
           },
-          {
-            key: 'schedules',
-            header: '예약 가능한 일정',
-            align: 'right',
-            render: ({ status, upcomingScheduleCount }) =>
-              status === 'PUBLIC' && upcomingScheduleCount === 0 ? (
-                <span className="text-admin-caption text-warning">예약 가능한 일정 없음</span>
-              ) : (
-                `${upcomingScheduleCount.toLocaleString('ko-KR')}개`
-              ),
-          },
-          {
-            key: 'pendingBookings',
-            header: '처리 대기',
-            align: 'right',
-            render: ({ pendingBookingCount }) => `${pendingBookingCount.toLocaleString('ko-KR')}건`,
-          },
+          { key: 'todo', header: '확인할 일', render: (program) => <Todos program={program} /> },
           {
             key: 'price',
             header: '1인당 가격',
@@ -225,22 +243,21 @@ function ProgramList() {
           { key: 'updatedAt', header: '수정일', render: ({ updatedAt }) => formatAdminDateTime(updatedAt).split(' ')[0] },
           {
             key: 'actions',
-            header: '관리',
+            header: '더 보기',
             pinned: true,
             render: (program) => (
-              <span className="flex gap-1.5">
-                <ButtonLink href={schedulesPath(program.id)}>일정 관리</ButtonLink>
-                <RowMenu
-                  label={`${program.title} 더 보기`}
-                  items={[
-                    // 006 FR-011: 운영자가 비공개한 프로그램은 복제할 수 없음
-                    ...(program.status === 'OPERATOR_HIDDEN'
-                      ? []
-                      : [{ label: '복제', disabled: suspended || pending !== null, onSelect: () => void copy(program) }]),
-                    { label: '삭제', disabled: pending !== null, onSelect: () => setDeleting(program) },
-                  ]}
-                />
-              </span>
+              <RowMenu
+                label={`${program.title} 더 보기`}
+                items={[
+                  { label: '일정 관리', onSelect: () => router.push(schedulesPath(program.id)) },
+                  { label: '수정', onSelect: () => router.push(programPath(program.id)) },
+                  // 006 FR-011: 운영자가 비공개한 프로그램은 복제할 수 없음
+                  ...(program.status === 'OPERATOR_HIDDEN'
+                    ? []
+                    : [{ label: '복제', disabled: suspended || pending !== null, onSelect: () => void copy(program) }]),
+                  { label: '삭제', disabled: pending !== null, onSelect: () => setDeleting(program) },
+                ]}
+              />
             ),
           },
         ]}
@@ -276,5 +293,28 @@ function ProgramList() {
         <p>삭제하면 되돌릴 수 없어요.</p>
       </ConfirmDialog>
     </>
+  );
+}
+
+/** 할 일이 있는 행에만 보이는, 그 일을 하는 화면의 링크 (006 H-03) */
+function Todos({ program: { id, status, pendingBookingCount, upcomingScheduleCount } }: { program: ProgramSummary }) {
+  return (
+    <span className="flex items-center gap-3 font-bold text-warning">
+      {pendingBookingCount > 0 && (
+        <Link href={pendingBookingsPath(id)} className="underline">
+          {`신청 ${pendingBookingCount.toLocaleString('ko-KR')}건 처리하기`}
+        </Link>
+      )}
+      {status === 'PUBLIC' && upcomingScheduleCount === 0 && (
+        <Link href={schedulesPath(id)} className="underline">
+          예약 가능한 일정 없음
+        </Link>
+      )}
+      {status === 'OPERATOR_HIDDEN' && (
+        <Link href={programPath(id)} className="underline">
+          비공개 사유 보기
+        </Link>
+      )}
+    </span>
   );
 }

@@ -18,21 +18,23 @@ const PROGRAMS = (['PUBLIC', 'DRAFT', 'OPERATOR_HIDDEN', 'PRIVATE'] as const).ma
 }));
 
 test('표가 본문보다 넓어도 관리 열이 남고, 더 보기 목록이 표에 잘리지 않는다', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.setViewportSize({ width: 1280, height: 850 });
   await mockHostLogin(page);
   await mockApi(
     page,
     '/api/host/programs',
     ok({ items: PROGRAMS, page: 1, size: 20, totalElements: 4, totalPages: 1 }),
   );
+  await mockApi(page, '/api/price-ranges', ok({ items: [] }));
   await page.goto('/host/programs');
   const last = page.getByRole('row').filter({ hasText: '도자기 클래스 4' });
   await expect(last).toBeVisible();
   const scrollable = await page.getByRole('table').evaluate((table) => table.scrollWidth - table.parentElement!.clientWidth);
   expect(scrollable).toBeGreaterThan(0);
-  await expect(last.getByRole('link', { name: '일정 관리' })).toBeInViewport({ ratio: 1 });
 
-  await last.getByRole('button', { name: /^도자기 클래스 4 .*더 보기$/ }).click();
+  const more = last.getByRole('button', { name: /^도자기 클래스 4 .*더 보기$/ });
+  await expect(more).toBeInViewport({ ratio: 1 });
+  await more.click();
   await expect(last.getByRole('button', { name: '복제' })).toBeInViewport({ ratio: 1 });
   const remove = last.getByRole('button', { name: '삭제', exact: true });
   await expect(remove).toBeInViewport({ ratio: 1 });

@@ -16,7 +16,7 @@ export default function Page() {
   if (useMyHost()?.suspension) {
     return (
       <>
-        <PageHeader title="프로그램 등록" back={{ href: PROGRAMS_PATH, label: '프로그램' }} />
+        <PageHeader title="프로그램 등록" back={{ href: PROGRAMS_PATH, label: '프로그램 관리' }} />
         <EmptyState
           message="활동 정지 중에는 프로그램을 등록할 수 없어요."
           action={<ButtonLink href={PROGRAMS_PATH}>프로그램 목록</ButtonLink>}

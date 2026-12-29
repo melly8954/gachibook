@@ -21,6 +21,10 @@ export const scheduleBookingsPath = (programId: number, scheduleId: number) =>
     status: 'ALL',
   }).toString()}`;
 
+/** 그 프로그램의 처리를 기다리는 신청을 보이는 H-07 (006 H-03) */
+export const pendingBookingsPath = (programId: number) =>
+  `${HOST_BOOKINGS_PATH}?${new URLSearchParams({ programId: String(programId), status: 'REQUESTED' }).toString()}`;
+
 /** 탈퇴해 개인정보가 지워진 예약자의 이름 (008 contracts/screens.md 2장) */
 export const guestLabel = (name: string | null) => name ?? '탈퇴한 회원';
 

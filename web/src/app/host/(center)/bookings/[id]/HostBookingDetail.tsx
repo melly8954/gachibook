@@ -3,24 +3,26 @@
 import type { components } from '@gachibook/api-types';
 import { formatAdminDateTime, formatPhone, formatPrice, STATUS_LABELS } from '@gachibook/shared';
 import { useQuery } from '@tanstack/react-query';
+import { Copy } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
 
-import { Facts, LongText, Panel } from '@/components/admin/Panel';
-import { BookingBadge, DeletedProgramBadge } from '@/components/booking/BookingBadge';
+import { Facts, LongText } from '@/components/admin/Panel';
+import { DeletedProgramBadge } from '@/components/booking/BookingBadge';
 import { BookingReason } from '@/components/booking/BookingReason';
-import { ReasonDialog } from '@/components/feedback/ReasonDialog';
+import { BOOKING_TONES } from '@/components/display/bookingStatusTone';
+import { TONES } from '@/components/display/StatusBadge';
 import { LeaveScope } from '@/components/form/LeaveScope';
+import { BOOKING_ACTIONS, useBookingActions, type BookingAction } from '@/components/host/useBookingActions';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { SplitSection, SplitSections } from '@/components/layout/SplitSections';
 import { QueryView } from '@/components/list/QueryView';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
-import { useProcess } from '@/lib/api/useProcess';
-import { guestLabel, HOST_BOOKINGS_API, HOST_BOOKINGS_PATH, PENDING_BOOKINGS_API } from '@/lib/host/bookings';
+import { guestLabel, HOST_BOOKINGS_API, HOST_BOOKINGS_PATH } from '@/lib/host/bookings';
 import { programPath } from '@/lib/host/programs';
+import { useCopy } from '@/lib/share/useCopy';
 
 type Booking = components['schemas']['HostBookingDetail'];
-type Action = Booking['availableActions'][number];
 
 /** H-08 예약 상세. 확정, 거절, 취소, 노쇼 표시와 철회를 한다 */
 export function HostBookingDetail({ id }: { id: string }) {
@@ -33,81 +35,45 @@ export function HostBookingDetail({ id }: { id: string }) {
   );
 }
 
+/** 상태 상자에 두는 차례. 주 버튼인 확정이 맨 오른쪽이다 */
+const ACTION_ORDER: BookingAction[] = ['CANCEL', 'REJECT', 'CONFIRM', 'MARK_NO_SHOW', 'WITHDRAW_NO_SHOW'];
+
 function Content({ api, booking }: { api: string; booking: Booking }) {
   const { availableActions, guestPhone, initialPeople, people, program, reason, sessionStartAts, status } = booking;
-  const [asking, setAsking] = useState<'REJECT' | 'CANCEL' | null>(null);
-  const { run, pending } = useProcess<Action>({
-    reload: [api, PENDING_BOOKINGS_API],
-    statusLabels: STATUS_LABELS.booking,
-    staleCodes: ['BOOKING_DEADLINE_PASSED'],
-  });
-  const can = (action: Action) => availableActions.includes(action);
-  const process = async (action: Action, path: string, done: string, json?: { reason: string }) => {
-    await run(action, `${api}${path}`, done, { json });
-    // 짧은 안내는 열린 창 뒤에 가려지므로 실패해도 창을 닫음
-    setAsking(null);
-  };
-  const busy = pending !== null;
+  const { pending, start, reasonDialog } = useBookingActions(api);
 
   return (
     <>
       <PageHeader
         title={`예약 ${booking.bookingNumber}`}
-        back={{ href: HOST_BOOKINGS_PATH, label: '예약' }}
-        actions={
-          <>
-            {can('CANCEL') && (
-              <Button disabled={busy} onClick={() => setAsking('CANCEL')}>
-                호스트 취소
-              </Button>
-            )}
-            {can('REJECT') && (
-              <Button disabled={busy} onClick={() => setAsking('REJECT')}>
-                거절
-              </Button>
-            )}
-            {can('CONFIRM') && (
-              <Button
-                variant="primary"
-                disabled={busy}
-                loading={pending === 'CONFIRM'}
-                onClick={() => void process('CONFIRM', '/confirmation', '예약을 확정했어요.')}
-              >
-                확정
-              </Button>
-            )}
-            {can('MARK_NO_SHOW') && (
-              <Button
-                disabled={busy}
-                loading={pending === 'MARK_NO_SHOW'}
-                onClick={() => void process('MARK_NO_SHOW', '/no-show', '노쇼로 표시했어요.')}
-              >
-                노쇼로 표시
-              </Button>
-            )}
-            {can('WITHDRAW_NO_SHOW') && (
-              <Button
-                disabled={busy}
-                loading={pending === 'WITHDRAW_NO_SHOW'}
-                onClick={() => void process('WITHDRAW_NO_SHOW', '/no-show-withdrawal', '노쇼 표시를 철회했어요.')}
-              >
-                노쇼 철회
-              </Button>
-            )}
-          </>
-        }
+        back={{ href: HOST_BOOKINGS_PATH, label: '예약 관리' }}
       />
-      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-5">
-        <Panel title="예약">
+      <section
+        aria-label="예약 상태"
+        className={`mb-5 flex flex-wrap items-center justify-between gap-4 rounded-admin-card px-6 py-4 ${TONES[BOOKING_TONES[status]]}`}
+      >
+        <div>
+          <p className="text-admin-title">{STATUS_LABELS.booking[status]}</p>
+          <Due booking={booking} />
+        </div>
+        <div className="flex gap-2 empty:hidden">
+          {ACTION_ORDER.filter((action) => availableActions.includes(action)).map((action) => (
+            <Button
+              key={action}
+              variant={action === 'CONFIRM' ? 'primary' : 'secondary'}
+              disabled={pending !== null}
+              loading={pending === action}
+              onClick={() => start(booking.id, action)}
+            >
+              {BOOKING_ACTIONS[action].label}
+            </Button>
+          ))}
+        </div>
+      </section>
+      <SplitSections>
+        <SplitSection title="예약 내용" description="손님이 신청한 내용이에요.">
           <Facts
             items={[
-              [
-                '상태',
-                <span key="status" className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <BookingBadge status={status} />
-                  <Due booking={booking} />
-                </span>,
-              ],
               ...(reason
                 ? [
                     [
@@ -148,74 +114,71 @@ function Content({ api, booking }: { api: string; booking: Booking }) {
                   {booking.estimatedAmount > 0 && ' (현장 결제)'}
                 </span>,
               ],
+            ]}
+          />
+        </SplitSection>
+        <SplitSection title="예약자" description="이름과 연락처만 볼 수 있어요.">
+          <Facts
+            items={[
+              ['이름', <LongText key="name">{guestLabel(booking.guestName)}</LongText>],
+              ...(guestPhone
+                ? [['연락처', <Phone key="phone" number={formatPhone(guestPhone)} />] as [string, React.ReactNode]]
+                : []),
+            ]}
+          />
+        </SplitSection>
+        <SplitSection title="기록" description="신청하고 마지막으로 바뀐 때예요.">
+          <Facts
+            items={[
               ['신청 시각', formatAdminDateTime(booking.requestedAt)],
               ['변경 시각', formatAdminDateTime(booking.lastChangedAt)],
             ]}
           />
-        </Panel>
-        <Panel title="예약자">
-          <Facts
-            items={[
-              ['이름', <LongText key="name">{guestLabel(booking.guestName)}</LongText>],
-              ...(guestPhone ? [['연락처', formatPhone(guestPhone)] as [string, React.ReactNode]] : []),
-            ]}
-          />
-          <p className="text-admin-caption text-text-muted">예약자의 이름과 연락처만 볼 수 있어요.</p>
-        </Panel>
-      </div>
-      {can('REJECT') && (
-        <ReasonDialog
-          open={asking === 'REJECT'}
-          title="예약을 거절할까요?"
-          reasonLabel="거절 사유"
-          confirmLabel="예약 거절"
-          pending={pending === 'REJECT'}
-          warnOnLeave
-          onConfirm={(text) => void process('REJECT', '/rejection', '예약을 거절했어요.', { reason: text })}
-          onClose={() => setAsking(null)}
-        >
-          거절하면 되돌릴 수 없어요. 사유는 손님에게 그대로 보여요.
-        </ReasonDialog>
-      )}
-      {can('CANCEL') && (
-        <ReasonDialog
-          open={asking === 'CANCEL'}
-          title="예약을 취소할까요?"
-          reasonLabel="취소 사유"
-          confirmLabel="예약 취소"
-          pending={pending === 'CANCEL'}
-          warnOnLeave
-          onConfirm={(text) => void process('CANCEL', '/cancellation', '예약을 취소했어요.', { reason: text })}
-          onClose={() => setAsking(null)}
-        >
-          취소하면 되돌릴 수 없어요. 사유는 손님에게 그대로 보여요.
-        </ReasonDialog>
-      )}
+        </SplitSection>
+      </SplitSections>
+      {reasonDialog}
     </>
+  );
+}
+
+function Phone({ number }: { number: string }) {
+  const copy = useCopy();
+  return (
+    <span className="flex items-center gap-2 tabular-nums">
+      {number}
+      <button
+        type="button"
+        aria-label="연락처 복사"
+        onClick={() => void copy(number, '연락처를 복사했어요.', '연락처를 복사하지 못했어요. 직접 선택해 복사해 주세요.')}
+        className="-my-1 rounded-admin-control p-1.5 text-text-muted hover:bg-surface"
+      >
+        <Copy aria-hidden className="size-4" />
+      </button>
+    </span>
   );
 }
 
 /** 지금 할 수 있는 처리의 기한 (008 H-08) */
 function Due({ booking }: { booking: Booking }) {
   const { availableActions, hostCancelDueAt, noShowDueAt, noShowWithdrawDueAt, rejectDueAt, status } = booking;
-  const can = (action: Action) => availableActions.includes(action);
+  const can = (action: BookingAction) => availableActions.includes(action);
   if (status === 'REQUESTED') {
     // 자동 거절은 10분마다 돌아 기한이 지난 뒤에도 잠시 신청됨으로 남음 (008 FR-005)
     return can('REJECT') && rejectDueAt ? (
-      <span className="font-bold text-warning">
+      <p>
         {`${formatAdminDateTime(rejectDueAt)}까지 처리하지 않으면 자동으로 거절돼요.`}
-      </span>
+      </p>
     ) : (
-      <span className="font-bold text-warning">처리 기한이 지나 곧 거절로 바뀌어요.</span>
+      <p>처리 기한이 지나 곧 거절로 바뀌어요.</p>
     );
   }
-  const dues: [Action, string | null, string][] = [
+  const dues: [BookingAction, string | null, string][] = [
     ['CANCEL', hostCancelDueAt, '취소할'],
     ['MARK_NO_SHOW', noShowDueAt, '노쇼로 표시할'],
     ['WITHDRAW_NO_SHOW', noShowWithdrawDueAt, '철회할'],
   ];
   const due = dues.find(([action]) => can(action));
   return due?.[1] ? (
-    <span className="text-text-muted">{`${formatAdminDateTime(due[1])}까지 ${due[2]} 수 있어요.`}</span>
+    <p>{`${formatAdminDateTime(due[1])}까지 ${due[2]} 수 있어요.`}</p>
   ) : null;
 }

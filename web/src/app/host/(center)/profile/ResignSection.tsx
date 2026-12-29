@@ -63,23 +63,26 @@ function Resign({ blockedReasons, onBlocked }: HostResignation & { onBlocked: ()
 
   return (
     <>
-      <p className="text-text-muted">그만두면 호스트 센터를 쓸 수 없어요. 손님으로는 계속 쓸 수 있어요.</p>
-      {blockedReasons.length > 0 && (
-        <ul className="font-bold">
-          {blockedReasons.map((reason) => (
-            <li key={reason}>
-              {BLOCK_REASONS[reason]}{' '}
-              {reason === 'PUBLIC_PROGRAM' && (
-                <Link href={PROGRAMS_PATH} className="text-primary underline">
-                  프로그램 목록 보기
-                </Link>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      <div>
-        <Button disabled={blockedReasons.length > 0} onClick={() => setAsking(true)}>
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p>호스트 센터를 쓸 수 없게 돼요.</p>
+          <p className="text-admin-caption text-text-muted">손님으로는 계속 쓸 수 있어요.</p>
+          {blockedReasons.length > 0 && (
+            <ul className="mt-2 font-bold">
+              {blockedReasons.map((reason) => (
+                <li key={reason}>
+                  {BLOCK_REASONS[reason]}{' '}
+                  {reason === 'PUBLIC_PROGRAM' && (
+                    <Link href={PROGRAMS_PATH} className="text-primary underline">
+                      프로그램 목록 보기
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <Button variant="dangerOutline" disabled={blockedReasons.length > 0} onClick={() => setAsking(true)}>
           호스트 그만두기
         </Button>
       </div>

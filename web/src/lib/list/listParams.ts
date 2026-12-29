@@ -12,6 +12,8 @@ export type ListSpec = {
   sorts: readonly [SortOption, ...SortOption[]];
   /** 처음 열 때 이미 적용된 조건. 해제하면 주소와 API에 `ALL`을 적는다 (예: 005 A-04의 "심사 중") */
   defaults?: Readonly<Record<string, string>>;
+  /** 값을 여러 개 고르는 조건. 값은 쉼표로 이어 두고, 주소와 API에는 같은 이름을 여러 번 적는다 */
+  multiple?: readonly string[];
 };
 
 /** 처음부터 적용된 조건을 해제했다는 값 */
@@ -19,11 +21,17 @@ export const ALL = 'ALL';
 
 export type ListParams = { page: number; size: number; sort: string; filters: Record<string, string> };
 
+const splitMultiple = (entries: [string, string][], { multiple = [] }: Pick<ListSpec, 'multiple'>) =>
+  entries.flatMap(([name, value]) =>
+    multiple.includes(name) ? value.split(',').map((each) => [name, each]) : [[name, value]],
+  );
+
 /** 주소 쿼리를 목록 조건으로 바꾼다. 받을 수 없는 값은 기본값으로 바꾼다 (001 FR-007, FR-008) */
 export function parseListParams(query: URLSearchParams, spec: ListSpec): ListParams {
   const page = Number(query.get('page'));
   const filters = spec.filters.flatMap((name) => {
-    const value = query.get(name) || spec.defaults?.[name];
+    const given = spec.multiple?.includes(name) ? query.getAll(name).filter(Boolean).join() : query.get(name);
+    const value = given || spec.defaults?.[name];
     return value ? [[name, value]] : [];
   });
   return {
@@ -36,7 +44,8 @@ export function parseListParams(query: URLSearchParams, spec: ListSpec): ListPar
 
 /** 목록 조건을 주소 쿼리로 바꾼다. 기본값은 적지 않는다 */
 export function toListSearch({ page, size, sort, filters }: ListParams, spec: ListSpec): string {
-  const query = new URLSearchParams(Object.entries(filters).filter(([name, value]) => value !== spec.defaults?.[name]));
+  const changed = Object.entries(filters).filter(([name, value]) => value !== spec.defaults?.[name]);
+  const query = new URLSearchParams(splitMultiple(changed, spec));
   if (sort !== spec.sorts[0].value) {
     query.set('sort', sort);
   }
@@ -67,5 +76,13 @@ export const isInitialFilters = ({ filters }: ListParams, { defaults = {} }: Lis
   Object.keys({ ...defaults, ...filters }).every((name) => filters[name] === defaults[name]);
 
 /** 관리 목록 API에 보낼 쿼리 (001 api-common 3장) */
-export const toApiQuery = ({ page, size, sort, filters }: ListParams): string =>
-  new URLSearchParams({ ...filters, page: String(page), size: String(size), sort }).toString();
+export const toApiQuery = (
+  { page, size, sort, filters }: ListParams,
+  { multiple }: Pick<ListSpec, 'multiple'> = {},
+): string =>
+  new URLSearchParams([
+    ...splitMultiple(Object.entries(filters), { multiple }),
+    ['page', String(page)],
+    ['size', String(size)],
+    ['sort', sort],
+  ]).toString();

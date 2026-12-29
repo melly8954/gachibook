@@ -94,7 +94,8 @@ function activated(registration: ServiceWorkerRegistration): Promise<void> {
   });
 }
 
-async function turnOff(area: PushArea): Promise<void> {
+/** 이 브라우저에서 이 영역의 알림을 끈다. 서버의 기기는 다음에 보낼 때 지워진다 (009 research R8) */
+export async function turnOffPush(area: PushArea): Promise<void> {
   saveOwner(area, null);
   await (await findSubscription(area))?.unsubscribe();
 }
@@ -115,7 +116,7 @@ export async function syncBrowserPush(area: PushArea, readMemberId: () => Promis
     }
     // 앞사람의 로그인이 서버에 남아 있으면 계속 올 수 있어 다른 영역의 구독도 없앰
     const others = ALL_AREAS.filter((each) => ![null, memberId].includes(readOwner(each)));
-    await Promise.all(others.map(turnOff));
+    await Promise.all(others.map(turnOffPush));
     const subscription = (await isPushOn(area, memberId)) && (await findSubscription(area));
     if (subscription) {
       await register(area, subscription);
@@ -130,5 +131,5 @@ export async function forgetBrowserPush(): Promise<void> {
   if (!isPushSupported()) {
     return;
   }
-  await Promise.allSettled(ALL_AREAS.map(turnOff));
+  await Promise.allSettled(ALL_AREAS.map(turnOffPush));
 }

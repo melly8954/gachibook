@@ -1,9 +1,10 @@
 'use client';
 
-import { formatDateTime } from '@gachibook/shared';
+import { formatAdminDateTime, formatDateTime } from '@gachibook/shared';
 
 import { Dialog } from '@/components/feedback/Dialog';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import { useArea } from '@/lib/area/AreaProvider';
 import type { NotificationItem } from '@/lib/notification/notifications';
 
 type NotificationDialogProps = {
@@ -12,14 +13,16 @@ type NotificationDialogProps = {
   onClose: () => void;
 };
 
-/** 손님 알림의 전체 글과 관련 화면으로 가는 버튼 (009 C-16) */
+/** 알림의 전체 글과 관련 화면으로 가는 버튼 (009 C-16, H-11) */
 export function NotificationDialog({ notification, onClose }: NotificationDialogProps) {
+  const { isManage } = useArea();
+  const formatTime = isManage ? formatAdminDateTime : formatDateTime;
   return (
     <Dialog
       content
       open={notification !== null}
       title={notification?.message ?? ''}
-      caption={notification ? formatDateTime(notification.createdAt) : undefined}
+      caption={notification ? formatTime(notification.createdAt) : undefined}
       onEscape={onClose}
     >
       {notification && (

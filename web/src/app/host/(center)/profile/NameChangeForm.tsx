@@ -12,9 +12,8 @@ import { TextField } from '@/components/form/fields';
 import { SubmitButton } from '@/components/form/SubmitButton';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
+import type { HostProfile } from '@/lib/host/profile';
 import { activityName } from '@/lib/host/schema';
-
-import type { HostProfile } from './page';
 
 const schema = z.object({ activityName });
 
@@ -29,30 +28,32 @@ export function NameChangeForm({ profile, onRequested }: NameChangeFormProps) {
   const pending = request?.status === 'PENDING';
   return (
     <>
-      <Facts
-        items={[
-          ['지금 활동명', <LongText key="name">{profile.activityName}</LongText>],
-          ...(request
-            ? [
-                [
-                  '요청한 활동명',
-                  <span key="request" className="flex flex-wrap items-center gap-2">
-                    <LongText>{request.activityName}</LongText>
-                    <StatusBadge tone={pending ? 'yellow' : 'gray'} label={pending ? '변경 심사 중' : '반려'} />
-                  </span>,
-                ] as [string, React.ReactNode],
-              ]
-            : []),
-          ...(request?.rejectReason
-            ? [['반려 사유', <LongText key="reason">{request.rejectReason}</LongText>] as [string, React.ReactNode]]
-            : []),
-        ]}
-      />
-      {!opened && (
-        <Button className="self-start" autoFocus={opened === false} onClick={() => setOpened(true)}>
-          활동명 변경 요청
-        </Button>
-      )}
+      <div className="flex items-start justify-between gap-4">
+        <Facts
+          items={[
+            ['지금 활동명', <LongText key="name">{profile.activityName}</LongText>],
+            ...(request
+              ? [
+                  [
+                    '요청한 활동명',
+                    <span key="request" className="flex flex-wrap items-center gap-2">
+                      <LongText>{request.activityName}</LongText>
+                      <StatusBadge tone={pending ? 'yellow' : 'gray'} label={pending ? '변경 심사 중' : '반려'} />
+                    </span>,
+                  ] as [string, React.ReactNode],
+                ]
+              : []),
+            ...(request?.rejectReason
+              ? [['반려 사유', <LongText key="reason">{request.rejectReason}</LongText>] as [string, React.ReactNode]]
+              : []),
+          ]}
+        />
+        {!opened && (
+          <Button autoFocus={opened === false} onClick={() => setOpened(true)}>
+            활동명 변경 요청
+          </Button>
+        )}
+      </div>
       {opened && (
         <AppForm
           schema={schema}

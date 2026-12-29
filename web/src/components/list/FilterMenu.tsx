@@ -11,6 +11,12 @@ export const filterChipClass = (selected: boolean) =>
     selected ? 'border-primary-fill bg-selected text-selected-text' : 'border-divider bg-background text-text'
   }`;
 
+/** 관리 화면의 필터 칩 모양 */
+export const manageChipClass = (selected: boolean) =>
+  `inline-flex h-7 shrink-0 items-center gap-1 rounded-pill border px-3 text-label whitespace-nowrap ${
+    selected ? 'border-primary-fill bg-selected text-selected-text' : 'border-divider bg-background text-text'
+  }`;
+
 const PANEL_WIDTH = 360;
 const MARGIN = 16;
 
