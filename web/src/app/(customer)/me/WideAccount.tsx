@@ -23,8 +23,8 @@ export function WideAccount({ member }: { member: MyInfo }) {
   const confirmLeave = useConfirmLeave();
   const [editing, setEditing] = useState<'profile' | 'password' | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
-  const open = (target: 'profile' | 'password') => (event: React.MouseEvent<HTMLButtonElement>) => {
-    opener.current = event.currentTarget;
+  const open = (target: 'profile' | 'password', button: HTMLButtonElement) => {
+    opener.current = button;
     setEditing(target);
   };
   const close = () => {
@@ -55,7 +55,7 @@ export function WideAccount({ member }: { member: MyInfo }) {
       <AccountCard
         title="기본 정보"
         action={
-          <Button aria-label="기본 정보 바꾸기" onClick={open('profile')}>
+          <Button aria-label="기본 정보 바꾸기" onClick={(event) => open('profile', event.currentTarget)}>
             바꾸기
           </Button>
         }
@@ -75,7 +75,7 @@ export function WideAccount({ member }: { member: MyInfo }) {
         title="비밀번호"
         note="바꾸면 다른 기기에서는 로그아웃돼요."
         action={
-          <Button aria-label="비밀번호 바꾸기" onClick={open('password')}>
+          <Button aria-label="비밀번호 바꾸기" onClick={(event) => open('password', event.currentTarget)}>
             바꾸기
           </Button>
         }
