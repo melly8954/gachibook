@@ -2,7 +2,7 @@
 
 import { formatPhone } from '@gachibook/shared';
 import { LogOut, UserRound } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { Dialog } from '@/components/feedback/Dialog';
 import { useConfirmLeave } from '@/components/form/LeaveScope';
@@ -22,7 +22,16 @@ export function WideAccount({ member }: { member: MyInfo }) {
   const logout = useLogout();
   const confirmLeave = useConfirmLeave();
   const [editing, setEditing] = useState<'profile' | 'password' | null>(null);
-  const close = () => setEditing(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const open = (target: 'profile' | 'password') => (event: React.MouseEvent<HTMLButtonElement>) => {
+    opener.current = event.currentTarget;
+    setEditing(target);
+  };
+  const close = () => {
+    setEditing(null);
+    // 이탈 경고와 함께 닫히면 아직 열린 경고 창에 막혀 브라우저가 초점을 돌려주지 못함
+    requestAnimationFrame(() => opener.current?.focus());
+  };
   const askClose = () => confirmLeave(close);
   return (
     <div className="flex flex-col gap-4">
@@ -46,7 +55,7 @@ export function WideAccount({ member }: { member: MyInfo }) {
       <AccountCard
         title="기본 정보"
         action={
-          <Button aria-label="기본 정보 바꾸기" onClick={() => setEditing('profile')}>
+          <Button aria-label="기본 정보 바꾸기" onClick={open('profile')}>
             바꾸기
           </Button>
         }
@@ -66,7 +75,7 @@ export function WideAccount({ member }: { member: MyInfo }) {
         title="비밀번호"
         note="바꾸면 다른 기기에서는 로그아웃돼요."
         action={
-          <Button aria-label="비밀번호 바꾸기" onClick={() => setEditing('password')}>
+          <Button aria-label="비밀번호 바꾸기" onClick={open('password')}>
             바꾸기
           </Button>
         }
@@ -85,7 +94,6 @@ export function WideAccount({ member }: { member: MyInfo }) {
         note="탈퇴하면 바로 서비스를 쓸 수 없고, 7일 뒤에 개인정보를 삭제해요. 그 전에 로그인하면 탈퇴를 철회할 수 있어요."
         action={<WithdrawButton />}
       />
-      {/* 닫을 때 초점이 바꾸기 버튼으로 돌아가도록 창은 남겨 두고 안의 양식만 넣고 뺌 */}
       <Dialog content open={editing === 'profile'} title="기본 정보 바꾸기" onEscape={askClose}>
         <div className="mt-5">
           {editing === 'profile' && <ProfileForm member={member} onSaved={close} onClose={askClose} />}

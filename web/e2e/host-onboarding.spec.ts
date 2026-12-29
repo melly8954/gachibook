@@ -7,7 +7,7 @@ test('신청, 반려, 다시 신청, 승인을 거쳐 다시 로그인하지 않
   test.setTimeout(90_000);
   const activityName = newActivityName();
   await signUp(page);
-  await page.getByRole('link', { name: '호스트 입점 신청' }).click();
+  await page.getByRole('main').getByRole('link', { name: '호스트 입점 신청' }).click();
   await expect(page).toHaveURL(APPLICATION);
   await apply(page, activityName);
 
@@ -37,7 +37,7 @@ test('신청, 반려, 다시 신청, 승인을 거쳐 다시 로그인하지 않
   await expect(page).toHaveURL('/host');
   await expect(page.getByRole('heading', { name: `안녕하세요, ${activityName} 님` })).toBeVisible();
   await page.goto('/me');
-  await expect(page.getByRole('link', { name: '호스트 센터', exact: true })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: '호스트 센터', exact: true })).toBeVisible();
   await admin.context().close();
 });
 
@@ -114,7 +114,7 @@ test('정지하면 모든 화면에 안내가 보이고, 해제하면 프로필�
   await expect(intro).toHaveValue('고친 소개예요.');
   await page.getByRole('link', { name: '첫 화면' }).click();
   await page.getByRole('dialog', { name: '이 화면에서 나갈까요?' }).getByRole('button', { name: '머무르기' }).click();
-  await page.getByLabel('사진 추가').setInputFiles(await pngFile(page, '프로필.png'));
+  await page.getByRole('group', { name: '프로필 사진' }).getByLabel('사진 추가').setInputFiles(await pngFile(page, '프로필.png'));
   await expect(page.getByRole('img', { name: '올린 사진' })).toBeVisible();
   await button(page, '저장').click();
   await expect(page.getByText('프로필을 저장했어요.')).toBeVisible();

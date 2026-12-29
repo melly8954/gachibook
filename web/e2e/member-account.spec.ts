@@ -15,7 +15,7 @@ async function openEdit(page: Page) {
 test('로그인이 필요한 화면에서 로그인 화면을 거쳐 가입하면 원래 화면으로 돌아온다', async ({ page }) => {
   await page.goto('/e2e/data?from=mail');
   await expect(page).toHaveURL('/login?next=%2Fe2e%2Fdata%3Ffrom%3Dmail');
-  await page.getByRole('link', { name: '회원가입' }).click();
+  await page.getByRole('main').getByRole('link', { name: '회원가입' }).click();
   await expect(page).toHaveURL('/signup?next=%2Fe2e%2Fdata%3Ffrom%3Dmail');
   const email = newEmail();
   await fillSignup(page, email);
@@ -24,14 +24,14 @@ test('로그인이 필요한 화면에서 로그인 화면을 거쳐 가입하�
   // 로그인한 채 로그인 화면을 열면 원래 화면이나 첫 화면으로 보낸다
   await page.goto('/login?next=%2Fme');
   await expect(page).toHaveURL('/me');
-  await expect(page.getByText(email)).toBeVisible();
+  await expect(page.getByText(email).first()).toBeVisible();
   await page.goto('/signup');
   await expect(page).toHaveURL('/');
 
   // 접근 토큰만 사라지면 갱신해서 로그인을 이어 간다
   await page.context().clearCookies({ name: 'gb_member_access' });
   await page.goto('/me');
-  await expect(page.getByText(email)).toBeVisible();
+  await expect(page.getByText(email).first()).toBeVisible();
 });
 
 test('메일의 링크로 비밀번호를 다시 정하면 새 비밀번호로만 로그인되고, 링크는 한 번만 쓸 수 있다', async ({ page }) => {
@@ -101,7 +101,7 @@ test('문구를 입력해 탈퇴하면 홈으로 가고, 다시 로그인해 철
   await button(page, '로그인').click();
   await cancel.getByRole('button', { name: '탈퇴 철회' }).click();
   await expect(page).toHaveURL('/me');
-  await expect(page.getByText(email)).toBeVisible();
+  await expect(page.getByText(email).first()).toBeVisible();
 });
 
 test('회원 정보 수정은 양식을 하나만 펼치고, 고치던 양식을 닫을 때 묻는다', async ({ page, browser }) => {
@@ -110,7 +110,7 @@ test('회원 정보 수정은 양식을 하나만 펼치고, 고치던 양식을
   const otherPage = await other.newPage();
   await otherPage.goto('/login?next=%2Fme');
   await logIn(otherPage, email, PASSWORD);
-  await expect(otherPage.getByText(email)).toBeVisible();
+  await expect(otherPage.getByText(email).first()).toBeVisible();
   await openEdit(page);
   await openEdit(otherPage);
 

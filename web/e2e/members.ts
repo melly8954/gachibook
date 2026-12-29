@@ -29,7 +29,8 @@ export async function signUp(page: Page): Promise<string> {
   await page.goto('/signup?next=%2Fme');
   await fillSignup(page, email);
   await expect(page).toHaveURL('/me');
-  await expect(page.getByText(email)).toBeVisible();
+  // 넓은 화면의 내 정보는 프로필과 기본 정보에 이메일을 두 번 보임
+  await expect(page.getByText(email).first()).toBeVisible();
   return email;
 }
 

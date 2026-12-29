@@ -47,15 +47,17 @@ test('검색하고 필터와 정렬을 바꾸며, 다녀와도 조건과 자리�
   });
 
   await test.step('최근 검색어로 다시 검색하고 지운다', async () => {
-    await page.getByRole('searchbox').click();
+    // 최근 검색어는 칸이 비어 있을 때만 보임
+    await page.getByRole('searchbox').fill('');
     await button(page, word).click();
     await expect(cards(page)).toHaveCount(2);
-    await page.getByRole('searchbox').click();
+    await page.getByRole('searchbox').fill('');
     await button(page, `핀칭 ${word} 지우기`).click();
     await expect(button(page, `핀칭 ${word}`)).toHaveCount(0);
     await button(page, '모두 지우기').click();
     await expect(page.getByText('최근 검색어')).toHaveCount(0);
-    await page.keyboard.press('Escape');
+    await search(page, word);
+    await expect(cards(page)).toHaveCount(2);
   });
 
   await test.step('건 조건을 보이고 하나씩 해제하며, 초기화는 정렬만 남긴다', async () => {

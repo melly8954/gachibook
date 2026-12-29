@@ -12,8 +12,7 @@ export async function openPrograms(page: Page, browser: Browser) {
   await approve(admin, activityName);
   await admin.context().close();
   await page.goto('/host');
-  await page.getByRole('link', { name: '프로그램', exact: true }).click();
-  await expect(page).toHaveURL('/host/programs');
+  await openProgramList(page);
 }
 
 export const field = (page: Page, name: string) => page.getByRole('textbox', { name: new RegExp(`^${name}`) });
@@ -44,6 +43,13 @@ export async function pickAddress(page: Page) {
 /** KST로 오늘부터 며칠 뒤의 날짜 */
 export const dayAfter = (days: number) => new Date(Date.now() + (9 + days * 24) * 3_600_000).toISOString().slice(0, 10);
 
+/** 호스트 센터의 메뉴로 프로그램 목록을 연다. 하위 화면은 제목 위에도 같은 이름의 링크가 있다 */
+export async function openProgramList(page: Page) {
+  const menu = page.getByRole('navigation', { name: /메뉴/ });
+  await menu.getByRole('link', { name: '프로그램', exact: true }).click();
+  await expect(page).toHaveURL('/host/programs');
+}
+
 export const row = (page: Page, text: string) => page.getByRole('row').filter({ hasText: text });
 
 type NewProgram = { title: string; level: string; price: number; startDate: string };
@@ -71,8 +77,7 @@ export async function publishProgram(page: Page, { title, level, price, startDat
   await field(page, '정원').fill('10');
   await button(page, '등록').click();
   await expect(row(page, `${startDate} 14:00`)).toBeVisible();
-  await page.getByRole('link', { name: '프로그램', exact: true }).click();
-  await expect(page).toHaveURL('/host/programs');
+  await openProgramList(page);
   return id;
 }
 
