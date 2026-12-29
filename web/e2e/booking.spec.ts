@@ -57,7 +57,8 @@ test('일정을 고르고 로그인해 신청한 예약을 호스트가 확정�
   // 새 알림의 안내에도 같은 제목의 링크가 있어 본문에서 고름
   await guest.getByRole('main').getByRole('link', { name: title }).click();
   await expect(guest.getByText('예약됐어요')).toBeVisible();
-  await expect(guest.getByText('02-123-4567')).toBeVisible();
+  // 휴대폰 폭의 전화 링크와 넓은 화면의 글자 중 보이는 것
+  await expect(guest.getByText('02-123-4567').filter({ visible: true })).toBeVisible();
   await guest.context().close();
 });
 
