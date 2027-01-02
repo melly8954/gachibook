@@ -6,6 +6,7 @@ import static com.gachibook.program.QProgram.program;
 import static com.gachibook.program.schedule.QProgramSchedule.programSchedule;
 
 import com.gachibook.booking.core.Booking;
+import com.gachibook.booking.core.BookingDeadlines;
 import com.gachibook.booking.core.BookingDetailReader;
 import com.gachibook.booking.core.BookingStatus;
 import com.gachibook.booking.host.BookingFilterOptions.ProgramOption;
@@ -21,7 +22,10 @@ import com.gachibook.program.Program;
 import com.gachibook.program.schedule.ProgramSchedule;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.Tuple;
+import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.core.types.dsl.CaseBuilder;
+import com.querydsl.core.types.dsl.DateTimeExpression;
 import com.querydsl.core.types.dsl.DateTimePath;
 import com.querydsl.core.types.dsl.NumberExpression;
 import com.querydsl.jpa.JPAExpressions;
@@ -48,6 +52,7 @@ public class HostBookingQuery {
 
     private static final String FIRST_SESSION = "firstSessionStartAt";
     private static final String REQUESTED_AT = "requestedAt";
+    private static final String REJECT_DUE_AT = "rejectDueAt";
     private static final Pattern DIGITS = Pattern.compile("[0-9]+");
 
     /** 기간의 기준 */
@@ -58,12 +63,17 @@ public class HostBookingQuery {
     /**
      * 목록의 조건. 모두 생략할 수 있다. 날짜는 한국 시각이고 양 끝을 포함한다
      *
+     * @param status 하나라도 맞으면 나온다
      * @param dateBasis 기간을 보냈으면 필요하다
      * @param q 예약 번호, 예약자 이름, 연락처의 일부
      */
-    public record Condition(Long programId, Long scheduleId, BookingStatus status, DateBasis dateBasis,
+    public record Condition(Long programId, Long scheduleId, List<BookingStatus> status, DateBasis dateBasis,
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to, String q) {
+
+        public Condition {
+            status = status == null ? List.of() : status;
+        }
 
         // 검색어에 이름과 연락처가 있어 로그에 남지 않게 함 (012 FR-005)
         @Override
@@ -84,26 +94,36 @@ public class HostBookingQuery {
 
     /** 자기 프로그램에 들어온 예약의 한 쪽 */
     public PageResponse<HostBookingItem> find(long hostMemberId, Condition condition, PageQuery page) {
-        Sort defaultSort = condition.status() == BookingStatus.REQUESTED ? Sort.by(FIRST_SESSION).ascending()
+        Sort defaultSort = condition.status().equals(List.of(BookingStatus.REQUESTED)) ? Sort.by(FIRST_SESSION).ascending()
                 : Sort.by(REQUESTED_AT).descending();
-        Pageable pageable = page.toPageable(Set.of(FIRST_SESSION, REQUESTED_AT), defaultSort);
+        Pageable pageable = page.toPageable(Set.of(FIRST_SESSION, REQUESTED_AT, REJECT_DUE_AT), defaultSort);
         Sort.Order order = pageable.getSort().iterator().next();
-        DateTimePath<Instant> sorted = order.getProperty().equals(FIRST_SESSION) ? programSchedule.firstStartAt
-                : booking.requestedAt;
         BooleanBuilder where = where(condition);
         Instant now = clock.instant();
         NumberExpression<Integer> sessionCount = programSchedule.sessions.size();
         List<HostBookingItem> items = hosted(queries.select(booking, program.content.title,
-                        programSchedule.firstStartAt, sessionCount, member.name, member.phone), hostMemberId)
+                        programSchedule.firstStartAt, programSchedule.lastStartAt, sessionCount, member.name,
+                        member.phone), hostMemberId)
                 .where(where)
-                .orderBy(order.isAscending() ? sorted.asc() : sorted.desc(), booking.id.asc())
+                .orderBy(orderOf(order), booking.id.asc())
                 .offset(pageable.getOffset()).limit(pageable.getPageSize())
                 .fetch().stream()
                 .map(row -> HostBookingItem.of(row.get(booking), row.get(program.content.title),
-                        row.get(programSchedule.firstStartAt), row.get(sessionCount), row.get(member.name),
-                        row.get(member.phone), now)).toList();
+                        new BookingDeadlines(row.get(programSchedule.firstStartAt), row.get(programSchedule.lastStartAt)),
+                        row.get(sessionCount), row.get(member.name), row.get(member.phone), now)).toList();
         Long total = hosted(queries.select(booking.count()), hostMemberId).where(where).fetchOne();
         return PageResponse.from(new PageImpl<>(items, pageable, total == null ? 0 : total));
+    }
+
+    // 008 H-07: 처리 기한은 신청됨에만 있으므로, 나머지는 방향과 관계없이 맨 뒤에 둠
+    private static OrderSpecifier<Instant> orderOf(Sort.Order order) {
+        DateTimeExpression<Instant> sorted = switch (order.getProperty()) {
+            case FIRST_SESSION -> programSchedule.firstStartAt;
+            case REJECT_DUE_AT -> new CaseBuilder().when(booking.status.eq(BookingStatus.REQUESTED))
+                    .then(booking.rejectDueAt).otherwise((Instant) null);
+            default -> booking.requestedAt;
+        };
+        return (order.isAscending() ? sorted.asc() : sorted.desc()).nullsLast();
     }
 
     /** 처리를 기다리는 신청의 수 */
@@ -173,8 +193,8 @@ public class HostBookingQuery {
         if (condition.scheduleId() != null) {
             where.and(programSchedule.id.eq(condition.scheduleId()));
         }
-        if (condition.status() != null) {
-            where.and(booking.status.eq(condition.status()));
+        if (!condition.status().isEmpty()) {
+            where.and(booking.status.in(condition.status()));
         }
         if (condition.from() != null || condition.to() != null) {
             where.and(isWithin(condition));

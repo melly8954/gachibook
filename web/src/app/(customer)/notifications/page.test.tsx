@@ -10,7 +10,6 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/notifications',
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
-vi.mock('@/components/notification/BrowserPushButton', () => ({ BrowserPushButton: () => null }));
 
 const ITEM = {
   id: 9,

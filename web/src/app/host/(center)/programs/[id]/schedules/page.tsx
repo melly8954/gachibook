@@ -62,7 +62,7 @@ export default function Page() {
           <PageHeader
             title="일정"
             back={[
-              { href: PROGRAMS_PATH, label: '프로그램' },
+              { href: PROGRAMS_PATH, label: '프로그램 관리' },
               { href: programPath(program.id), label: program.title },
             ]}
             actions={<NewScheduleLink program={program} />}

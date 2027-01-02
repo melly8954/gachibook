@@ -77,7 +77,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey, selection, expans
               </th>
             )}
             {columns.map((column) => (
-              <th key={column.key} scope="col" className={`h-11 px-4 text-admin-subtitle ${alignClass(column)} ${isPinned(column) ? 'sticky right-0 border-l border-divider bg-surface' : ''}`}>
+              <th key={column.key} scope="col" className={`h-11 px-4 text-admin-subtitle ${alignClass(column)} ${isPinned(column) ? `${PINNED_CLASS} bg-surface` : ''}`}>
                 {column.header}
               </th>
             ))}
@@ -114,7 +114,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey, selection, expans
                     </td>
                   )}
                   {columns.map((column) => (
-                    <td key={column.key} className={`h-11 px-4 ${alignClass(column)} ${isPinned(column) ? 'sticky right-0 border-l border-divider bg-card group-has-[[data-row-link]]:group-hover:bg-surface' : ''}`}>
+                    <td key={column.key} className={`h-11 px-4 ${alignClass(column)} ${isPinned(column) ? `${PINNED_CLASS} bg-card group-has-[[data-row-link]]:group-hover:bg-surface` : ''}`}>
                       <CellContent column={column} row={row} index={index} />
                     </td>
                   ))}
@@ -214,6 +214,9 @@ export function CellContent<T>({ column, row, index }: { column: Column<T>; row:
     column.render(row, index)
   );
 }
+
+// 테두리를 합친 표에서는 고정된 칸의 테두리가 스크롤할 때 사라져 그림자로 선을 그림
+const PINNED_CLASS = 'sticky right-0 shadow-[inset_1px_0_0_var(--gb-divider)]';
 
 const isPinned = (column: object) => 'pinned' in column && column.pinned === true;
 

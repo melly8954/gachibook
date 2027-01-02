@@ -13,8 +13,8 @@ import { ACCOUNT_PATH, readLogin, readStage, stageUrl, watchActivity, type Opera
 import { LOGIN_QUERY_KEY, useLoginRedirect } from '@/lib/api/ApiProvider';
 import { returnPath } from '@/lib/auth/nextPath';
 
+import { AdminAccount, AdminLogoutButton } from './AdminAccount';
 import { adminMenu } from './AdminMenu';
-import { AdminTopbar } from './AdminTopbar';
 
 const LoginContext = createContext<OperatorLogin | null>(null);
 
@@ -54,7 +54,8 @@ export function AdminConsole({ children }: { children: React.ReactNode }) {
   return (
     <ManageFrame
       menu={mustChangePassword ? undefined : adminMenu(login?.account?.menuGroups ?? [])}
-      topRight={allowed && <AdminTopbar account={login.account} />}
+      account={login?.account && <AdminAccount account={login.account} />}
+      topRight={mustChangePassword && <AdminLogoutButton />}
     >
       {!allowed &&
         (error && errorKind(error) !== 'login' ? (

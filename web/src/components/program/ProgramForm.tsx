@@ -7,7 +7,6 @@ import { useId, useRef, useState } from 'react';
 import { useFormContext, useWatch, type UseFormReturn } from 'react-hook-form';
 import { z } from 'zod';
 
-import { Panel } from '@/components/admin/Panel';
 import { StatusBadge } from '@/components/display/StatusBadge';
 import { PROGRAM_TONES } from '@/components/display/programStatusTone';
 import { currentStatus } from '@/components/feedback/ConflictNotice';
@@ -17,8 +16,9 @@ import { FieldError, SelectField, TextAreaField, TextField } from '@/components/
 import { SaveBar } from '@/components/form/SaveBar';
 import { SegmentField } from '@/components/form/SegmentField';
 import { SubmitButton } from '@/components/form/SubmitButton';
-import { ImagePicker, type UploadedImage } from '@/components/image/ImagePicker';
+import type { UploadedImage } from '@/components/image/useImageUpload';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { SplitSection, SplitSections } from '@/components/layout/SplitSections';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api/client';
 import { useActionError } from '@/lib/api/useActionError';
@@ -33,6 +33,7 @@ import {
 } from '@/lib/host/programs';
 
 import { AddressDialog } from './AddressDialog';
+import { ProgramImages } from './ProgramImages';
 
 type Category = components['schemas']['PublicCategory'];
 
@@ -220,7 +221,7 @@ export function ProgramForm({ initial, categories, suspended, onCreated }: Progr
       <div className="-mb-5">
         <PageHeader
           title={program?.title ?? '프로그램 등록'}
-          back={{ href: PROGRAMS_PATH, label: '프로그램' }}
+          back={{ href: PROGRAMS_PATH, label: '프로그램 관리' }}
           actions={
             <Actions
               program={program}
@@ -249,68 +250,72 @@ export function ProgramForm({ initial, categories, suspended, onCreated }: Progr
           <p>일정을 등록해야 손님이 목록과 검색에서 볼 수 있어요.</p>
         </Banner>
       )}
-      <Panel title="기본 정보">
-        <TitleField />
-        <CategoryField categories={categories} current={program?.category ?? null} />
-        <SegmentField
-          name="type"
-          label="유형"
-          options={PROGRAM_LABELS.type}
-          required
-          disabled={program?.hasSchedule}
-          hint={
-            program?.hasSchedule
-              ? '일정이 있어 유형을 바꿀 수 없어요. 일정을 모두 삭제하면 바꿀 수 있어요.'
-              : '일정이 생긴 뒤에는 바꿀 수 없어요.'
-          }
-          className="max-w-80"
-        />
-        <LongTextField name="intro" label="소개" rows={6} max={INTRO_MAX_LENGTH} required />
-        <ImagesField />
-        <AddressFields locked={program?.hasActiveBooking} />
-      </Panel>
-      <Panel title="가격과 예약">
-        <div className="max-w-[420px]">
-          <TextField
-            name="price"
-            label="1인당 가격"
-            format="amount"
+      <SplitSections>
+        <SplitSection title="기본 정보" description="손님이 목록과 검색에서 가장 먼저 봐요.">
+          <TitleField />
+          <CategoryField categories={categories} current={program?.category ?? null} />
+          <SegmentField
+            name="type"
+            label="유형"
+            options={PROGRAM_LABELS.type}
             required
-            hint="0원이면 손님 화면에 무료로 보여요."
+            disabled={program?.hasSchedule}
+            hint={
+              program?.hasSchedule
+                ? '일정이 있어 유형을 바꿀 수 없어요. 일정을 모두 삭제하면 바꿀 수 있어요.'
+                : '일정이 생긴 뒤에는 바꿀 수 없어요.'
+            }
+            className="max-w-80"
           />
-        </div>
-        <NumberField name="maxPartySize" label="1회 최대 인원" unit="명" hint="한 번에 신청할 수 있는 인원이에요." />
-        <NumberField
-          name="bookingCloseHours"
-          label="예약 마감"
-          unit="시간 전"
-          hint="첫 회차 시작 0~168시간(7일) 전에 마감해요. 바꾸면 모든 예정 일정에 바로 적용돼요."
-        />
-        <SegmentField
-          name="confirmMode"
-          label="확정 방식"
-          options={PROGRAM_LABELS.confirmMode}
-          required
-          hint="바꾸면 이후 들어오는 신청부터 적용돼요."
-          className="max-w-80"
-        />
-      </Panel>
-      <Panel title="상세">
-        <SegmentField name="level" label="난이도" options={PROGRAM_LABELS.level} required className="max-w-[420px]" />
-        <NumberField
-          name="durationMinutes"
-          label="소요 시간"
-          unit="분"
-          disabled={program?.hasActiveBooking}
-          hint={
-            program?.hasActiveBooking
-              ? '진행 중인 예약이 있어 소요 시간을 바꿀 수 없어요.'
-              : '회차 하나의 시간이에요. 1~1440분(24시간)으로 입력해 주세요.'
-          }
-        />
-        <LongTextField name="inclusions" label="포함 사항" rows={3} max={SUPPLIES_MAX_LENGTH} />
-        <LongTextField name="materials" label="준비물" rows={3} max={SUPPLIES_MAX_LENGTH} />
-      </Panel>
+          <LongTextField name="intro" label="소개" rows={6} max={INTRO_MAX_LENGTH} required />
+        </SplitSection>
+        <SplitSection title="사진과 장소" description="맨 앞 사진이 목록에 보여요. 상세 주소는 비워 둘 수 있어요.">
+          <ImagesField />
+          <AddressFields locked={program?.hasActiveBooking} />
+        </SplitSection>
+        <SplitSection title="가격과 예약" description="신청을 어떻게 받을지 정해요.">
+          <div className="max-w-[420px]">
+            <TextField
+              name="price"
+              label="1인당 가격"
+              format="amount"
+              required
+              hint="0원이면 손님 화면에 무료로 보여요."
+            />
+          </div>
+          <NumberField name="maxPartySize" label="1회 최대 인원" unit="명" hint="한 번에 신청할 수 있는 인원이에요." />
+          <NumberField
+            name="bookingCloseHours"
+            label="예약 마감"
+            unit="시간 전"
+            hint="첫 회차 시작 0~168시간(7일) 전에 마감해요. 바꾸면 모든 예정 일정에 바로 적용돼요."
+          />
+          <SegmentField
+            name="confirmMode"
+            label="확정 방식"
+            options={PROGRAM_LABELS.confirmMode}
+            required
+            hint="바꾸면 이후 들어오는 신청부터 적용돼요."
+            className="max-w-80"
+          />
+        </SplitSection>
+        <SplitSection title="상세" description="포함 사항과 준비물은 비워 둘 수 있어요.">
+          <SegmentField name="level" label="난이도" options={PROGRAM_LABELS.level} required className="max-w-[420px]" />
+          <NumberField
+            name="durationMinutes"
+            label="소요 시간"
+            unit="분"
+            disabled={program?.hasActiveBooking}
+            hint={
+              program?.hasActiveBooking
+                ? '진행 중인 예약이 있어 소요 시간을 바꿀 수 없어요.'
+                : '회차 하나의 시간이에요. 1~1440분(24시간)으로 입력해 주세요.'
+            }
+          />
+          <LongTextField name="inclusions" label="포함 사항" rows={3} max={SUPPLIES_MAX_LENGTH} />
+          <LongTextField name="materials" label="준비물" rows={3} max={SUPPLIES_MAX_LENGTH} />
+        </SplitSection>
+      </SplitSections>
     </AppForm>
   );
 }
@@ -495,10 +500,9 @@ function ImagesField() {
     <div className="flex flex-col gap-1.5">
       <p aria-hidden className="font-bold">
         사진<span className="ml-1 text-primary">*</span>
+        <span className="ml-2 font-normal text-text-muted">{`${images.length} / ${MAX_IMAGES}`}</span>
       </p>
-      <ImagePicker
-        label="사진"
-        purpose="PROGRAM"
+      <ProgramImages
         max={MAX_IMAGES}
         name="imageIds"
         errorId={error && errorId}
@@ -508,7 +512,6 @@ function ImagesField() {
         }
       />
       {error && <FieldError id={errorId}>{error}</FieldError>}
-      <p className="text-admin-caption text-text-muted">첫 번째 사진이 대표 사진이에요. 끌어서 순서를 바꿔요.</p>
     </div>
   );
 }

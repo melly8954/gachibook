@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, configure, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { ManageFrame } from '@/components/layout/ManageFrame';
@@ -57,9 +57,14 @@ function open(groups: Parameters<typeof adminMenu>[0]) {
 }
 
 const menuItem = () => screen.getByRole('link', { name: /입점 신청/ });
+const group = (name: RegExp) => screen.getByRole('button', { name });
 
 it('심사 대기 건수를 "입점 신청" 메뉴 옆에 보이고, 처리한 뒤에 다시 읽는다', async () => {
   const client = open(['BACKOFFICE']);
+  // 대시보드로 들어오면 묶음이 닫혀 있어 이름 옆에 보임
+  await waitFor(() => expect(group(/백오피스/).textContent).toContain('3'));
+  fireEvent.click(group(/백오피스/));
+  expect(group(/백오피스/).textContent).toBe('백오피스');
   await waitFor(() => expect(menuItem().textContent).toContain('3'));
 
   count = 2;
@@ -69,6 +74,7 @@ it('심사 대기 건수를 "입점 신청" 메뉴 옆에 보이고, 처리한 �
 
 it('화면을 옮기면 다시 읽고, 0이면 숫자를 보이지 않는다', async () => {
   open(['BACKOFFICE']);
+  fireEvent.click(group(/백오피스/));
   await waitFor(() => expect(menuItem().textContent).toContain('3'));
   expect(fetchMock).toHaveBeenCalledTimes(1);
 
@@ -80,6 +86,7 @@ it('화면을 옮기면 다시 읽고, 0이면 숫자를 보이지 않는다', a
 
 it('백오피스 묶음이 없는 운영자에게는 메뉴가 없고 건수를 부르지 않는다', async () => {
   open(['CMS']);
+  fireEvent.click(group(/CMS/));
   await act(async () => undefined);
   expect(screen.getByRole('link', { name: '카테고리' })).toBeTruthy();
   expect(screen.queryByRole('link', { name: /입점 신청/ })).toBeNull();

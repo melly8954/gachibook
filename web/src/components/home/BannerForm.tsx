@@ -11,7 +11,8 @@ import { AppForm } from '@/components/form/AppForm';
 import { FieldError, TextField } from '@/components/form/fields';
 import { SaveBar } from '@/components/form/SaveBar';
 import { SubmitButton } from '@/components/form/SubmitButton';
-import { ImagePicker, type UploadedImage } from '@/components/image/ImagePicker';
+import { ImagePicker } from '@/components/image/ImagePicker';
+import type { UploadedImage } from '@/components/image/useImageUpload';
 import { ButtonLink } from '@/components/ui/Button';
 
 import { BANNERS_PATH, periodSchema, toPeriodRequest, toPeriodValues, type AdminBanner } from './adminHome';

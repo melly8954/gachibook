@@ -61,7 +61,7 @@
 | H-06 | 일정 등록·수정 | 양식 | [006](../../specs/006-program-schedule/spec.md) 프로그램·일정 |
 | H-07 | 예약 목록 | 목록 | [008](../../specs/008-booking/spec.md) 예약 |
 | H-08 | 예약 상세 | 읽기 상세 | [008](../../specs/008-booking/spec.md) 예약 |
-| H-09 | 호스트 프로필 | 상세 겸 양식 | [005](../../specs/005-host-onboarding/spec.md) 호스트 입점·프로필 |
+| H-09 | 설정 | 상세 겸 양식 | [005](../../specs/005-host-onboarding/spec.md) 호스트 입점·프로필 |
 | H-10 | 공지 | 목록 안 펼침 | [010](../../specs/010-home-content/spec.md) 손님 첫 화면·공지 |
 | H-11 | 알림함 | 목록 | [009](../../specs/009-notification/spec.md) 알림 |
 

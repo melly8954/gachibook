@@ -2,12 +2,12 @@ package com.gachibook.program.search;
 
 import static com.gachibook.booking.core.QBooking.booking;
 import static com.gachibook.host.profile.QHost.host;
-import static com.gachibook.pricerange.QPriceRange.priceRange;
 import static com.gachibook.program.QProgram.program;
 import static com.gachibook.program.schedule.QProgramSchedule.programSchedule;
 
 import com.gachibook.booking.core.BookingStatus;
 import com.gachibook.common.search.SearchKeyword;
+import com.gachibook.pricerange.PriceRangeConditions;
 import com.gachibook.program.GuestVisibility;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.Tuple;
@@ -136,11 +136,7 @@ class ProgramSearchQuery {
             where.and(program.content.level.in(condition.levels()));
         }
         if (!condition.priceRangeIds().isEmpty()) {
-            where.and(JPAExpressions.selectOne().from(priceRange)
-                    .where(priceRange.id.in(condition.priceRangeIds()),
-                            priceRange.lowerBound.loe(program.content.price),
-                            priceRange.upperBound.isNull().or(priceRange.upperBound.gt(program.content.price)))
-                    .exists());
+            where.and(PriceRangeConditions.isIn(program.content.price, condition.priceRangeIds()));
         }
         return where;
     }

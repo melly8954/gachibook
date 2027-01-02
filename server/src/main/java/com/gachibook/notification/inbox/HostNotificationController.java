@@ -1,7 +1,6 @@
 package com.gachibook.notification.inbox;
 
-import com.gachibook.common.paging.PageQuery;
-import com.gachibook.common.paging.PageResponse;
+import com.gachibook.common.paging.CursorResponse;
 import com.gachibook.common.response.ApiResult;
 import com.gachibook.common.security.AuthenticatedPrincipal;
 import com.gachibook.notification.core.Inbox;
@@ -28,10 +27,10 @@ public class HostNotificationController {
 
     /** 알림 목록 조회. 최신순이다 */
     @GetMapping
-    ApiResult<PageResponse<NotificationItem>> getHostNotifications(
-            @AuthenticationPrincipal AuthenticatedPrincipal principal, @RequestParam(required = false) Integer page,
-            @RequestParam(required = false) Integer size) {
-        return ApiResult.ok(inbox.findForHost(principal.id(), new PageQuery(page, size, null)));
+    ApiResult<CursorResponse<NotificationItem>> getHostNotifications(
+            @AuthenticationPrincipal AuthenticatedPrincipal principal,
+            @RequestParam(required = false) String cursor, @RequestParam(defaultValue = "false") boolean unread) {
+        return ApiResult.ok(inbox.find(principal.id(), Inbox.HOST, cursor, unread));
     }
 
     /** 안 읽은 수 조회 */

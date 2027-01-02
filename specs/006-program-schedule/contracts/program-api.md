@@ -10,7 +10,7 @@
 
 | API | 요청 | 성공 |
 |---|---|---|
-| `GET /api/host/programs` | `status`, `title`, `page`, `size`, `sort` | 200, 관리 목록 |
+| `GET /api/host/programs` | `type`, `status`, `priceRangeId`, `confirmMode`, `title`, `page`, `size`, `sort` | 200, 관리 목록 |
 | `POST /api/host/programs` (활동 중) | 프로그램 내용 | 201, 프로그램 상세 |
 | `GET /api/host/programs/{id}` | | 200, 프로그램 상세 |
 | `PUT /api/host/programs/{id}` | 프로그램 내용, `version` | 200, 프로그램 상세 |
@@ -21,8 +21,9 @@
 
 목록:
 
+- `type`, `status`, `priceRangeId`, `confirmMode`는 여러 번 적을 수 있다. 같은 조건의 값은 하나라도 맞으면, 다른 조건끼리는 모두 맞아야 나온다. `priceRangeId`는 `GET /api/price-ranges`의 `id`다.
 - `status`는 `DRAFT`, `PUBLIC`, `PRIVATE`, `OPERATOR_HIDDEN` 중 하나다. `PRIVATE`에는 운영자 비공개가 들어가지 않는다. `title`은 일부만 맞아도 되고 영문 대소문자를 구분하지 않는다.
-- `sort`에 허용하는 항목은 `updatedAt`뿐이고 기본은 `updatedAt,desc`다. 같으면 `id`의 최신순이다.
+- `sort`에 허용하는 항목은 `updatedAt`, `title`, `price`, `pendingBookingCount`이고 기본은 `updatedAt,desc`다. 가격이 `null`이면 방향과 관계없이 맨 뒤다. 같으면 `id`의 최신순이다.
 - 행: `id`, `title`, `coverImageUrl`, `type`, `status`, `categoryHidden`, `upcomingScheduleCount`, `price`, `confirmMode`, `updatedAt`, `version`.
   `upcomingScheduleCount`는 예약 가능한 일정 수다(R6). 비어 있는 항목은 `null`이다.
 

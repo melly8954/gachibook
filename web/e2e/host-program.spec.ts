@@ -50,7 +50,7 @@ test('등록한 프로그램의 빠진 항목을 채워 공개하고, 과정형 
   await expect(row(page, `${dayAfter(7)} 19:00`)).toContainText('2회차');
 
   await openProgramList(page);
-  await expect(row(page, '4주 도자기 정규반')).toContainText('1개');
+  await expect(row(page, '4주 도자기 정규반').getByRole('link', { name: '예약 가능한 일정 없음' })).toHaveCount(0);
   await expect(row(page, '4주 도자기 정규반')).toContainText('무료');
   await page.getByRole('link', { name: '4주 도자기 정규반' }).click();
   await expect(page.getByText('손님에게 보임')).toBeVisible();

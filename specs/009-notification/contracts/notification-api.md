@@ -10,7 +10,7 @@
 | API | 요청 | 성공 |
 |---|---|---|
 | `GET /api/notifications` | `cursor`, `unread`(생략하면 `false`) | 200, 손님 목록. `unread`가 참이면 안 읽은 알림만 주고 `totalElements`도 그 수다 |
-| `GET /api/host/notifications` | `page`, `size` | 200, 관리 목록. `sort`는 받지 않는다 |
+| `GET /api/host/notifications` | 위와 같음 | 200, 손님 목록과 같은 모양. `unread`는 위와 같다 |
 | `GET …/unread-count` | | 200, `count` |
 | `POST …/{id}/read` | | 200, `count`(남은 안 읽은 수). 이미 읽었어도 같다 |
 | `POST …/read-all` | `lastId` | 200, `count`. `lastId`까지의 알림을 읽음으로 바꾼다 |

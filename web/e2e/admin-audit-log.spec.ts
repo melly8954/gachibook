@@ -32,10 +32,11 @@ test('운영 담당의 정지와 회원 조회를 최고 관리자가 찾아 전
   await expect(operations.getByText('이 화면을 열 때마다 개인정보를 본 기록이 남습니다.')).toBeVisible();
 
   // 012 US1 시나리오 5
-  await expect(operations.getByRole('link', { name: '운영 기록' })).toHaveCount(0);
+  await expect(operations.getByRole('button', { name: '시스템' })).toHaveCount(0);
   await operations.goto('/admin/audit-logs');
   await expect(operations.getByRole('heading', { name: '권한이 없는 메뉴입니다' })).toBeVisible();
 
+  // 운영자 계정 화면에 있어 시스템 묶음은 이미 펼쳐져 있음
   await admin.getByRole('link', { name: '운영 기록' }).click();
   const searchOperator = async () => {
     const operators = admin.getByLabel('운영자', { exact: true });

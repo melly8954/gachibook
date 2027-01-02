@@ -30,7 +30,10 @@ export const hostInfoShape = {
 type HostInfoValues = z.infer<z.ZodObject<typeof hostInfoShape>>;
 
 /** 사업자이면 상호와 사업자등록번호를 확인 (005 FR-001) */
-export function checkBusiness({ kind, businessName, businessNumber }: HostInfoValues, context: z.RefinementCtx) {
+export function checkBusiness(
+  { kind, businessName, businessNumber }: Omit<HostInfoValues, 'intro' | 'phone'>,
+  context: z.RefinementCtx,
+) {
   if (kind !== 'BUSINESS') {
     return;
   }

@@ -3,8 +3,6 @@ package com.gachibook.notification.core;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.data.domain.Limit;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -27,12 +25,6 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
              order by n.id desc""")
     List<Notification> findBefore(long memberId, Inbox inbox, Instant expiredUntil, long before, boolean unreadOnly,
             Limit limit);
-
-    @Query("""
-            select n from Notification n
-             where n.memberId = :memberId and n.inbox = :inbox and n.createdAt > :expiredUntil
-             order by n.id desc""")
-    Page<Notification> findPage(long memberId, Inbox inbox, Instant expiredUntil, Pageable page);
 
     @Query("""
             select count(n) from Notification n

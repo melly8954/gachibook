@@ -16,7 +16,7 @@ type HostIntroProps = {
   action?: React.ReactNode;
 };
 
-/** 손님에게 보이는 호스트 소개. 프로그램 상세(C-03)와 호스트 프로필(H-09)의 미리보기가 함께 쓴다 */
+/** 손님에게 보이는 호스트 소개. 프로그램 상세(C-03)가 쓴다 */
 export function HostIntro({ activityName, profileImageUrl, intro, spaceImageUrls, summary, action }: HostIntroProps) {
   return (
     <div className="flex min-w-0 flex-col gap-4 rounded-card bg-surface p-4 md:p-6">

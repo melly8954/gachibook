@@ -1,6 +1,14 @@
 import { expect, it } from 'vitest';
 
-import { changeFilters, filterValue, isInitialFilters, parseListParams, toListSearch, type ListSpec } from './listParams';
+import {
+  changeFilters,
+  filterValue,
+  isInitialFilters,
+  parseListParams,
+  toApiQuery,
+  toListSearch,
+  type ListSpec,
+} from './listParams';
 
 const SPEC: ListSpec = {
   filters: ['keyword', 'status'],
@@ -39,4 +47,12 @@ it('처음부터 적용된 조건은 주소에 적지 않고, 해제하면 ALL�
   expect(filterValue(all, 'status', spec)).toBe('');
   expect(isInitialFilters(all, spec)).toBe(false);
   expect(parseListParams(new URLSearchParams('status=ALL'), spec)).toEqual(all);
+});
+
+it('여러 값을 고르는 조건은 주소와 API에 같은 이름을 되풀이해 적는다', () => {
+  const spec: ListSpec = { ...SPEC, multiple: ['status'] };
+  const params = parseListParams(new URLSearchParams('status=OPEN&status=CLOSED&keyword=a,b'), spec);
+  expect(params.filters).toEqual({ keyword: 'a,b', status: 'OPEN,CLOSED' });
+  expect(toListSearch(params, spec)).toBe('keyword=a%2Cb&status=OPEN&status=CLOSED');
+  expect(toApiQuery(params, spec)).toContain('status=OPEN&status=CLOSED');
 });

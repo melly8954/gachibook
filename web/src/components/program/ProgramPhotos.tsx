@@ -91,7 +91,8 @@ export function ProgramPhotos({ title, photos, categoryOrder, icon }: ProgramPho
 
 type TurnButtonProps = { label: string; icon: LucideIcon; side: string; disabled: boolean; onClick: () => void };
 
-function TurnButton({ label, icon: Icon, side, disabled, onClick }: TurnButtonProps) {
+/** 사진을 한 장씩 넘기는 버튼. 더 넘길 곳이 없으면 보이지 않는다 */
+export function TurnButton({ label, icon: Icon, side, disabled, onClick }: TurnButtonProps) {
   return (
     <button
       type="button"

@@ -65,7 +65,7 @@ test('호스트 센터 로그인은 호스트를 원래 화면으로, 호스트�
   await expect(visitor).toHaveURL('/host/login?next=%2Fhost%2Fprofile');
   await logIn(visitor, email, PASSWORD);
   await expect(visitor).toHaveURL('/host/profile');
-  await expect(visitor.getByRole('heading', { name: '호스트 프로필' })).toBeVisible();
+  await expect(visitor.getByRole('heading', { name: '설정', exact: true })).toBeVisible();
   await admin.context().close();
   await visitor.context().close();
 });
@@ -103,7 +103,6 @@ test('정지하면 모든 화면에 안내가 보이고, 해제하면 프로필�
   // 저장하지 않은 프로필이 있어도 활동명 요청이 그 입력을 지우지 않는다
   const intro = page.getByRole('textbox', { name: '소개' });
   await intro.fill('고친 소개예요.');
-  await expect(page.getByRole('complementary', { name: '손님에게 보이는 모습' })).toContainText('고친 소개예요.');
   await button(page, '활동명 변경 요청').click();
   await page.getByRole('textbox', { name: '새 활동명' }).fill(activityName);
   await button(page, '변경 요청').click();
@@ -114,12 +113,14 @@ test('정지하면 모든 화면에 안내가 보이고, 해제하면 프로필�
   await expect(intro).toHaveValue('고친 소개예요.');
   await page.getByRole('link', { name: '첫 화면' }).click();
   await page.getByRole('dialog', { name: '이 화면에서 나갈까요?' }).getByRole('button', { name: '머무르기' }).click();
-  await page.getByRole('group', { name: '프로필 사진' }).getByLabel('사진 추가').setInputFiles(await pngFile(page, '프로필.png'));
-  await expect(page.getByRole('img', { name: '올린 사진' })).toBeVisible();
-  await button(page, '저장').click();
-  await expect(page.getByText('프로필을 저장했어요.')).toBeVisible();
+  // 사진은 바로 저장되고, 적던 소개는 남는다
+  await page.getByLabel('프로필 사진 올리기').setInputFiles(await pngFile(page, '프로필.png'));
+  await expect(page.getByText('프로필 사진을 저장했어요.')).toBeVisible();
+  await expect(page.getByRole('img', { name: '프로필 사진' })).toBeVisible();
+  await button(page, '소개 저장').click();
+  await expect(page.getByText('소개를 저장했어요.')).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('img', { name: '올린 사진' })).toBeVisible();
+  await expect(page.getByRole('img', { name: '프로필 사진' })).toBeVisible();
 
   await button(page, '호스트 그만두기').click();
   await page.getByRole('dialog', { name: '호스트를 그만둘까요?' }).getByRole('button', { name: '호스트 그만두기' }).click();
@@ -132,7 +133,7 @@ test('정지하면 모든 화면에 안내가 보이고, 해제하면 프로필�
   await approve(admin, activityName);
   // 승인되면 보관한 프로필과 사진을 이어서 쓴다 (005 FR-008)
   await page.goto('/host/profile');
-  await expect(page.getByRole('img', { name: '올린 사진' })).toBeVisible();
+  await expect(page.getByRole('img', { name: '프로필 사진' })).toBeVisible();
   await page.goto('/host');
   await expect(page.getByRole('heading', { name: `안녕하세요, ${activityName} 님` })).toBeVisible();
   await admin.context().close();

@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 
 import { openAdmin } from './hosts';
 import { button, signUp } from './members';
-import { dayAfter, openPrograms, publishProgram, row } from './programs';
+import { dayAfter, openBookingList, openPrograms, publishProgram, row } from './programs';
 
 const REASON = '사진에 다른 공방의 작품이 들어 있음';
 
@@ -42,7 +42,7 @@ test('프로그램을 비공개하면 손님에게 안 보이고 받은 신청�
 
   await page.goto(`/host/programs/${programId}`);
   await expect(page.getByText(`사유: ${REASON}`)).toBeVisible();
-  await page.getByRole('link', { name: /^예약/ }).click();
+  await openBookingList(page);
   await row(page, title).getByRole('link').first().click();
   await button(page, '확정').click();
   await expect(page.getByText('예약을 확정했어요.')).toBeVisible();

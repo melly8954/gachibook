@@ -1,4 +1,5 @@
-const TONES = {
+/** 상태 색의 바탕과 글자 (ui-design 2장) */
+export const TONES = {
   yellow: 'bg-badge-yellow text-badge-yellow-text',
   green: 'bg-badge-green text-badge-green-text',
   blue: 'bg-badge-blue text-badge-blue-text',

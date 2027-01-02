@@ -46,7 +46,7 @@ export const dayAfter = (days: number) => new Date(Date.now() + (9 + days * 24) 
 /** 호스트 센터의 메뉴로 프로그램 목록을 연다. 하위 화면은 제목 위에도 같은 이름의 링크가 있다 */
 export async function openProgramList(page: Page) {
   const menu = page.getByRole('navigation', { name: /메뉴/ });
-  await menu.getByRole('link', { name: '프로그램', exact: true }).click();
+  await menu.getByRole('link', { name: '프로그램 관리', exact: true }).click();
   await expect(page).toHaveURL('/host/programs');
 }
 
@@ -79,6 +79,13 @@ export async function publishProgram(page: Page, { title, level, price, startDat
   await expect(row(page, `${startDate} 14:00`)).toBeVisible();
   await openProgramList(page);
   return id;
+}
+
+/** 호스트 센터의 메뉴로 예약 목록을 연다 */
+export async function openBookingList(page: Page) {
+  await page.getByRole('navigation', { name: /메뉴/ }).getByRole('link', { name: '예약 관리' }).click();
+  // 프로그램 목록에도 같은 제목의 행이 있어 화면이 바뀌기를 기다림
+  await expect(page.getByRole('heading', { name: '예약 관리', level: 1 })).toBeVisible();
 }
 
 /** 공개한 프로그램을 비공개로 바꾼다. 프로그램 목록에서 시작한다 */

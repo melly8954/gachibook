@@ -18,7 +18,7 @@ import { CheckboxField, TextAreaField, TextField } from '@/components/form/field
 import { SaveBar } from '@/components/form/SaveBar';
 import { SegmentField } from '@/components/form/SegmentField';
 import { SubmitButton } from '@/components/form/SubmitButton';
-import type { UploadedImage } from '@/components/image/ImagePicker';
+import type { UploadedImage } from '@/components/image/useImageUpload';
 import { RichText } from '@/components/richText/RichText';
 import { Button, ButtonLink } from '@/components/ui/Button';
 

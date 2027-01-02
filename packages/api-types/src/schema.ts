@@ -3083,12 +3083,6 @@ export interface components {
             /** @constant */
             success: true;
         };
-        ApiResultPageResponseNotificationItem: {
-            data: components["schemas"]["PageResponseNotificationItem"];
-            error: null;
-            /** @constant */
-            success: true;
-        };
         ApiResultPageResponseOperatorSummary: {
             data: components["schemas"]["PageResponseOperatorSummary"];
             error: null;
@@ -3699,6 +3693,8 @@ export interface components {
             version: number;
         };
         HostBookingItem: {
+            /** @description 지금 할 수 있는 동작 */
+            availableActions: ("CONFIRM" | "REJECT" | "CANCEL" | "MARK_NO_SHOW" | "WITHDRAW_NO_SHOW")[];
             bookingNumber: string;
             /** @description 지금 확정할 수 있는지 */
             confirmable: boolean;
@@ -4459,20 +4455,6 @@ export interface components {
         };
         PageResponseMemberBookingItem: {
             items: components["schemas"]["MemberBookingItem"][];
-            /**
-             * Format: int32
-             * @description 1부터 센다
-             */
-            page: number;
-            /** Format: int32 */
-            size: number;
-            /** Format: int64 */
-            totalElements: number;
-            /** Format: int32 */
-            totalPages: number;
-        };
-        PageResponseNotificationItem: {
-            items: components["schemas"]["NotificationItem"][];
             /**
              * Format: int32
              * @description 1부터 센다
@@ -8721,7 +8703,7 @@ export interface operations {
             query?: {
                 programId?: number;
                 scheduleId?: number;
-                status?: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELLED_BY_GUEST" | "CANCELLED_BY_HOST" | "COMPLETED" | "NO_SHOW";
+                status?: ("REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELLED_BY_GUEST" | "CANCELLED_BY_HOST" | "COMPLETED" | "NO_SHOW")[];
                 dateBasis?: "FIRST_SESSION" | "REQUESTED";
                 from?: string;
                 to?: string;
@@ -9268,8 +9250,8 @@ export interface operations {
     getHostNotifications: {
         parameters: {
             query?: {
-                page?: number;
-                size?: number;
+                cursor?: string;
+                unread?: boolean;
             };
             header?: never;
             path?: never;
@@ -9283,7 +9265,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResultPageResponseNotificationItem"];
+                    "application/json": components["schemas"]["ApiResultCursorResponseNotificationItem"];
                 };
             };
             /** @description 실패 */
@@ -9484,7 +9466,10 @@ export interface operations {
     getHostPrograms: {
         parameters: {
             query?: {
-                status?: "DRAFT" | "PUBLIC" | "PRIVATE" | "OPERATOR_HIDDEN";
+                type?: ("SINGLE" | "COURSE")[];
+                status?: ("DRAFT" | "PUBLIC" | "PRIVATE" | "OPERATOR_HIDDEN")[];
+                priceRangeId?: number[];
+                confirmMode?: ("AUTO" | "APPROVAL")[];
                 title?: string;
                 page?: number;
                 size?: number;

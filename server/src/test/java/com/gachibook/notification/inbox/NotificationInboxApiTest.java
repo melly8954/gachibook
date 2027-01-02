@@ -100,12 +100,17 @@ class NotificationInboxApiTest extends NotificationApiTestBase {
         List<Long> ids = newNotifications("HOST", 11);
         newNotification(hostId, "CUSTOMER", null);
 
-        JsonNode second = expectOk(host.get(HOST_NOTIFICATIONS + "?page=2"));
+        JsonNode first = expectOk(host.get(HOST_NOTIFICATIONS));
+        assertThat(idsOf(first)).isEqualTo(ids.subList(0, 10));
+        assertThat(first.get("totalElements").asInt()).isEqualTo(11);
+        JsonNode second = expectOk(host.get(HOST_NOTIFICATIONS + "?cursor=" + first.get("nextCursor").asString()));
         assertThat(idsOf(second)).isEqualTo(ids.subList(10, 11));
-        assertThat(second.get("totalElements").asInt()).isEqualTo(11);
-        assertThat(second.get("totalPages").asInt()).isEqualTo(2);
-        assertThat(idsOf(expectOk(host.get(HOST_NOTIFICATIONS + "?size=20")))).isEqualTo(ids);
-        expectInvalid(host.get(HOST_NOTIFICATIONS + "?page=0"), "page");
+        assertThat(second.get("nextCursor").isNull()).isTrue();
+
+        expectOk(read(HOST_NOTIFICATIONS, ids.getFirst()));
+        JsonNode unread = expectOk(host.get(HOST_NOTIFICATIONS + "?unread=true"));
+        assertThat(idsOf(unread)).isEqualTo(ids.subList(1, 11));
+        assertThat(unread.get("totalElements").asInt()).isEqualTo(10);
     }
 
     @Test

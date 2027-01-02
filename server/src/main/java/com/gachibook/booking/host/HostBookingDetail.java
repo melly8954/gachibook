@@ -70,7 +70,8 @@ public record HostBookingDetail(
                 booking.noShowWithdrawDueAt(), actionsOf(booking, deadlines, now));
     }
 
-    private static List<Action> actionsOf(Booking booking, BookingDeadlines deadlines, Instant now) {
+    /** 지금 할 수 있는 동작. 목록의 행(H-07)도 같은 기준을 쓴다 */
+    static List<Action> actionsOf(Booking booking, BookingDeadlines deadlines, Instant now) {
         List<Action> actions = new ArrayList<>();
         if (booking.isConfirmable(now)) {
             actions.add(Action.CONFIRM);

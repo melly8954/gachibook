@@ -35,7 +35,8 @@ export async function mockOperatorLogin(page: Page) {
 /** 호스트로 호스트 센터에 로그인한 것처럼 답한다 */
 export async function mockHostLogin(page: Page) {
   await mockApi(page, '/api/host/me', ok({ activityName: '흙과손', status: 'ACTIVE', suspension: null }));
-  // 메뉴가 호스트 센터의 모든 화면에서 부름
+  // 왼쪽 메뉴의 계정 버튼이 호스트 센터의 모든 화면에서 부름
+  await mockApi(page, '/api/host/profile', ok({ activityName: '흙과손', profileImage: null, spaceImages: [] }));
   await mockApi(page, '/api/host/bookings/pending-count', ok({ count: 0 }));
 }
 

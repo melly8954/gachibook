@@ -1,8 +1,8 @@
 import type { components } from '@gachibook/api-types';
-import { act, cleanup, configure, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { renderInHostCenter } from '@/lib/testing';
+import { renderInHostCenter, stubDialog } from '@/lib/testing';
 
 import Page from './page';
 
@@ -16,6 +16,7 @@ vi.mock('next/navigation', async () => {
     return () => window.removeEventListener('test-url', onChange);
   };
   return {
+    useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
     usePathname: () => '/host/bookings',
     useSearchParams: () => new URLSearchParams(useSyncExternalStore(subscribe, () => window.location.search)),
   };
@@ -36,6 +37,7 @@ const booking = (id: number, changes: Partial<Item> = {}): Item => ({
   rejectDueAt: '2026-12-29T06:20:00Z',
   rejectDueSoon: false,
   confirmable: true,
+  availableActions: ['CONFIRM', 'REJECT', 'CANCEL'],
   ...changes,
 });
 
@@ -69,11 +71,11 @@ const answer = (url: URL) => {
 configure({ asyncUtilTimeout: 4000 });
 
 beforeEach(() => {
+  stubDialog();
   items = [booking(1), booking(2), booking(3, { status: 'CONFIRMED', confirmable: false, rejectDueAt: null })];
   pendingCount = 2;
   result = { confirmedCount: 2, skippedCount: 0 };
   calls = [];
-  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
   vi.stubGlobal('fetch', async (path: string, init: RequestInit = {}) => {
     const url = new URL(path, 'http://localhost');
     calls.push({ method: init.method ?? 'GET', url, body: init.body ? JSON.parse(String(init.body)) : undefined });
@@ -172,6 +174,8 @@ it('기한 임박, 여러 회차, 탈퇴한 회원을 보인다', async () => {
   expect(first.textContent).toContain('2027-01-09 14:00 외 3회');
   expect(first.textContent).toContain('010-1234-5678');
   expect(second.textContent).toContain('탈퇴한 회원');
+  expect(first.textContent).toContain('12-29 15:20까지 (기한 임박)');
+  expect(second.textContent).toContain('12-29 15:20까지');
   expect(second.textContent).not.toContain('기한 임박');
   expect(screen.getByRole('link', { name: 'B-261227-0001' }).getAttribute('href')).toBe('/host/bookings/1');
 });
@@ -181,9 +185,9 @@ it('프로그램을 고르면 그 프로그램의 일정을 고를 수 있고, �
   expect(await screen.findByRole('button', { name: '일정: 2027-01-09 14:00 해제' })).toBeTruthy();
   expect(screen.getByLabelText<HTMLSelectElement>('일정').value).toBe('33');
   expect(screen.getByRole('option', { name: '옛 클래스 (삭제됨)' })).toBeTruthy();
-  fireEvent.change(screen.getByLabelText('프로그램'), { target: { value: '6' } });
+  fireEvent.change(screen.getByRole('combobox', { name: '프로그램' }), { target: { value: '6' } });
   await waitFor(() => expect(screen.queryByRole('option', { name: '2027-01-09 14:00' })).toBeNull());
-  await act(async () => click('프로그램: 주말 도자기 원데이 클래스 해제'));
+  await act(async () => click('프로그램: 옛 클래스 (삭제됨) 해제'));
   await waitFor(() => expect(lastQuery().has('scheduleId')).toBe(false));
   expect(lastQuery().has('programId')).toBe(false);
 });
@@ -192,9 +196,31 @@ it('기간은 고른 기준과 함께 보내고, 기간이 없으면 기준을 �
   await open('?status=ALL');
   expect(lastQuery().has('dateBasis')).toBe(false);
   fireEvent.change(screen.getByLabelText('기간 기준'), { target: { value: 'REQUESTED' } });
+  click('직접 지정');
   fireEvent.change(screen.getByLabelText('시작일'), { target: { value: '2026-12-20' } });
-  click('검색');
   await waitFor(() => expect(lastQuery().get('from')).toBe('2026-12-20'));
   expect(lastQuery().get('dateBasis')).toBe('REQUESTED');
-  expect(screen.getByRole('button', { name: '신청 시각 시작일: 2026-12-20 해제' })).toBeTruthy();
+  click(`${screen.getByLabelText<HTMLSelectElement>('기간 기준').selectedOptions[0].textContent}: 2026-12-20 ~ 해제`);
+  await waitFor(() => expect(lastQuery().has('from')).toBe(false));
+  expect(lastQuery().has('dateBasis')).toBe(false);
+});
+
+it('행의 더 보기에서 지금 할 수 있는 처리만 하고, 거절은 사유를 받는다', async () => {
+  items = [booking(1), booking(2, { status: 'COMPLETED', confirmable: false, availableActions: [] })];
+  await open();
+  const [, first, second] = screen.getAllByRole('row');
+  const menu = (row: HTMLElement) =>
+    within(row)
+      .getAllByRole('button', { hidden: true })
+      .map(({ textContent }) => textContent)
+      .filter(Boolean);
+  expect(menu(first)).toEqual(['상세 보기', '확정', '거절', '호스트 취소']);
+  expect(menu(second)).toEqual(['상세 보기']);
+  fireEvent.click(within(first).getByRole('button', { name: '거절', hidden: true }));
+  expect(calls.some(({ method }) => method === 'POST')).toBe(false);
+  fireEvent.change(await screen.findByLabelText(/거절 사유/), { target: { value: '단체 예약이에요.' } });
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '예약 거절' }));
+  await waitFor(() =>
+    expect(calls.find(({ method }) => method === 'POST')).toMatchObject({ body: { reason: '단체 예약이에요.' } }),
+  );
 });
