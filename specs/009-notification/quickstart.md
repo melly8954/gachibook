@@ -16,7 +16,7 @@
 | `EXPO_PROJECT_ID`, `GOOGLE_SERVICES_JSON` | 앱 빌드 | Expo 프로젝트 번호, Firebase에서 받은 파일의 경로 |
 
 앱 푸시는 개발 빌드가 필요하다. 휴대폰을 USB로 잇고 `mobile/`에서 `pnpm expo run:android --device`를 실행한다.
-앱 변수는 빌드할 때와 그 뒤 `pnpm start`를 할 때 모두 같은 PowerShell 창에 넣는다. `EXPO_PROJECT_ID`가 없으면 앱은 푸시를 쓰지 않는다.
+앱 변수는 빌드할 때와 그 뒤 `pnpm start`를 할 때 모두 같은 터미널 창에 넣는다. `EXPO_PROJECT_ID`가 없으면 앱은 푸시를 쓰지 않는다.
 `google-services.json`은 `mobile/`에 두면 커밋되지 않는다.
 
 ```powershell
@@ -24,6 +24,16 @@ $env:EXPO_PROJECT_ID = '<Expo 프로젝트 번호>'
 $env:GOOGLE_SERVICES_JSON = './google-services.json'
 $env:EXPO_PUBLIC_API_URL = 'http://<PC의 IP>:8080'
 $env:EXPO_PUBLIC_WEB_URL = 'http://<PC의 IP>:3000'
+pnpm expo run:android --device
+```
+
+Mac:
+
+```bash
+export EXPO_PROJECT_ID='<Expo 프로젝트 번호>'
+export GOOGLE_SERVICES_JSON='./google-services.json'
+export EXPO_PUBLIC_API_URL='http://<PC의 IP>:8080'
+export EXPO_PUBLIC_WEB_URL='http://<PC의 IP>:3000'
 pnpm expo run:android --device
 ```
 
