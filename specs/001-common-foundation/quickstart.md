@@ -17,8 +17,9 @@
 ## 2. 실행
 
 개발 중에는 필요한 것만 띄운다(constitution "개발 환경 제약").
+명령은 저장소 루트에서 실행한다. Windows와 Mac의 명령이 다르면 둘 다 적고, 하나만 있으면 양쪽에서 같다.
 
-```powershell
+```shell
 docker compose up -d postgres
 ```
 
@@ -26,24 +27,37 @@ docker compose up -d postgres
 cd server; .\gradlew.bat bootRun
 ```
 
+Mac:
+
+```bash
+cd server && ./gradlew bootRun
+```
+
 - 처음 한 번은 저장소 루트의 `.env.example`을 `.env`로 복사한다. `JWT_SECRET`과 `OTP_ENCRYPTION_KEY`가 비어 있으면 서버가 뜨지 않는다([002 quickstart](../002-operator-account/quickstart.md) 1장).
   주소 검색의 승인키도 넣거나 예시 주소로 바꾼다([006 quickstart](../006-program-schedule/quickstart.md) 1장).
   `bootRun`은 `local` 프로필로 뜨고 `.env`를 읽는다([research.md](research.md) R16).
 
-```powershell
+```shell
 pnpm install; pnpm --filter web dev
 ```
 
-```powershell
+```shell
 pnpm --filter mobile start
 ```
 
 - `pnpm install`을 하면 git 훅도 함께 켜진다. 서버만 작업할 때는 직접 켠다([git-checks.md](../../docs/git-checks.md) 1장).
 - 서버는 `localhost:8080`, 웹은 `localhost:3000`이다. 웹의 `/api/**` 요청은 서버로 넘어간다.
 - 앱은 같은 네트워크의 Android 휴대폰에서 연다. 앱을 띄우기 전에 서버 주소를 PC IP로 바꾼다.
+  Mac의 PC IP는 Wi-Fi라면 보통 `ipconfig getifaddr en0`으로 확인한다.
 
   ```powershell
   $env:EXPO_PUBLIC_API_URL = 'http://<PC IP>:8080'; pnpm --filter mobile start
+  ```
+
+  Mac:
+
+  ```bash
+  EXPO_PUBLIC_API_URL='http://<PC IP>:8080' pnpm --filter mobile start
   ```
 
 - 휴대폰에서 사진을 보려면 `.env`의 `STORAGE_BASE_URL`도 `http://<PC IP>:8080`으로 바꾸고 서버를 다시 띄운다([research.md](research.md) R8).
@@ -51,7 +65,7 @@ pnpm --filter mobile start
 - 앱의 공통 부품은 Expo Go에서 `exp://<PC IP>:8081/--/dev`를 열어 확인한다. `/dev` 화면은 개발 서버로 열었을 때만 보인다.
 - 휴대폰 브라우저에서 웹을 볼 때는 빌드한 웹을 연다. 개발 서버는 다른 기기의 접속을 막는다.
 
-  ```powershell
+  ```shell
   pnpm --filter web build; pnpm --filter web start
   ```
 
@@ -63,12 +77,24 @@ pnpm --filter mobile start
 cd server; .\gradlew.bat test
 ```
 
-```powershell
+Mac:
+
+```bash
+cd server && ./gradlew test
+```
+
+```shell
 pnpm -r test
 ```
 
 ```powershell
 $env:E2E_CHANNEL = 'msedge'; pnpm --filter web e2e --project=chromium
+```
+
+Mac:
+
+```bash
+E2E_CHANNEL=chrome pnpm --filter web e2e --project=chromium
 ```
 
 - e2e는 웹을 빌드해 3100번 포트에, 실제 서버를 빈 내장 DB와 함께 8180번 포트에 띄운다(002 T046). 끝낼 때 쓰는 8181번 포트도 비어 있어야 한다. 개발 DB와 Docker는 쓰지 않는다. 대부분의 테스트는 서버 응답을 흉내 낸다. `E2E_CHANNEL`은 PC에 설치된 브라우저로 돌린다는 뜻이다. 빼면 Playwright가 받은 Chromium을 쓴다.
@@ -78,7 +104,7 @@ $env:E2E_CHANNEL = 'msedge'; pnpm --filter web e2e --project=chromium
 
 코드 검사(ESLint, 타입)는 다음으로 돌린다.
 
-```powershell
+```shell
 pnpm lint; pnpm -r typecheck
 ```
 

@@ -11,7 +11,8 @@ import { ApiProvider } from '@/lib/api/ApiProvider';
 
 type Schemas = components['schemas'];
 
-const YEAR = new Date().getFullYear();
+// 화면은 한국 시각으로 올해를 정하므로, PC의 시간대와 관계없이 같은 해를 쓰도록 9시간을 더함
+const YEAR = new Date(Date.now() + 9 * 60 * 60 * 1000).getUTCFullYear();
 const ITEMS: Schemas['PublicNoticeItem'][] = [
   { id: 7, title: '설 연휴 운영 안내', pinned: true, publishedAt: `${YEAR}-01-18T09:00:00+09:00` },
   { id: 5, title: '1차 오픈 안내', pinned: false, publishedAt: '2020-11-01T09:00:00+09:00' },

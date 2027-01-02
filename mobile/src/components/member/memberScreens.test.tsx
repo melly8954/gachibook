@@ -18,7 +18,8 @@ import { clearTokens, readTokens, saveTokens } from '@/lib/member/tokenStore';
 
 const TOKENS = { accessToken: 'access', refreshToken: 'refresh' };
 const MEMBER = { id: 1, email: 'gachi@example.com', name: '김가치', phone: '01012345678', host: false, version: 0 };
-const DELETION = '2027-01-01T03:00:00Z';
+// 올해 날짜는 연도 없이 보이므로, 실행하는 해와 겹치지 않는 먼 미래
+const DELETION = '2099-01-01T03:00:00Z';
 
 const ok = (data: unknown) => ({ status: 200, json: async () => ({ success: true, data, error: null }) });
 const fail = (status: number, code: string, message = '', details: unknown = null) => ({
@@ -126,7 +127,7 @@ describe('C-07 로그인', () => {
     answers['POST /api/auth/withdrawal-cancellation'] = () => ok({ tokens: TOKENS });
     const app = await open('/login?next=%2Fme');
     await login();
-    expect(await screen.findByText(/2027년 1월 1일.*개인정보가 삭제될 예정이에요/)).toBeTruthy();
+    expect(await screen.findByText(/2099년 1월 1일.*개인정보가 삭제될 예정이에요/)).toBeTruthy();
     expect(await readTokens()).toBeNull();
     await press('탈퇴 철회');
     await waitFor(() => expect(app.getPathname()).toBe('/me'));
@@ -398,7 +399,7 @@ describe('C-18 회원 정보 수정', () => {
       return fireEvent.press(buttons[buttons.length - 1]);
     };
     await pressLast();
-    await screen.findByText(/2027년 1월 1일.*개인정보를 삭제해요/);
+    await screen.findByText(/2099년 1월 1일.*개인정보를 삭제해요/);
     await type("계속하려면 '탈퇴하겠습니다'를 입력해 주세요", '탈퇴하겠습니다');
     await pressLast();
 
@@ -417,7 +418,7 @@ describe('C-18 회원 정보 수정', () => {
     await press('회원 탈퇴');
     const pressLast = () => fireEvent.press(screen.getAllByRole('button', { name: '회원 탈퇴' }).at(-1)!);
     await pressLast();
-    await screen.findByText(/2027년 1월 1일.*개인정보를 삭제해요/);
+    await screen.findByText(/2099년 1월 1일.*개인정보를 삭제해요/);
     await type("계속하려면 '탈퇴하겠습니다'를 입력해 주세요", '탈퇴하겠습니다');
     await pressLast();
 
@@ -437,7 +438,7 @@ describe('C-18 회원 정보 수정', () => {
       return fireEvent.press(buttons[buttons.length - 1]);
     };
     await pressLast();
-    await screen.findByText(/2027년 1월 1일.*개인정보를 삭제해요/);
+    await screen.findByText(/2099년 1월 1일.*개인정보를 삭제해요/);
     const phrase = "계속하려면 '탈퇴하겠습니다'를 입력해 주세요";
     await type(phrase, '탈퇴');
     await pressLast();
@@ -446,7 +447,7 @@ describe('C-18 회원 정보 수정', () => {
     await type(phrase, ' 탈퇴하겠습니다 ');
     await pressLast();
     expect(await screen.findByText('탈퇴했어요')).toBeTruthy();
-    expect(screen.getByText(/^2027년 1월 1일.*탈퇴를 철회할 수 있어요/)).toBeTruthy();
+    expect(screen.getByText(/^2099년 1월 1일.*탈퇴를 철회할 수 있어요/)).toBeTruthy();
     expect(screen.queryByText('김가치')).toBeNull();
     expect(await readTokens()).toBeNull();
     expect(app.getPathname()).toBe('/me/edit');

@@ -19,6 +19,12 @@
 $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
 ```
 
+Mac:
+
+```bash
+openssl rand -base64 32
+```
+
 ## 2. 처음 로그인
 
 1. 환경 변수를 넣고 서버와 웹을 띄운다.

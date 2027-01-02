@@ -45,6 +45,13 @@ cd docs/ui/mockups
 python build.py
 ```
 
+Mac은 기본 Python(3.9)으로는 실행되지 않으므로 `brew install python@3.12`로 먼저 설치한다.
+
+```bash
+cd docs/ui/mockups
+python3.12 build.py
+```
+
 - 화면이나 스타일을 고치면 다시 실행해 `index.html`을 갱신한다. `index.html`은 다시 만들 때 덮어쓰므로 직접 고치지 않는다.
 - 캔버스용 파일은 `out/project/`에 생기며 저장소에 올리지 않는다(`.gitignore`).
 - 캔버스에 다시 올릴 때는 두 스타일 파일을 캔버스의 파일로 올리고, 받은 주소를 인자로 넘겨 만든다.
