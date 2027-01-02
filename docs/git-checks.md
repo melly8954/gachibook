@@ -6,17 +6,22 @@
 ## 1. 처음 한 번: 훅 켜기
 
 저장소를 새로 받으면 gitleaks를 설치하고 훅을 켠다. 켜지 않으면 훅은 경고 없이 동작하지 않는다.
-`pnpm install`을 하면 루트 `package.json`의 `prepare`가 훅을 켜므로, 두 번째 명령은 서버만 작업할 때처럼 `pnpm install`을 하지 않는 경우에만 실행한다.
+`pnpm install`을 하면 루트 `package.json`의 `prepare`가 훅을 켜므로, `git config` 명령은 서버만 작업할 때처럼 `pnpm install`을 하지 않는 경우에만 실행한다.
 
 ```powershell
 winget install Gitleaks.Gitleaks
 ```
 
-```powershell
+Mac:
+
+```bash
+brew install gitleaks
+```
+
+```shell
 git config core.hooksPath .githooks
 ```
 
-- Mac은 `brew install gitleaks`로 설치한다.
 - 켜졌는지는 `git config core.hooksPath`로 확인한다. `.githooks`가 나오면 켜진 것이다.
 - 같은 저장소의 워크트리는 설정을 함께 쓰므로 다시 켜지 않는다. 단, `.githooks/`가 없는 옛 브랜치에서는 동작하지 않으므로 develop을 병합한다.
 
